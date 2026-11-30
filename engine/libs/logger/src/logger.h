@@ -29,6 +29,10 @@ namespace emberLogger
 		// Getters:
 		static std::shared_ptr<spdlog::logger>& GetCoreLogger();
 
+		// Fatal errors:
+		// Call from a catch block to report the active exception and exit.
+		[[noreturn]] static void TerminateWithCurrentException(const char* context) noexcept;
+
 	private: // Methods:
 		// Creation:
 		static std::shared_ptr<spdlog::logger> CreateCoreLogger();

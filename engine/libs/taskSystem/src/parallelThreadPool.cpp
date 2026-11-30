@@ -1,4 +1,7 @@
 #include "parallelThreadPool.h"
+#include "logger.h"
+#include <cinttypes>
+#include <cstdio>
 
 
 
@@ -106,13 +109,11 @@ namespace emberTaskSystem
             {
                 currentJob();
             }
-            catch(const std::exception& e)
-            {
-                std::cerr << "Core " << th_coreId << ", Thread " << th_threadId << "failed with: " << e.what() << '\n';
-            }
             catch (...)
             {
-                std::cerr << "Core " << th_coreId << ", Thread " << th_threadId << " failed with unknown exception\n";
+                char context[96];
+                std::snprintf(context, sizeof(context), "ParallelThreadPool::WorkerLoop (core %" PRIu32 ", thread %" PRIu32 ")", th_coreId, th_threadId);
+                emberLogger::Logger::TerminateWithCurrentException(context);
             }
             th_currentPool = nullptr;
 

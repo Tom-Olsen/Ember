@@ -213,7 +213,7 @@ namespace emberEditor
 		if (m_isDragging)
 			return;
 
-		Float3 cameraDirection = HandleContext::GetCamera()->GetTransform()->GetPosition() - m_pHandleTarget->GetPosition();
+		Float3 cameraDirection = HandleContext::GetCamera()->GetTransform().Get()->GetPosition() - m_pHandleTarget->GetPosition();
 		if (cameraDirection.IsEpsilonZero())
 			return;
 

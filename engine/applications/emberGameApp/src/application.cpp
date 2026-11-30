@@ -15,8 +15,6 @@
 #include "sdlWindow.h"
 #include "vulkanBackend.h"
 #include "imGuiSdlVulkan.h"
-// System:
-#include <exception>
 
 
 
@@ -64,10 +62,9 @@ namespace emberApplication
 			emberEcs::World::Init();
 			return true;
 		}
-		catch (const std::exception& e)
+		catch (...)
 		{
-			LOG_ERROR("Exception: {}", e.what());
-			return false;
+			emberLogger::Logger::TerminateWithCurrentException("Application::Init");
 		}
 	}
 	void Application::Clear()
@@ -131,11 +128,11 @@ namespace emberApplication
 				}
 				Renderer::RenderFrame();
 			}
+			Renderer::WaitDeviceIdle();
 		}
-		catch (const std::exception& e)
+		catch (...)
 		{
-			LOG_ERROR("Exception: {}", e.what());
+			emberLogger::Logger::TerminateWithCurrentException("Application::Run");
 		}
-		Renderer::WaitDeviceIdle();
 	}
 }

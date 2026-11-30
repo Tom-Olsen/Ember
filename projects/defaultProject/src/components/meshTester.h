@@ -9,11 +9,12 @@ namespace emberEngine
 	{
 	private: // Members:
 		std::vector<emberCore::Mesh*> m_meshes;
-		emberEcs::MeshRenderer* m_pMeshRenderer;
-		int index;
+		emberEcs::ComponentHandle<emberEcs::MeshRenderer> m_meshRenderer;
+		size_t m_index = 0;
 
 	public: // Methods:
-		MeshTester(emberEcs::MeshRenderer* pMeshRenderer);
+		// Constructor/Destructor:
+		explicit MeshTester(emberEcs::ComponentHandle<emberEcs::MeshRenderer> meshRenderer);
 		~MeshTester();
 
 		void AddMesh(emberCore::Mesh* pMesh);

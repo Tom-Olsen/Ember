@@ -35,51 +35,44 @@ namespace vulkanRendererBackend
 		if (s_pActiveInstance != nullptr)
 			throw std::runtime_error("DefaultGpuResources constructor failed. An active instance already exists.");
 
+		// Samplers:
+		ColorSampler::Settings colorSamplerSettings;
+		colorSamplerSettings.name = "Sampler_Color";
+		m_pColorSampler = std::make_unique<ColorSampler>(colorSamplerSettings);
+
+		ColorSampler::Settings colorSamplerClampEdgeSettings;
+		colorSamplerClampEdgeSettings.name = "Sampler_ColorClampEdge";
+		colorSamplerClampEdgeSettings.addressMode = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;
+		m_pColorSamplerClampEdge = std::make_unique<ColorSampler>(colorSamplerClampEdgeSettings);
+
+		ColorSampler::Settings colorSamplerClampBorderSettings;
+		colorSamplerClampBorderSettings.name = "Sampler_ColorClampBorder";
+		colorSamplerClampBorderSettings.addressMode = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_BORDER;
+		m_pColorSamplerClampBorder = std::make_unique<ColorSampler>(colorSamplerClampBorderSettings);
+
+		ColorSampler::Settings colorSamplerClampBorderNoAnisotropySettings;
+		colorSamplerClampBorderNoAnisotropySettings.name = "Sampler_ColorClampBorderNoAnisotropy";
+		colorSamplerClampBorderNoAnisotropySettings.addressMode = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_BORDER;
+		colorSamplerClampBorderNoAnisotropySettings.anisotropyEnable = false;
+		m_pColorSamplerClampBorderNoAnisotropy = std::make_unique<ColorSampler>(colorSamplerClampBorderNoAnisotropySettings);
+		m_pShadowSampler = std::make_unique<ShadowSampler>("Sampler_Shadow");
+
+		// Buffers:
+		m_pDefaultStorageBuffer = std::make_unique<StorageBuffer>(1, sizeof(int));
+
+		// Textures:
+		std::array<unsigned char, 4> whitePixel = { 255, 255, 255, 255 };
+		std::array<unsigned char, 4> normalPixel = { 128, 128, 255, 255 };
+		m_pDefaultSampleTexture2d = std::make_unique<SampleTexture2d>(VK_FORMAT_R8G8B8A8_UNORM, 1, 1, whitePixel.data());
+		m_pDefaultNormalMap = std::make_unique<SampleTexture2d>(VK_FORMAT_R8G8B8A8_UNORM, 1, 1, normalPixel.data());
+		m_pDefaultSampleTexture3d = std::make_unique<SampleTexture3d>(VK_FORMAT_R8G8B8A8_UNORM, 1, 1, 1, whitePixel.data());
+		std::array<Float4, 6> whiteFaces = { Float4::white, Float4::white, Float4::white, Float4::white, Float4::white, Float4::white };
+		m_pDefaultSampleTextureCube = std::make_unique<SampleTextureCube>(VK_FORMAT_R32G32B32A32_SFLOAT, 1, 1, whiteFaces.data());
+		m_pDefaultDepthTexture2dArray = std::make_unique<DepthTexture2dArray>(VK_FORMAT_D32_SFLOAT, 2, 1, 1);
+		m_pDefaultStorageTexture2d = std::make_unique<StorageTexture2d>(VK_FORMAT_R32G32B32A32_SFLOAT, 1, 1, (void*)&Float4::one);
+		m_pDefaultStorageTexture3d = std::make_unique<StorageTexture3d>(VK_FORMAT_R32G32B32A32_SFLOAT, 1, 1, 1, (void*)&Float4::one);
+
 		s_pActiveInstance = this;
-		try
-		{
-			// Samplers:
-			ColorSampler::Settings colorSamplerSettings;
-			colorSamplerSettings.name = "Sampler_Color";
-			m_pColorSampler = std::make_unique<ColorSampler>(colorSamplerSettings);
-
-			ColorSampler::Settings colorSamplerClampEdgeSettings;
-			colorSamplerClampEdgeSettings.name = "Sampler_ColorClampEdge";
-			colorSamplerClampEdgeSettings.addressMode = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;
-			m_pColorSamplerClampEdge = std::make_unique<ColorSampler>(colorSamplerClampEdgeSettings);
-
-			ColorSampler::Settings colorSamplerClampBorderSettings;
-			colorSamplerClampBorderSettings.name = "Sampler_ColorClampBorder";
-			colorSamplerClampBorderSettings.addressMode = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_BORDER;
-			m_pColorSamplerClampBorder = std::make_unique<ColorSampler>(colorSamplerClampBorderSettings);
-
-			ColorSampler::Settings colorSamplerClampBorderNoAnisotropySettings;
-			colorSamplerClampBorderNoAnisotropySettings.name = "Sampler_ColorClampBorderNoAnisotropy";
-			colorSamplerClampBorderNoAnisotropySettings.addressMode = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_BORDER;
-			colorSamplerClampBorderNoAnisotropySettings.anisotropyEnable = false;
-			m_pColorSamplerClampBorderNoAnisotropy = std::make_unique<ColorSampler>(colorSamplerClampBorderNoAnisotropySettings);
-			m_pShadowSampler = std::make_unique<ShadowSampler>("Sampler_Shadow");
-
-			// Buffers:
-			m_pDefaultStorageBuffer = std::make_unique<StorageBuffer>(1, sizeof(int));
-
-			// Textures:
-			std::array<unsigned char, 4> whitePixel = { 255, 255, 255, 255 };
-			std::array<unsigned char, 4> normalPixel = { 128, 128, 255, 255 };
-			m_pDefaultSampleTexture2d = std::make_unique<SampleTexture2d>(VK_FORMAT_R8G8B8A8_UNORM, 1, 1, whitePixel.data());
-			m_pDefaultNormalMap = std::make_unique<SampleTexture2d>(VK_FORMAT_R8G8B8A8_UNORM, 1, 1, normalPixel.data());
-			m_pDefaultSampleTexture3d = std::make_unique<SampleTexture3d>(VK_FORMAT_R8G8B8A8_UNORM, 1, 1, 1, whitePixel.data());
-			std::array<Float4, 6> whiteFaces = { Float4::white, Float4::white, Float4::white, Float4::white, Float4::white, Float4::white };
-			m_pDefaultSampleTextureCube = std::make_unique<SampleTextureCube>(VK_FORMAT_R32G32B32A32_SFLOAT, 1, 1, whiteFaces.data());
-			m_pDefaultDepthTexture2dArray = std::make_unique<DepthTexture2dArray>(VK_FORMAT_D32_SFLOAT, 2, 1, 1);
-			m_pDefaultStorageTexture2d = std::make_unique<StorageTexture2d>(VK_FORMAT_R32G32B32A32_SFLOAT, 1, 1, (void*)&Float4::one);
-			m_pDefaultStorageTexture3d = std::make_unique<StorageTexture3d>(VK_FORMAT_R32G32B32A32_SFLOAT, 1, 1, 1, (void*)&Float4::one);
-		}
-		catch (...)
-		{
-			s_pActiveInstance = nullptr;
-			throw;
-		}
 	}
 	DefaultGpuResources::~DefaultGpuResources()
 	{

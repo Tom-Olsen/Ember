@@ -23,7 +23,6 @@ namespace emberEcs
 		m_intensity = 1.0f;
 		m_color = Float3::white;
 		m_shadowType = ShadowType::hard;
-		m_camera = nullptr;
 		m_shadowCascadeCount = 4;
 		m_distributionFactor = 0.0f;
 		for (int i = 0; i < 5; i++)
@@ -57,9 +56,9 @@ namespace emberEcs
 	{
 		m_shadowType = shadowType;
 	}
-	void DirectionalLight::SetCamera(Camera* pCamera)
+	void DirectionalLight::SetCamera(ComponentHandle<Camera> camera)
 	{
-		m_camera = pCamera;
+		m_camera = camera;
 		InvalidateShadowCascades();
 	}
 	void DirectionalLight::SetShadowCascadeCount(int shadowCascadeCount)
@@ -102,7 +101,8 @@ namespace emberEcs
 	}
 	Camera* DirectionalLight::GetCamera() const
 	{
-		return m_camera != nullptr ? m_camera : World::GetActiveCamera();
+		Camera* pCamera = m_camera.Get();
+		return pCamera != nullptr ? pCamera : World::GetActiveCamera().Get();
 	}
 	int DirectionalLight::GetShadowCascadeCount() const
 	{
@@ -122,9 +122,9 @@ namespace emberEcs
 		Camera* pCamera = GetCamera();
 		if (pCamera == nullptr)
 			return Float4x4::identity;
-		Float4x4 cameraLocalToWorldMatrix = pCamera->GetTransform()->GetLocalToWorldMatrix();
+		Float4x4 cameraLocalToWorldMatrix = pCamera->GetTransform().Get()->GetLocalToWorldMatrix();
 		Float4x4 cameraProjectionMatrix = pCamera->GetProjectionMatrix();
-		Float3 direction = GetTransform()->GetDown();
+		Float3 direction = GetTransform().Get()->GetDown();
 		UpdateShadowCascadeSplits(*pCamera);
 		UpdateShadowCascade(shadowCascadeIndex, cameraLocalToWorldMatrix, cameraProjectionMatrix, direction);
 		return m_shadowCascades[shadowCascadeIndex]->GetViewMatrix();
@@ -134,9 +134,9 @@ namespace emberEcs
 		Camera* pCamera = GetCamera();
 		if (pCamera == nullptr)
 			return Float4x4::identity;
-		Float4x4 cameraLocalToWorldMatrix = pCamera->GetTransform()->GetLocalToWorldMatrix();
+		Float4x4 cameraLocalToWorldMatrix = pCamera->GetTransform().Get()->GetLocalToWorldMatrix();
 		Float4x4 cameraProjectionMatrix = pCamera->GetProjectionMatrix();
-		Float3 direction = GetTransform()->GetDown();
+		Float3 direction = GetTransform().Get()->GetDown();
 		UpdateShadowCascadeSplits(*pCamera);
 		UpdateShadowCascade(shadowCascadeIndex, cameraLocalToWorldMatrix, cameraProjectionMatrix, direction);
 		return m_shadowCascades[shadowCascadeIndex]->GetProjectionMatrix();
@@ -156,9 +156,9 @@ namespace emberEcs
 			return;
 
 		// Update shadow cascades and add directional lights to renderer:
-		Float3 direction = GetTransform()->GetDown();
+		Float3 direction = GetTransform().Get()->GetDown();
 		UpdateShadowCascadeSplits(*pCamera);
-		Float4x4 cameraLocalToWorldMatrix = pCamera->GetTransform()->GetLocalToWorldMatrix();
+		Float4x4 cameraLocalToWorldMatrix = pCamera->GetTransform().Get()->GetLocalToWorldMatrix();
 		Float4x4 cameraProjectionMatrix = pCamera->GetProjectionMatrix();
 		for (int i = 0; i < m_shadowCascadeCount; i++)
 		{

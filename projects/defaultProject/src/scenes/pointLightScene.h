@@ -40,31 +40,32 @@ inline void PointLightScene()
 		Float3 pos = Float3(9.0f, -9.0f, 9.0f);
 		Float3x3 matrix = Float3x3::RotateThreeLeg(Float3::down, -pos, Float3::forward, Float3::up);
 
-		Transform* pTransform = entity.GetTransform();
+		Transform* pTransform = entity.GetTransform().Get();
 		pTransform->SetPosition(pos);
 		pTransform->SetRotationMatrix(matrix);
 
-		Camera* pCamera = entity.AddComponent<Camera>();
+		ComponentHandle<Camera> camera = entity.AddComponent<Camera>();
+		Camera* pCamera = camera.Get();
 		pCamera->SetFarClip(1000.0f);
-		PostRenderEffects* pPostRenderEffects = entity.AddComponent<PostRenderEffects>();
-		CameraController* cameraController = entity.AddComponent<CameraController>();
+		PostRenderEffects* pPostRenderEffects = entity.AddComponent<PostRenderEffects>().Get();
+		CameraController* cameraController = entity.AddComponent<CameraController>().Get();
 
-		World::SetActiveCamera(pCamera);
+		World::SetActiveCamera(camera);
 	}
 	{// PointLight:
 		Entity& entity = *World::CreateEntity("pointLight").Get();
 		Float3 pos = Float3(0.0f, 0.0f, 0.0f);
 
-		Transform* pTransform = entity.GetTransform();
+		Transform* pTransform = entity.GetTransform().Get();
 		pTransform->SetPosition(pos);
 
-		MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>();
+		MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();
 		pMeshRenderer->SetMesh(MeshManager::GetMesh("cubeSphere"));
 		pMeshRenderer->SetMaterial(lightSourceMaterial);
 		pMeshRenderer->SetCastShadows(false);
 		pMeshRenderer->SetReceiveShadows(false);
 
-		PointLight* pPointLight = entity.AddComponent<PointLight>();
+		PointLight* pPointLight = entity.AddComponent<PointLight>().Get();
 		pPointLight->SetIntensity(10.0f);
 		pPointLight->SetColor(Float3(1.0f, 1.0f, 1.0f));
 		pPointLight->SetNearClip(0.1f);
@@ -76,11 +77,11 @@ inline void PointLightScene()
 		Entity& entity = *World::CreateEntity("room").Get();
 		Float3 pos = Float3(0.0f, 0.0f, 0.0f);
 
-		Transform* pTransform = entity.GetTransform();
+		Transform* pTransform = entity.GetTransform().Get();
 		pTransform->SetPosition(pos);
 		pTransform->SetScale(10.0f);
 
-		MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>();
+		MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();
 		pMeshRenderer->SetMesh(MeshManager::GetMesh("unitCubeInverse"));
 		pMeshRenderer->SetMaterial(roomMaterial);
 	}
@@ -88,10 +89,10 @@ inline void PointLightScene()
 		Entity& entity = *World::CreateEntity("frame").Get();
 		Float3 pos = Float3(0.0f, 0.0f, 0.0f);
 
-		Transform* pTransform = entity.GetTransform();
+		Transform* pTransform = entity.GetTransform().Get();
 		pTransform->SetPosition(pos);
 
-		MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>();
+		MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();
 		pMeshRenderer->SetMesh(MeshManager::GetMesh("frame"));
 		pMeshRenderer->SetMaterial(frameMaterial);
 

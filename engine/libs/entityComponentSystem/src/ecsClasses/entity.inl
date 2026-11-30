@@ -1,10 +1,13 @@
 #pragma once
 #include "entity.h"
 #include "component.h"
-#include "componentRegistry.h"
-#include "logger.h"
+#include "componentRegistry.inl"
+#include "entityHandle.h"
+#include "transform.h"
 #include "world.h"
+#include <entt/core/type_info.hpp>
 #include <type_traits>
+#include <typeinfo>
 #include <utility>
 
 
@@ -12,54 +15,86 @@
 namespace emberEcs
 {
 	// Components:
-	template<typename T, typename... Args>
-	inline T* Entity::AddComponent(Args&&... args)
-	{
-		// Construct the component in EnTT:
-		entt::registry& registry = World::GetRegistry();
-		T& component = registry.emplace<T>(m_registryEntry, std::forward<Args>(args)...);
-
-		// Initialize the component name, owning entity, and enabled state:
-		if constexpr (std::is_base_of_v<Component, T>)
-		{
-			Component& baseComponent = component;
-			baseComponent.m_name = std::string(entt::type_name<T>());
-			baseComponent.m_entity = EntityHandle(m_entityId, m_runtimeId);
-			baseComponent.SetIsEnabled(true);
-
-			ComponentRegistry::Register<T>();
-		}
-
-		return &component;
-	}
-
 	template<typename T>
 	inline bool Entity::HasComponent() const
 	{
-		return World::GetRegistry().all_of<T>(m_registryEntry);
+		return GetComponent<T>().IsValid();
 	}
-
 	template<typename T>
-	inline T* Entity::GetComponent() const
+	inline ComponentHandle<T> Entity::GetComponent(uint32_t index) const
 	{
-		return World::GetRegistry().try_get<T>(m_registryEntry);
+		uint32_t componentIndex = 0;
+		for (ComponentId id : m_componentIds)
+		{
+		    const ComponentHandle<T> handle = FindComponent<T>(id);	// returns invalid handle on type T missmatch.
+			// Only concider components with corret type T:
+		    if (handle != ComponentHandle<T>())
+			{
+				// Hit: return the ComponentHandle:
+		    	if (componentIndex == index)
+		    	    return handle;
+				// Miss: index does not match yet, keep searching:
+		    	componentIndex++;
+			}
+		}
+		// index was out of range, return invalid ComponentHandle:
+		return {};
 	}
-
 	template<typename T>
-	inline void Entity::RemoveComponent()
+	inline std::vector<ComponentHandle<T>> Entity::GetComponents() const
 	{
-		// Transform can't be removed. Gets destroyed automatically with entity via World::DestroyEntity() path:
-		if constexpr (std::is_same_v<T, Transform>)
-			LOG_WARN("Transform cannot be removed from Entity '{}'", m_name);
+		std::vector<ComponentHandle<T>> handles;
+		for (ComponentId id : m_componentIds)
+		{
+			const auto handle = FindComponent<T>(id);
+			if (handle != ComponentHandle<T>())
+				handles.push_back(handle);
+		}
+		return handles;
+	}
+	template<typename T, typename... Args>
+	inline ComponentHandle<T> Entity::AddComponent(Args&&... args)
+	{
+		static_assert(std::is_base_of_v<Component, T>, "T must derive from Component");
+
+		// Each entity holds one Transform component by default. Can't add a second one:
+		if constexpr (std::is_base_of_v<Transform, T>)
+			return {};
 		else
 		{
-			// Removing active camera component resets worlds active camera to nullptr:
-			if constexpr (std::is_same_v<T, Camera>)
+			// Preserve the owner handle across component construction:
+			const EntityHandle owner = GetHandle();
+			const ComponentRegistry::ComponentEntry componentEntry = World::s_componentRegistry.Construct<T>(std::forward<Args>(args)...);
+
+			// Destroy the unattached component if its constructor removed the owner:
+			Entity* pEntity = owner.Get();
+			if (pEntity == nullptr)
 			{
-				if (World::s_activeCameraEntity == EntityHandle(m_entityId, m_runtimeId))
-					World::SetActiveCamera(nullptr);
+				World::s_componentRegistry.DestroyComponent(componentEntry);
+				return {};
 			}
-			World::GetRegistry().remove<T>(m_registryEntry);
+
+			// Attach component to entity:
+			World::s_componentRegistry.AttachComponent(*pEntity, componentEntry, entt::type_name<T>());
+			const Component& base = *componentEntry.component;
+			return ComponentHandle<T>(base.m_componentId, base.m_runtimeId);
 		}
+	}
+	template<typename T>
+	inline ComponentHandle<T> Entity::FindComponent(ComponentId id) const
+	{
+		static_assert(std::is_base_of_v<Component, T>, "T must derive from Component");
+		const Component* component = World::s_componentRegistry.Find(id);
+		if (component == nullptr || component->m_entity != GetHandle() || typeid(*component) != typeid(T))
+			return {};
+		return ComponentHandle<T>(id, component->m_runtimeId);
+	}
+	template<typename T>
+	inline void Entity::RemoveComponent(ComponentHandle<T> handle)
+	{
+		const Component* component = handle.Resolve();
+		if (component == nullptr || component == &m_transform || component->m_entity != GetHandle())
+			return;
+		World::s_componentRegistry.RemoveComponent(*this, component->m_componentId);
 	}
 }

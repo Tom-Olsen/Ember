@@ -11,10 +11,11 @@ namespace emberEngine
 		emberCore::Mesh* m_pSphereMesh;
 		emberCore::Mesh* m_pArrowMesh;
 		emberCore::Material m_material;
-		emberCore::Mesh* m_pMesh;
+		emberEcs::ComponentHandle<emberEcs::MeshRenderer> m_meshRenderer;
 		emberCore::CallProperties m_callProperties[3];
 
 	public: // Methods:
+		// Constructor/Destructor:
 		DrawMeshData();
 		~DrawMeshData();
 

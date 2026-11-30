@@ -8,11 +8,12 @@ using namespace emberCommon;
 
 namespace emberEngine
 {
+	// Public Methods:
 	// Constructor/Destructor:
-	MeshTester::MeshTester(MeshRenderer* pMeshRenderer)
+	MeshTester::MeshTester(ComponentHandle<MeshRenderer> meshRenderer)
+		: m_meshRenderer(meshRenderer)
 	{
-		m_pMeshRenderer = pMeshRenderer;
-		index = 0;
+
 	}
 	MeshTester::~MeshTester()
 	{
@@ -21,7 +22,6 @@ namespace emberEngine
 
 
 
-	// Public Methods:
 	void MeshTester::AddMesh(Mesh* pMesh)
 	{
 		m_meshes.push_back(pMesh);
@@ -32,19 +32,25 @@ namespace emberEngine
 	// Overrides:
 	void MeshTester::Start()
 	{
-		m_pMeshRenderer->SetMesh(*m_meshes[index]);
+		MeshRenderer* pMeshRenderer = m_meshRenderer.Get();
+		if (pMeshRenderer != nullptr && !m_meshes.empty())
+			pMeshRenderer->SetMesh(*m_meshes[m_index]);
 	}
 	void MeshTester::Update()
 	{
+		MeshRenderer* pMeshRenderer = m_meshRenderer.Get();
+		if (pMeshRenderer == nullptr || m_meshes.empty())
+			return;
+
 		if (EventSystem::KeyDown(Input::Key::Plus))
 		{
-			index = (index + 1) % m_meshes.size();
-			m_pMeshRenderer->SetMesh(*m_meshes[index]);
+			m_index = (m_index + 1) % m_meshes.size();
+			pMeshRenderer->SetMesh(*m_meshes[m_index]);
 		}
 		if (EventSystem::KeyDown(Input::Key::Minus))
 		{
-			index = (index - 1 + m_meshes.size()) % m_meshes.size();
-			m_pMeshRenderer->SetMesh(*m_meshes[index]);
+			m_index = (m_index + m_meshes.size() - 1) % m_meshes.size();
+			pMeshRenderer->SetMesh(*m_meshes[m_index]);
 		}
 	}
 }

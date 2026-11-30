@@ -1,4 +1,4 @@
-#include "ssaoDispatcher.h"
+#include "ssao.h"
 #include "callProperties.h"
 #include "compute.h"
 #include "computeShaderManager.h"
@@ -6,18 +6,15 @@
 #include "renderer.h"
 #include "ssaoConstants.h"
 #include <algorithm>
-#include <cmath>
-#include <limits>
 #include <string>
-using namespace emberCore;
 
 
 
-namespace emberEcs
+namespace emberCore
 {
-	// Public methods:
+	// Public Methods:
 	// Constructor/Destructor:
-	SsaoDispatcher::SsaoDispatcher()
+	Ssao::Ssao()
 	{
 		m_ssaoKernelSampledComputeShader = ComputeShaderManager::TryGetComputeShader("ssaoKernelSampled");
 		m_ssaoBitmaskSampledComputeShader = ComputeShaderManager::TryGetComputeShader("ssaoBitmaskSampled");
@@ -26,13 +23,12 @@ namespace emberEcs
 		UpdateTextures();
 		UpdateSamplingKernel();
 	}
-	SsaoDispatcher::~SsaoDispatcher() = default;
-
+	Ssao::~Ssao() = default;
 
 
 
 	// History:
-	void SsaoDispatcher::ResetHistory()
+	void Ssao::ResetHistory()
 	{
 		m_historyValid = false;
 		m_rngSeed = 0;
@@ -40,8 +36,8 @@ namespace emberEcs
 
 
 
-	// Overrides:
-	void SsaoDispatcher::LateUpdate()
+	// Dispatch:
+	void Ssao::Dispatch()
 	{
 		// No SSAO:
 		if (m_ssaoMode == SsaoMode::off)
@@ -96,7 +92,7 @@ namespace emberEcs
 
 	// Setters:
 	// Settings:
-	void SsaoDispatcher::SetSsaoMode(SsaoMode ssaoMode)
+	void Ssao::SetSsaoMode(SsaoMode ssaoMode)
 	{
 		if (m_ssaoMode != ssaoMode)
 		{
@@ -104,12 +100,12 @@ namespace emberEcs
 			ResetHistory();
 		}
 	}
-	void SsaoDispatcher::SetResolutionScale(float resolutionScale)
+	void Ssao::SetResolutionScale(float resolutionScale)
 	{
 		m_resolutionScale = math::Clamp(resolutionScale, 0.1f, 1.0f);
 	}
 	// Sampling parameters:
-	void SsaoDispatcher::SetSampleCount(int sampleCount)
+	void Ssao::SetSampleCount(int sampleCount)
 	{
 		sampleCount = math::Clamp(sampleCount, 1, SSAO_KERNEL_MAX_SAMPLES);
 		if (m_sampleCount == sampleCount)
@@ -118,20 +114,20 @@ namespace emberEcs
 		UpdateSamplingKernel();
 		ResetHistory();
 	}
-	void SsaoDispatcher::SetSampleRadius(float sampleRadius)
+	void Ssao::SetSampleRadius(float sampleRadius)
 	{
 		m_sampleRadius = math::Max(0.0001f, sampleRadius);
 	}
-	void SsaoDispatcher::SetSampleBias(float sampleBias)
+	void Ssao::SetSampleBias(float sampleBias)
 	{
 		m_sampleBias = math::Max(0.0f, sampleBias);
 	}
-	void SsaoDispatcher::SetOcclusionStrength(float occlusionStrength)
+	void Ssao::SetOcclusionStrength(float occlusionStrength)
 	{
 		m_occlusionStrength = math::Max(0.0f, occlusionStrength);
 	}
 	// Bitmask sampling parameters:
-	void SsaoDispatcher::SetSliceCount(int sliceCount)
+	void Ssao::SetSliceCount(int sliceCount)
 	{
 		sliceCount = math::Clamp(sliceCount, 1, SSAO_BITMASK_MAX_SLICES);
 		if (m_sliceCount == sliceCount)
@@ -139,7 +135,7 @@ namespace emberEcs
 		m_sliceCount = sliceCount;
 		ResetHistory();
 	}
-	void SsaoDispatcher::SetSamplesPerSide(int samplesPerSide)
+	void Ssao::SetSamplesPerSide(int samplesPerSide)
 	{
 		samplesPerSide = math::Clamp(samplesPerSide, 1, SSAO_BITMASK_MAX_SAMPLES_PER_SIDE);
 		if (m_samplesPerSide == samplesPerSide)
@@ -147,50 +143,50 @@ namespace emberEcs
 		m_samplesPerSide = samplesPerSide;
 		ResetHistory();
 	}
-	void SsaoDispatcher::SetSampleThickness(float sampleThickness)
+	void Ssao::SetSampleThickness(float sampleThickness)
 	{
 		m_sampleThickness = math::Max(0.0f, sampleThickness);
 	}
 	// Temporal reconstruction parameters:
-	void SsaoDispatcher::SetTemporalHistoryWeight(float temporalHistoryWeight)
+	void Ssao::SetTemporalHistoryWeight(float temporalHistoryWeight)
 	{
 		m_temporalHistoryWeight = math::Clamp(temporalHistoryWeight, 0.0f, 1.0f);
 	}
-	void SsaoDispatcher::SetTemporalMinimumDepthTolerance(float temporalMinimumDepthTolerance)
+	void Ssao::SetTemporalMinimumDepthTolerance(float temporalMinimumDepthTolerance)
 	{
 		m_temporalMinimumDepthTolerance = math::Max(0.0001f, temporalMinimumDepthTolerance);
 	}
-	void SsaoDispatcher::SetTemporalRelativeDepthTolerance(float temporalRelativeDepthTolerance)
+	void Ssao::SetTemporalRelativeDepthTolerance(float temporalRelativeDepthTolerance)
 	{
 		m_temporalRelativeDepthTolerance = math::Max(0.0f, temporalRelativeDepthTolerance);
 	}
-	void SsaoDispatcher::SetTemporalMinimumNormalSimilarity(float temporalMinimumNormalSimilarity)
+	void Ssao::SetTemporalMinimumNormalSimilarity(float temporalMinimumNormalSimilarity)
 	{
 		m_temporalMinimumNormalSimilarity = math::Clamp(temporalMinimumNormalSimilarity, 0.0f, 1.0f);
 	}
-	void SsaoDispatcher::SetTemporalRngSeedModulo(int temporalSeedModulo)
+	void Ssao::SetTemporalRngSeedModulo(int temporalSeedModulo)
 	{
 		m_temporalRngSeedModulo = math::Max(1, temporalSeedModulo);
 		m_rngSeed %= uint32_t(m_temporalRngSeedModulo);
 	}
 	// Bilateral blur parameters:
-	void SsaoDispatcher::SetBlurRadius(int blurRadius)
+	void Ssao::SetBlurRadius(int blurRadius)
 	{
 		m_blurRadius = math::Max(0, blurRadius);
 	}
-	void SsaoDispatcher::SetBlurSpatialWeightScale(float blurSpatialWeightScale)
+	void Ssao::SetBlurSpatialWeightScale(float blurSpatialWeightScale)
 	{
 		m_blurSpatialWeightScale = math::Max(0.0f, blurSpatialWeightScale);
 	}
-	void SsaoDispatcher::SetBlurMinimumDepthTolerance(float blurMinimumDepthTolerance)
+	void Ssao::SetBlurMinimumDepthTolerance(float blurMinimumDepthTolerance)
 	{
 		m_blurMinimumDepthTolerance = math::Max(0.0001f, blurMinimumDepthTolerance);
 	}
-	void SsaoDispatcher::SetBlurRelativeDepthTolerance(float blurRelativeDepthTolerance)
+	void Ssao::SetBlurRelativeDepthTolerance(float blurRelativeDepthTolerance)
 	{
 		m_blurRelativeDepthTolerance = math::Max(0.0f, blurRelativeDepthTolerance);
 	}
-	void SsaoDispatcher::SetBlurNormalWeightExponent(float blurNormalWeightExponent)
+	void Ssao::SetBlurNormalWeightExponent(float blurNormalWeightExponent)
 	{
 		m_blurNormalWeightExponent = math::Max(0.0f, blurNormalWeightExponent);
 	}
@@ -199,105 +195,105 @@ namespace emberEcs
 
 	// Getters:
 	// Settings:
-	SsaoDispatcher::SsaoMode SsaoDispatcher::GetSsaoMode() const
+	Ssao::SsaoMode Ssao::GetSsaoMode() const
 	{
 		return m_ssaoMode;
 	}
-	float SsaoDispatcher::GetResolutionScale() const
+	float Ssao::GetResolutionScale() const
 	{
 		return m_resolutionScale;
 	}
 	// Sampling parameters:
-	int SsaoDispatcher::GetSampleCount() const
+	int Ssao::GetSampleCount() const
 	{
 		return m_sampleCount;
 	}
-	float SsaoDispatcher::GetSampleRadius() const
+	float Ssao::GetSampleRadius() const
 	{
 		return m_sampleRadius;
 	}
-	float SsaoDispatcher::GetSampleBias() const
+	float Ssao::GetSampleBias() const
 	{
 		return m_sampleBias;
 	}
-	float SsaoDispatcher::GetOcclusionStrength() const
+	float Ssao::GetOcclusionStrength() const
 	{
 		return m_occlusionStrength;
 	}
 	// Bitmask sampling parameters:
-	int SsaoDispatcher::GetSliceCount() const
+	int Ssao::GetSliceCount() const
 	{
 		return m_sliceCount;
 	}
-	int SsaoDispatcher::GetSamplesPerSide() const
+	int Ssao::GetSamplesPerSide() const
 	{
 		return m_samplesPerSide;
 	}
-	float SsaoDispatcher::GetSampleThickness() const
+	float Ssao::GetSampleThickness() const
 	{
 		return m_sampleThickness;
 	}
 	// Temporal reconstruction parameters:
-	float SsaoDispatcher::GetTemporalHistoryWeight() const
+	float Ssao::GetTemporalHistoryWeight() const
 	{
 		return m_temporalHistoryWeight;
 	}
-	float SsaoDispatcher::GetTemporalMinimumDepthTolerance() const
+	float Ssao::GetTemporalMinimumDepthTolerance() const
 	{
 		return m_temporalMinimumDepthTolerance;
 	}
-	float SsaoDispatcher::GetTemporalRelativeDepthTolerance() const
+	float Ssao::GetTemporalRelativeDepthTolerance() const
 	{
 		return m_temporalRelativeDepthTolerance;
 	}
-	float SsaoDispatcher::GetTemporalMinimumNormalSimilarity() const
+	float Ssao::GetTemporalMinimumNormalSimilarity() const
 	{
 		return m_temporalMinimumNormalSimilarity;
 	}
-	int SsaoDispatcher::GetTemporalRngSeedModulo() const
+	int Ssao::GetTemporalRngSeedModulo() const
 	{
 		return m_temporalRngSeedModulo;
 	}
 	// Bilateral blur parameters:
-	int SsaoDispatcher::GetBlurRadius() const
+	int Ssao::GetBlurRadius() const
 	{
 		return m_blurRadius;
 	}
-	float SsaoDispatcher::GetBlurSpatialWeightScale() const
+	float Ssao::GetBlurSpatialWeightScale() const
 	{
 		return m_blurSpatialWeightScale;
 	}
-	float SsaoDispatcher::GetBlurMinimumDepthTolerance() const
+	float Ssao::GetBlurMinimumDepthTolerance() const
 	{
 		return m_blurMinimumDepthTolerance;
 	}
-	float SsaoDispatcher::GetBlurRelativeDepthTolerance() const
+	float Ssao::GetBlurRelativeDepthTolerance() const
 	{
 		return m_blurRelativeDepthTolerance;
 	}
-	float SsaoDispatcher::GetBlurNormalWeightExponent() const
+	float Ssao::GetBlurNormalWeightExponent() const
 	{
 		return m_blurNormalWeightExponent;
 	}
 
 
 
-	// Private methods:
+	// Private Methods:
 	// Helpers:
-	void SsaoDispatcher::UpdateTextures()
+	void Ssao::UpdateTextures()
 	{
 		// New resolutions:
 		uint32_t renderWidth = Renderer::GetRenderWidth();
 		uint32_t renderHeight = Renderer::GetRenderHeight();
 		uint32_t aoWidth = math::Max(1u, uint32_t(math::Ceil(double(renderWidth) * m_resolutionScale)));
 		uint32_t aoHeight = math::Max(1u, uint32_t(math::Ceil(double(renderHeight) * m_resolutionScale)));
-		
+
 		// Update render resolution:
 		if (renderWidth != m_renderWidth || renderHeight != m_renderHeight)
 			ResetHistory();
 		m_renderWidth = renderWidth;
 		m_renderHeight = renderHeight;
-		
+
 		// Update AO map resolution:
 		if (aoWidth == m_aoWidth && aoHeight == m_aoHeight)
 			return;
@@ -313,7 +309,7 @@ namespace emberEcs
 		}
 		ResetHistory();
 	}
-	void SsaoDispatcher::UpdateSamplingKernel()
+	void Ssao::UpdateSamplingKernel()
 	{
 		// Fibonacci spiral on a cosine weighted hemisphere around local +z:
 		for (int i = 0; i < m_sampleCount; i++)
@@ -325,7 +321,7 @@ namespace emberEcs
 			m_ssaoKernelSampledComputeShader.SetValue("SamplingKernel", "sampleDirections", uint32_t(i), direction);
 		}
 	}
-	void SsaoDispatcher::SetSamplingParameters()
+	void Ssao::SetSamplingParameters()
 	{
 		if (m_ssaoMode == SsaoMode::kernelSampled)
 		{

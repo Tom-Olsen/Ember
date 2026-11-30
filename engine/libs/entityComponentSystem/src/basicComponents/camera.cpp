@@ -3,12 +3,14 @@
 #include "gizmo.h"
 #include "renderer.h"
 #include "transform.h"
+#include "world.h"
 using namespace emberCore;
 
 
 
 namespace emberEcs
 {
+	// Public Methods:
 	// Constructor/Destructor:
 	Camera::Camera()
 	{
@@ -107,7 +109,7 @@ namespace emberEcs
 	}
 	Float3 Camera::GetViewDirection() const
 	{
-		return GetTransform()->GetDown();
+		return GetTransform().Get()->GetDown();
 	}
 	Camera::ProjectionType Camera::GetProjectionType() const
 	{
@@ -115,7 +117,7 @@ namespace emberEcs
 	}
 	Float4x4 Camera::GetViewMatrix() const
 	{
-		return GetTransform()->GetWorldToLocalMatrix();
+		return GetTransform().Get()->GetWorldToLocalMatrix();
 	}
 	Float4x4 Camera::GetProjectionMatrix()
 	{
@@ -154,23 +156,12 @@ namespace emberEcs
 
 
 
-	// Private methods:
-	void Camera::UpdateProjectionMatrix()
-	{
-		m_updateProjectionMatrix = false;
-		if (m_projectionType == ProjectionType::perspective)
-			m_projectionMatrix = Float4x4::Perspective(m_fov.ToRadians(), m_aspectRatio, m_nearClip, m_farClip);
-		else if (m_projectionType == ProjectionType::orthographic)
-			m_projectionMatrix = Float4x4::Orthographic(-0.5f * m_orthographicSize * m_aspectRatio, 0.5f * m_orthographicSize * m_aspectRatio, -0.5f * m_orthographicSize, 0.5f * m_orthographicSize, m_nearClip, m_farClip);
-	}
-
-
-
 	// Overrides:
 	void Camera::LateUpdate()
 	{
-		Transform* transform = GetTransform();
-		Renderer::SetActiveCamera(transform->GetPosition(), GetViewMatrix(), GetProjectionMatrix());
+		Transform* transform = GetTransform().Get();
+		if (World::GetActiveCamera().Get() == this)
+			Renderer::SetActiveCamera(transform->GetPosition(), GetViewMatrix(), GetProjectionMatrix());
 		if (m_drawFrustum)
         {
             Gizmo::SetIsOpaque(true);
@@ -179,5 +170,17 @@ namespace emberEcs
             Gizmo::SetColor(Float4::white);
             Gizmo::DrawFrustum(transform->GetLocalToWorldMatrix(), GetProjectionMatrix());
         }
+	}
+
+
+
+	// Private Methods:
+	void Camera::UpdateProjectionMatrix()
+	{
+		m_updateProjectionMatrix = false;
+		if (m_projectionType == ProjectionType::perspective)
+			m_projectionMatrix = Float4x4::Perspective(m_fov.ToRadians(), m_aspectRatio, m_nearClip, m_farClip);
+		else if (m_projectionType == ProjectionType::orthographic)
+			m_projectionMatrix = Float4x4::Orthographic(-0.5f * m_orthographicSize * m_aspectRatio, 0.5f * m_orthographicSize * m_aspectRatio, -0.5f * m_orthographicSize, 0.5f * m_orthographicSize, m_nearClip, m_farClip);
 	}
 }

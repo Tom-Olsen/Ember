@@ -8,7 +8,6 @@ namespace emberEcs
 {
 	// Forward declarations:
 	class Entity;
-	class World;
 
 
 
@@ -16,7 +15,6 @@ namespace emberEcs
 	{
 		// Friends:
 		friend class Entity;
-		friend class World;
 
 	private: // Members:
 		EntityId m_entityId = 0;

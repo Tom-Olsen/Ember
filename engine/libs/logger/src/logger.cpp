@@ -1,5 +1,8 @@
 #include "logger.h"
 #include "spdlog/sinks/stdout_color_sinks.h"
+#include <cstdio>
+#include <cstdlib>
+#include <exception>
 
 
 
@@ -11,6 +14,26 @@ namespace emberLogger
 	{
 		static std::shared_ptr<spdlog::logger> pCoreLogger = CreateCoreLogger();
 		return pCoreLogger;
+	}
+
+	// Fatal errors:
+	[[noreturn]] void Logger::TerminateWithCurrentException(const char* context) noexcept
+	{
+		// Print directly to stderr so fatal reporting also works before the logger is initialized.
+		try
+		{
+			throw;
+		}
+		catch (const std::exception& exception)
+		{
+			std::fprintf(stderr, "Fatal exception in %s: %s\n", context, exception.what());
+		}
+		catch (...)
+		{
+			std::fprintf(stderr, "Fatal exception in %s: unknown exception\n", context);
+		}
+		std::fflush(stderr);
+		std::_Exit(EXIT_FAILURE);
 	}
 
 

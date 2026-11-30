@@ -63,7 +63,7 @@ FragmentOutput main(FragmentInput input)
     float4 color = input.vertexColor * surface_diffuseColor;
     
     // Lighting:
-    float3 finalColor = PhysicalLighting(worldPosition, worldNormal, color.xyz, surface_roughness, surface_metallicity, pc.receiveShadows != 0);
+    float3 finalColor = PhysicalLighting(worldPosition, worldNormal, color.xyz, surface_roughness, surface_metallicity, pc.receiveShadows != 0, surface_ambientOcclusion);
     
     FragmentOutput output;
     output.color = float4(finalColor, 1.0f);

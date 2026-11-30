@@ -29,17 +29,7 @@ namespace emberCore
 		if (usage == emberCommon::TextureUsage::renderTarget)
 			LOG_WARN("Texture2d: TextureUsage = 'renderTarget' does not support loading from float data. Ignoring data.");
 		else
-		{
-			try
-			{
-				SetData(data);
-			}
-			catch (...)
-			{
-				Destroy();
-				throw;
-			}
-		}
+			SetData(data);
 	}
 	Texture2d::Texture2d(const std::string& name, int width, int height, const emberCommon::TextureFormat& format, emberCommon::TextureUsage usage, std::span<const Float2> data, emberCommon::TextureImageCountMode imageCountMode)
 		: Texture2d(name, width, height, format, usage, imageCountMode)
@@ -47,17 +37,7 @@ namespace emberCore
 		if (usage == emberCommon::TextureUsage::renderTarget)
 			LOG_WARN("Texture2d: TextureUsage = 'renderTarget' does not support loading from Float2 data. Ignoring data.");
 		else
-		{
-			try
-			{
-				SetData(data);
-			}
-			catch (...)
-			{
-				Destroy();
-				throw;
-			}
-		}
+			SetData(data);
 	}
 	Texture2d::Texture2d(const std::string& name, int width, int height, const emberCommon::TextureFormat& format, emberCommon::TextureUsage usage, std::span<const Float3> data, emberCommon::TextureImageCountMode imageCountMode)
 		: Texture2d(name, width, height, format, usage, imageCountMode)
@@ -65,17 +45,7 @@ namespace emberCore
 		if (usage == emberCommon::TextureUsage::renderTarget)
 			LOG_WARN("Texture2d: TextureUsage = 'renderTarget' does not support loading from Float3 data. Ignoring data.");
 		else
-		{
-			try
-			{
-				SetData(data);
-			}
-			catch (...)
-			{
-				Destroy();
-				throw;
-			}
-		}
+			SetData(data);
 	}
 	Texture2d::Texture2d(const std::string& name, int width, int height, const emberCommon::TextureFormat& format, emberCommon::TextureUsage usage, std::span<const Float4> data, emberCommon::TextureImageCountMode imageCountMode)
 		: Texture2d(name, width, height, format, usage, imageCountMode)
@@ -83,17 +53,7 @@ namespace emberCore
 		if (usage == emberCommon::TextureUsage::renderTarget)
 			LOG_WARN("Texture2d: TextureUsage = 'renderTarget' does not support loading from Float4 data. Ignoring data.");
 		else
-		{
-			try
-			{
-				SetData(data);
-			}
-			catch (...)
-			{
-				Destroy();
-				throw;
-			}
-		}
+			SetData(data);
 	}
 	Texture2d::Texture2d(const std::string& name, const emberCommon::TextureFormat& format, emberCommon::TextureUsage usage, const std::filesystem::path& path, emberCommon::TextureImageCountMode imageCountMode)
 	{
@@ -102,15 +62,7 @@ namespace emberCore
 
 		emberAssetLoader::ImageData imageData = emberAssetLoader::ImageLoader::LoadFile(path, format.channels);
 		m_textureId = TextureManager::AddTexture(name, GpuResourceFactory::CreateTexture2d(imageData.width, imageData.height, format, usage, imageCountMode, nullptr), emberCommon::TextureType::texture2d);
-		try
-		{
-			SetRawData(std::as_bytes(std::span(imageData.pixels)));
-		}
-		catch (...)
-		{
-			Destroy();
-			throw;
-		}
+		SetRawData(std::as_bytes(std::span(imageData.pixels)));
 	}
 	Texture2d::~Texture2d() = default;
 

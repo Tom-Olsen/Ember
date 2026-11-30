@@ -25,6 +25,8 @@
 #include "drawData.h"
 #include "gizmo.h"
 #include "compute.h"
+#include "ssao.h"
+#include "ssr.h"
 
 // Gpu resources:
 #include "buffer.h"

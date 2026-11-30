@@ -7,13 +7,14 @@ namespace emberEcs
 {
 	// Public Methods:
 	// Constructor/Destructor:
-	Component::Component() : m_isEnabled(true)
+	Component::Component()
+		: m_componentId(0), m_runtimeId(0) , m_isEnabled(true), m_removalQueued(false)
 	{
 
 	}
 	Component::~Component()
 	{
-		
+
 	}
 
 
@@ -27,6 +28,10 @@ namespace emberEcs
 
 
 	// Getters:
+	ComponentId Component::GetId() const
+	{
+		return m_componentId;
+	}
 	const std::string& Component::GetName() const
 	{
 		return m_name;
@@ -44,9 +49,9 @@ namespace emberEcs
 	{
 		return m_entity;
 	}
-	Transform* Component::GetTransform() const
+	ComponentHandle<Transform> Component::GetTransform() const
 	{
 		const Entity* pEntity = m_entity.Get();
-		return pEntity != nullptr ? pEntity->GetTransform() : nullptr;
+		return pEntity != nullptr ? pEntity->GetTransform() : ComponentHandle<Transform>();
 	}
 }

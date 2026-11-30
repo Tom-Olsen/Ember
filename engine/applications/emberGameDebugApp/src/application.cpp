@@ -21,8 +21,6 @@
 #include "backendDebugWindow.h"
 #include "depthBiasEditorWindow.h"
 #include "fpsEditorWindow.h"
-// System:
-#include <exception>
 #include <memory>
 
 
@@ -86,9 +84,9 @@ namespace emberApplication
 			s_pFpsEditorWindow = std::make_unique<emberEditor::FpsEditorWindow>();
 
 		}
-		catch (const std::exception& e)
+		catch (...)
 		{
-			LOG_ERROR("Exception: {}", e.what());
+			emberLogger::Logger::TerminateWithCurrentException("Application::Init");
 		}
 	}
 	void Application::Clear()
@@ -159,12 +157,12 @@ namespace emberApplication
 				Editor::PreRender();
 				Renderer::RenderFrame();
 			}
+			Renderer::WaitDeviceIdle();
 		}
-		catch (const std::exception& e)
+		catch (...)
 		{
-			LOG_ERROR("Exception: {}", e.what());
+			emberLogger::Logger::TerminateWithCurrentException("Application::Run");
 		}
-		Renderer::WaitDeviceIdle();
 	}
 
 

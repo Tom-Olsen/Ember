@@ -83,15 +83,7 @@ namespace vulkanRendererBackend
 
 		// Dispatch compute shader call:
 		ComputeCall computeCall = { threadCount, ShaderHandle(*pComputeShader), bindingHandle, AccessMasks::None::none, AccessMasks::None::none, pComputeShader->GetFeatures().FlipsSceneColor() };
-		try
-		{
-			m_computeCalls.push_back(computeCall);
-		}
-		catch (...)
-		{
-			PoolManager::ReturnCallDescriptorSetBinding(bindingHandle);
-			throw;
-		}
+		m_computeCalls.push_back(computeCall);
 		pComputeShader->AddPendingUse();
 		return pBinding;
 	}

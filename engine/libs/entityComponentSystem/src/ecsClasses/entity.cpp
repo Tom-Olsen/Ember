@@ -1,5 +1,6 @@
 #include "entity.h"
-#include "entity.inl"
+#include "component.h"
+#include "entityHandle.h"
 #include "transform.h"
 #include "world.h"
 
@@ -25,6 +26,10 @@ namespace emberEcs
 	{
 		return m_entityId;
 	}
+	EntityHandle Entity::GetHandle() const
+	{
+		return EntityHandle(m_entityId, m_runtimeId);
+	}
 	const std::string& Entity::GetName() const
 	{
 		return m_name;
@@ -37,9 +42,10 @@ namespace emberEcs
 	{
 		return m_isEnabled;
 	}
-	Transform* Entity::GetTransform() const
+	ComponentHandle<Transform> Entity::GetTransform() const
 	{
-		return GetComponent<Transform>();
+		const Component& transform = m_transform;
+		return ComponentHandle<Transform>(transform.m_componentId, transform.m_runtimeId);
 	}
 
 
@@ -54,8 +60,8 @@ namespace emberEcs
 
 	// Private Methods:
 	// Constructor/Destructor:
-	Entity::Entity(EntityId entityId, uint64_t runtimeId, entt::entity registryEntry, const std::string& name)
-		: m_entityId(entityId), m_runtimeId(runtimeId), m_registryEntry(registryEntry), m_name(name), m_isEnabled(true)
+	Entity::Entity(EntityId entityId, uint64_t runtimeId, const std::string& name, Transform& transform)
+		: m_entityId(entityId), m_runtimeId(runtimeId), m_name(name), m_isEnabled(true), m_transform(transform)
 	{
 
 	}

@@ -214,7 +214,7 @@ namespace fluidDynamics
 		}
 
 		// Rendering:
-		Float4x4 localToWorld = GetTransform()->GetLocalToWorldMatrix();
+		Float4x4 localToWorld = GetTransform().Get()->GetLocalToWorldMatrix();
 		Gizmo::SetDefaultState();
 		//Gizmo::DrawRotatedBounds(localToWorld, m_settings.fluidBounds, 0.2f);
 		if (m_attractor.state != 0)
@@ -846,14 +846,15 @@ namespace fluidDynamics
 	void SphFluid3dGpu::Benchmark()
 	{
 		// Always use same camera setup for consistency:
-		Camera* pCamera = World::GetActiveCamera();
+		Camera* pCamera = World::GetActiveCamera().Get();
 		if (pCamera == nullptr)
 		{
 			LOG_WARN("Cannot benchmark SPH 3D GPU without an active camera.");
 			return;
 		}
+		Reset();
 		m_benchmarkCameraControllerWasEnabled = false;
-		if (CameraController* pController = pCamera->GetComponent<CameraController>())
+		if (CameraController* pController = pCamera->GetComponent<CameraController>().Get())
 		{
 			m_benchmarkCameraControllerWasEnabled = pController->GetIsEnabled();
 			pController->SetIsEnabled(false);
@@ -862,11 +863,10 @@ namespace fluidDynamics
 		// Match the initial camera transform in Fluid3dScene:
 		Float3 position(25.0f, -25.0f, 10.0f);
 		Float3x3 rotation = Float3x3::RotateThreeLeg(Float3::down, -position + 8.0f * Float3::down, Float3::forward, Float3::up);
-		pCamera->GetTransform()->SetPosition(position);
-		pCamera->GetTransform()->SetRotationMatrix(rotation);
+		pCamera->GetTransform().Get()->SetPosition(position);
+		pCamera->GetTransform().Get()->SetRotationMatrix(rotation);
 
 		// Set benchmark stats to 0:
-		Reset();
 		m_isRunning = false;
 		SetAttractorState(0);
 		m_benchmarkState = BenchmarkState::waitingForReset;
@@ -949,10 +949,9 @@ namespace fluidDynamics
 		if (!GetIsBenchmarking())
 			return;
 		m_benchmarkState = BenchmarkState::idle;
-		Camera* pCamera = World::GetActiveCamera();
-		if (pCamera != nullptr)
+		if (Camera* pCamera = World::GetActiveCamera().Get())
 		{
-			if (CameraController* pController = pCamera->GetComponent<CameraController>())
+			if (CameraController* pController = pCamera->GetComponent<CameraController>().Get())
 				pController->SetIsEnabled(m_benchmarkCameraControllerWasEnabled);
 		}
 	}
@@ -1035,7 +1034,7 @@ namespace fluidDynamics
 		if (!Renderer::TryGetDirectionalLight(directionalLight, 0))
 			return false;
 
-		Float3 lightDirection = Float3(GetTransform()->GetWorldToLocalMatrix() * Float4(directionalLight.direction, 0.0f)).Normalize();
+		Float3 lightDirection = Float3(GetTransform().Get()->GetWorldToLocalMatrix() * Float4(directionalLight.direction, 0.0f)).Normalize();
 		Float3x3 lightBoundsRotation = Float3x3::RotateFromTo(Float3::up, lightDirection);
 		Float3x3 inverseLightBoundsRotation = lightBoundsRotation.Inverse();
 		Float3 boundsCenter = m_settings.fluidBounds.localBounds.center;

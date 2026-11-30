@@ -1,4 +1,5 @@
 #pragma once
+#include "componentHandle.h"
 #include "entityHandle.h"
 #include <string>
 
@@ -15,11 +16,15 @@ namespace emberEcs
 	class Component
 	{
 		// Friends:
+		friend class ComponentRegistry;
 		friend class Entity;
 
 	private: // Members:
-		std::string m_name;		// automatically set in Entity::AddComponent(...)
+		ComponentId m_componentId;
+		uint64_t m_runtimeId;
+		std::string m_name;			// automatically set when attaching a component to an entity.
 		bool m_isEnabled;
+		bool m_removalQueued;
 		EntityHandle m_entity;
 
 	public: // Methods:
@@ -31,23 +36,24 @@ namespace emberEcs
 		Component(const Component&) = delete;
 		Component& operator=(const Component&) = delete;
 
-		// Movable:
-		Component(Component&& other) noexcept = default;
-		Component& operator=(Component&& other) noexcept = default;
+		// Non-movable:
+		Component(Component&&) = delete;
+		Component& operator=(Component&&) = delete;
 
 		// Setters:
 		void SetIsEnabled(bool isEnabled);
-		
+
 		// Getters:
+		ComponentId GetId() const;
 		const std::string& GetName() const;
 		bool GetIsEnabled() const;
 		bool GetIsActive() const;
 		EntityHandle GetEntity() const;
-		Transform* GetTransform() const;
+		ComponentHandle<Transform> GetTransform() const;
 
 		// Templated methods:
 		template<typename T>
-		T* GetComponent() const;
+		ComponentHandle<T> GetComponent(uint32_t index = 0) const;
 
 		// ECS methods:
 		virtual void Start() {};

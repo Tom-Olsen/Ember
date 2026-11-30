@@ -1,37 +1,133 @@
 #include "componentRegistry.h"
+#include "component.h"
+#include "entity.h"
+#include "transform.h"
+#include "world.h"
+#include <algorithm>
+#include <entt/entity/registry.hpp>
+#include <stdexcept>
 
 
 
 namespace emberEcs
 {
-	std::vector<void(*)(entt::registry&)>& ComponentRegistry::GetStartRegistry()
+	// Private Methods:
+	// Constructor/Destructor:
+	ComponentRegistry::ComponentRegistry()
+		: m_registry(std::make_unique<entt::registry>())
 	{
-		static std::vector<void(*)(entt::registry&)> s_startRegistry;
-		return s_startRegistry;
+
 	}
-	std::vector<void(*)(entt::registry&)>& ComponentRegistry::GetFixedUpdateRegistry()
+	ComponentRegistry::~ComponentRegistry()
 	{
-		static std::vector<void(*)(entt::registry&)> s_fixedUpdateRegistry;
-		return s_fixedUpdateRegistry;
+
 	}
-	std::vector<void(*)(entt::registry&)>& ComponentRegistry::GetEarlyUpdateRegistry()
+
+
+	// Move assignment: (needed for reinitializing World static ComponentRegistry)
+	ComponentRegistry& ComponentRegistry::operator=(ComponentRegistry&& other) noexcept = default;
+
+
+
+	// Lookup:
+	Component* ComponentRegistry::Resolve(ComponentId id, uint64_t runtimeId)
 	{
-		static std::vector<void(*)(entt::registry&)> s_earlyUpdateRegistry;
-		return s_earlyUpdateRegistry;
+		Component* component = World::s_componentRegistry.Find(id);
+		return component != nullptr && component->m_runtimeId == runtimeId ? component : nullptr;
 	}
-	std::vector<void(*)(entt::registry&)>& ComponentRegistry::GetUpdateRegistry()
+	Component* ComponentRegistry::Find(ComponentId id) const
 	{
-		static std::vector<void(*)(entt::registry&)> s_updateRegistry;
-		return s_updateRegistry;
+		auto it = m_components.find(id);
+		return it != m_components.end() ? it->second.component : nullptr;
 	}
-	std::vector<void(*)(entt::registry&)>& ComponentRegistry::GetLateUpdateRegistry()
+
+
+
+	// Ownership:
+	void ComponentRegistry::AttachComponent(Entity& entity, const ComponentEntry& componentEntry, std::string_view name)
 	{
-		static std::vector<void(*)(entt::registry&)> s_lateUpdateRegistry;
-		return s_lateUpdateRegistry;
+		// Set up component:
+		Component& component = *componentEntry.component;
+		component.m_name = name;
+		component.m_componentId = World::s_nextComponentId++;
+		component.m_runtimeId = World::s_nextComponentRuntimeId++;
+		component.m_entity = entity.GetHandle();
+
+		// Add the component to the Entity and keep track of it in the ComponentRegistry:
+		entity.m_componentIds.push_back(component.m_componentId);
+		m_components.emplace(component.m_componentId, componentEntry);
 	}
-	std::vector<void(*)(entt::registry&)>& ComponentRegistry::GetDestructionRegistry()
+	void ComponentRegistry::RemoveComponent(Entity& entity, ComponentId componentId)
 	{
-		static std::vector<void(*)(entt::registry&)> s_destructionRegistry;
-		return s_destructionRegistry;
+		auto it = std::find(entity.m_componentIds.begin(), entity.m_componentIds.end(), componentId);
+		if (it != entity.m_componentIds.end())
+			RemoveComponentAt(entity.m_componentIds, it);
+	}
+	void ComponentRegistry::RemoveAllComponents(Entity& entity)
+	{
+		// Transform must be first component attached to entity.
+		// If its not, rotate it to the front. If it doesn't exist, throw.
+		std::vector<ComponentId>& componentIds = entity.m_componentIds;
+		const ComponentId transformId = entity.m_transform.GetId();
+		if (componentIds.empty() || componentIds.front() != transformId)
+		{
+			auto transformIt = std::find(componentIds.begin(), componentIds.end(), transformId);
+			if (transformIt == componentIds.end())
+				throw std::logic_error("ComponentRegistry::RemoveAllComponents() could not find the entity's Transform.");
+				std::rotate(componentIds.begin(), transformIt, transformIt + 1);
+		}
+
+		// Remove all components in reversed attachement order and only keep the Transform:
+		while (componentIds.size() > 1)
+			RemoveComponentAt(componentIds, componentIds.end() - 1);
+	}
+	void ComponentRegistry::RemoveComponentAt(std::vector<ComponentId>& componentIds, std::vector<ComponentId>::iterator it)
+	{
+		auto entryIt = m_components.find(*it);
+		const ComponentEntry entry = entryIt->second;
+
+		// Keep the typed pool stable until iteration ends, but hide the component immediately:
+		if (m_isDispatching)
+			m_pendingRemovals.push_back(entry);
+		entry.component->m_removalQueued = true;
+
+		// Remove component entry from state vectors:
+		componentIds.erase(it);
+		m_components.erase(entryIt);
+
+		// Destroy component immediatly if not dispatching. Else its deferred to end of frame:
+		if (!m_isDispatching)
+			DestroyComponent(entry);
+	}
+	void ComponentRegistry::DestroyComponent(const ComponentEntry& componentEntry)
+	{
+		componentEntry.erase(*m_registry, componentEntry.componentKey);
+		m_registry->storage<entt::entity>().erase(componentEntry.componentKey);
+	}
+	entt::entity ComponentRegistry::CreateComponentKey()
+	{
+		if (m_registry->storage<entt::entity>().free_list() == entt::entt_traits<entt::entity>::entity_mask)
+			throw std::length_error("ComponentRegistry exhausted its EnTT component keys.");
+		return m_registry->create();
+	}
+
+
+
+	// Callbacks:
+	void ComponentRegistry::Dispatch(const std::vector<Callback>& callbacks)
+	{
+		// Invoke callbacks (= one of Start/Update/etc...) for all existing component instances:
+		const size_t callbackCount = callbacks.size();
+		m_isDispatching = true;
+		uint64_t runtimeIdOnDispatch = World::s_nextComponentRuntimeId;
+		for (size_t i = 0; i < callbackCount; i++)
+			callbacks[i](*m_registry, runtimeIdOnDispatch);
+		m_isDispatching = false;
+
+		// Deferred destruction (will be handeled differently in final ECS version):
+		for (const ComponentEntry& entry : m_pendingRemovals)
+			DestroyComponent(entry);
+		m_pendingRemovals.clear();
+		m_pendingEntities.clear();
 	}
 }

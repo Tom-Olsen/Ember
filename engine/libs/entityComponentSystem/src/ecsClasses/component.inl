@@ -6,10 +6,11 @@
 
 namespace emberEcs
 {
+	// Templated methods:
 	template<typename T>
-	inline T* Component::GetComponent() const
+	inline ComponentHandle<T> Component::GetComponent(uint32_t index) const
 	{
 		const Entity* pEntity = m_entity.Get();
-		return pEntity != nullptr ? pEntity->GetComponent<T>() : nullptr;
+		return pEntity != nullptr ? pEntity->GetComponent<T>(index) : ComponentHandle<T>();
 	}
 }

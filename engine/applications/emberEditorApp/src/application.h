@@ -23,8 +23,8 @@ namespace emberEditor
 	class OutlineEditorWindow;
 	class ProjectEditorWindow;
 	class ViewportEditorWindow;
-	class SsaoDispatcherEditorWindow;
-	class SsrDispatcherEditorWindow;
+	class SsaoEditorWindow;
+	class SsrEditorWindow;
 }
 
 
@@ -60,8 +60,8 @@ namespace emberApplication
 		static std::unique_ptr<emberEditor::OutlineEditorWindow> s_pOutlineEditorWindow;
 		static std::unique_ptr<emberEditor::ProjectEditorWindow> s_pProjectEditorWindow;
 		static std::unique_ptr<emberEditor::ViewportEditorWindow> s_pViewportEditorWindow;
-		static std::unique_ptr<emberEditor::SsaoDispatcherEditorWindow> s_pSsaoDispatcherEditorWindow;
-		static std::unique_ptr<emberEditor::SsrDispatcherEditorWindow> s_pSsrDispatcherEditorWindow;
+		static std::unique_ptr<emberEditor::SsaoEditorWindow> s_pSsaoEditorWindow;
+		static std::unique_ptr<emberEditor::SsrEditorWindow> s_pSsrEditorWindow;
 
 	public: // Methods:
 		static bool Init(const CreateInfo& createInfo);
@@ -82,8 +82,8 @@ namespace emberApplication
 		static emberEditor::OutlineEditorWindow* GetOutlineEditorWindow();
 		static emberEditor::ProjectEditorWindow* GetProjectEditorWindow();
 		static emberEditor::ViewportEditorWindow* GetViewportEditorWindow();
-		static emberEditor::SsaoDispatcherEditorWindow* GetSsaoDispatcherEditorWindow();
-		static emberEditor::SsrDispatcherEditorWindow* GetSsrDispatcherEditorWindow();
+		static emberEditor::SsaoEditorWindow* GetSsaoEditorWindow();
+		static emberEditor::SsrEditorWindow* GetSsrEditorWindow();
 
 	private: // Methods
 		// Delete all constructors:

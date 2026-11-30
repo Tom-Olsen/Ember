@@ -80,44 +80,36 @@ namespace vulkanRendererBackend
 		VKA(vkCreateDevice(pPhysicalDevice->GetVkPhysicalDevice(), &deviceCreateInfo, nullptr, &m_device));
 
 		// Create device queues:
-		try
-		{
-			m_deviceQueues.reserve(queueCount);
-			for (uint32_t queueIndex = 0; queueIndex < queueCount; queueIndex++)
-				m_deviceQueues.push_back(std::make_unique<DeviceQueue>(m_device, queueFamilyIndex, queueIndex));
+		m_deviceQueues.reserve(queueCount);
+		for (uint32_t queueIndex = 0; queueIndex < queueCount; queueIndex++)
+			m_deviceQueues.push_back(std::make_unique<DeviceQueue>(m_device, queueFamilyIndex, queueIndex));
 
-			// Assign queue roles explicitly for each supported queue count.
-			if (queueCount >= 4)
-			{
-				m_pGraphicsQueue = m_deviceQueues[0].get();
-				m_pPresentQueue = m_deviceQueues[1].get();
-				m_pTransferQueue = m_deviceQueues[2].get();
-				m_computeQueues.reserve(queueCount - 3);
-				for (uint32_t queueIndex = 3; queueIndex < queueCount; queueIndex++)
-					m_computeQueues.push_back(m_deviceQueues[queueIndex].get());
-			}
-			else if (queueCount >= 2)
-			{
-				m_pGraphicsQueue = m_deviceQueues[0].get();
-				m_pPresentQueue = m_pGraphicsQueue;
-				m_pTransferQueue = m_pGraphicsQueue;
-				m_computeQueues.reserve(queueCount - 1);
-				for (uint32_t queueIndex = 1; queueIndex < queueCount; queueIndex++)
-					m_computeQueues.push_back(m_deviceQueues[queueIndex].get());
-			}
-			else
-			{
-				LOG_WARN("Your device exposes one queue. Graphics, presentation, transfer, and async compute share it.");
-				m_pGraphicsQueue = m_deviceQueues[0].get();
-				m_pPresentQueue = m_pGraphicsQueue;
-				m_pTransferQueue = m_pGraphicsQueue;
-				m_computeQueues.push_back(m_pGraphicsQueue);
-			}
-		}
-		catch (...)
+		// Assign queue roles explicitly for each supported queue count.
+		if (queueCount >= 4)
 		{
-			Cleanup();
-			throw;
+			m_pGraphicsQueue = m_deviceQueues[0].get();
+			m_pPresentQueue = m_deviceQueues[1].get();
+			m_pTransferQueue = m_deviceQueues[2].get();
+			m_computeQueues.reserve(queueCount - 3);
+			for (uint32_t queueIndex = 3; queueIndex < queueCount; queueIndex++)
+				m_computeQueues.push_back(m_deviceQueues[queueIndex].get());
+		}
+		else if (queueCount >= 2)
+		{
+			m_pGraphicsQueue = m_deviceQueues[0].get();
+			m_pPresentQueue = m_pGraphicsQueue;
+			m_pTransferQueue = m_pGraphicsQueue;
+			m_computeQueues.reserve(queueCount - 1);
+			for (uint32_t queueIndex = 1; queueIndex < queueCount; queueIndex++)
+				m_computeQueues.push_back(m_deviceQueues[queueIndex].get());
+		}
+		else
+		{
+			LOG_WARN("Your device exposes one queue. Graphics, presentation, transfer, and async compute share it.");
+			m_pGraphicsQueue = m_deviceQueues[0].get();
+			m_pPresentQueue = m_pGraphicsQueue;
+			m_pTransferQueue = m_pGraphicsQueue;
+			m_computeQueues.push_back(m_pGraphicsQueue);
 		}
 	}
 	LogicalDevice::~LogicalDevice()

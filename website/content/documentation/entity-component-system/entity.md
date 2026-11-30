@@ -43,6 +43,7 @@ Besides the required transform component, you can attach any number of component
 | `bool GetIsActive()`                                  | Are the entity and all its ancestors enabled? See [Active State](index.md#active-state). |
 | `std::string GetName()`                               | Entity name. |
 | `EntityId GetId()`                                    | EntityId of the entity. |
+| `EntityHandle GetHandle() const`                      | Returns a handle to this entity. |
 | `EntityHandle GetParent()`                            | Parent EntityHandle, invalid for root entities. |
 | `std::vector<EntityHandle>`<br>`GetChildren()`        | Vector of all children's EntityHandles, empty if no children exist. |
 | `std::vector<EntityHandle>`<br>`GetAncestors()`       | Vector of all ancestors' EntityHandles, empty if no ancestors exist. |
@@ -61,11 +62,11 @@ Besides the required transform component, you can attach any number of component
 | Components {: .nowrap-first-column } | Explanation |
 | --- | --- |
 | `bool HasComponent<T>()`                                  | Does the entity have a component of type T attached to it? |
-| `ComponentHandle<T>`<br>`GetComponent<T>(uint32_t)`       | ComponentHandle attached to the entit. Index picks concrete instance of T, 0 by default. Invalid handle if no T is attached to the entity, or index out of range. |
-| `std::vector<ComponentHandle<T>>`<br>`GetComponents<T>()` | Vector of all ComponentHandle instances attached to the entity, empty if no T is attached to the entity. |
-| `ComponentHandle<T>`<br>`AddComponent<T>(Args&&...)`      | Creates a new component of type T with the supplied constructor arguments, attaches it to the entity, and returns a ComponentHandle to that component. |
-| `ComponentHandle<T>`<br>`FindComponent<T>(ComponentId)`   | Retrieves a ComponentHandle by ComponentId. Needed to resolve a ComponentId back to a handle. |
-| `void RemoveComponent`<br>`(ComponentHandle<T>)`          | Detaches the component from the entity, then disables and destroys it. |
+| `ComponentHandle<T>`<br>`GetComponent<T>(uint32_t)`       | Returns the component of type T at the given index, counting from 0 in attachment order. The default index is 0. Returns an invalid handle if the index is out of range. |
+| `std::vector<ComponentHandle<T>>`<br>`GetComponents<T>()` | Returns all handles of type T attached to the entity in attachment order. |
+| `ComponentHandle<T>`<br>`AddComponent<T>(Args&&...)`      | Creates a new component of type T with the supplied constructor arguments, attaches it to the entity, and returns a ComponentHandle to that component. An attempt to attach another `Transform` returns an invalid handle. |
+| `ComponentHandle<T>`<br>`FindComponent<T>(ComponentId)`   | Resolves a ComponentId to a handle. Returns an invalid handle if the ID does not belong to a live component of type T on this entity. |
+| `void RemoveComponent`<br>`(ComponentHandle<T>)`          | Detaches the component from the entity, then disables and destroys it. Expired handles, handles to another entity's component, and the required `Transform` are ignored. |
 
 | Other Methods {: .nowrap-first-column } | Explanation |
 | --- | --- |

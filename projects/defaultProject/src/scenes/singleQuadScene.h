@@ -29,34 +29,35 @@ inline void SingleQuadScene()
 		Float3 pos = Float3(0.0f, -2.0f, 1.5f);
 		Float3x3 matrix = Float3x3::RotateThreeLeg(Float3::down, -pos, Float3::forward, Float3::up);
 
-		Transform* pTransform = entity.GetTransform();
+		Transform* pTransform = entity.GetTransform().Get();
 		pTransform->SetPosition(pos);
 		pTransform->SetRotationMatrix(matrix);
 
-		Camera* pCamera = entity.AddComponent<Camera>();
+		ComponentHandle<Camera> camera = entity.AddComponent<Camera>();
+		Camera* pCamera = camera.Get();
 		pCamera->SetFarClip(1000.0f);
 
-		PostRenderEffects* pPostRenderEffects = entity.AddComponent<PostRenderEffects>();
-		CameraController* cameraController = entity.AddComponent<CameraController>();
+		PostRenderEffects* pPostRenderEffects = entity.AddComponent<PostRenderEffects>().Get();
+		CameraController* cameraController = entity.AddComponent<CameraController>().Get();
 
-		World::SetActiveCamera(pCamera);
+		World::SetActiveCamera(camera);
 	}
 	{// SpotLight:
 		Entity& entity = *World::CreateEntity("light2").Get();
 		Float3 pos = Float3(0.0f, 0.0f, 5.0f);
 
-		Transform* pTransform = entity.GetTransform();
+		Transform* pTransform = entity.GetTransform().Get();
 		pTransform->SetPosition(pos);
 
-		MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>();
+		MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();
 		pMeshRenderer->SetMesh(MeshManager::GetMesh("fourLeg"));
 		pMeshRenderer->SetMaterial(lightSourceMaterial);
 		pMeshRenderer->SetCastShadows(false);
 		pMeshRenderer->SetReceiveShadows(false);
 
-		//SpinGlobal* pSpinGlobal = entity.AddComponent<SpinGlobal>(Float3::zero, EulerDegrees(0.0f, 90.0f, 0.0f));
+		//SpinGlobal* pSpinGlobal = entity.AddComponent<SpinGlobal>(Float3::zero, EulerDegrees(0.0f, 90.0f, 0.0f)).Get();
 
-		SpotLight* pSpotLight = entity.AddComponent<SpotLight>();
+		SpotLight* pSpotLight = entity.AddComponent<SpotLight>().Get();
 		pSpotLight->SetColor(Float3::white);
 		pSpotLight->SetIntensity(200.0f);
 		pSpotLight->SetNearClip(1.1f);
@@ -70,16 +71,16 @@ inline void SingleQuadScene()
 	{// Quad:
 		Entity& entity = *World::CreateEntity("quad").Get();
 
-		Transform* pTransform = entity.GetTransform();
+		Transform* pTransform = entity.GetTransform().Get();
 		pTransform->SetPosition(0.0f, 0.0f, 0.0f);
 
-		MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>();
+		MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();
 		pMeshRenderer->SetMesh(MeshManager::GetMesh("quad"));
 		pMeshRenderer->SetMaterial(quatMaterial);
 		pMeshRenderer->GetCallProperties().SetValue("SurfaceProperties", "surface_scaleOffset", Float4(1, 1, 0, 0));
 
-		SpinLocal* pSpinLocal = entity.AddComponent<SpinLocal>(Degrees(45.0f));
+		SpinLocal* pSpinLocal = entity.AddComponent<SpinLocal>(Degrees(45.0f)).Get();
 
-		//DrawMeshData* pDrawMeshData = entity.AddComponent<DrawMeshData>();
+		//DrawMeshData* pDrawMeshData = entity.AddComponent<DrawMeshData>().Get();
 	}
 }

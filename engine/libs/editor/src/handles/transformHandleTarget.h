@@ -1,5 +1,6 @@
 #pragma once
 #include "iHandleTarget.h"
+#include "componentHandle.h"
 
 
 
@@ -16,15 +17,15 @@ namespace emberEditor
 	class TransformHandleTarget : public IHandleTarget
 	{
 	private: // Members:
-		emberEcs::Transform* m_pTransform = nullptr;
+		emberEcs::ComponentHandle<emberEcs::Transform> m_transform;
 
 	public: // Methods:
 		// Constructors:
 		TransformHandleTarget();
-		explicit TransformHandleTarget(emberEcs::Transform* pTransform);
+		explicit TransformHandleTarget(emberEcs::ComponentHandle<emberEcs::Transform> transform);
 
 		// Setters:
-		void SetTransform(emberEcs::Transform* pTransform);
+		void SetTransform(emberEcs::ComponentHandle<emberEcs::Transform> transform);
 
 		// Capabilities:
 		HandleCapabilities GetCapabilities() const override;

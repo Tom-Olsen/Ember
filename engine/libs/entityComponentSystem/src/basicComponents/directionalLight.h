@@ -28,7 +28,7 @@ namespace emberEcs
 		float m_intensity;
 		Float3 m_color;
 		emberCommon::ShadowType m_shadowType;
-		Camera* m_camera;	// borrowed camera override for shadow cascades.
+		ComponentHandle<Camera> m_camera;	// optional camera override for shadow cascades.
 		int m_shadowCascadeCount;
 		float m_distributionFactor;				// €[0,1], 0 = linear, 1 = logarithmic
 		mutable float m_shadowCascadeSplits[5];	// percentile splits for each shadow cascade € [0,1].
@@ -38,6 +38,7 @@ namespace emberEcs
 		bool m_drawFrustum;
 
 	public: // Methods:
+		// Constructor/Destructor:
 		DirectionalLight();
 		~DirectionalLight();
 
@@ -45,7 +46,7 @@ namespace emberEcs
 		void SetIntensity(float intensity);
 		void SetColor(const Float3& color);
 		void SetShadowType(emberCommon::ShadowType shadowType);
-		void SetCamera(Camera* pCamera);	// seta as nullptr to use the world camera for shadow cascades.
+		void SetCamera(ComponentHandle<Camera> camera);	// pass an empty handle to use the world camera for shadow cascades.
 		void SetShadowCascadeCount(int shadowCascadeCount);
 		void SetDistributionFactor(float distributionFactor);
 		void SetDrawFrustum(bool drawFrustum);

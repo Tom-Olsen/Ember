@@ -25,17 +25,7 @@ namespace emberCore
 		if (usage == emberCommon::TextureUsage::renderTarget)
 			LOG_WARN("Texture3d: TextureUsage = 'renderTarget' does not support loading from float data. Ignoring data.");
 		else
-		{
-			try
-			{
-				SetData(data);
-			}
-			catch (...)
-			{
-				Destroy();
-				throw;
-			}
-		}
+			SetData(data);
 	}
 	Texture3d::Texture3d(const std::string& name, int width, int height, int depth, const emberCommon::TextureFormat& format, emberCommon::TextureUsage usage, std::span<const Float2> data, emberCommon::TextureImageCountMode imageCountMode)
 		: Texture3d(name, width, height, depth, format, usage, imageCountMode)
@@ -43,17 +33,7 @@ namespace emberCore
 		if (usage == emberCommon::TextureUsage::renderTarget)
 			LOG_WARN("Texture3d: TextureUsage = 'renderTarget' does not support loading from Float2 data. Ignoring data.");
 		else
-		{
-			try
-			{
-				SetData(data);
-			}
-			catch (...)
-			{
-				Destroy();
-				throw;
-			}
-		}
+			SetData(data);
 	}
 	Texture3d::Texture3d(const std::string& name, int width, int height, int depth, const emberCommon::TextureFormat& format, emberCommon::TextureUsage usage, std::span<const Float3> data, emberCommon::TextureImageCountMode imageCountMode)
 		: Texture3d(name, width, height, depth, format, usage, imageCountMode)
@@ -61,17 +41,7 @@ namespace emberCore
 		if (usage == emberCommon::TextureUsage::renderTarget)
 			LOG_WARN("Texture3d: TextureUsage = 'renderTarget' does not support loading from Float3 data. Ignoring data.");
 		else
-		{
-			try
-			{
-				SetData(data);
-			}
-			catch (...)
-			{
-				Destroy();
-				throw;
-			}
-		}
+			SetData(data);
 	}
 	Texture3d::Texture3d(const std::string& name, int width, int height, int depth, const emberCommon::TextureFormat& format, emberCommon::TextureUsage usage, std::span<const Float4> data, emberCommon::TextureImageCountMode imageCountMode)
 		: Texture3d(name, width, height, depth, format, usage, imageCountMode)
@@ -79,17 +49,7 @@ namespace emberCore
 		if (usage == emberCommon::TextureUsage::renderTarget)
 			LOG_WARN("Texture3d: TextureUsage = 'renderTarget' does not support loading from Float4 data. Ignoring data.");
 		else
-		{
-			try
-			{
-				SetData(data);
-			}
-			catch (...)
-			{
-				Destroy();
-				throw;
-			}
-		}
+			SetData(data);
 	}
 	Texture3d::~Texture3d() = default;
 

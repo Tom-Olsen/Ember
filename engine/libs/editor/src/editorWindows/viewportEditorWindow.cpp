@@ -19,6 +19,7 @@ namespace emberEditor
 {
     // Easy access to emberEngine Gui:
     using Gui = emberCore::Gui;
+	using namespace emberEcs;
 
 
     
@@ -39,14 +40,14 @@ namespace emberEditor
         // Viewport window closed:
         if (!m_isOpen)
         {
-			m_transformHandleTarget.SetTransform(nullptr);
+			m_transformHandleTarget.SetTransform({});
             m_transformHandle.ClearTarget();
             return;
         }
 
         // Update global handle context:
-        emberEcs::Camera* pCamera = emberEcs::World::GetActiveCamera();
-        HandleContext::SetCamera(pCamera);
+        const ComponentHandle<Camera> camera = World::GetActiveCamera();
+        HandleContext::SetCamera(camera);
         HandleContext::SetViewportSize(m_imageSize);
         HandleContext::SetViewportMousePos(m_viewportMousePos);
         HandleContext::SetViewportMousePos01(m_viewportMousePos01);
@@ -56,23 +57,27 @@ namespace emberEditor
         // Update and draw transform handle:
         if (EditorSelection::HasSelectedEntity())
         {
-            emberEcs::Entity& selected = *EditorSelection::GetSelectedEntity().Get();
-			emberEcs::MeshRenderer* pMeshRenderer = selected.GetComponent<emberEcs::MeshRenderer>();
-			if (pMeshRenderer != nullptr && pMeshRenderer->GetIsActive() && pMeshRenderer->HasMesh())
-				emberCore::Renderer::DrawOutline(selected.GetTransform()->GetLocalToWorldMatrix(), pMeshRenderer->GetMesh());
+            Entity& selected = *EditorSelection::GetSelectedEntity().Get();
+			const ComponentHandle<Transform> transform = selected.GetTransform();
+			for (ComponentHandle<MeshRenderer> renderer : selected.GetComponents<MeshRenderer>())
+			{
+				MeshRenderer* pMeshRenderer = renderer.Get();
+				if (pMeshRenderer->GetIsActive() && pMeshRenderer->HasMesh())
+					emberCore::Renderer::DrawOutline(transform.Get()->GetLocalToWorldMatrix(), pMeshRenderer->GetMesh());
+			}
 
-			m_transformHandleTarget.SetTransform(selected.GetTransform());
+			m_transformHandleTarget.SetTransform(transform);
 			m_transformHandle.SetTarget(&m_transformHandleTarget);
 			m_transformHandle.Update();
 			m_transformHandle.Draw();
         }
         else
         {
-			m_transformHandleTarget.SetTransform(nullptr);
+			m_transformHandleTarget.SetTransform({});
             m_transformHandle.ClearTarget();
         }
 
-		if (pCamera != nullptr
+		if (camera.IsValid()
 			&& m_isHovered
 			&& m_isMouseInsideViewport
 			&& !m_transformHandle.GetIsDragging()

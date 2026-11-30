@@ -1,0 +1,39 @@
+#pragma once
+#include "componentHandle.h"
+#include "componentRegistry.h"
+
+
+
+namespace emberEcs
+{
+	// Access:
+	template<typename T>
+	inline bool ComponentHandle<T>::IsValid() const
+	{
+		return Resolve() != nullptr;
+	}
+	template<typename T>
+	inline T* ComponentHandle<T>::Get() const
+	{
+		return dynamic_cast<T*>(Resolve());
+	}
+
+
+
+	// Constructor:
+	template<typename T>
+	inline ComponentHandle<T>::ComponentHandle(ComponentId componentId, uint64_t runtimeId)
+		: m_componentId(componentId), m_runtimeId(runtimeId)
+	{
+
+	}
+
+
+
+	// Access:
+	template<typename T>
+	inline Component* ComponentHandle<T>::Resolve() const
+	{
+		return m_runtimeId == 0 ? nullptr : ComponentRegistry::Resolve(m_componentId, m_runtimeId);
+	}
+}

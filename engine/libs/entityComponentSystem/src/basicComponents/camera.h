@@ -30,6 +30,7 @@ namespace emberEcs
 		bool m_drawFrustum;
 
 	public: // Methods:
+		// Constructor/Destructor:
 		Camera();
 		~Camera();
 

@@ -28,11 +28,9 @@
 #include "inspectorEditorWindow.h"
 #include "outlineEditorWindow.h"
 #include "projectEditorWindow.h"
-#include "ssaoDispatcherEditorWindow.h"
-#include "ssrDispatcherEditorWindow.h"
+#include "ssaoEditorWindow.h"
+#include "ssrEditorWindow.h"
 #include "viewportEditorWindow.h"
-// System:
-#include <exception>
 #include <memory>
 
 
@@ -55,8 +53,8 @@ namespace emberApplication
 	std::unique_ptr<emberEditor::OutlineEditorWindow> Application::s_pOutlineEditorWindow;
 	std::unique_ptr<emberEditor::ProjectEditorWindow> Application::s_pProjectEditorWindow;
 	std::unique_ptr<emberEditor::ViewportEditorWindow> Application::s_pViewportEditorWindow;
-	std::unique_ptr<emberEditor::SsaoDispatcherEditorWindow> Application::s_pSsaoDispatcherEditorWindow;
-	std::unique_ptr<emberEditor::SsrDispatcherEditorWindow> Application::s_pSsrDispatcherEditorWindow;
+	std::unique_ptr<emberEditor::SsaoEditorWindow> Application::s_pSsaoEditorWindow;
+	std::unique_ptr<emberEditor::SsrEditorWindow> Application::s_pSsrEditorWindow;
 
 
 
@@ -112,21 +110,20 @@ namespace emberApplication
 			s_pOutlineEditorWindow = std::make_unique<emberEditor::OutlineEditorWindow>();
 			s_pProjectEditorWindow = std::make_unique<emberEditor::ProjectEditorWindow>();
 			s_pViewportEditorWindow = std::make_unique<emberEditor::ViewportEditorWindow>();
-			s_pSsaoDispatcherEditorWindow = std::make_unique<emberEditor::SsaoDispatcherEditorWindow>();
-			s_pSsrDispatcherEditorWindow = std::make_unique<emberEditor::SsrDispatcherEditorWindow>();
+			s_pSsaoEditorWindow = std::make_unique<emberEditor::SsaoEditorWindow>();
+			s_pSsrEditorWindow = std::make_unique<emberEditor::SsrEditorWindow>();
 
 			return true;
 		}
-		catch (const std::exception& e)
+		catch (...)
 		{
-			LOG_ERROR("Exception: {}", e.what());
-			return false;
+			emberLogger::Logger::TerminateWithCurrentException("Application::Init");
 		}
 	}
 	void Application::Clear()
 	{
-		s_pSsrDispatcherEditorWindow.reset();
-		s_pSsaoDispatcherEditorWindow.reset();
+		s_pSsrEditorWindow.reset();
+		s_pSsaoEditorWindow.reset();
 		s_pViewportEditorWindow.reset();
 		s_pProjectEditorWindow.reset();
 		s_pOutlineEditorWindow.reset();
@@ -200,12 +197,12 @@ namespace emberApplication
 				Editor::PreRender();
 				Renderer::RenderFrame();
 			}
+			Renderer::WaitDeviceIdle();
 		}
-		catch (const std::exception& e)
+		catch (...)
 		{
-			LOG_ERROR("Exception: {}", e.what());
+			emberLogger::Logger::TerminateWithCurrentException("Application::Run");
 		}
-		Renderer::WaitDeviceIdle();
 	}
 
 
@@ -255,12 +252,12 @@ namespace emberApplication
 	{
 		return s_pViewportEditorWindow.get();
 	}
-	emberEditor::SsaoDispatcherEditorWindow* Application::GetSsaoDispatcherEditorWindow()
+	emberEditor::SsaoEditorWindow* Application::GetSsaoEditorWindow()
 	{
-		return s_pSsaoDispatcherEditorWindow.get();
+		return s_pSsaoEditorWindow.get();
 	}
-	emberEditor::SsrDispatcherEditorWindow* Application::GetSsrDispatcherEditorWindow()
+	emberEditor::SsrEditorWindow* Application::GetSsrEditorWindow()
 	{
-		return s_pSsrDispatcherEditorWindow.get();
+		return s_pSsrEditorWindow.get();
 	}
 }

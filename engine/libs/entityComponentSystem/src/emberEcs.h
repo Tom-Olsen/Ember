@@ -3,6 +3,8 @@
 // ECS classes:
 #include "component.h"
 #include "component.inl"
+#include "componentHandle.h"
+#include "componentId.h"
 #include "entity.h"
 #include "entity.inl"
 #include "entityHandle.h"
@@ -18,6 +20,4 @@
 #include "pointLight.h"
 #include "postRenderEffects.h"
 #include "spotLight.h"
-#include "ssaoDispatcher.h"
-#include "ssrDispatcher.h"
 #include "transform.h"

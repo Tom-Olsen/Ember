@@ -347,7 +347,7 @@ namespace fluidDynamics
 		}
 
 		// Mouse left and right click:
-		Camera* pCamera = World::GetActiveCamera();
+		Camera* pCamera = World::GetActiveCamera().Get();
 		if (pCamera != nullptr && (EventSystem::MouseHeld(Input::MouseButton::Left) ^ EventSystem::MouseHeld(Input::MouseButton::Right)))
 		{
 			Ray ray = pCamera->GetClickRay();
@@ -373,7 +373,7 @@ namespace fluidDynamics
 
 
 		// Rendering:
-		Float4x4 localToWorld = GetTransform()->GetLocalToWorldMatrix();
+		Float4x4 localToWorld = GetTransform().Get()->GetLocalToWorldMatrix();
 		Gizmo::SetDefaultState();
 		Gizmo::DrawBounds(localToWorld, m_settings.fluidBounds, 0.01f);
 		for (int i = 0; i < m_particleCount; i++)

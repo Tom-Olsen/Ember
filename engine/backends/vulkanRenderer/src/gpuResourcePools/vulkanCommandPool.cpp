@@ -19,46 +19,38 @@ namespace vulkanRendererBackend
 		// Assertions:
 		assert(queue.queue != VK_NULL_HANDLE);
 
-		try
+		// Create primary command pool:
+		VkCommandPoolCreateInfo primaryCreateInfo = { VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO };
+		primaryCreateInfo.queueFamilyIndex = queue.familyIndex;
+		VKA(vkCreateCommandPool(Context::GetVkDevice(), &primaryCreateInfo, nullptr, &m_primaryPool));
+		NAME_VK_OBJECT(m_primaryPool, "CommandPool" + std::to_string(nameIndex) + "_Primary");
+
+		// Allocate primary command buffer:
+		VkCommandBufferAllocateInfo primaryAllocateInfo = { VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO };
+		primaryAllocateInfo.commandPool = m_primaryPool;
+		primaryAllocateInfo.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
+		primaryAllocateInfo.commandBufferCount = 1;
+		VKA(vkAllocateCommandBuffers(Context::GetVkDevice(), &primaryAllocateInfo, &m_primaryBuffer));
+		NAME_VK_OBJECT(m_primaryBuffer, "CommandBuffer" + std::to_string(nameIndex) + "_Primary");
+
+		// Secondaries:
+		m_secondaryPools.resize(secondaryBufferCount);
+		m_secondaryBuffers.resize(secondaryBufferCount);
+		for (int i = 0; i < secondaryBufferCount; i++)
 		{
-			// Create primary command pool:
-			VkCommandPoolCreateInfo primaryCreateInfo = { VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO };
-			primaryCreateInfo.queueFamilyIndex = queue.familyIndex;
-			VKA(vkCreateCommandPool(Context::GetVkDevice(), &primaryCreateInfo, nullptr, &m_primaryPool));
-			NAME_VK_OBJECT(m_primaryPool, "CommandPool" + std::to_string(nameIndex) + "_Primary");
+			// Create secondary command pools:
+			VkCommandPoolCreateInfo secondaryCreateInfo = { VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO };
+			secondaryCreateInfo.queueFamilyIndex = queue.familyIndex;
+			VKA(vkCreateCommandPool(Context::GetVkDevice(), &secondaryCreateInfo, nullptr, &m_secondaryPools[i]));
+			NAME_VK_OBJECT(m_secondaryPools[i], "CommandPool" + std::to_string(nameIndex) + "_Secondary" + std::to_string(i));
 
-			// Allocate primary command buffer:
-			VkCommandBufferAllocateInfo primaryAllocateInfo = { VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO };
-			primaryAllocateInfo.commandPool = m_primaryPool;
-			primaryAllocateInfo.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
-			primaryAllocateInfo.commandBufferCount = 1;
-			VKA(vkAllocateCommandBuffers(Context::GetVkDevice(), &primaryAllocateInfo, &m_primaryBuffer));
-			NAME_VK_OBJECT(m_primaryBuffer, "CommandBuffer" + std::to_string(nameIndex) + "_Primary");
-
-			// Secondaries:
-			m_secondaryPools.resize(secondaryBufferCount);
-			m_secondaryBuffers.resize(secondaryBufferCount);
-			for (int i = 0; i < secondaryBufferCount; i++)
-			{
-				// Create secondary command pools:
-				VkCommandPoolCreateInfo secondaryCreateInfo = { VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO };
-				secondaryCreateInfo.queueFamilyIndex = queue.familyIndex;
-				VKA(vkCreateCommandPool(Context::GetVkDevice(), &secondaryCreateInfo, nullptr, &m_secondaryPools[i]));
-				NAME_VK_OBJECT(m_secondaryPools[i], "CommandPool" + std::to_string(nameIndex) + "_Secondary" + std::to_string(i));
-
-				// Allocate secondary command buffers:
-				VkCommandBufferAllocateInfo secondaryAllocateInfo = { VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO };
-				secondaryAllocateInfo.commandPool = m_secondaryPools[i];
-				secondaryAllocateInfo.level = VK_COMMAND_BUFFER_LEVEL_SECONDARY;
-				secondaryAllocateInfo.commandBufferCount = 1;
-				VKA(vkAllocateCommandBuffers(Context::GetVkDevice(), &secondaryAllocateInfo, &m_secondaryBuffers[i]));
-				NAME_VK_OBJECT(m_secondaryBuffers[i], "CommandBuffer" + std::to_string(nameIndex) + "_Secondary" + std::to_string(i));
-			}
-		}
-		catch (...)
-		{
-			Cleanup();
-			throw;
+			// Allocate secondary command buffers:
+			VkCommandBufferAllocateInfo secondaryAllocateInfo = { VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO };
+			secondaryAllocateInfo.commandPool = m_secondaryPools[i];
+			secondaryAllocateInfo.level = VK_COMMAND_BUFFER_LEVEL_SECONDARY;
+			secondaryAllocateInfo.commandBufferCount = 1;
+			VKA(vkAllocateCommandBuffers(Context::GetVkDevice(), &secondaryAllocateInfo, &m_secondaryBuffers[i]));
+			NAME_VK_OBJECT(m_secondaryBuffers[i], "CommandBuffer" + std::to_string(nameIndex) + "_Secondary" + std::to_string(i));
 		}
 		nameIndex++;
 	}

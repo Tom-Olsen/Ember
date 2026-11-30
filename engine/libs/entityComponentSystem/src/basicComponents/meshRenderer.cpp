@@ -80,7 +80,7 @@ namespace emberEcs
 
 		std::array<Float3, 8> localCorners = GetLocalBounds().GetCorners();
 		std::array<Float3, 8> worldCorners;
-		Float4x4 localToWorldMatrix = GetTransform()->GetLocalToWorldMatrix();
+		Float4x4 localToWorldMatrix = GetTransform().Get()->GetLocalToWorldMatrix();
 		for (std::size_t i = 0; i < worldCorners.size(); i++)
 			worldCorners[i] = Float3(localToWorldMatrix * Float4(localCorners[i], 1.0f));
 		return Bounds(worldCorners.data());
@@ -136,7 +136,7 @@ namespace emberEcs
 	// Overrides:
 	void MeshRenderer::Update()
 	{
-		Float4x4 localToWorldMatrix = GetTransform()->GetLocalToWorldMatrix();
+		Float4x4 localToWorldMatrix = GetTransform().Get()->GetLocalToWorldMatrix();
 		if (m_pMesh != nullptr)
 		{
 			// Submesh count can change when the mesh is modified after SetMesh(...):

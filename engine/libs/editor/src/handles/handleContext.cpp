@@ -14,7 +14,7 @@ namespace emberEditor
     float HandleContext::s_globalHandleScale;
 	float HandleContext::s_screenSizeInPixels;
     // Viewport:
-	emberEcs::Camera* HandleContext::s_pCamera;
+	emberEcs::ComponentHandle<emberEcs::Camera> HandleContext::s_camera;
 	Float2 HandleContext::s_viewportSize;
 	Float2 HandleContext::s_viewportMousePos;
 	Float2 HandleContext::s_viewportMousePos01;
@@ -28,7 +28,7 @@ namespace emberEditor
 
 
 
-    // Protected methods:
+    // Public Methods:
     // Init/Clear:
     void HandleContext::Init()
     {
@@ -40,7 +40,7 @@ namespace emberEditor
         s_globalHandleScale = 1.5f;
 		s_screenSizeInPixels = 100.0f;
         // Viewport:
-		s_pCamera = nullptr;
+		s_camera = {};
 		s_viewportSize = Float2::zero;
 		s_viewportMousePos = Float2::zero;
 		s_viewportMousePos01 = Float2::zero;
@@ -55,67 +55,19 @@ namespace emberEditor
     void HandleContext::Clear()
     {
         s_isInitialized = false;
+		s_camera = {};
     }
 
 
 
-    // Helpers:
-	float HandleContext::ComputeScreenSpaceScale(const Float3& worldPos)
-	{
-		if (s_pCamera == nullptr)
-			return 1.0f;
-
-		float viewportHeight = s_viewportSize.y > 0.0f ? s_viewportSize.y : 1.0f;
-		float viewportFraction = s_screenSizeInPixels / viewportHeight;
-		if (s_pCamera->GetProjectionType() == emberEcs::Camera::ProjectionType::orthographic)
-			return s_pCamera->GetOrthographicSize() * viewportFraction;
-
-		Float3 cameraPos = s_pCamera->GetTransform()->GetPosition();
-		float distance = (worldPos - cameraPos).Length();
-		return 2.0f * distance * math::Tan(0.5f * s_pCamera->GetFov().ToRadians()) * viewportFraction;
-	}
-	float HandleContext::ApplyTranslationSnap(float translation)
-	{
-		if (!SnapIsActive())
-			return translation;
-		return SnapToIncrement(translation, s_translationSnap);
-	}
-	Degrees HandleContext::ApplyRotationSnap(Degrees angle)
-	{
-		if (!SnapIsActive())
-			return angle;
-		return Degrees(SnapToIncrement(angle.value, s_rotationSnap.value));
-	}
-	float HandleContext::ApplyScaleSnap(float scale)
-	{
-		if (!SnapIsActive())
-			return scale;
-		return SnapToIncrement(scale, s_scaleSnap);
-	}
-	bool HandleContext::SnapIsActive()
-	{
-		// Left ctrl temporarily inverts the snap setting.
-		bool invertSnap = emberCore::EventSystem::KeyDownOrHeld(emberCommon::Input::Key::CtrlLeft);
-		return s_snapEnabled != invertSnap;
-	}
-	float HandleContext::SnapToIncrement(float value, float snapIncrement)
-	{
-		if (snapIncrement <= 0.0f)
-			return value;
-		return math::Round(value / snapIncrement) * snapIncrement;
-	}
-
-
-
-    // Public methods:
     // Setters:
     void HandleContext::SetGlobalHandleScale(float scale)
     {
         s_globalHandleScale = scale;
     }
-    void HandleContext::SetCamera(emberEcs::Camera* pCamera)
+    void HandleContext::SetCamera(emberEcs::ComponentHandle<emberEcs::Camera> camera)
     {
-        s_pCamera = pCamera;
+        s_camera = camera;
     }
     void HandleContext::SetViewportSize(const Float2& viewportSize)
     {
@@ -163,7 +115,7 @@ namespace emberEditor
     }
     emberEcs::Camera* HandleContext::GetCamera()
     {
-        return s_pCamera;
+        return s_camera.Get();
     }
     Float2 HandleContext::GetViewportSize()
     {
@@ -201,4 +153,57 @@ namespace emberEditor
     {
         return s_scaleSnap;
     }
+
+
+
+    // Helpers:
+	float HandleContext::ComputeScreenSpaceScale(const Float3& worldPos)
+	{
+		emberEcs::Camera* pCamera = GetCamera();
+		if (pCamera == nullptr)
+			return 1.0f;
+
+		float viewportHeight = s_viewportSize.y > 0.0f ? s_viewportSize.y : 1.0f;
+		float viewportFraction = s_screenSizeInPixels / viewportHeight;
+		if (pCamera->GetProjectionType() == emberEcs::Camera::ProjectionType::orthographic)
+			return pCamera->GetOrthographicSize() * viewportFraction;
+
+		Float3 cameraPos = pCamera->GetTransform().Get()->GetPosition();
+		float distance = (worldPos - cameraPos).Length();
+		return 2.0f * distance * math::Tan(0.5f * pCamera->GetFov().ToRadians()) * viewportFraction;
+	}
+	float HandleContext::ApplyTranslationSnap(float translation)
+	{
+		if (!SnapIsActive())
+			return translation;
+		return SnapToIncrement(translation, s_translationSnap);
+	}
+	Degrees HandleContext::ApplyRotationSnap(Degrees angle)
+	{
+		if (!SnapIsActive())
+			return angle;
+		return Degrees(SnapToIncrement(angle.value, s_rotationSnap.value));
+	}
+	float HandleContext::ApplyScaleSnap(float scale)
+	{
+		if (!SnapIsActive())
+			return scale;
+		return SnapToIncrement(scale, s_scaleSnap);
+	}
+
+
+
+	// Private Methods:
+	bool HandleContext::SnapIsActive()
+	{
+		// Left ctrl temporarily inverts the snap setting.
+		bool invertSnap = emberCore::EventSystem::KeyDownOrHeld(emberCommon::Input::Key::CtrlLeft);
+		return s_snapEnabled != invertSnap;
+	}
+	float HandleContext::SnapToIncrement(float value, float snapIncrement)
+	{
+		if (snapIncrement <= 0.0f)
+			return value;
+		return math::Round(value / snapIncrement) * snapIncrement;
+	}
 }

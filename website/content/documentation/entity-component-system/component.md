@@ -18,7 +18,7 @@ If you are unsure whether the component exists, check `IsValid()` before calling
 | Methods {: .nowrap-first-column } | Explanation |
 | --- | --- |
 | `bool IsValid() const`                                             | Checks whether the handle resolves to a live component. |
-| `T* Get() const`                                                   | Returns a borrowed pointer to the component. Requires a valid handle. |
+| `T* Get() const`                                                   | Returns a borrowed pointer to the component, or `nullptr` if the handle is invalid. |
 | `operator==(ComponentHandle<T>)`, `operator!=(ComponentHandle<T>)` | Compare the runtime identities held by two handles of the same type. |
 
 ## Copying components
@@ -43,14 +43,14 @@ Previously expired handles stay expired.
 ## Public native API
 | Methods {: .nowrap-first-column } | Explanation |
 | --- | --- |
-| `void SetIsEnabled(bool)`                        | Enables or disables the component. |
-| `const std::string& GetName()`                   | Name of the component. It is set automatically to the class name. |
-| `bool GetIsEnabled()`                            | Is the component enabled? |
-| `bool GetIsActive()`                             | Is the component enabled and its owning entity active? See [Active State](index.md#active-state). |
-| `ComponentId GetId()`                            | ID of the component instance. |
-| `EntityHandle GetEntity()`                       | Handle to the owning entity. Safe to use in `OnCreate()`.|
-| `ComponentHandle<Transform>`<br>`GetTransform()` | Handle to the owning entity's `Transform` component. Safe to use in `OnCreate()`.|
-| `ComponentHandle<T>`<br>`GetComponent()`         | Used to access other components attached to the same entity. Safe to use in `Start()`, but not in `OnCreate()`. |
+| `void SetIsEnabled(bool)`                           | Enables or disables the component. |
+| `const std::string& GetName()`                      | Name of the component. It is set automatically to the class name. |
+| `bool GetIsEnabled()`                               | Is the component enabled? |
+| `bool GetIsActive()`                                | Is the component enabled and its owning entity active? See [Active State](index.md#active-state). |
+| `ComponentId GetId()`                               | ID of the component instance. |
+| `EntityHandle GetEntity()`                          | Handle to the owning entity. Safe to use in `OnCreate()`.|
+| `ComponentHandle<Transform>`<br>`GetTransform()`    | Handle to the owning entity's `Transform` component. Safe to use in `OnCreate()`.|
+| `ComponentHandle<T>`<br>`GetComponent<T>(uint32_t)` | Finds a component of type T on the same entity. The index defaults to 0 and follows the same attachment order as [`Entity::GetComponent<T>()`](entity.md#public-native-api). Returns an invalid handle if the index is out of range. Safe to use in `Start()`, but not in `OnCreate()`. |
 
 All components also contain the [lifecycle](index.md#lifecycle-callbacks), [update](index.md#update-callbacks), and [deferred](index.md#deferred-callbacks) callbacks as virtual void methods:
 

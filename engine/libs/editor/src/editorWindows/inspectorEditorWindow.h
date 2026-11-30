@@ -49,15 +49,15 @@ namespace emberEditor
 	private:
 		void GetData(const emberEcs::Entity& entity)
 		{
-			m_position = entity.GetTransform()->GetPosition();
-			m_rotation = entity.GetTransform()->GetRotation().GetValue();
-			m_scale = entity.GetTransform()->GetScale();
+			m_position = entity.GetTransform().Get()->GetPosition();
+			m_rotation = entity.GetTransform().Get()->GetRotation().GetValue();
+			m_scale = entity.GetTransform().Get()->GetScale();
 		}
 		void SetData(emberEcs::Entity& entity)
 		{
-			entity.GetTransform()->SetPosition(m_position);
-			entity.GetTransform()->SetRotationEuler(EulerDegrees(m_rotation));
-			entity.GetTransform()->SetScale(m_scale);
+			entity.GetTransform().Get()->SetPosition(m_position);
+			entity.GetTransform().Get()->SetRotationEuler(EulerDegrees(m_rotation));
+			entity.GetTransform().Get()->SetScale(m_scale);
 		}
 	};
 }

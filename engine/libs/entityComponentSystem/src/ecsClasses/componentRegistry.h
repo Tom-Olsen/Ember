@@ -1,84 +1,92 @@
 #pragma once
+#include "componentId.h"
+#include <entt/entity/fwd.hpp>
+#include <stddef.h>
+#include <stdint.h>
+#include <memory>
+#include <string_view>
+#include <unordered_map>
+#include <unordered_set>
 #include <vector>
-#include <entt/entt.hpp>
 
 
 
 namespace emberEcs
 {
-	struct ComponentRegistry
+	// Forward declarations:
+	class Component;
+	template<typename T> class ComponentHandle;
+	class Entity;
+	class World;
+
+
+
+	class ComponentRegistry
 	{
-		// Callback registry getters:
-		static std::vector<void(*)(entt::registry&)>& GetStartRegistry();
-		static std::vector<void(*)(entt::registry&)>& GetFixedUpdateRegistry();
-		static std::vector<void(*)(entt::registry&)>& GetEarlyUpdateRegistry();
-		static std::vector<void(*)(entt::registry&)>& GetUpdateRegistry();
-		static std::vector<void(*)(entt::registry&)>& GetLateUpdateRegistry();
-		static std::vector<void(*)(entt::registry&)>& GetDestructionRegistry();
+		// Friends:
+		template<typename T> friend class ComponentHandle;
+		friend class Entity;
+		friend class World;
 
+	private: // Structs:
+		// Struct stored by the registry. One pool ter Component type T:
+		template<typename T> struct ComponentSlot;
 
-
-		// Register the callbacks once per component type:
-		template<typename T>
-		static inline void Register()
+		// Struct for finding components in the registry:
+		struct ComponentEntry
 		{
-			// Each Component T only gets registered once:
-			static bool registered = false;
-			if (registered)
-				return;
+			entt::entity componentKey;						// key into registry to find the component, needed for component destruction.
+			Component* component;							// component itself lives inside the registry in the ComponentSlot.
+			void (*erase)(entt::registry&, entt::entity);	// stores Erase<T> as an untyped function pointer, which makes the destruction path independent of T.
+		};
 
-			auto startCallback = [](entt::registry& registry)
-			{
-				registry.view<T>().each([](entt::entity entity, T& component)
-				{
-					if (component.GetIsActive())
-						component.Start();
-				});
-			};
-			auto fixedUpdateCallback = [](entt::registry& registry)
-			{
-				registry.view<T>().each([](entt::entity entity, T& component)
-				{
-					if (component.GetIsActive())
-						component.FixedUpdate();
-				});
-			};
-			auto earlyUpdateCallback = [](entt::registry& registry)
-			{
-				registry.view<T>().each([](entt::entity entity, T& component)
-				{
-					if (component.GetIsActive())
-						component.EarlyUpdate();
-				});
-			};
-			auto updateCallback = [](entt::registry& registry)
-			{
-				registry.view<T>().each([](entt::entity entity, T& component)
-				{
-					if (component.GetIsActive())
-						component.Update();
-				});
-			};
-			auto lateUpdateCallback = [](entt::registry& registry)
-			{
-				registry.view<T>().each([](entt::entity entity, T& component)
-				{
-					if (component.GetIsActive())
-						component.LateUpdate();
-				});
-			};
-			auto destroyCallback = [](entt::registry& registry)
-			{
-				registry.clear<T>();
-			};
+		// Function pointer naming:
+		using Callback = void (*)(entt::registry&, uint64_t);
 
-			GetStartRegistry().push_back(startCallback);
-			GetFixedUpdateRegistry().push_back(fixedUpdateCallback);
-			GetEarlyUpdateRegistry().push_back(earlyUpdateCallback);
-			GetUpdateRegistry().push_back(updateCallback);
-			GetLateUpdateRegistry().push_back(lateUpdateCallback);
-			GetDestructionRegistry().push_back(destroyCallback);
-			registered = true;
-		}
+	private: // Members:
+		std::unique_ptr<entt::registry> m_registry;						// owns one pool per Component type T holding all components as ComponentSlots.
+		std::unordered_map<ComponentId, ComponentEntry> m_components;	// allows quick lookup of a components in the registry.
+		std::unordered_set<entt::id_type> m_registeredCallbackTypes;	// tracks the component types T whose callbacks are registered.
+		std::vector<Callback> m_startCallbacks;							// vector of registered start callbacks, one entry per component type T.
+		std::vector<Callback> m_earlyUpdateCallbacks;					// vector of registered early update callbacks, one entry per component type T.
+		std::vector<Callback> m_fixedUpdateCallbacks;					// vector of registered fixed update callbacks, one entry per component type T.
+		std::vector<Callback> m_updateCallbacks;						// vector of registered update callbacks, one entry per component type T.
+		std::vector<Callback> m_lateUpdateCallbacks;					// vector of registered late update callbacks, one entry per component type T.
+		std::vector<ComponentEntry> m_pendingRemovals;					// components waiting for destruction at the end of the frame.
+		std::vector<std::unique_ptr<Entity>> m_pendingEntities;			// keeps entities alive until their queued components are destroyed.
+		bool m_isDispatching = false;
+
+	private: // Methods:
+		// Constructor/Destructor:
+		ComponentRegistry();
+		~ComponentRegistry();
+
+		// Move assignment: (needed for reinitializing World static ComponentRegistry)
+		ComponentRegistry& operator=(ComponentRegistry&& other) noexcept;
+
+		// Lookup:
+		static Component* Resolve(ComponentId id, uint64_t runtimeId);
+		Component* Find(ComponentId id) const;
+
+		// Ownership:
+		template<typename T, typename... Args>
+		ComponentEntry Construct(Args&&... args);
+		void AttachComponent(Entity& entity, const ComponentEntry& componentEntry, std::string_view name);
+		void RemoveComponent(Entity& entity, ComponentId componentId);
+		void RemoveAllComponents(Entity& entity);
+		void RemoveComponentAt(std::vector<ComponentId>& componentIds, std::vector<ComponentId>::iterator it);
+		void DestroyComponent(const ComponentEntry& componentEntry);
+		template<typename T>
+		static void Erase(entt::registry& registry, entt::entity componentKey);
+		entt::entity CreateComponentKey();
+
+		// Callbacks:
+		void Dispatch(const std::vector<Callback>& callbacks);
+		template<typename T>
+		auto& Register();
+		template<typename T>
+		void RegisterCallbacks(entt::id_type typeId);
+		template<typename T, void (Component::*callback)()>
+		static void DispatchPool(entt::registry& registry, uint64_t runtimeIdOnDispatch);
 	};
 }

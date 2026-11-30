@@ -52,31 +52,38 @@ namespace emberEditor
 			if (!entity.GetIsActive())
 				continue;
 
-			emberEcs::MeshRenderer* pMeshRenderer = entity.GetComponent<emberEcs::MeshRenderer>();
-			if (pMeshRenderer == nullptr
-				|| !pMeshRenderer->GetIsActive()
-				|| !pMeshRenderer->GetRaycastEnabled()
-				|| !pMeshRenderer->HasMesh())
-				continue;
-
-			Float4x4 worldToLocalMatrix = entity.GetTransform()->GetWorldToLocalMatrix();
+			// Convert wolrdRay to entity space localRay:
+			emberEcs::Transform* pTransform = entity.GetTransform().Get();
+			const Float4x4 worldToLocalMatrix = pTransform->GetWorldToLocalMatrix();
 			Ray localRay
 			(
 				Float3(worldToLocalMatrix * Float4(worldRay.origin, 1.0f)),
 				Float3(worldToLocalMatrix * Float4(worldRay.direction, 0.0f))
 			);
-			RayMeshHit hit = pMeshRenderer->GetMesh().IntersectRay(localRay);
-			if (!hit.GetHit())
-				continue;
 
-			Float4x4 localToWorldMatrix = entity.GetTransform()->GetLocalToWorldMatrix();
-			Float3 worldHitPoint = Float3(localToWorldMatrix * Float4(hit.GetPoint(), 1.0f));
-			float distanceSq = Float3::DistanceSq(worldRay.origin, worldHitPoint);
-			if (distanceSq >= closestDistanceSq)
-				continue;
+			for (auto renderer : entity.GetComponents<emberEcs::MeshRenderer>())
+			{
+				// MeshRenderer invalid for raycasting:
+				emberEcs::MeshRenderer* pMeshRenderer = renderer.Get();
+				if (!pMeshRenderer->GetIsActive() || !pMeshRenderer->GetRaycastEnabled() || !pMeshRenderer->HasMesh())
+					continue;
 
-			closestDistanceSq = distanceSq;
-			closestEntity = handle;
+				// MeshRenderer miss:
+				RayMeshHit hit = pMeshRenderer->GetMesh().IntersectRay(localRay);
+				if (!hit.GetHit())
+					continue;
+
+				// MeshRenderer hit, compute distanceSq:
+				Float4x4 localToWorldMatrix = pTransform->GetLocalToWorldMatrix();
+				Float3 worldHitPoint = Float3(localToWorldMatrix * Float4(hit.GetPoint(), 1.0f));
+				float distanceSq = Float3::DistanceSq(worldRay.origin, worldHitPoint);
+				if (distanceSq >= closestDistanceSq)
+					continue;
+
+				// Update closest hit:
+				closestDistanceSq = distanceSq;
+				closestEntity = handle;
+			}
 		}
 
 		s_selectedEntity = closestEntity;

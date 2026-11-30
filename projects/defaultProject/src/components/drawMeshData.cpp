@@ -7,12 +7,12 @@ using namespace emberEcs;
 
 namespace emberEngine
 {
+	// Public Methods:
 	// Constructor/Destructor:
 	DrawMeshData::DrawMeshData()
 	{
 		m_pSphereMesh = MeshManager::TryGetMesh("cubeSphere");
 		m_pArrowMesh = MeshManager::TryGetMesh("arrowFlat");
-		m_pMesh = nullptr;
 	}
 	DrawMeshData::~DrawMeshData()
 	{
@@ -28,24 +28,28 @@ namespace emberEngine
 		m_pSphereMesh = MeshManager::TryGetMesh("cubeSphere");
 		m_pArrowMesh = MeshManager::TryGetMesh("arrowFlat");
 		m_material = MaterialManager::TryGetMaterial("pbrDeferredGeometryMaterial");
-		MeshRenderer* pMeshRenderer = GetComponent<MeshRenderer>();
-		m_pMesh = &pMeshRenderer->GetMesh();
+		m_meshRenderer = GetComponent<MeshRenderer>();
 	}
 	void DrawMeshData::LateUpdate()
 	{
+		MeshRenderer* pMeshRenderer = m_meshRenderer.Get();
+		if (pMeshRenderer == nullptr || !pMeshRenderer->HasMesh())
+			return;
+
+		const Mesh& mesh = pMeshRenderer->GetMesh();
 		bool receiveShadows = false;
 		bool castShadows = false;
 
 		// Transformation matrices:
-		Float4x4 localToWorld = GetTransform()->GetLocalToWorldMatrix();
-		Float4x4 normalMatrix = GetTransform()->GetLocalToWorldNormalMatrix();
+		Float4x4 localToWorld = GetTransform().Get()->GetLocalToWorldMatrix();
+		Float4x4 normalMatrix = GetTransform().Get()->GetLocalToWorldNormalMatrix();
 
-		for (uint32_t i = 0; i < m_pMesh->GetVertexCount(); i++)
+		for (uint32_t i = 0; i < mesh.GetVertexCount(); i++)
 		{
 			// Local space data:
-			Float3 localPosition = m_pMesh->GetPositions()[i] + 0.05f * m_pMesh->GetNormals()[i];
-			Float3 localNormal = m_pMesh->GetNormals()[i];
-			Float3 localTangent = m_pMesh->GetTangents()[i];
+			Float3 localPosition = mesh.GetPositions()[i] + 0.05f * mesh.GetNormals()[i];
+			Float3 localNormal = mesh.GetNormals()[i];
+			Float3 localTangent = mesh.GetTangents()[i];
 
 			// World space data:
 			Float3 worldPosition = Float3(localToWorld * Float4(localPosition, 1.0f));

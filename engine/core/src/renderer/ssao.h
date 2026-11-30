@@ -1,15 +1,15 @@
 #pragma once
-#include "component.h"
 #include "computeShader.h"
+#include "emberCoreExport.h"
 #include "texture2DOwner.h"
 #include <array>
-#include <cstdint>
+#include <stdint.h>
 
 
 
-namespace emberEcs
+namespace emberCore
 {
-	class SsaoDispatcher : public Component
+	class EMBER_CORE_API Ssao
 	{
 	public: // Enums:
 		enum class SsaoMode
@@ -54,25 +54,25 @@ namespace emberEcs
 		uint32_t m_historyWriteIndex = 0;
 		uint32_t m_rngSeed = 0;
 		// Compute shaders (internal):
-		emberCore::ComputeShader m_ssaoKernelSampledComputeShader;
-		emberCore::ComputeShader m_ssaoBitmaskSampledComputeShader;
-		emberCore::ComputeShader m_ssaoTemporalComputeShader;
-		emberCore::ComputeShader m_ssaoUpsampleBlurComputeShader;
+		ComputeShader m_ssaoKernelSampledComputeShader;
+		ComputeShader m_ssaoBitmaskSampledComputeShader;
+		ComputeShader m_ssaoTemporalComputeShader;
+		ComputeShader m_ssaoUpsampleBlurComputeShader;
 		// Textures (internal):
-		emberCore::Texture2DOwner m_ssaoTexture;
-		std::array<emberCore::Texture2DOwner, 2> m_ambientOcclusionHistoryTextures;
-		std::array<emberCore::Texture2DOwner, 2> m_normalDepthHistoryTextures;
+		Texture2DOwner m_ssaoTexture;
+		std::array<Texture2DOwner, 2> m_ambientOcclusionHistoryTextures;
+		std::array<Texture2DOwner, 2> m_normalDepthHistoryTextures;
 
 	public: // Methods:
 		// Constructor/Destructor:
-		SsaoDispatcher();
-		~SsaoDispatcher();
+		Ssao();
+		~Ssao();
 
 		// History:
 		void ResetHistory();
 
-		// Overrides:
-		void LateUpdate() override;
+		// Dispatch:
+		void Dispatch();
 
 		// Setters:
 		// Settings:

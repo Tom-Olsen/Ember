@@ -15,8 +15,6 @@
 #include "nullWindow.h"
 #include "vulkanBackend.h"
 #include "nullGui.h"
-// System:
-#include <exception>
 
 
 
@@ -56,9 +54,9 @@ namespace emberApplication
 			Core::Init(pIWindow, pIGpuBackend, pIGui);
 			emberEcs::World::Init();
 		}
-		catch (const std::exception& e)
+		catch (...)
 		{
-			LOG_ERROR("Exception: {}", e.what());
+			emberLogger::Logger::TerminateWithCurrentException("Application::Init");
 		}
 	}
 	void Application::Clear()
@@ -122,11 +120,11 @@ namespace emberApplication
 				}
 				Renderer::RenderFrame();
 			}
+			Renderer::WaitDeviceIdle();
 		}
-		catch (const std::exception& e)
+		catch (...)
 		{
-			LOG_ERROR("Exception: {}", e.what());
+			emberLogger::Logger::TerminateWithCurrentException("Application::Run");
 		}
-		Renderer::WaitDeviceIdle();
 	}
 }

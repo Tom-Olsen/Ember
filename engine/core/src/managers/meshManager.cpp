@@ -26,92 +26,84 @@ namespace emberCore
 			return;
 		s_isInitialized = true;
 
-		try
-		{
-			Mesh quad = MeshGenerator::Quad();
-			quad.SetName("quad");
-			AddMesh(std::move(quad));
+		Mesh quad = MeshGenerator::Quad();
+		quad.SetName("quad");
+		AddMesh(std::move(quad));
 
-			Mesh cube = MeshGenerator::Cube();
-			cube.SetName("cube");
-			AddMesh(std::move(cube));
+		Mesh cube = MeshGenerator::Cube();
+		cube.SetName("cube");
+		AddMesh(std::move(cube));
 
-			Mesh fullScreenRenderQuad = MeshGenerator::FullScreenRenderQuad();
-			fullScreenRenderQuad.SetName("fullScreenRenderQuad");
-			AddMesh(std::move(fullScreenRenderQuad));
+		Mesh fullScreenRenderQuad = MeshGenerator::FullScreenRenderQuad();
+		fullScreenRenderQuad.SetName("fullScreenRenderQuad");
+		AddMesh(std::move(fullScreenRenderQuad));
 
-			Mesh unitCubeInverse = MeshGenerator::Cube();
-			unitCubeInverse.InvertFaces();
-			unitCubeInverse.SetName("unitCubeInverse");
-			AddMesh(std::move(unitCubeInverse));
+		Mesh unitCubeInverse = MeshGenerator::Cube();
+		unitCubeInverse.InvertFaces();
+		unitCubeInverse.SetName("unitCubeInverse");
+		AddMesh(std::move(unitCubeInverse));
 
-			Mesh halfCube = MeshGenerator::HalfCube();
-			halfCube.SetName("halfCube");
-			AddMesh(std::move(halfCube));
+		Mesh halfCube = MeshGenerator::HalfCube();
+		halfCube.SetName("halfCube");
+		AddMesh(std::move(halfCube));
 
-			Mesh cubeSphere = MeshGenerator::CubeSphere(0.5f, 8, "cubeSphere");
-			AddMesh(std::move(cubeSphere));
+		Mesh cubeSphere = MeshGenerator::CubeSphere(0.5f, 8, "cubeSphere");
+		AddMesh(std::move(cubeSphere));
 
-			Mesh halfCubeSphere = MeshGenerator::HalfCubeSphere(0.5f, 8, "halfCubeSphere");
-			AddMesh(std::move(halfCubeSphere));
+		Mesh halfCubeSphere = MeshGenerator::HalfCubeSphere(0.5f, 8, "halfCubeSphere");
+		AddMesh(std::move(halfCubeSphere));
 
-			Mesh capsule = MeshGenerator::Capsule(0.5f, 3, 8, "capsule");
-			AddMesh(std::move(capsule));
+		Mesh capsule = MeshGenerator::Capsule(0.5f, 3, 8, "capsule");
+		AddMesh(std::move(capsule));
 
-			Mesh disk = MeshGenerator::Disk(0.5f, 16, "disk");
-			AddMesh(std::move(disk));
+		Mesh disk = MeshGenerator::Disk(0.5f, 16, "disk");
+		AddMesh(std::move(disk));
 
-			Mesh arcFlatUv = MeshGenerator::ArcFlatUv(0.3f, 0.7f, Degrees(135.0f), 16, "arcFlatUv");
-			AddMesh(std::move(arcFlatUv));
+		Mesh arcFlatUv = MeshGenerator::ArcFlatUv(0.3f, 0.7f, Degrees(135.0f), 16, "arcFlatUv");
+		AddMesh(std::move(arcFlatUv));
 
-			Mesh arcCurvedUv = MeshGenerator::ArcCurvedUv(0.3f, 0.7f, Degrees(135.0f), 16, "arcCurvedUv");
-			AddMesh(std::move(arcCurvedUv));
+		Mesh arcCurvedUv = MeshGenerator::ArcCurvedUv(0.3f, 0.7f, Degrees(135.0f), 16, "arcCurvedUv");
+		AddMesh(std::move(arcCurvedUv));
 
-			Mesh coneSmooth = MeshGenerator::ConeSmooth(0.5f, 1.0f, 16, "coneSmooth");
-			AddMesh(std::move(coneSmooth));
+		Mesh coneSmooth = MeshGenerator::ConeSmooth(0.5f, 1.0f, 16, "coneSmooth");
+		AddMesh(std::move(coneSmooth));
 
-			Mesh coneFlat = MeshGenerator::ConeFlat(0.5f, 1.0f, 16, "coneFlat");
-			AddMesh(std::move(coneFlat));
+		Mesh coneFlat = MeshGenerator::ConeFlat(0.5f, 1.0f, 16, "coneFlat");
+		AddMesh(std::move(coneFlat));
 
-			Mesh zylinderSmooth = MeshGenerator::ZylinderSmooth(0.5f, 1.0f, 16, "zylinderSmooth");
-			AddMesh(std::move(zylinderSmooth));
+		Mesh zylinderSmooth = MeshGenerator::ZylinderSmooth(0.5f, 1.0f, 16, "zylinderSmooth");
+		AddMesh(std::move(zylinderSmooth));
 
-			Mesh zylinderFlat = MeshGenerator::ZylinderFlat(0.5f, 1.0f, 16, "zylinderFlat");
-			AddMesh(std::move(zylinderFlat));
+		Mesh zylinderFlat = MeshGenerator::ZylinderFlat(0.5f, 1.0f, 16, "zylinderFlat");
+		AddMesh(std::move(zylinderFlat));
 
-			Mesh arrowSmooth = MeshGenerator::ArrowSmooth(Float3::forward, 0.8f, 0.1f, 0.2f, 0.2f, 16, "arrowSmooth");
-			AddMesh(std::move(arrowSmooth));
+		Mesh arrowSmooth = MeshGenerator::ArrowSmooth(Float3::forward, 0.8f, 0.1f, 0.2f, 0.2f, 16, "arrowSmooth");
+		AddMesh(std::move(arrowSmooth));
 
-			Mesh arrowFlat = MeshGenerator::ArrowFlat(Float3::forward, 0.8f, 0.1f, 0.2f, 0.2f, 16, "arrowFlat");
-			AddMesh(std::move(arrowFlat));
+		Mesh arrowFlat = MeshGenerator::ArrowFlat(Float3::forward, 0.8f, 0.1f, 0.2f, 0.2f, 16, "arrowFlat");
+		AddMesh(std::move(arrowFlat));
 
-			Mesh threeLeg = MeshGenerator::ThreeLeg();
-			threeLeg.SetName("threeLeg");
-			AddMesh(std::move(threeLeg));
+		Mesh threeLeg = MeshGenerator::ThreeLeg();
+		threeLeg.SetName("threeLeg");
+		AddMesh(std::move(threeLeg));
 
-			Mesh fourLeg = MeshGenerator::FourLeg();
-			fourLeg.SetName("fourLeg");
-			AddMesh(std::move(fourLeg));
+		Mesh fourLeg = MeshGenerator::FourLeg();
+		fourLeg.SetName("fourLeg");
+		AddMesh(std::move(fourLeg));
 
-			Mesh camera = MeshGenerator::Camera();
-			camera.SetName("camera");
-			AddMesh(std::move(camera));
+		Mesh camera = MeshGenerator::Camera();
+		camera.SetName("camera");
+		AddMesh(std::move(camera));
 
-			Mesh frame = MeshGenerator::Frame(0.15f, 2.0f);
-			frame.SetName("frame");
-			AddMesh(std::move(frame));
+		Mesh frame = MeshGenerator::Frame(0.15f, 2.0f);
+		frame.SetName("frame");
+		AddMesh(std::move(frame));
 
-			Mesh translateHandleFrame = MeshGenerator::TranslateHandleFrame(0.5f, 5.0f);
-			translateHandleFrame.SetName("translateHandleFrame");
-			AddMesh(std::move(translateHandleFrame));
+		Mesh translateHandleFrame = MeshGenerator::TranslateHandleFrame(0.5f, 5.0f);
+		translateHandleFrame.SetName("translateHandleFrame");
+		AddMesh(std::move(translateHandleFrame));
 
-			LoadMeshAssets(std::filesystem::path(ENGINE_RESOURCES_DIR) / "meshAssets");
-		}
-		catch (...)
-		{
-			Clear();
-			throw;
-		}
+		LoadMeshAssets(std::filesystem::path(ENGINE_RESOURCES_DIR) / "meshAssets");
 	}
 	//void MeshManager::UnloadAllMeshes()
 	//{
@@ -158,21 +150,12 @@ namespace emberCore
 		}
 
 		// Create meshes:
-		try
+		for (const emberAssetLoader::MeshAsset& meshAsset : meshAssets)
 		{
-			for (const emberAssetLoader::MeshAsset& meshAsset : meshAssets)
-			{
-				emberCommon::MeshGeometry geometry = emberAssetLoader::MeshAssetLoader::LoadGeometry(meshAsset);
-				Mesh mesh(meshAsset.meshName);
-				mesh.MoveGeometry(std::move(geometry));
-				AddMesh(std::move(mesh));
-			}
-		}
-		catch (...)
-		{
-			for (const emberAssetLoader::MeshAsset& meshAsset : meshAssets)
-				s_meshes.erase(meshAsset.meshName);
-			throw;
+			emberCommon::MeshGeometry geometry = emberAssetLoader::MeshAssetLoader::LoadGeometry(meshAsset);
+			Mesh mesh(meshAsset.meshName);
+			mesh.MoveGeometry(std::move(geometry));
+			AddMesh(std::move(mesh));
 		}
 	}
 

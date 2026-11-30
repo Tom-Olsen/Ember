@@ -51,7 +51,7 @@ namespace emberEcs
 		float currentSpeed = fastMovement ? m_moveSpeed * m_fastMoveMultiplier : m_moveSpeed;
 
 		Float3 direction = Float3::zero;
-		Transform* transform = GetTransform();
+		Transform* transform = GetTransform().Get();
 		if (EventSystem::KeyDownOrHeld(Input::Key::W))
 		{
 			direction -= transform->GetUp();
@@ -101,7 +101,7 @@ namespace emberEcs
 			// Rotate around global Z-axis and local X-axis (note matrix multiplication order):
 			Float3x3 rotZ = Float3x3::RotateZ(-deltaX.ToRadians());
 			Float3x3 rotX = Float3x3::RotateX(-deltaY.ToRadians());
-			GetTransform()->SetRotationMatrix(rotZ * m_rotationMatrixOnDown * rotX);
+			GetTransform().Get()->SetRotationMatrix(rotZ * m_rotationMatrixOnDown * rotX);
 		}
 	}
 	void CameraController::Zoom()
@@ -114,7 +114,7 @@ namespace emberEcs
 			if (fastMovement)
 				EventSystem::ConsumeKey(Input::Key::ShiftLeft);
 			float currentSpeed = fastMovement ? m_zoomSpeed * m_fastMoveMultiplier : m_zoomSpeed;
-			Transform* transform = GetTransform();
+			Transform* transform = GetTransform().Get();
 			transform->AddToPosition(mouseScroll * currentSpeed * transform->GetDown());
 		}
 	}
@@ -123,7 +123,7 @@ namespace emberEcs
 		uint32_t controllerId = EventSystem::GetMainControllerId();
 		if (controllerId == EventSystem::invalidControllerId)
 			return;
-		Transform* transform = GetTransform();
+		Transform* transform = GetTransform().Get();
 
 		// Translation xy:
 		Float2 leftStick = EventSystem::ControllerLeftStick(controllerId);
@@ -165,7 +165,7 @@ namespace emberEcs
 	{
 		if (EventSystem::KeyDown(Input::Key::P))
 		{
-			Camera* pCamera = GetComponent<Camera>();
+			Camera* pCamera = GetComponent<Camera>().Get();
 			if (pCamera == nullptr)
 				return;
 
@@ -187,7 +187,7 @@ namespace emberEcs
 				EventSystem::TryLockKeyboard();
 				EventSystem::ConsumeMouseButton(Input::MouseButton::Right);
 				m_mousePosOnDown = EventSystem::MousePos();
-				m_rotationMatrixOnDown = GetTransform()->GetRotation3x3();
+				m_rotationMatrixOnDown = GetTransform().Get()->GetRotation3x3();
 			}
 		}
 

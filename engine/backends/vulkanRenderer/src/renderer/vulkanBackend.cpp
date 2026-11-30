@@ -12,39 +12,20 @@ namespace vulkanRendererBackend
 	// Constructor/Destructor:
 	VulkanBackend::VulkanBackend(const emberCommon::RendererCreateInfo& createInfo, emberBackendInterface::IWindow* pIWindow)
 	{
-		bool isInfrastructureInitialized = false;
-		bool isRenderingInitialized = false;
-		try
-		{
-			// Ember::ToDo:
-			// Renderer initialization is split (InitializeInfrastructure + InitializeRendering) because DefaultGpuResources must be created
-			// after the low-level GPU runtime is initialized, but before descriptor layouts and other rendering resources that consume the defaults.
-			// A future GpuRuntime class could own the low-level backend state separately, allowing DefaultGpuResources and Renderer to use
-			// normal constructor/destructor initialization without requiring these two initialization phases.
+		// Ember::ToDo:
+		// Renderer initialization is split (InitializeInfrastructure + InitializeRendering) because DefaultGpuResources must be created
+		// after the low-level GPU runtime is initialized, but before descriptor layouts and other rendering resources that consume the defaults.
+		// A future GpuRuntime class could own the low-level backend state separately, allowing DefaultGpuResources and Renderer to use
+		// normal constructor/destructor initialization without requiring these two initialization phases.
 
-			m_pRenderer = std::make_unique<Renderer>(createInfo, pIWindow);
-			m_pRenderer->InitializeInfrastructure();
-			isInfrastructureInitialized = true;
+		m_pRenderer = std::make_unique<Renderer>(createInfo, pIWindow);
+		m_pRenderer->InitializeInfrastructure();
 
-			m_pDefaultGpuResources = std::make_unique<DefaultGpuResources>();
-			m_pRenderer->InitializeRendering();
-			isRenderingInitialized = true;
+		m_pDefaultGpuResources = std::make_unique<DefaultGpuResources>();
+		m_pRenderer->InitializeRendering();
 
-			m_pGpuResourceFactory = std::make_unique<GpuResourceFactory>(createInfo.shadowMapResolution);
-			m_pCompute = std::make_unique<Compute>();
-		}
-		catch (...)
-		{
-			m_pCompute.reset();
-			m_pGpuResourceFactory.reset();
-			if (isRenderingInitialized)
-				m_pRenderer->ClearRendering();
-			m_pDefaultGpuResources.reset();
-			if (isInfrastructureInitialized)
-				m_pRenderer->ClearInfrastructure();
-			m_pRenderer.reset();
-			throw;
-		}
+		m_pGpuResourceFactory = std::make_unique<GpuResourceFactory>(createInfo.shadowMapResolution);
+		m_pCompute = std::make_unique<Compute>();
 	}
 	VulkanBackend::~VulkanBackend()
 	{

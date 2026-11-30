@@ -78,19 +78,8 @@ namespace emberCore
 		}
 
 		// Create textures:
-		std::vector<emberCommon::TextureId> textureIds;
-		textureIds.reserve(textureAssets.size());
-		try
-		{
-			for (const emberAssetLoader::TextureAsset& textureAsset : textureAssets)
-				textureIds.push_back(CreateTexture(textureAsset));
-		}
-		catch (...)
-		{
-			for (emberCommon::TextureId textureId : textureIds)
-				DeleteTexture(textureId);
-			throw;
-		}
+		for (const emberAssetLoader::TextureAsset& textureAsset : textureAssets)
+			CreateTexture(textureAsset);
 	}
 
 
@@ -165,22 +154,14 @@ namespace emberCore
 			throw std::runtime_error("TextureManager::Init() failed. Gpu resource factory is not initialized.");
 		s_isInitialized = true;
 
-		try
-		{
-			// Register non-owning entries for renderer owned textures.
-			// TryGetTextureInterface resolves them through the renderer using the ownership flag and name.
-			if (s_textureSlotMap.Add(s_finalRenderTextureName, ManagedTexture(false, emberCommon::TextureType::texture2d, nullptr)) == emberCommon::invalidTextureId)
-				throw std::runtime_error("TextureManager::Init() failed. Could not register renderer texture: " + s_finalRenderTextureName);
-			if (s_textureSlotMap.Add(s_gizmoTextureName, ManagedTexture(false, emberCommon::TextureType::texture2d, nullptr)) == emberCommon::invalidTextureId)
-				throw std::runtime_error("TextureManager::Init() failed. Could not register renderer texture: " + s_gizmoTextureName);
+		// Register non-owning entries for renderer owned textures.
+		// TryGetTextureInterface resolves them through the renderer using the ownership flag and name.
+		if (s_textureSlotMap.Add(s_finalRenderTextureName, ManagedTexture(false, emberCommon::TextureType::texture2d, nullptr)) == emberCommon::invalidTextureId)
+			throw std::runtime_error("TextureManager::Init() failed. Could not register renderer texture: " + s_finalRenderTextureName);
+		if (s_textureSlotMap.Add(s_gizmoTextureName, ManagedTexture(false, emberCommon::TextureType::texture2d, nullptr)) == emberCommon::invalidTextureId)
+			throw std::runtime_error("TextureManager::Init() failed. Could not register renderer texture: " + s_gizmoTextureName);
 
-			LoadTextureAssets(std::filesystem::path(ENGINE_RESOURCES_DIR) / "textureAssets");
-		}
-		catch (...)
-		{
-			Clear();
-			throw;
-		}
+		LoadTextureAssets(std::filesystem::path(ENGINE_RESOURCES_DIR) / "textureAssets");
 	}
 	void TextureManager::Clear()
 	{

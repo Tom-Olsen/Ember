@@ -1,15 +1,18 @@
 #pragma once
+#include "componentHandle.h"
 #include "entityId.h"
-#include <entt/entity/fwd.hpp>
 #include <stdint.h>
 #include <memory>
 #include <string>
+#include <vector>
 
 
 
 namespace emberEcs
 {
 	// Forward declarations:
+	class ComponentRegistry;
+	class EntityHandle;
 	class Transform;
 	class World;
 
@@ -18,22 +21,24 @@ namespace emberEcs
 	class Entity
 	{
 		// Friends:
+		friend class ComponentRegistry;
 		friend class World;
 		friend struct std::default_delete<Entity>;	// gives default deleter access to private destructor.
 
 	private: // Members:
 		EntityId m_entityId;
 		uint64_t m_runtimeId;
-		entt::entity m_registryEntry;
 		std::string m_name;
 		bool m_isEnabled;
+		Transform& m_transform;
+		std::vector<ComponentId> m_componentIds;	// ids of all attached components in order of attachement.
 
 	public: // Methods:
 		// Non-copyable:
 		Entity(const Entity&) = delete;
 		Entity& operator=(const Entity&) = delete;
 
-		// None-movable:
+		// Non-movable:
 		Entity(Entity&& other) noexcept = delete;
 		Entity& operator=(Entity&& other) noexcept = delete;
 
@@ -43,27 +48,32 @@ namespace emberEcs
 
 		// Getters:
 		EntityId GetId() const;
+		EntityHandle GetHandle() const;
 		const std::string& GetName() const;
 		bool GetIsEnabled() const;
 		bool GetIsActive() const;
-		Transform* GetTransform() const;
+		ComponentHandle<Transform> GetTransform() const;
 
 		// Entity management:
 		void Destroy();
 
 		// Components:
-		template<typename T, typename... Args>
-		T* AddComponent(Args&&... args);
 		template<typename T>
 		bool HasComponent() const;
 		template<typename T>
-		T* GetComponent() const;
+		ComponentHandle<T> GetComponent(uint32_t index = 0) const;
 		template<typename T>
-		void RemoveComponent();
+		std::vector<ComponentHandle<T>> GetComponents() const;
+		template<typename T, typename... Args>
+		ComponentHandle<T> AddComponent(Args&&... args);
+		template<typename T>
+		ComponentHandle<T> FindComponent(ComponentId id) const;
+		template<typename T>
+		void RemoveComponent(ComponentHandle<T> handle);
 
 	private: // Methods:
 		// Constructor/Destructor:
-		Entity(EntityId entityId, uint64_t runtimeId, entt::entity registryEntry, const std::string& name);
+		Entity(EntityId entityId, uint64_t runtimeId, const std::string& name, Transform& transform);
 		~Entity();
 	};
 }

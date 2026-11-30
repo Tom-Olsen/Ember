@@ -234,20 +234,9 @@ namespace vulkanRendererBackend
 
 		uint32_t sessionID = static_cast<uint32_t>(m_computeSessions.size());
 		m_computeSessions.push_back(std::make_unique<Session>());
-		try
-		{
-			// All compute queues share a family, so every session can use the first queue's family:
-			m_pCommandPools.emplace_back(0, *Context::GetLogicalDevice()->GetComputeQueues().front());
-			m_freeIndices.push(sessionID);
-		}
-		catch (...)
-		{
-			// Keep the session, command-pool, and free-ID storage consistent if allocation fails.
-			if (m_pCommandPools.size() > sessionID)
-				m_pCommandPools.pop_back();
-			m_computeSessions.pop_back();
-			throw;
-		}
+		// All compute queues share a family, so every session can use the first queue's family:
+		m_pCommandPools.emplace_back(0, *Context::GetLogicalDevice()->GetComputeQueues().front());
+		m_freeIndices.push(sessionID);
 	}
 	uint32_t Async::SelectQueue()
 	{
