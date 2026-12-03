@@ -8,6 +8,7 @@
 #include "uint2.h"
 #include "uint3.h"
 #include <cassert>
+#include <cmath>
 #include <cstdio>
 #include <ostream>
 #include <stdexcept>
@@ -16,6 +17,7 @@
 
 namespace emberMath
 {
+	// Public Methods:
 	// Constructors:
 	Float3::Float3(const Float2& xy, float z) : x(xy.x), y(xy.y), z(z) {}
 	Float3::Float3(const Int2& xy, float z) : x((float)xy.x), y((float)xy.y), z(z) {}
@@ -42,7 +44,7 @@ namespace emberMath
 	}
 	float Float3::Length() const
 	{
-		return math::Sqrt(LengthSq());
+		return std::hypot(x, y, z);
 	}
 	Radians Float3::Theta() const
 	{

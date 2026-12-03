@@ -4,6 +4,7 @@
 #include "mathConstants.h"
 #include "mathFunctions.h"
 #include <cassert>
+#include <cmath>
 #include <cstdio>
 #include <ostream>
 #include <stdexcept>
@@ -12,6 +13,7 @@
 
 namespace emberMath
 {
+	// Public Methods:
 	// Constructors:
 	Float4::Float4(const Float2& xy, float z, float w) : x(xy.x), y(xy.y), z(z), w(w) {}
 	Float4::Float4(const Float2& xy, Float2 zw) : x(xy.x), y(xy.y), z(zw.x), w(zw.y) {}
@@ -35,7 +37,7 @@ namespace emberMath
 	}
 	float Float4::Length() const
 	{
-		return math::Sqrt(LengthSq());
+		return std::hypot(xyz().Length(), w);
 	}
 	bool Float4::IsEpsilonZero(float absEpsilon) const
 	{

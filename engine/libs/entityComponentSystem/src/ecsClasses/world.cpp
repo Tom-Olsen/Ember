@@ -38,8 +38,8 @@ namespace emberEcs
 	// Getters:
 	ComponentHandle<Camera> World::GetActiveCamera()
 	{
-		const Camera* camera = s_activeCamera.Get();
-		return camera != nullptr && camera->GetIsActive() ? s_activeCamera : ComponentHandle<Camera>();
+		const Camera* pCamera = s_activeCamera.Get();
+		return pCamera != nullptr && pCamera->GetIsActive() ? s_activeCamera : ComponentHandle<Camera>();
 	}
 	emberMath::Bounds World::GetBounds()
 	{
@@ -60,25 +60,25 @@ namespace emberEcs
 
 		// Create component with transform:
 		const ComponentRegistry::ComponentEntry transform = s_componentRegistry.Construct<Transform>();
-		std::unique_ptr<Entity> entity = std::unique_ptr<Entity>(new Entity(entityId, runtimeId, name, *static_cast<Transform*>(transform.component)));
+		std::unique_ptr<Entity> pEntity(new Entity(entityId, runtimeId, name, *static_cast<Transform*>(transform.pComponent)));
 
 		// Add entity and component to registry:
-		auto it = s_entities.emplace(entityId, std::move(entity)).first;
+		auto it = s_entities.emplace(entityId, std::move(pEntity)).first;
 		s_componentRegistry.AttachComponent(*it->second, transform, entt::type_name<Transform>());
 		return it->second->GetHandle();
 	}
-	EntityHandle World::FindEntity(EntityId id)
+	EntityHandle World::FindEntity(EntityId entityId)
 	{
-		auto it = s_entities.find(id);
+		auto it = s_entities.find(entityId);
 		return it != s_entities.end() ? it->second->GetHandle() : EntityHandle();
 	}
 	std::vector<EntityHandle> World::FindEntities(const std::string& name)
 	{
 		std::vector<EntityHandle> matches;
-		for (const auto& [id, entity] : s_entities)
+		for (const auto& [entityId, pEntity] : s_entities)
 		{
-			if (entity->GetName() == name)
-				matches.push_back(entity->GetHandle());
+			if (pEntity->GetName() == name)
+				matches.push_back(pEntity->GetHandle());
 		}
 		return matches;
 	}
@@ -86,29 +86,32 @@ namespace emberEcs
 	{
 		std::vector<EntityHandle> handles;
 		handles.reserve(s_entities.size());
-		for (const auto& [id, entity] : s_entities)
-			handles.push_back(entity->GetHandle());
+		for (const auto& [entityId, pEntity] : s_entities)
+			handles.push_back(pEntity->GetHandle());
 		return handles;
 	}
 	uint32_t World::GetEntityCount()
 	{
 		return static_cast<uint32_t>(s_entities.size());
 	}
-	void World::DestroyEntity(EntityId id)
+	void World::DestroyEntity(EntityId entityId)
 	{
-		auto it = s_entities.find(id);
+		// Skip if entityId doesnt exist:
+		auto it = s_entities.find(entityId);
 		if (it == s_entities.end())
 			return;
 
+		it->second->RemoveFromHierarchy();
+
 		// Invalidate handles while keeping the Entity object alive through component teardown:
-		auto entity = std::move(it->second);
+		std::unique_ptr<Entity> pEntity = std::move(it->second);
 		s_entities.erase(it);
-		s_componentRegistry.RemoveAllComponents(*entity);
-		s_componentRegistry.RemoveComponent(*entity, entity->m_transform.GetId());
+		s_componentRegistry.RemoveAllComponents(*pEntity);
+		s_componentRegistry.RemoveComponent(*pEntity, pEntity->m_transform.GetId());
 
 		// If dispatching, defer entity destruction:
 		if (s_componentRegistry.m_isDispatching)
-			s_componentRegistry.m_pendingEntities.push_back(std::move(entity));
+			s_componentRegistry.m_pendingEntities.push_back(std::move(pEntity));
 	}
 
 
@@ -175,21 +178,21 @@ namespace emberEcs
 	void World::UpdateBounds()
 	{
 		bool hasBounds = false;
-		for (const auto& [id, entry] : s_componentRegistry.m_components)
+		for (const auto& [componentId, entry] : s_componentRegistry.m_components)
 		{
 			// Grab all active meshRenderer components:
-			MeshRenderer* meshRenderer = dynamic_cast<MeshRenderer*>(entry.component);
-			if (meshRenderer == nullptr || !meshRenderer->GetIsActive() || !meshRenderer->HasMesh())
+			MeshRenderer* pMeshRenderer = dynamic_cast<MeshRenderer*>(entry.pComponent);
+			if (pMeshRenderer == nullptr || !pMeshRenderer->GetIsActive() || !pMeshRenderer->HasMesh())
 				continue;
 
 			// Seed the union from the first mesh's bounds:
 			if (!hasBounds)
 			{
-				s_bounds = meshRenderer->GetWorldBounds();
+				s_bounds = pMeshRenderer->GetWorldBounds();
 				hasBounds = true;
 			}
 			else
-				s_bounds.Encapsulate(meshRenderer->GetWorldBounds());
+				s_bounds.Encapsulate(pMeshRenderer->GetWorldBounds());
 		}
 		if (!hasBounds)
 			s_bounds = emberMath::Bounds();

@@ -133,7 +133,7 @@ namespace emberEcs
 	void SpotLight::LateUpdate()
 	{
 		Float4x4 worldToClipMatrix = GetProjectionMatrix() * GetViewMatrix();
-		Renderer::AddPositionalLight(GetTransform().Get()->GetPosition(), m_intensity, m_color, m_shadowType, m_blendStart, m_blendEnd, worldToClipMatrix);
+		Renderer::AddPositionalLight(GetTransform().Get()->GetWorldPosition(), m_intensity, m_color, m_shadowType, m_blendStart, m_blendEnd, worldToClipMatrix);
 
 		if (m_drawFrustum)
 		{

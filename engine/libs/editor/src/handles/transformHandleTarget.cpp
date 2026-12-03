@@ -42,14 +42,14 @@ namespace emberEditor
 		emberEcs::Transform* pTransform = m_transform.Get();
 		if (pTransform == nullptr)
 			return Float3::zero;
-		return pTransform->GetPosition();
+		return pTransform->GetWorldPosition();
 	}
 	void TransformHandleTarget::SetPosition(const Float3& position)
 	{
 		emberEcs::Transform* pTransform = m_transform.Get();
 		if (pTransform == nullptr)
 			return;
-		pTransform->SetPosition(position);
+		pTransform->SetWorldPosition(position);
 	}
 
 
@@ -60,14 +60,14 @@ namespace emberEditor
 		emberEcs::Transform* pTransform = m_transform.Get();
 		if (pTransform == nullptr)
 			return Float3x3::identity;
-		return pTransform->GetRotation3x3();
+		return pTransform->GetWorldRotation3x3();
 	}
 	void TransformHandleTarget::SetRotation(const Float3x3& rotation)
 	{
 		emberEcs::Transform* pTransform = m_transform.Get();
 		if (pTransform == nullptr)
 			return;
-		pTransform->SetRotationMatrix(rotation);
+		pTransform->SetWorldRotation(rotation);
 	}
 
 

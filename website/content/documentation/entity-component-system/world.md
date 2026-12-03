@@ -31,7 +31,7 @@ The registry stays internal so the world can enforce ownership and lifetime rule
 | `std::vector<EntityHandle>`<br>`GetEntities()`            | Returns all existing entities. |
 | `uint32_t GetEntityCount()`                               | Number of entities in the world. |
 | `void DestroyEntity(EntityId)`                            | Queues destruction of the entity by ID. Its handle stops resolving immediately. Children move to the destroyed entity's parent or become root entities if it had no parent. They keep their world transforms. |
-| `void DestroyEntityAll(EntityId)`                         | Queues destruction of the entity and all its descendants by ID. All their handles stop resolving immediately. |
+| `void DestroyEntityAll(EntityId)`                         | Queues destruction of the entity and all its descendants by ID. All their handles stop resolving immediately. Teardown runs from the leaves up, so each child and its components are destroyed before its parent. |
 
 ## Private native API
 The private native API is mostly used in the application layer (add link later), which is a friend of `World`.

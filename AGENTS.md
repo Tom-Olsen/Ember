@@ -8,6 +8,9 @@
 ## Coding Style
 - Use camelCase for variables/members and PascalCase for functions/methods.
 - Prefix non-static private data member names with `m_` and static data member names with `s_`.
+- Write types explicitly. Use `auto` only for iterators, structured bindings in range-based loops over standard library containers, or in templated functions where the type cannot be named explicitly.
+- Use postfix increment (`it++`) whenever it has the same behavior as prefix increment (`++it`).
+- Use `pName` for raw and smart pointers, including weak, shared, and unique pointers. Keep member prefixes where applicable as in `m_pName` and `s_pName`.
 - Use fixed-width integer types such as `uint32_t` and `uint64_t` without the `std::` qualifier.
 - Use `// Forward declarations:` above forward declaration groups and `// Friends:` above friend declarations.
 - In .cpp files, mark method definition groups with `// Public Methods:` and `// Private Methods:` when those sections have definitions.

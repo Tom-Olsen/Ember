@@ -863,8 +863,8 @@ namespace fluidDynamics
 		// Match the initial camera transform in Fluid3dScene:
 		Float3 position(25.0f, -25.0f, 10.0f);
 		Float3x3 rotation = Float3x3::RotateThreeLeg(Float3::down, -position + 8.0f * Float3::down, Float3::forward, Float3::up);
-		pCamera->GetTransform().Get()->SetPosition(position);
-		pCamera->GetTransform().Get()->SetRotationMatrix(rotation);
+		pCamera->GetTransform().Get()->SetWorldPosition(position);
+		pCamera->GetTransform().Get()->SetWorldRotation(rotation);
 
 		// Set benchmark stats to 0:
 		m_isRunning = false;

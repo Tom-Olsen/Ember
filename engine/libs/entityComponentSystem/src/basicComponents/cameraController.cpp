@@ -51,39 +51,39 @@ namespace emberEcs
 		float currentSpeed = fastMovement ? m_moveSpeed * m_fastMoveMultiplier : m_moveSpeed;
 
 		Float3 direction = Float3::zero;
-		Transform* transform = GetTransform().Get();
+		Transform* pTransform = GetTransform().Get();
 		if (EventSystem::KeyDownOrHeld(Input::Key::W))
 		{
-			direction -= transform->GetUp();
+			direction -= pTransform->GetUp();
 			EventSystem::ConsumeKey(Input::Key::W);
 		}
 		if (EventSystem::KeyDownOrHeld(Input::Key::S))
 		{
-			direction += transform->GetUp();
+			direction += pTransform->GetUp();
 			EventSystem::ConsumeKey(Input::Key::S);
 		}
 		if (EventSystem::KeyDownOrHeld(Input::Key::A))
 		{
-			direction -= transform->GetRight();
+			direction -= pTransform->GetRight();
 			EventSystem::ConsumeKey(Input::Key::A);
 		}
 		if (EventSystem::KeyDownOrHeld(Input::Key::D))
 		{
-			direction += transform->GetRight();
+			direction += pTransform->GetRight();
 			EventSystem::ConsumeKey(Input::Key::D);
 		}
 		if (EventSystem::KeyDownOrHeld(Input::Key::Q))
 		{
-			direction -= transform->GetForward();
+			direction -= pTransform->GetForward();
 			EventSystem::ConsumeKey(Input::Key::Q);
 		}
 		if (EventSystem::KeyDownOrHeld(Input::Key::E))
 		{
-			direction += transform->GetForward();
+			direction += pTransform->GetForward();
 			EventSystem::ConsumeKey(Input::Key::E);
 		}
 
-		transform->AddToPosition(direction * currentSpeed * Time::GetDeltaTime());
+		pTransform->SetWorldPosition(pTransform->GetWorldPosition() + direction * currentSpeed * Time::GetDeltaTime());
 	}
 	void CameraController::Rotation()
 	{
@@ -101,7 +101,7 @@ namespace emberEcs
 			// Rotate around global Z-axis and local X-axis (note matrix multiplication order):
 			Float3x3 rotZ = Float3x3::RotateZ(-deltaX.ToRadians());
 			Float3x3 rotX = Float3x3::RotateX(-deltaY.ToRadians());
-			GetTransform().Get()->SetRotationMatrix(rotZ * m_rotationMatrixOnDown * rotX);
+			GetTransform().Get()->SetWorldRotation(rotZ * m_rotationMatrixOnDown * rotX);
 		}
 	}
 	void CameraController::Zoom()
@@ -114,8 +114,8 @@ namespace emberEcs
 			if (fastMovement)
 				EventSystem::ConsumeKey(Input::Key::ShiftLeft);
 			float currentSpeed = fastMovement ? m_zoomSpeed * m_fastMoveMultiplier : m_zoomSpeed;
-			Transform* transform = GetTransform().Get();
-			transform->AddToPosition(mouseScroll * currentSpeed * transform->GetDown());
+			Transform* pTransform = GetTransform().Get();
+			pTransform->SetWorldPosition(pTransform->GetWorldPosition() + mouseScroll * currentSpeed * pTransform->GetDown());
 		}
 	}
 	void CameraController::ControllerControls()
@@ -123,11 +123,11 @@ namespace emberEcs
 		uint32_t controllerId = EventSystem::GetMainControllerId();
 		if (controllerId == EventSystem::invalidControllerId)
 			return;
-		Transform* transform = GetTransform().Get();
+		Transform* pTransform = GetTransform().Get();
 
 		// Translation xy:
 		Float2 leftStick = EventSystem::ControllerLeftStick(controllerId);
-		Float3 direction = leftStick.x * transform->GetRight() + leftStick.y * transform->GetUp();
+		Float3 direction = leftStick.x * pTransform->GetRight() + leftStick.y * pTransform->GetUp();
 		if (leftStick.x != 0.0f)
 			EventSystem::ConsumeControllerAxis(controllerId, Input::ControllerAxis::LeftX);
 		if (leftStick.y != 0.0f)
@@ -136,15 +136,15 @@ namespace emberEcs
 		// Translation z:
 		if (EventSystem::ControllerButtonDownOrHeld(controllerId, Input::ControllerButton::LeftShoulder))
 		{
-			direction -= transform->GetForward();
+			direction -= pTransform->GetForward();
 			EventSystem::ConsumeControllerButton(controllerId, Input::ControllerButton::LeftShoulder);
 		}
 		if (EventSystem::ControllerButtonDownOrHeld(controllerId, Input::ControllerButton::RightShoulder))
 		{
-			direction += transform->GetForward();
+			direction += pTransform->GetForward();
 			EventSystem::ConsumeControllerButton(controllerId, Input::ControllerButton::RightShoulder);
 		}
-		transform->AddToPosition(direction * m_moveSpeed * Time::GetDeltaTime());
+		pTransform->SetWorldPosition(pTransform->GetWorldPosition() + direction * m_moveSpeed * Time::GetDeltaTime());
 
 		// Rotation:
 		Float2 rightStick = EventSystem::ControllerRightStick(controllerId);
@@ -158,7 +158,7 @@ namespace emberEcs
 			Degrees deltaY = m_rotationSpeed * Time::GetDeltaTime() * rightStick.y;
 			Float3x3 rotZ = Float3x3::RotateZ(-deltaX.ToRadians());
 			Float3x3 rotX = Float3x3::RotateX(-deltaY.ToRadians());
-			transform->SetRotationMatrix(rotZ * transform->GetRotation3x3() * rotX);
+			pTransform->SetWorldRotation(rotZ * pTransform->GetWorldRotation3x3() * rotX);
 		}
 	}
 	void CameraController::TogglePerspectiveType()
@@ -187,7 +187,7 @@ namespace emberEcs
 				EventSystem::TryLockKeyboard();
 				EventSystem::ConsumeMouseButton(Input::MouseButton::Right);
 				m_mousePosOnDown = EventSystem::MousePos();
-				m_rotationMatrixOnDown = GetTransform().Get()->GetRotation3x3();
+				m_rotationMatrixOnDown = GetTransform().Get()->GetWorldRotation3x3();
 			}
 		}
 

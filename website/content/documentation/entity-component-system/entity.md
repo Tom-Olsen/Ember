@@ -28,10 +28,26 @@ If you are unsure whether the entity exists, check `IsValid()` before calling `G
 | `operator==(EntityHandle)`, `operator!=(EntityHandle)` | Compare the runtime identities held by two handles. |
 
 ## Transform
-Each entity always comes with exactly one `Transform` component, which defines its position, rotation, and scale in its parent's space.
-The entity class holds a reference to its transform, ensuring access to it even if the transform component is queued for destruction and thus all related handles have been invalidated.
+Each entity always comes with exactly one `Transform` component, which defines its position, rotation, scale, and skew in its parent's space.
+`Entity` holds a reference to its transform, ensuring access to it even if the transform component is queued for destruction and thus all related handles have been invalidated.
+
 Root entities have transforms in world space, the shared coordinate space of the `World`. Child entities have transforms relative to their parent.
+The accessors for position, rotation, scale, and skew such as `GetPosition()` and `SetPosition()` are in parent space.
+`SetRotation()` and `SetWorldRotation()` accept a rotation matrix or Euler angles in degrees or radians.
+`GetWorldPosition()` and `SetWorldPosition()` access position in world space.
+`GetLocalToWorldMatrix()` includes the full ancestor chain, and `SetLocalToWorldMatrix(const Float4x4&)` sets a transform from an affine matrix in world space.
+Setting world position or the world matrix on a child requires an invertible parent world matrix.
+
+World scale is read-only. Use `SetScale()` to edit scale in the entity's parent space.
+For child entities, `GetWorldScale()` derives the scale from the world matrix with nonnegative X and Y scale and any reflection in Z.
+
 The transform component is an exception to the multiple-component rule. Any entity can only ever have a single transform component, and it can't be removed.
+
+## Hierarchy
+Each entity has at most one parent. `GetChildren()` returns the direct children in attachment order, and `GetAncestors()` starts with the parent and ends at the root.
+Passing a default-constructed `EntityHandle` to `SetParent()` makes the entity a root. Expired handles, circular relationships, and new parents whose world matrix has no inverse are ignored.
+Reparenting preserves the child's world transform, including any skew needed to account for rotated, nonuniform scales. The child then inherits future transform changes from its new parent.
+After reparenting, the child keeps its enabled flag and immediately inherits its [active state](index.md#active-state) from the new ancestor chain.
 
 ## Components
 Besides the required transform component, you can attach any number of components to an entity, including multiple instances of the same component class.
@@ -44,9 +60,9 @@ Besides the required transform component, you can attach any number of component
 | `std::string GetName()`                               | Entity name. |
 | `EntityId GetId()`                                    | EntityId of the entity. |
 | `EntityHandle GetHandle() const`                      | Returns a handle to this entity. |
-| `EntityHandle GetParent()`                            | Parent EntityHandle, invalid for root entities. |
-| `std::vector<EntityHandle>`<br>`GetChildren()`        | Vector of all children's EntityHandles, empty if no children exist. |
-| `std::vector<EntityHandle>`<br>`GetAncestors()`       | Vector of all ancestors' EntityHandles, empty if no ancestors exist. |
+| `EntityHandle GetParent() const`                      | Parent EntityHandle, invalid for root entities. |
+| `std::vector<EntityHandle>`<br>`GetChildren() const`  | Vector of all children's EntityHandles, empty if no children exist. |
+| `std::vector<EntityHandle>`<br>`GetAncestors() const` | Vector of all ancestors' EntityHandles, empty if no ancestors exist. |
 | `ComponentHandle<Transform>`<br>`GetTransform()`      | Transform of the entity relative to the parent's local space. It always exists. |
 
 | Setters {: .nowrap-first-column } | Explanation |
@@ -55,9 +71,9 @@ Besides the required transform component, you can attach any number of component
 | `void SetName(std::string)`                         | Renames the entity. Its EntityId and EntityHandles stay valid. |
 | `void SetParent(EntityHandle)`                      | Sets a parent. The entity's world transform doesn't change, and the transform gets updated into the parent's local space. |
 | `void SetChild(EntityHandle)`                       | Sets a child. The child entity's world transform doesn't change, and the transform gets updated into the parent's local space. |
-| `void SetChildren`<br>`(std::vector<EntityHandle>)` | Sets multiple children by appending them to existing children. Same behaviour as SetChild(EntityHandle). |
+| `void SetChildren`<br>`(const std::vector<EntityHandle>&)` | Applies `SetChild(EntityHandle)` to each supplied handle in order. |
 | `void Destroy()`                                    | Queues the entity for destruction. Its children move to its parent or become root entities if it had no parent. They keep their world transforms. |
-| `void DestroyAll()`                                 | Queues the entity and all its descendants for destruction. |
+| `void DestroyAll()`                                 | Queues the entity and all its descendants for destruction. Teardown runs from the leaves up, so each child and its components are destroyed before its parent. |
 
 | Components {: .nowrap-first-column } | Explanation |
 | --- | --- |

@@ -31,14 +31,14 @@ inline void SingleQuadScene()
 
 		Transform* pTransform = entity.GetTransform().Get();
 		pTransform->SetPosition(pos);
-		pTransform->SetRotationMatrix(matrix);
+		pTransform->SetRotation(matrix);
 
 		ComponentHandle<Camera> camera = entity.AddComponent<Camera>();
 		Camera* pCamera = camera.Get();
 		pCamera->SetFarClip(1000.0f);
 
 		PostRenderEffects* pPostRenderEffects = entity.AddComponent<PostRenderEffects>().Get();
-		CameraController* cameraController = entity.AddComponent<CameraController>().Get();
+		CameraController* pCameraController = entity.AddComponent<CameraController>().Get();
 
 		World::SetActiveCamera(camera);
 	}

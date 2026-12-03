@@ -66,6 +66,11 @@ namespace emberMath
 		Float4x4 Inverse() const;
 		Float4x4 Inverse(float det) const;
 		bool IsEpsilonZero(float absEpsilon = math::absEpsilon) const;
+		bool IsAffine(float absEpsilon = math::absEpsilon) const;			// all entries are finite and last row ~(0, 0, 0, 1).
+		bool HasSkew(float absEpsilon = math::absEpsilon) const;			// checks for nonorthogonal axes in an affine amtrix.
+		void DecomposeLinear(Float3x3& rotation, Float3x3& upper) const;	// factors the upper-left 3x3 into a proper rotation and an upper triangular stretch.
+		bool DecomposeTRKS(Float3& translation, Float3x3& rotation, Float3& skew, Float3& scale) const;
+		bool DecomposeTRKS(Float3& translation, Float4x4& rotation, Float3& skew, Float3& scale) const;
 
 		// Static math operations:
 		static Float4x4 RotateX(Radians angle);
@@ -78,6 +83,9 @@ namespace emberMath
 		static Float4x4 Translate(const Float3& translation);
 		static Float4x4 Scale(const Float3& scale);
 		static Float4x4 Scale(float scale);
+		static Float4x4 Skew(const Float3& skew);	// skew(K) components are xy, xz, and yz.
+		static Float4x4 KS(const Float3& skew, const Float3& scale);
+		static Float4x4 KS(const Float3& skew, float scale);
 		static Float4x4 TR(const Float3& position, const Float3x3& rotationMatrix);
 		static Float4x4 TR(const Float3& position, const Float4x4& rotationMatrix);
 		static Float4x4 TS(const Float3& position, const Float3& scale);
@@ -86,10 +94,18 @@ namespace emberMath
 		static Float4x4 RS(const Float3x3& rotationMatrix, float scale);
 		static Float4x4 RS(const Float4x4& rotationMatrix, const Float3& scale);
 		static Float4x4 RS(const Float4x4& rotationMatrix, float scale);
+		static Float4x4 RKS(const Float3x3& rotationMatrix, const Float3& skew, const Float3& scale);
+		static Float4x4 RKS(const Float3x3& rotationMatrix, const Float3& skew, float scale);
+		static Float4x4 RKS(const Float4x4& rotationMatrix, const Float3& skew, const Float3& scale);
+		static Float4x4 RKS(const Float4x4& rotationMatrix, const Float3& skew, float scale);
 		static Float4x4 TRS(const Float3& position, const Float3x3& rotationMatrix, const Float3& scale);
 		static Float4x4 TRS(const Float3& position, const Float3x3& rotationMatrix, float scale);
 		static Float4x4 TRS(const Float3& position, const Float4x4& rotationMatrix, const Float3& scale);
 		static Float4x4 TRS(const Float3& position, const Float4x4& rotationMatrix, float scale);
+		static Float4x4 TRKS(const Float3& position, const Float3x3& rotationMatrix, const Float3& skew, const Float3& scale);
+		static Float4x4 TRKS(const Float3& position, const Float3x3& rotationMatrix, const Float3& skew, float scale);
+		static Float4x4 TRKS(const Float3& position, const Float4x4& rotationMatrix, const Float3& skew, const Float3& scale);
+		static Float4x4 TRKS(const Float3& position, const Float4x4& rotationMatrix, const Float3& skew, float scale);
 		static Float4x4 Perspective(Radians fov, float aspectRatio, float nearClip, float farClip);
 		static Float4x4 Orthographic(float left, float right, float bottom, float top, float nearClip, float farClip);
 
@@ -101,13 +117,18 @@ namespace emberMath
 		Float4 GetRow(int index) const;
 		Float4 GetColumn(int index) const;
 		Float3 GetTranslation() const;
-		Float3 GetScale() const;
+		Float3 GetScale() const;	// for affine matrices, returns the scale from QR with any reflection on Z.
+		Float3 GetSkew() const;		// returns zero (no skew) when TRKS decomposition fails.
 		Float3x3 GetRotation3x3() const;
 		Float4x4 GetRotation4x4() const;
 		Float3x3 GetRotation3x3(Float3 scale) const;
 		Float4x4 GetRotation4x4(Float3 scale) const;
 		Float3x3 GetRotation3x3(float scale) const;
 		Float4x4 GetRotation4x4(float scale) const;
+		Float3x3 GetRotation3x3(const Float3& skew, const Float3& scale) const;
+		Float4x4 GetRotation4x4(const Float3& skew, const Float3& scale) const;
+		Float3x3 GetRotation3x3(const Float3& skew, float scale) const;
+		Float4x4 GetRotation4x4(const Float3& skew, float scale) const;
 
 		// Assignment:
 		Float4x4& operator=(const Float4x4& other);
@@ -175,6 +196,10 @@ namespace emberMath
 		static const Float4x4 rot315x;	// 315 degrees rotation around x-axis.
 		static const Float4x4 rot315y;	// 315 degrees rotation around y-axis.
 		static const Float4x4 rot315z;	// 315 degrees rotation around z-axis.
+
+	private: // Methods:
+		Float3 GetScaledLinearColumn(int column) const;
+		bool HasIndependentLinearColumns() const;
 	};
 
 	// Static members:

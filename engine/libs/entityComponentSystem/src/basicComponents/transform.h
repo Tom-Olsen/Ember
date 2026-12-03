@@ -1,12 +1,16 @@
 #pragma once
 #include "component.h"
 #include "emberMath.h"
-#include <vector>
 
 
 
 namespace emberEcs
 {
+	// Forward declarations:
+	class Entity;
+
+
+
 	/// <summary>
 	/// Righthanded system:
 	/// +X = (1,0,0) is right
@@ -17,21 +21,19 @@ namespace emberEcs
 	/// </summary>
 	class Transform : public Component
 	{
-		friend class GameObject;
+		// Friends:
+		friend class Entity;
 
 	private: // Members:
 		Float3 m_position;
 		Float3x3 m_rotationMatrix;
 		Float3 m_scale;
+		Float3 m_skew;	// X, Y, Z correspond to the YZ, XZ, and XY planes.
 		Float4x4 m_localToWorldMatrix;
 		Float4x4 m_worldToLocalMatrix;
 		Float4x4 m_localToWorldNormalMatrix;
 		Float4x4 m_worldToLocalNormalMatrix;
-		bool m_updateLocalToWorldMatrix;
-
-		// Mimic gameobject hierarchy for faster access:
-		Transform* m_parent = nullptr;
-		std::vector<Transform*> m_children;
+		bool m_matricesDirty = true;
 
 	public: // Methods:
 		// Constructor/Destructor:
@@ -42,16 +44,22 @@ namespace emberEcs
 		// Setters:
 		void SetPosition(float x, float y, float z);
 		void SetPosition(const Float3& position);
-		void AddToPosition(float x, float y, float z);
-		void AddToPosition(const Float3& translation);
-		void SetRotationMatrix(const Float3x3& rotationMatrix);
-		void SetRotationEuler(Degrees x, Degrees y, Degrees z, Uint3 rotationOrder = Uint3(1, 0, 2), CoordinateSpace space = CoordinateSpace::local);
-		void SetRotationEuler(Radians x, Radians y, Radians z, Uint3 rotationOrder = Uint3(1, 0, 2), CoordinateSpace space = CoordinateSpace::local);
-		void SetRotationEuler(const EulerDegrees& angles, Uint3 rotationOrder = Uint3(1, 0, 2), CoordinateSpace space = CoordinateSpace::local);
-		void SetRotationEuler(const EulerRadians& angles, Uint3 rotationOrder = Uint3(1, 0, 2), CoordinateSpace space = CoordinateSpace::local);
+		void SetRotation(const Float3x3& rotationMatrix);
+		void SetRotation(Degrees x, Degrees y, Degrees z, Uint3 rotationOrder = Uint3(1, 0, 2), CoordinateSpace space = CoordinateSpace::local);
+		void SetRotation(Radians x, Radians y, Radians z, Uint3 rotationOrder = Uint3(1, 0, 2), CoordinateSpace space = CoordinateSpace::local);
+		void SetRotation(const EulerDegrees& angles, Uint3 rotationOrder = Uint3(1, 0, 2), CoordinateSpace space = CoordinateSpace::local);
+		void SetRotation(const EulerRadians& angles, Uint3 rotationOrder = Uint3(1, 0, 2), CoordinateSpace space = CoordinateSpace::local);
 		void SetScale(float scale);
 		void SetScale(float x, float y, float z);
 		void SetScale(const Float3& scale);
+		void SetSkew(float x, float y, float z);
+		void SetSkew(const Float3& skew);
+		void SetWorldPosition(const Float3& position);
+		void SetWorldRotation(const Float3x3& rotationMatrix);
+		void SetWorldRotation(Degrees x, Degrees y, Degrees z, Uint3 rotationOrder = Uint3(1, 0, 2), CoordinateSpace space = CoordinateSpace::local);
+		void SetWorldRotation(Radians x, Radians y, Radians z, Uint3 rotationOrder = Uint3(1, 0, 2), CoordinateSpace space = CoordinateSpace::local);
+		void SetWorldRotation(const EulerDegrees& angles, Uint3 rotationOrder = Uint3(1, 0, 2), CoordinateSpace space = CoordinateSpace::local);
+		void SetWorldRotation(const EulerRadians& angles, Uint3 rotationOrder = Uint3(1, 0, 2), CoordinateSpace space = CoordinateSpace::local);
 		void SetLocalToWorldMatrix(const Float4x4& localToWorldMatrix);
 
 		// Getters:
@@ -63,6 +71,10 @@ namespace emberEcs
 		Float3 GetScale() const;
         Float3x3 GetScale3x3() const;
         Float4x4 GetScale4x4() const;
+		Float3 GetSkew() const;
+		Float3 GetWorldPosition();
+		Float3x3 GetWorldRotation3x3();
+		Float3 GetWorldScale();
 		Float4x4 GetLocalToWorldMatrix();
 		Float4x4 GetWorldToLocalMatrix();
 		Float4x4 GetLocalToWorldNormalMatrix();
@@ -75,12 +87,13 @@ namespace emberEcs
 		Float3 GetDown();
 
 	private: // Methods:
-		void UpdateLocalToWorldMatrix();
+		// Local transform:
+		void SetLocalToParentMatrix(const Float4x4& localToParent);
+		Float4x4 GetLocalToParentMatrix() const;
 
-		// Hierarchy:
-		void SetParent(Transform* pParent);
-		Transform* GetParent();
-		void AddChild(Transform* pChild);
-		void RemoveChild(Transform* pChild);
+		// World transform:
+		Transform* GetParentTransform() const;
+		void MarkMatricesDirty();
+		void UpdateWorldMatrices();
 	};
 }

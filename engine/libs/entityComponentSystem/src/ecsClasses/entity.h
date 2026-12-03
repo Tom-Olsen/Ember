@@ -1,5 +1,6 @@
 #pragma once
 #include "componentHandle.h"
+#include "entityHandle.h"
 #include "entityId.h"
 #include <stdint.h>
 #include <memory>
@@ -12,7 +13,6 @@ namespace emberEcs
 {
 	// Forward declarations:
 	class ComponentRegistry;
-	class EntityHandle;
 	class Transform;
 	class World;
 
@@ -22,6 +22,7 @@ namespace emberEcs
 	{
 		// Friends:
 		friend class ComponentRegistry;
+		friend class Transform;
 		friend class World;
 		friend struct std::default_delete<Entity>;	// gives default deleter access to private destructor.
 
@@ -31,6 +32,8 @@ namespace emberEcs
 		std::string m_name;
 		bool m_isEnabled;
 		Transform& m_transform;
+		Entity* m_pParent = nullptr;
+		std::vector<Entity*> m_children;
 		std::vector<ComponentId> m_componentIds;	// ids of all attached components in order of attachement.
 
 	public: // Methods:
@@ -54,6 +57,15 @@ namespace emberEcs
 		bool GetIsActive() const;
 		ComponentHandle<Transform> GetTransform() const;
 
+		// Hierarchy:
+		EntityHandle GetParent() const;
+		std::vector<EntityHandle> GetChildren() const;
+		std::vector<EntityHandle> GetAncestors() const;
+		void SetParent(EntityHandle parent);
+		void SetChild(EntityHandle child);
+		void SetChildren(const std::vector<EntityHandle>& children);
+		void DetachChild(EntityHandle child);
+
 		// Entity management:
 		void Destroy();
 
@@ -75,5 +87,9 @@ namespace emberEcs
 		// Constructor/Destructor:
 		Entity(EntityId entityId, uint64_t runtimeId, const std::string& name, Transform& transform);
 		~Entity();
+
+		// Hierarchy:
+		void UnlinkFromParent();	// hard unlink, only removes this from parents m_children, does not update transform etc.
+		void RemoveFromHierarchy();
 	};
 }

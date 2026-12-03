@@ -48,6 +48,7 @@ namespace emberMath
 		(float row0x, float row0y, float row0z,
 		 float row1x, float row1y, float row1z,
 		 float row2x, float row2y, float row2z);
+		static Float3x3 UpperTriangular(const Float3& diagonal, const Float3& offDiagonal);
 		static Float3x3 Columns(const Float3& column0, const Float3& column1, const Float3& column2);
 		static Float3x3 Columns
 		(float column0x, float column0y, float column0z,
@@ -60,6 +61,7 @@ namespace emberMath
 		Float3x3 Inverse() const;
 		Float3x3 Inverse(float det) const;
 		bool IsEpsilonZero(float absEpsilon = math::absEpsilon) const;
+		void DecomposeQR(Float3x3& rotation, Float3x3& upper) const;
 
 		// Static math operations:
         static Float3x3 Scale(Float3 scale);

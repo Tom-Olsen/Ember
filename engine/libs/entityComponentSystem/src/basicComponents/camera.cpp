@@ -159,16 +159,16 @@ namespace emberEcs
 	// Overrides:
 	void Camera::LateUpdate()
 	{
-		Transform* transform = GetTransform().Get();
+		Transform* pTransform = GetTransform().Get();
 		if (World::GetActiveCamera().Get() == this)
-			Renderer::SetActiveCamera(transform->GetPosition(), GetViewMatrix(), GetProjectionMatrix());
+			Renderer::SetActiveCamera(pTransform->GetWorldPosition(), GetViewMatrix(), GetProjectionMatrix());
 		if (m_drawFrustum)
         {
             Gizmo::SetIsOpaque(true);
             Gizmo::SetIsLit(false);
             Gizmo::SetCullMode(emberCommon::CullMode::back);
             Gizmo::SetColor(Float4::white);
-            Gizmo::DrawFrustum(transform->GetLocalToWorldMatrix(), GetProjectionMatrix());
+            Gizmo::DrawFrustum(pTransform->GetLocalToWorldMatrix(), GetProjectionMatrix());
         }
 	}
 

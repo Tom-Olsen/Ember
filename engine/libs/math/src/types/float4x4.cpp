@@ -6,7 +6,9 @@
 #include "mathFunctions.h"
 #include "uint3.h"
 #include <cassert>
+#include <cmath>
 #include <cstdio>
+#include <limits>
 #include <optional>
 #include <ostream>
 #include <stdexcept>
@@ -15,6 +17,7 @@
 
 namespace emberMath
 {
+	// Public Methods:
 	// Constructors:
 	Float4x4::Float4x4(const float* const array)
 	{
@@ -135,6 +138,116 @@ namespace emberMath
 		for (uint32_t i = 0; i < 16; i++)
 			if (!math::IsEpsilonZero(data[i], absEpsilon))
 				return false;
+		return true;
+	}
+	bool Float4x4::IsAffine(float absEpsilon) const
+	{
+		// All entries finite:
+		for (float value : data)
+		{
+			if (!math::IsFinite(value))
+				return false;
+		}
+		// Last row ~(0, 0, 0, 1):
+		return math::IsEpsilonZero(data[3], absEpsilon)
+			&& math::IsEpsilonZero(data[7], absEpsilon)
+			&& math::IsEpsilonZero(data[11], absEpsilon)
+			&& math::IsEpsilonZero(data[15] - 1.0f, absEpsilon);
+	}
+	bool Float4x4::HasSkew(float absEpsilon) const
+	{
+		if (!IsAffine(absEpsilon))
+			return false;
+
+		// In the absence of skew, every pair of nonzero linear columns is orthogonal.
+		const Float3 columns[3] = {GetScaledLinearColumn(0), GetScaledLinearColumn(1), GetScaledLinearColumn(2)};
+		const float lengths[3] = {columns[0].Length(), columns[1].Length(), columns[2].Length()};
+		for (uint32_t i = 0; i < 2; i++)
+		{
+			for (uint32_t j = i + 1; j < 3; j++)
+			{
+				const float dot = Float3::Dot(columns[i], columns[j]);
+				if (math::Abs(dot) > absEpsilon * lengths[i] * lengths[j])
+					return true;
+			}
+		}
+		return false;
+	}
+	// Factors the upper-left 3x3 into a proper rotation and an upper triangular stretch.
+	void Float4x4::DecomposeLinear(Float3x3& rotation, Float3x3& upper) const
+	{
+		const Float3x3 linear(*this);
+		const Float3 columns[3] = {linear.GetColumn(0), linear.GetColumn(1), linear.GetColumn(2)};
+
+		// Factor nonzero columns first so a zero scale axis cannot consume a needed basis vector.
+		uint32_t order[3];
+		uint32_t count = 0;
+		for (uint32_t column = 0; column < 3; column++)
+			if (columns[column] != Float3::zero)
+				order[count++] = column;
+		if (count == 3)
+		{
+			linear.DecomposeQR(rotation, upper);
+			return;
+		}
+		for (uint32_t column = 0; column < 3; column++)
+			if (columns[column] == Float3::zero)
+				order[count++] = column;
+
+		Float3x3 orderedRotation;
+		Float3x3 orderedUpper;
+		Float3x3::Columns(columns[order[0]], columns[order[1]], columns[order[2]]).DecomposeQR(orderedRotation, orderedUpper);
+		for (uint32_t row = 0; row < 3; row++)
+		{
+			for (uint32_t column = 0; column < 3; column++)
+			{
+				rotation[{row, order[column]}] = orderedRotation[{row, column}];
+				upper[{order[row], order[column]}] = orderedUpper[{row, column}];
+			}
+		}
+
+		// A reordered zero axis can restore the rotation's handedness without changing the product.
+		if (rotation.Determinant() < 0.0f)
+		{
+			for (uint32_t row = 0; row < 3; row++)
+				rotation[{row, order[2]}] = -rotation[{row, order[2]}];
+		}
+	}
+	bool Float4x4::DecomposeTRKS(Float3& translation, Float3x3& rotation, Float3& skew, Float3& scale) const
+	{
+		if (!IsAffine() || !HasIndependentLinearColumns())
+			return false;
+
+		Float3x3 basis;
+		Float3x3 upper;
+		DecomposeLinear(basis, upper);
+		const Float3 diagonal(upper[{0, 0}], upper[{1, 1}], upper[{2, 2}]);
+		// A zero pivot can only represent a source column that is already zero.
+		for (int column = 0; column < 3; column++)
+			if (!math::IsFinite(diagonal[column]) || (diagonal[column] == 0.0f && Float3(GetColumn(column)) != Float3::zero))
+				return false;
+
+		const Float3 coefficients
+		(
+			diagonal.y == 0.0f ? 0.0f : upper[{0, 1}] / diagonal.y,
+			diagonal.z == 0.0f ? 0.0f : upper[{0, 2}] / diagonal.z,
+			diagonal.z == 0.0f ? 0.0f : upper[{1, 2}] / diagonal.z
+		);
+		if (!math::IsFinite(coefficients.x) || !math::IsFinite(coefficients.y) || !math::IsFinite(coefficients.z))
+			return false;
+
+		translation = GetTranslation();
+		rotation = basis;
+		skew = coefficients;
+		scale = diagonal;
+		return true;
+	}
+	bool Float4x4::DecomposeTRKS(Float3& translation, Float4x4& rotation, Float3& skew, Float3& scale) const
+	{
+		Float3x3 basis;
+		if (!DecomposeTRKS(translation, basis, skew, scale))
+			return false;
+		rotation = Float4x4(basis);
 		return true;
 	}
 
@@ -271,6 +384,19 @@ namespace emberMath
 	{
 		return Scale(Float3(scale));
 	}
+	Float4x4 Float4x4::Skew(const Float3& skew)
+	{
+		return KS(skew, Float3::one);
+	}
+	Float4x4 Float4x4::KS(const Float3& skew, const Float3& scale)
+	{
+		const Float3 offDiagonal(skew.x * scale.y, skew.y * scale.z, skew.z * scale.z);
+		return Float4x4(Float3x3::UpperTriangular(scale, offDiagonal));
+	}
+	Float4x4 Float4x4::KS(const Float3& skew, float scale)
+	{
+		return KS(skew, Float3(scale));
+	}
 	Float4x4 Float4x4::TR(const Float3& position, const Float3x3& rotationMatrix)
 	{
 		Float4x4 T = Translate(position);
@@ -313,6 +439,22 @@ namespace emberMath
 		Float4x4 S = Scale(scale);
 		return rotationMatrix * S;
     }
+	Float4x4 Float4x4::RKS(const Float3x3& rotationMatrix, const Float3& skew, const Float3& scale)
+	{
+		return RKS(Float4x4(rotationMatrix), skew, scale);
+	}
+	Float4x4 Float4x4::RKS(const Float3x3& rotationMatrix, const Float3& skew, float scale)
+	{
+		return RKS(rotationMatrix, skew, Float3(scale));
+	}
+	Float4x4 Float4x4::RKS(const Float4x4& rotationMatrix, const Float3& skew, const Float3& scale)
+	{
+		return rotationMatrix * KS(skew, scale);
+	}
+	Float4x4 Float4x4::RKS(const Float4x4& rotationMatrix, const Float3& skew, float scale)
+	{
+		return RKS(rotationMatrix, skew, Float3(scale));
+	}
 	Float4x4 Float4x4::TRS(const Float3& position, const Float3x3& rotationMatrix, const Float3& scale)
 	{
 		Float4x4 T = Translate(position);
@@ -337,6 +479,22 @@ namespace emberMath
 		Float4x4 S = Scale(scale);
 		return T * rotationMatrix * S;
     }
+	Float4x4 Float4x4::TRKS(const Float3& position, const Float3x3& rotationMatrix, const Float3& skew, const Float3& scale)
+	{
+		return TRKS(position, Float4x4(rotationMatrix), skew, scale);
+	}
+	Float4x4 Float4x4::TRKS(const Float3& position, const Float3x3& rotationMatrix, const Float3& skew, float scale)
+	{
+		return TRKS(position, rotationMatrix, skew, Float3(scale));
+	}
+	Float4x4 Float4x4::TRKS(const Float3& position, const Float4x4& rotationMatrix, const Float3& skew, const Float3& scale)
+	{
+		return Translate(position) * RKS(rotationMatrix, skew, scale);
+	}
+	Float4x4 Float4x4::TRKS(const Float3& position, const Float4x4& rotationMatrix, const Float3& skew, float scale)
+	{
+		return TRKS(position, rotationMatrix, skew, Float3(scale));
+	}
 	Float4x4 Float4x4::Perspective(Radians fov, float aspectRatio, float nearClip, float farClip)
 	{
         assert(fov > Radians(0.0f));
@@ -445,15 +603,44 @@ namespace emberMath
 	}
 	Float3 Float4x4::GetScale() const
 	{
-		return Float3(GetColumn(0).Length(), GetColumn(1).Length(), GetColumn(2).Length());
+		if (!IsAffine())
+			return Float3(GetColumn(0).Length(), GetColumn(1).Length(), GetColumn(2).Length());
+
+		Float3x3 rotation;
+		Float3x3 upper;
+		DecomposeLinear(rotation, upper);
+		return Float3(upper[{0, 0}], upper[{1, 1}], upper[{2, 2}]);
+	}
+	Float3 Float4x4::GetSkew() const
+	{
+		Float3 translation;
+		Float3x3 rotation;
+		Float3 skew;
+		Float3 scale;
+		DecomposeTRKS(translation, rotation, skew, scale);
+		return skew;
 	}
 	Float3x3 Float4x4::GetRotation3x3() const
 	{
-		return GetRotation3x3(GetScale());
+		if (!IsAffine())
+			return Float3x3::identity;
+
+		Float3x3 rotation;
+		Float3x3 upper;
+		DecomposeLinear(rotation, upper);
+		return rotation;
 	}
 	Float4x4 Float4x4::GetRotation4x4() const
 	{
-		return GetRotation4x4(GetScale());
+		return Float4x4(GetRotation3x3());
+	}
+	Float3x3 Float4x4::GetRotation3x3(Float3 scale) const
+	{
+		return GetRotation3x3(Float3::zero, scale);
+	}
+	Float4x4 Float4x4::GetRotation4x4(Float3 scale) const
+	{
+		return Float4x4(GetRotation3x3(scale));
 	}
 	Float3x3 Float4x4::GetRotation3x3(float scale) const
 	{
@@ -461,21 +648,31 @@ namespace emberMath
 	}
 	Float4x4 Float4x4::GetRotation4x4(float scale) const
 	{
-		return GetRotation4x4(Float3(scale));
-	}
-	Float3x3 Float4x4::GetRotation3x3(Float3 scale) const
-	{
-		Float3 column0 = Float3(data[0] / scale.x, data[1] / scale.y, data[2] / scale.z).Normalize();
-		Float3 column1 = Float3(data[4] / scale.x, data[5] / scale.y, data[6] / scale.z).Normalize();
-		Float3 column2 = Float3(data[8] / scale.x, data[9] / scale.y, data[10] / scale.z).Normalize();
-		return Float3x3::Columns
-		(column0.x, column0.y, column0.z,
-		 column1.x, column1.y, column1.z,
-		 column2.x, column2.y, column2.z);
-	}
-	Float4x4 Float4x4::GetRotation4x4(Float3 scale) const
-	{
 		return Float4x4(GetRotation3x3(scale));
+	}
+	Float3x3 Float4x4::GetRotation3x3(const Float3& skew, const Float3& scale) const
+	{
+		if (!IsAffine())
+			return Float3x3::identity;
+
+		// Align the orthonormal bases before and after rotation. This works even when a scale axis is zero.
+		Float3x3 basis;
+		Float3x3 upper;
+		DecomposeLinear(basis, upper);
+		const Float3x3 basisBeforeRotation = KS(skew, scale).GetRotation3x3();
+		return basis * basisBeforeRotation.Transpose();
+	}
+	Float4x4 Float4x4::GetRotation4x4(const Float3& skew, const Float3& scale) const
+	{
+		return Float4x4(GetRotation3x3(skew, scale));
+	}
+	Float3x3 Float4x4::GetRotation3x3(const Float3& skew, float scale) const
+	{
+		return GetRotation3x3(skew, Float3(scale));
+	}
+	Float4x4 Float4x4::GetRotation4x4(const Float3& skew, float scale) const
+	{
+		return Float4x4(GetRotation3x3(skew, scale));
 	}
 
 
@@ -682,5 +879,57 @@ namespace emberMath
 	{
 		os << value.ToString();
 		return os;
+	}
+
+
+
+	// Private Methods:
+	Float3 Float4x4::GetScaledLinearColumn(int column) const
+	{
+		const Float3 value(GetColumn(column));
+		const Float3 absolute = Float3::Abs(value);
+		const float largest = math::Max(absolute.x, math::Max(absolute.y, absolute.z));
+		if (largest == 0.0f)
+			return value;
+
+		// Scale by a power of two to that the largest absolute component lands in [1,2).
+		const int32_t shift = -std::ilogb(largest);
+		return Float3(std::scalbn(value.x, shift), std::scalbn(value.y, shift), std::scalbn(value.z, shift));
+	}
+	bool Float4x4::HasIndependentLinearColumns() const
+	{
+		Float3 nonzeroColumns[3];
+		uint32_t count = 0;
+		for (int column = 0; column < 3; column++)
+		{
+			const Float3 value = GetScaledLinearColumn(column);
+			if (value != Float3::zero)
+				nonzeroColumns[count++] = value;
+		}
+		if (count < 2)
+			return true;
+
+		const Float3& first = nonzeroColumns[0];
+		const Float3& second = nonzeroColumns[1];
+		const Float3 cross = Float3::Cross(first, second);
+
+		// Bound the rounding error using the terms before cancellation.
+		const Float3 firstAbs = Float3::Abs(first);
+		const Float3 secondAbs = Float3::Abs(second);
+		const Float3 productSums
+		(
+			firstAbs.y * secondAbs.z + firstAbs.z * secondAbs.y,
+			firstAbs.z * secondAbs.x + firstAbs.x * secondAbs.z,
+			firstAbs.x * secondAbs.y + firstAbs.y * secondAbs.x
+		);
+		constexpr float rankTolerance = 8.0f * std::numeric_limits<float>::epsilon();
+		if (count == 2)
+			return math::Abs(cross.x) > rankTolerance * productSums.x
+				|| math::Abs(cross.y) > rankTolerance * productSums.y
+				|| math::Abs(cross.z) > rankTolerance * productSums.z;
+
+		const Float3& third = nonzeroColumns[2];
+		const float errorBound = rankTolerance * Float3::Dot(productSums, Float3::Abs(third));
+		return math::Abs(Float3::Dot(cross, third)) > errorBound;
 	}
 }

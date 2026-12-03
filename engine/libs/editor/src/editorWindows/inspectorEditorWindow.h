@@ -15,12 +15,13 @@ namespace emberEditor
 		// Easy access to emberEngine Gui:
 		using Gui = emberCore::Gui;
 
-	private:
+	private: // Members:
 		Float3 m_position;
 		Float3 m_rotation;
 		Float3 m_scale;
+		Float3 m_skew;
 
-	public:
+	public: // Methods:
 		InspectorEditorWindow()
 		{
 			m_name = "Inspector";
@@ -40,24 +41,30 @@ namespace emberEditor
 				Gui::DragFloat3("Position:", &m_position, 0, 0, "%.4f");
 				Gui::DragFloat3("Rotation:", &m_rotation, 0, 0, "%.4f");
 				Gui::DragFloat3("Scale:", &m_scale, 0, 0, "%.4f");
+				Gui::DragFloat3("Skew:", &m_skew, 0, 0, "%.4f");
 				SetData(entity);
 			}
 			else
 				Gui::TextUnformatted("No selection");
 		}
 
-	private:
+	private: // Methods:
 		void GetData(const emberEcs::Entity& entity)
 		{
-			m_position = entity.GetTransform().Get()->GetPosition();
-			m_rotation = entity.GetTransform().Get()->GetRotation().GetValue();
-			m_scale = entity.GetTransform().Get()->GetScale();
+			const emberEcs::Transform* pTransform = entity.GetTransform().Get();
+			m_position = pTransform->GetPosition();
+			m_rotation = pTransform->GetRotation().GetValue();
+			m_scale = pTransform->GetScale();
+			m_skew = pTransform->GetSkew();
 		}
 		void SetData(emberEcs::Entity& entity)
 		{
-			entity.GetTransform().Get()->SetPosition(m_position);
-			entity.GetTransform().Get()->SetRotationEuler(EulerDegrees(m_rotation));
-			entity.GetTransform().Get()->SetScale(m_scale);
+			emberEcs::Transform* pTransform = entity.GetTransform().Get();
+			pTransform->SetPosition(m_position);
+			if (m_rotation != pTransform->GetRotation().GetValue())
+				pTransform->SetRotation(EulerDegrees(m_rotation));
+			pTransform->SetScale(m_scale);
+			pTransform->SetSkew(m_skew);
 		}
 	};
 }

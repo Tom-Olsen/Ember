@@ -61,7 +61,7 @@ namespace emberEditor
 				Float3(worldToLocalMatrix * Float4(worldRay.direction, 0.0f))
 			);
 
-			for (auto renderer : entity.GetComponents<emberEcs::MeshRenderer>())
+			for (emberEcs::ComponentHandle<emberEcs::MeshRenderer> renderer : entity.GetComponents<emberEcs::MeshRenderer>())
 			{
 				// MeshRenderer invalid for raycasting:
 				emberEcs::MeshRenderer* pMeshRenderer = renderer.Get();

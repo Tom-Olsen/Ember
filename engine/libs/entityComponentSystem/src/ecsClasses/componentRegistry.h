@@ -32,19 +32,22 @@ namespace emberEcs
 		// Struct stored by the registry. One pool ter Component type T:
 		template<typename T> struct ComponentSlot;
 
+		template<typename T>
+		using ComponentPool = entt::storage_type_t<ComponentSlot<T>>;
+
 		// Struct for finding components in the registry:
 		struct ComponentEntry
 		{
 			entt::entity componentKey;						// key into registry to find the component, needed for component destruction.
-			Component* component;							// component itself lives inside the registry in the ComponentSlot.
-			void (*erase)(entt::registry&, entt::entity);	// stores Erase<T> as an untyped function pointer, which makes the destruction path independent of T.
+			Component* pComponent;							// component itself lives inside the registry in the ComponentSlot.
+			void (*pErase)(entt::registry&, entt::entity);	// stores Erase<T> as an untyped function pointer, which makes the destruction path independent of T.
 		};
 
 		// Function pointer naming:
 		using Callback = void (*)(entt::registry&, uint64_t);
 
 	private: // Members:
-		std::unique_ptr<entt::registry> m_registry;						// owns one pool per Component type T holding all components as ComponentSlots.
+		std::unique_ptr<entt::registry> m_pRegistry;						// owns one pool per Component type T holding all components as ComponentSlots.
 		std::unordered_map<ComponentId, ComponentEntry> m_components;	// allows quick lookup of a components in the registry.
 		std::unordered_set<entt::id_type> m_registeredCallbackTypes;	// tracks the component types T whose callbacks are registered.
 		std::vector<Callback> m_startCallbacks;							// vector of registered start callbacks, one entry per component type T.
@@ -83,10 +86,10 @@ namespace emberEcs
 		// Callbacks:
 		void Dispatch(const std::vector<Callback>& callbacks);
 		template<typename T>
-		auto& Register();
+		ComponentPool<T>& Register();
 		template<typename T>
 		void RegisterCallbacks(entt::id_type typeId);
-		template<typename T, void (Component::*callback)()>
+		template<typename T, void (Component::*pCallback)()>
 		static void DispatchPool(entt::registry& registry, uint64_t runtimeIdOnDispatch);
 	};
 }

@@ -14,7 +14,7 @@ namespace emberEcs
 	// Private Methods:
 	// Constructor/Destructor:
 	ComponentRegistry::ComponentRegistry()
-		: m_registry(std::make_unique<entt::registry>())
+		: m_pRegistry(std::make_unique<entt::registry>())
 	{
 
 	}
@@ -32,13 +32,13 @@ namespace emberEcs
 	// Lookup:
 	Component* ComponentRegistry::Resolve(ComponentId id, uint64_t runtimeId)
 	{
-		Component* component = World::s_componentRegistry.Find(id);
-		return component != nullptr && component->m_runtimeId == runtimeId ? component : nullptr;
+		Component* pComponent = World::s_componentRegistry.Find(id);
+		return pComponent != nullptr && pComponent->m_runtimeId == runtimeId ? pComponent : nullptr;
 	}
 	Component* ComponentRegistry::Find(ComponentId id) const
 	{
 		auto it = m_components.find(id);
-		return it != m_components.end() ? it->second.component : nullptr;
+		return it != m_components.end() ? it->second.pComponent : nullptr;
 	}
 
 
@@ -47,7 +47,7 @@ namespace emberEcs
 	void ComponentRegistry::AttachComponent(Entity& entity, const ComponentEntry& componentEntry, std::string_view name)
 	{
 		// Set up component:
-		Component& component = *componentEntry.component;
+		Component& component = *componentEntry.pComponent;
 		component.m_name = name;
 		component.m_componentId = World::s_nextComponentId++;
 		component.m_runtimeId = World::s_nextComponentRuntimeId++;
@@ -89,7 +89,7 @@ namespace emberEcs
 		// Keep the typed pool stable until iteration ends, but hide the component immediately:
 		if (m_isDispatching)
 			m_pendingRemovals.push_back(entry);
-		entry.component->m_removalQueued = true;
+		entry.pComponent->m_removalQueued = true;
 
 		// Remove component entry from state vectors:
 		componentIds.erase(it);
@@ -101,14 +101,14 @@ namespace emberEcs
 	}
 	void ComponentRegistry::DestroyComponent(const ComponentEntry& componentEntry)
 	{
-		componentEntry.erase(*m_registry, componentEntry.componentKey);
-		m_registry->storage<entt::entity>().erase(componentEntry.componentKey);
+		componentEntry.pErase(*m_pRegistry, componentEntry.componentKey);
+		m_pRegistry->storage<entt::entity>().erase(componentEntry.componentKey);
 	}
 	entt::entity ComponentRegistry::CreateComponentKey()
 	{
-		if (m_registry->storage<entt::entity>().free_list() == entt::entt_traits<entt::entity>::entity_mask)
+		if (m_pRegistry->storage<entt::entity>().free_list() == entt::entt_traits<entt::entity>::entity_mask)
 			throw std::length_error("ComponentRegistry exhausted its EnTT component keys.");
-		return m_registry->create();
+		return m_pRegistry->create();
 	}
 
 
@@ -121,7 +121,7 @@ namespace emberEcs
 		m_isDispatching = true;
 		uint64_t runtimeIdOnDispatch = World::s_nextComponentRuntimeId;
 		for (size_t i = 0; i < callbackCount; i++)
-			callbacks[i](*m_registry, runtimeIdOnDispatch);
+			callbacks[i](*m_pRegistry, runtimeIdOnDispatch);
 		m_isDispatching = false;
 
 		// Deferred destruction (will be handeled differently in final ECS version):

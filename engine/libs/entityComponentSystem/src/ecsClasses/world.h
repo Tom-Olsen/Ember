@@ -60,11 +60,11 @@ namespace emberEcs
 
 		// Entity management:
 		static EntityHandle CreateEntity(const std::string& name);
-		static EntityHandle FindEntity(EntityId id);
+		static EntityHandle FindEntity(EntityId entityId);
 		static std::vector<EntityHandle> FindEntities(const std::string& name);
 		static std::vector<EntityHandle> GetEntities();
 		static uint32_t GetEntityCount();
-		static void DestroyEntity(EntityId id);
+		static void DestroyEntity(EntityId entityId);
 
 	private: // Methods:
 		// Constructor:
@@ -77,7 +77,7 @@ namespace emberEcs
 		// ECS callbacks:
 		static void Start();
 		static void EarlyUpdate();
-		static void FixedUpdate();	// ToDo: move fixed update between update and late update.
+		static void FixedUpdate();
 		static void Update();
 		static void LateUpdate();
 

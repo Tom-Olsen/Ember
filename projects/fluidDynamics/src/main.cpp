@@ -77,12 +77,12 @@ void Fluid3dScene()
 		Entity& entity = *World::CreateEntity("Camera").Get();
 		Transform* pTransform = entity.GetTransform().Get();
 		pTransform->SetPosition(Float3(17.3513f, -27.4224f, 0.9268f));
-		pTransform->SetRotationEuler(EulerDegrees(54.9628f, 80.8496f, 82.5193f));
+		pTransform->SetRotation(EulerDegrees(54.9628f, 80.8496f, 82.5193f));
 
 		ComponentHandle<Camera> camera = entity.AddComponent<Camera>();
 		Camera* pCamera = camera.Get();
 		pCamera->SetFarClip(100.0f);
-		CameraController* cameraController = entity.AddComponent<CameraController>().Get();
+		CameraController* pCameraController = entity.AddComponent<CameraController>().Get();
 
 		World::SetActiveCamera(camera);
 	}
@@ -94,7 +94,7 @@ void Fluid3dScene()
     
 		Transform* pTransform = entity.GetTransform().Get();
 		pTransform->SetPosition(pos);
-		pTransform->SetRotationMatrix(matrix);
+		pTransform->SetRotation(matrix);
     
 		DirectionalLight* pDirectionalLight = entity.AddComponent<DirectionalLight>().Get();
 		pDirectionalLight->SetIntensity(5.0f);
@@ -106,7 +106,7 @@ void Fluid3dScene()
 	{// Skybox:
 		Entity& entity = *World::CreateEntity("Skybox").Get();
 		Transform* pTransform = entity.GetTransform().Get();
-		pTransform->SetRotationEuler(EulerDegrees(90.0f, 0.0f, 0.0f));
+		pTransform->SetRotation(EulerDegrees(90.0f, 0.0f, 0.0f));
 
 		MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();
 		pMeshRenderer->SetMesh(MeshManager::GetMesh("cube"));
@@ -129,7 +129,7 @@ void Fluid3dScene()
 		Entity& entity = *World::CreateEntity("Cube").Get();
 		Transform* pTransform = entity.GetTransform().Get();
 		pTransform->SetPosition(Float3(0.3395f, 13.8969f, -0.6801f));
-		pTransform->SetRotationEuler(EulerDegrees(0.0f, 25.5000f, 0.0000f));
+		pTransform->SetRotation(EulerDegrees(0.0f, 25.5000f, 0.0000f));
 		pTransform->SetScale(Float3(2.0f, 2.0f, 20.0f));
 
 		MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();
@@ -143,7 +143,7 @@ void Fluid3dScene()
 		Transform* pTransform = entity.GetTransform().Get();
 		pTransform->SetPosition(Float3(-20.2f, 0.0f, -5.0f));
 		pTransform->SetScale(4.0f);
-		pTransform->SetRotationEuler(EulerDegrees(0.0f, 0.0f, 30.0f));
+		pTransform->SetRotation(EulerDegrees(0.0f, 0.0f, 30.0f));
 
 		MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();
 		pMeshRenderer->SetMesh(MeshManager::GetMesh("monkey"));
@@ -167,12 +167,12 @@ void Fluid3dSceneBig()
 		Entity& entity = *World::CreateEntity("Camera").Get();
 		Transform* pTransform = entity.GetTransform().Get();
 		pTransform->SetPosition(Float3(66.5733f, -76.2722f, 35.7424f));
-		pTransform->SetRotationEuler(EulerDegrees(45.6632f, 61.3948f, 68.7260f));
+		pTransform->SetRotation(EulerDegrees(45.6632f, 61.3948f, 68.7260f));
 
 		ComponentHandle<Camera> camera = entity.AddComponent<Camera>();
 		Camera* pCamera = camera.Get();
 		pCamera->SetFarClip(200.0f);
-		CameraController* cameraController = entity.AddComponent<CameraController>().Get();
+		CameraController* pCameraController = entity.AddComponent<CameraController>().Get();
 
 		World::SetActiveCamera(camera);
 	}
@@ -184,7 +184,7 @@ void Fluid3dSceneBig()
     
 		Transform* pTransform = entity.GetTransform().Get();
 		pTransform->SetPosition(pos);
-		pTransform->SetRotationMatrix(matrix);
+		pTransform->SetRotation(matrix);
     
 		DirectionalLight* pDirectionalLight = entity.AddComponent<DirectionalLight>().Get();
 		pDirectionalLight->SetIntensity(5.0f);
@@ -196,7 +196,7 @@ void Fluid3dSceneBig()
 	{// Skybox:
 		Entity& entity = *World::CreateEntity("Skybox").Get();
 		Transform* pTransform = entity.GetTransform().Get();
-		pTransform->SetRotationEuler(EulerDegrees(90.0f, 0.0f, 0.0f));
+		pTransform->SetRotation(EulerDegrees(90.0f, 0.0f, 0.0f));
 
 		MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();
 		pMeshRenderer->SetMesh(MeshManager::GetMesh("cube"));

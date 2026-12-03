@@ -91,14 +91,14 @@ inline void DefaultScene()
 		Entity& entity = *World::CreateEntity("MainCamera").Get();
 		Transform* pTransform = entity.GetTransform().Get();
 		pTransform->SetPosition(Float3(5.7867f, -6.1613f, 5.1195f));
-		pTransform->SetRotationEuler(EulerDegrees(45.5620f, 54.4469f, 62.9650f));
+		pTransform->SetRotation(EulerDegrees(45.5620f, 54.4469f, 62.9650f));
 
 		ComponentHandle<Camera> camera = entity.AddComponent<Camera>();
 		Camera* pCamera = camera.Get();
 		pCamera->SetFarClip(1000.0f);
 
 		PostRenderEffects* pPostRenderEffects = entity.AddComponent<PostRenderEffects>().Get();
-		CameraController* cameraController = entity.AddComponent<CameraController>().Get();
+		CameraController* pCameraController = entity.AddComponent<CameraController>().Get();
 
 		World::SetActiveCamera(camera);
 	}
@@ -110,7 +110,7 @@ inline void DefaultScene()
 	//
 	//	Transform* pTransform = entity.GetTransform().Get();
 	//	pTransform->SetPosition(pos);
-	//	pTransform->SetRotationMatrix(matrix);
+	//	pTransform->SetRotation(matrix);
 	//
 	//	DirectionalLight* pDirectionalLight = entity.AddComponent<DirectionalLight>().Get();
 	//	pDirectionalLight->SetIntensity(0.2f);
@@ -124,7 +124,7 @@ inline void DefaultScene()
 		Entity& entity = *World::CreateEntity("PointLight").Get();
 		Transform* pTransform = entity.GetTransform().Get();
 		pTransform->SetPosition(Float3(1.1f, -1.5f, 0.14f));
-		pTransform->SetRotationEuler(EulerDegrees(3.0f, 6.0f, 9.0f));
+		pTransform->SetRotation(EulerDegrees(3.0f, 6.0f, 9.0f));
 
 		MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();
 		pMeshRenderer->SetMesh(MeshManager::GetMesh("cubeSphere"));
@@ -148,7 +148,7 @@ inline void DefaultScene()
 
 		Transform* pTransform = entity.GetTransform().Get();
 		pTransform->SetPosition(pos);
-		pTransform->SetRotationMatrix(matrix);
+		pTransform->SetRotation(matrix);
 
 		MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();
 		pMeshRenderer->SetMesh(MeshManager::GetMesh("spotLight"));
@@ -175,7 +175,7 @@ inline void DefaultScene()
 
 		Transform* pTransform = entity.GetTransform().Get();
 		pTransform->SetPosition(pos);
-		pTransform->SetRotationMatrix(matrix);
+		pTransform->SetRotation(matrix);
 
 		MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();
 		pMeshRenderer->SetMesh(MeshManager::GetMesh("spotLight"));
@@ -202,7 +202,7 @@ inline void DefaultScene()
 
 		Transform* pTransform = entity.GetTransform().Get();
 		pTransform->SetPosition(pos);
-		pTransform->SetRotationMatrix(matrix);
+		pTransform->SetRotation(matrix);
 
 		MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();
 		pMeshRenderer->SetMesh(MeshManager::GetMesh("spotLight"));
@@ -225,7 +225,7 @@ inline void DefaultScene()
 	{// Skybox:
 		Entity& entity = *World::CreateEntity("Skybox").Get();
 		Transform* pTransform = entity.GetTransform().Get();
-		pTransform->SetRotationEuler(EulerDegrees(90.0f, 0.0f, 0.0f));
+		pTransform->SetRotation(EulerDegrees(90.0f, 0.0f, 0.0f));
 
 		MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();
 		pMeshRenderer->SetMesh(MeshManager::GetMesh("cube"));
@@ -249,7 +249,7 @@ inline void DefaultScene()
 		Transform* pTransform = entity.GetTransform().Get();
 		pTransform->SetPosition(Float3(0.0f, 10.0f, 2.5f));
 		pTransform->SetScale(Float3(30.0f, 6.0f, 1.0f));
-		pTransform->SetRotationEuler(EulerDegrees(90.0f, 0.0f, 0.0f));
+		pTransform->SetRotation(EulerDegrees(90.0f, 0.0f, 0.0f));
 
 		MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();
 		pMeshRenderer->SetMesh(MeshManager::GetMesh("quad"));
@@ -307,8 +307,10 @@ inline void DefaultScene()
 		pMeshTester->AddMesh(&MeshManager::GetMesh("threeLeg"));
 		pMeshTester->AddMesh(&MeshManager::GetMesh("fourLeg"));
 	}
+	EntityHandle zylinderEntity;
 	{// Zylinder:
 		Entity& entity = *World::CreateEntity("Zylinder").Get();
+		zylinderEntity = entity.GetHandle();
 		Transform* pTransform = entity.GetTransform().Get();
 		pTransform->SetPosition(Float3(0.5f, 0.0f, 0.0f));
 
@@ -322,6 +324,7 @@ inline void DefaultScene()
 		Entity& entity = *World::CreateEntity("Sphere").Get();
 		Transform* pTransform = entity.GetTransform().Get();
 		pTransform->SetPosition(Float3(-0.5f, -2.0f, 0.0f));
+		entity.SetParent(zylinderEntity);
 
 		MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();
 		pMeshRenderer->SetMesh(MeshManager::GetMesh("cubeSphere"));
@@ -348,7 +351,7 @@ inline void DefaultScene()
 	//	Entity& entity = *World::CreateEntity("TransparentQuad").Get();
 	//	Transform* pTransform = entity.GetTransform().Get();
 	//	pTransform->SetPosition(Float3(0.66f, -1.33f, 1.0f));
-	//	pTransform->SetRotationEuler(EulerDegrees(60.0f, 0.0f, 0.0f));
+	//	pTransform->SetRotation(EulerDegrees(60.0f, 0.0f, 0.0f));
 	//
 	//	MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();
 	//	pMeshRenderer->SetMesh(MeshManager::GetMesh("quad"));
@@ -361,7 +364,7 @@ inline void DefaultScene()
 	//	Transform* pTransform = entity.GetTransform().Get();
 	//	pTransform->SetPosition(Float3(-4.0f, 4.0f, 1.0f));
 	//	pTransform->SetScale(Float3(1.0f, 2.0f, 2.0f));
-	//	pTransform->SetRotationEuler(EulerDegrees(30.0f, 90.0f, 00.0f));
+	//	pTransform->SetRotation(EulerDegrees(30.0f, 90.0f, 00.0f));
 	//
 	//	MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();
 	//	pMeshRenderer->SetMesh(MeshManager::GetMesh("quad"));

@@ -46,7 +46,7 @@ namespace emberEcs
 		std::vector<ComponentHandle<T>> handles;
 		for (ComponentId id : m_componentIds)
 		{
-			const auto handle = FindComponent<T>(id);
+			const ComponentHandle<T> handle = FindComponent<T>(id);
 			if (handle != ComponentHandle<T>())
 				handles.push_back(handle);
 		}
@@ -76,7 +76,7 @@ namespace emberEcs
 
 			// Attach component to entity:
 			World::s_componentRegistry.AttachComponent(*pEntity, componentEntry, entt::type_name<T>());
-			const Component& base = *componentEntry.component;
+			const Component& base = *componentEntry.pComponent;
 			return ComponentHandle<T>(base.m_componentId, base.m_runtimeId);
 		}
 	}
@@ -84,17 +84,17 @@ namespace emberEcs
 	inline ComponentHandle<T> Entity::FindComponent(ComponentId id) const
 	{
 		static_assert(std::is_base_of_v<Component, T>, "T must derive from Component");
-		const Component* component = World::s_componentRegistry.Find(id);
-		if (component == nullptr || component->m_entity != GetHandle() || typeid(*component) != typeid(T))
+		const Component* pComponent = World::s_componentRegistry.Find(id);
+		if (pComponent == nullptr || pComponent->m_entity != GetHandle() || typeid(*pComponent) != typeid(T))
 			return {};
-		return ComponentHandle<T>(id, component->m_runtimeId);
+		return ComponentHandle<T>(id, pComponent->m_runtimeId);
 	}
 	template<typename T>
 	inline void Entity::RemoveComponent(ComponentHandle<T> handle)
 	{
-		const Component* component = handle.Resolve();
-		if (component == nullptr || component == &m_transform || component->m_entity != GetHandle())
+		const Component* pComponent = handle.Resolve();
+		if (pComponent == nullptr || pComponent == &m_transform || pComponent->m_entity != GetHandle())
 			return;
-		World::s_componentRegistry.RemoveComponent(*this, component->m_componentId);
+		World::s_componentRegistry.RemoveComponent(*this, pComponent->m_componentId);
 	}
 }

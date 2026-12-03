@@ -1,23 +1,21 @@
 #include "transform.h"
+#include "entity.h"
 
 
 
 namespace emberEcs
 {
-	// Constructors/Destructor:
+	// Public Methods:
+	// Constructor/Destructor:
 	Transform::Transform()
+		: Transform(Float3::zero)
 	{
-		m_position = Float3(0.0f);
-		m_rotationMatrix = Float3x3::identity;
-		m_scale = Float3(1.0f);
-		m_updateLocalToWorldMatrix = true;
+
 	}
 	Transform::Transform(const Float3& position, const Float3x3& rotationMatrix, const Float3& scale)
+		: m_position(position), m_rotationMatrix(rotationMatrix), m_scale(scale), m_skew(Float3::zero)
 	{
-		m_position = position;
-		m_rotationMatrix = rotationMatrix;
-		m_scale = scale;
-		m_updateLocalToWorldMatrix = true;
+
 	}
 	Transform::~Transform()
 	{
@@ -26,90 +24,117 @@ namespace emberEcs
 
 
 
-	// Public methods:
 	// Setters:
 	void Transform::SetPosition(float x, float y, float z)
 	{
-		Float3 position(x, y, z);
-		if (m_position == position)
-			return;
-		m_position = position;
-		m_updateLocalToWorldMatrix = true;
+		SetPosition(Float3(x, y, z));
 	}
 	void Transform::SetPosition(const Float3& position)
 	{
 		if (m_position == position)
 			return;
 		m_position = position;
-		m_updateLocalToWorldMatrix = true;
+		MarkMatricesDirty();
 	}
-	void Transform::AddToPosition(float x, float y, float z)
-	{
-		Float3 translation(x, y, z);
-		if (translation == Float3::zero)
-			return;
-		m_position += translation;
-		m_updateLocalToWorldMatrix = true;
-	}
-	void Transform::AddToPosition(const Float3& translation)
-	{
-		if (translation == Float3::zero)
-			return;
-		m_position += translation;
-		m_updateLocalToWorldMatrix = true;
-	}
-	void Transform::SetRotationMatrix(const Float3x3& rotationMatrix)
+	void Transform::SetRotation(const Float3x3& rotationMatrix)
 	{
 		if (m_rotationMatrix == rotationMatrix)
 			return;
 		m_rotationMatrix = rotationMatrix;
-		m_updateLocalToWorldMatrix = true;
+		MarkMatricesDirty();
 	}
-	void Transform::SetRotationEuler(Degrees x, Degrees y, Degrees z, Uint3 rotationOrder, CoordinateSpace space)
+	void Transform::SetRotation(Degrees x, Degrees y, Degrees z, Uint3 rotationOrder, CoordinateSpace space)
 	{
-		SetRotationEuler(EulerDegrees(x, y, z), rotationOrder, space);
+		SetRotation(EulerDegrees(x, y, z), rotationOrder, space);
 	}
-	void Transform::SetRotationEuler(Radians x, Radians y, Radians z, Uint3 rotationOrder, CoordinateSpace space)
+	void Transform::SetRotation(Radians x, Radians y, Radians z, Uint3 rotationOrder, CoordinateSpace space)
 	{
-		SetRotationEuler(EulerRadians(x, y, z), rotationOrder, space);
+		SetRotation(EulerRadians(x, y, z), rotationOrder, space);
 	}
-	void Transform::SetRotationEuler(const EulerDegrees& angles, Uint3 rotationOrder, CoordinateSpace space)
+	void Transform::SetRotation(const EulerDegrees& angles, Uint3 rotationOrder, CoordinateSpace space)
 	{
-		SetRotationEuler(angles.ToRadians(), rotationOrder, space);
+		SetRotation(angles.ToRadians(), rotationOrder, space);
 	}
-	void Transform::SetRotationEuler(const EulerRadians& angles, Uint3 rotationOrder, CoordinateSpace space)
+	void Transform::SetRotation(const EulerRadians& angles, Uint3 rotationOrder, CoordinateSpace space)
 	{
-		SetRotationMatrix(Float3x3::Rotate(angles, rotationOrder, space));
+		SetRotation(Float3x3::Rotate(angles, rotationOrder, space));
+	}
+	void Transform::SetScale(float scale)
+	{
+		SetScale(Float3(scale));
 	}
 	void Transform::SetScale(float x, float y, float z)
 	{
-		Float3 scale(x, y, z);
-		if (m_scale == scale)
-			return;
-		m_scale = scale;
-		m_updateLocalToWorldMatrix = true;
+		SetScale(Float3(x, y, z));
 	}
 	void Transform::SetScale(const Float3& scale)
 	{
 		if (m_scale == scale)
 			return;
 		m_scale = scale;
-		m_updateLocalToWorldMatrix = true;
+		MarkMatricesDirty();
 	}
-	void Transform::SetScale(float scale)
+	void Transform::SetSkew(float x, float y, float z)
 	{
-		SetScale(Float3(scale));
+		SetSkew(Float3(x, y, z));
+	}
+	void Transform::SetSkew(const Float3& skew)
+	{
+		if (m_skew == skew)
+			return;
+		m_skew = skew;
+		MarkMatricesDirty();
+	}
+	void Transform::SetWorldPosition(const Float3& position)
+	{
+		Transform* pParent = GetParentTransform();
+		if (pParent == nullptr)
+			SetPosition(position);
+		else
+		{
+			const Float4x4 parentWorldToLocal = pParent->GetWorldToLocalMatrix();
+			if (parentWorldToLocal != Float4x4::zero)
+				SetPosition(Float3(parentWorldToLocal * Float4(position, 1.0f)));
+		}
+	}
+	void Transform::SetWorldRotation(const Float3x3& rotationMatrix)
+	{
+		Transform* pParent = GetParentTransform();
+		if (pParent == nullptr)
+			SetRotation(rotationMatrix);
+		else
+			SetRotation(pParent->GetWorldRotation3x3().Transpose() * rotationMatrix);
+	}
+	void Transform::SetWorldRotation(Degrees x, Degrees y, Degrees z, Uint3 rotationOrder, CoordinateSpace space)
+	{
+		SetWorldRotation(EulerDegrees(x, y, z), rotationOrder, space);
+	}
+	void Transform::SetWorldRotation(Radians x, Radians y, Radians z, Uint3 rotationOrder, CoordinateSpace space)
+	{
+		SetWorldRotation(EulerRadians(x, y, z), rotationOrder, space);
+	}
+	void Transform::SetWorldRotation(const EulerDegrees& angles, Uint3 rotationOrder, CoordinateSpace space)
+	{
+		SetWorldRotation(angles.ToRadians(), rotationOrder, space);
+	}
+	void Transform::SetWorldRotation(const EulerRadians& angles, Uint3 rotationOrder, CoordinateSpace space)
+	{
+		SetWorldRotation(Float3x3::Rotate(angles, rotationOrder, space));
 	}
 	void Transform::SetLocalToWorldMatrix(const Float4x4& localToWorldMatrix)
 	{
-		m_localToWorldMatrix = localToWorldMatrix;
-		m_position = localToWorldMatrix.GetTranslation();
-		m_scale = localToWorldMatrix.GetScale();
-		m_rotationMatrix = localToWorldMatrix.GetRotation3x3(m_scale);
-		m_worldToLocalMatrix = localToWorldMatrix.Inverse();
-		m_localToWorldNormalMatrix = m_worldToLocalMatrix.Transpose();
-		m_worldToLocalNormalMatrix = m_localToWorldMatrix.Transpose();
-		m_updateLocalToWorldMatrix = false;
+		if (!localToWorldMatrix.IsAffine())
+			return;
+
+		Transform* pParent = GetParentTransform();
+		if (pParent == nullptr)
+			SetLocalToParentMatrix(localToWorldMatrix);
+		else
+		{
+			const Float4x4 parentWorldToLocal = pParent->GetWorldToLocalMatrix();
+			if (parentWorldToLocal != Float4x4::zero)
+				SetLocalToParentMatrix(parentWorldToLocal * localToWorldMatrix);
+		}
 	}
 
 
@@ -147,96 +172,138 @@ namespace emberEcs
     {
         return Float4x4::Scale(m_scale);
     }
+	Float3 Transform::GetSkew() const
+	{
+		return m_skew;
+	}
+	Float3 Transform::GetWorldPosition()
+	{
+		return GetLocalToWorldMatrix().GetTranslation();
+	}
+	Float3x3 Transform::GetWorldRotation3x3()
+	{
+		Float3x3 worldRotation = m_rotationMatrix;
+		for (const Transform* pAncestor = GetParentTransform(); pAncestor != nullptr; pAncestor = pAncestor->GetParentTransform())
+			worldRotation = pAncestor->m_rotationMatrix * worldRotation;
+		return worldRotation;
+	}
+	Float3 Transform::GetWorldScale()
+	{
+		Transform* pParent = GetParentTransform();
+		if (pParent == nullptr)
+			return m_scale;
+
+		Float3x3 rotation;
+		Float3x3 parentStretch;
+		(Float3x3(pParent->GetLocalToWorldMatrix()) * m_rotationMatrix).DecomposeQR(rotation, parentStretch);
+
+		// The diagonal of the triangular stretch product gives the world scale.
+		const Float3 scale = Float3(parentStretch[{0, 0}], parentStretch[{1, 1}], parentStretch[{2, 2}]) * m_scale;
+		const float zSign = (scale.x < 0.0f) != (scale.y < 0.0f) ? -1.0f : 1.0f;
+		return Float3(math::Abs(scale.x), math::Abs(scale.y), scale.z * zSign);
+	}
 	Float4x4 Transform::GetLocalToWorldMatrix()
 	{
-		if (m_updateLocalToWorldMatrix)
-			UpdateLocalToWorldMatrix();
+		UpdateWorldMatrices();
 		return m_localToWorldMatrix;
 	}
 	Float4x4 Transform::GetWorldToLocalMatrix()
 	{
-		if (m_updateLocalToWorldMatrix)
-			UpdateLocalToWorldMatrix();
+		UpdateWorldMatrices();
 		return m_worldToLocalMatrix;
 	}
 	Float4x4 Transform::GetLocalToWorldNormalMatrix()
 	{
-		if (m_updateLocalToWorldMatrix)
-			UpdateLocalToWorldMatrix();
+		UpdateWorldMatrices();
 		return m_localToWorldNormalMatrix;
 	}
 	Float4x4 Transform::GetWorldToLocalNormalMatrix()
 	{
-		if (m_updateLocalToWorldMatrix)
-			UpdateLocalToWorldMatrix();
+		UpdateWorldMatrices();
 		return m_worldToLocalNormalMatrix;
 	}
 	Float3 Transform::GetRight()
-	{// +x direction
-		if (m_updateLocalToWorldMatrix)
-			UpdateLocalToWorldMatrix();
-		return Float3(m_localToWorldMatrix.GetColumn(0));
+	{
+		return Float3(GetLocalToWorldMatrix().GetColumn(0));
 	}
 	Float3 Transform::GetLeft()
-	{// -x direction
-		if (m_updateLocalToWorldMatrix)
-			UpdateLocalToWorldMatrix();
-		return -Float3(m_localToWorldMatrix.GetColumn(0));
+	{
+		return -GetRight();
 	}
 	Float3 Transform::GetForward()
-	{// +y direction
-		if (m_updateLocalToWorldMatrix)
-			UpdateLocalToWorldMatrix();
-		return Float3(m_localToWorldMatrix.GetColumn(1));
+	{
+		return Float3(GetLocalToWorldMatrix().GetColumn(1));
 	}
 	Float3 Transform::GetBack()
-	{// -y direction
-		if (m_updateLocalToWorldMatrix)
-			UpdateLocalToWorldMatrix();
-		return -Float3(m_localToWorldMatrix.GetColumn(1));
+	{
+		return -GetForward();
 	}
 	Float3 Transform::GetUp()
-	{// +z direction
-		if (m_updateLocalToWorldMatrix)
-			UpdateLocalToWorldMatrix();
-		return Float3(m_localToWorldMatrix.GetColumn(2));
+	{
+		return Float3(GetLocalToWorldMatrix().GetColumn(2));
 	}
 	Float3 Transform::GetDown()
-	{// -z direction
-		if (m_updateLocalToWorldMatrix)
-			UpdateLocalToWorldMatrix();
-		return -Float3(m_localToWorldMatrix.GetColumn(2));
+	{
+		return -GetUp();
 	}
 
 
 
-	// Hierarchy:
-	void Transform::SetParent(Transform* pParent)
+	// Private Methods:
+	// Local transform:
+	void Transform::SetLocalToParentMatrix(const Float4x4& localToParent)
 	{
-		m_parent = pParent;
+		m_position = localToParent.GetTranslation();
+		Float3x3 rotation;
+		Float3x3 stretch;
+		localToParent.DecomposeLinear(rotation, stretch);
+		m_rotationMatrix = rotation;
+		m_scale = Float3(stretch[{0, 0}], stretch[{1, 1}], stretch[{2, 2}]);
+		m_skew = Float3(stretch[{1, 2}], stretch[{0, 2}], stretch[{0, 1}]);
+		MarkMatricesDirty();
 	}
-	Transform* Transform::GetParent()
+	Float4x4 Transform::GetLocalToParentMatrix() const
 	{
-		return m_parent;
-	}
-	void Transform::AddChild(Transform* pChild)
-	{
-		m_children.push_back(pChild);
-	}
-	void Transform::RemoveChild(Transform* pChild)
-	{
-		m_children.erase(std::remove(m_children.begin(), m_children.end(), pChild), m_children.end());
+		const Float3 offDiagonal(m_skew.z, m_skew.y, m_skew.x);
+		const Float3x3 stretch = Float3x3::UpperTriangular(m_scale, offDiagonal);
+		return Float4x4::TR(m_position, m_rotationMatrix * stretch);
 	}
 
 
 
-	// Private methods:
-	void Transform::UpdateLocalToWorldMatrix()
+	// World transform:
+	Transform* Transform::GetParentTransform() const
 	{
-		m_updateLocalToWorldMatrix = false;
-		m_localToWorldMatrix = Float4x4::Translate(m_position) * Float4x4(m_rotationMatrix) * Float4x4::Scale(m_scale);
-		m_worldToLocalMatrix = m_localToWorldMatrix.Inverse();
+		const Entity* pEntity = GetEntity().Get();
+		return pEntity != nullptr && pEntity->m_pParent != nullptr ? &pEntity->m_pParent->m_transform : nullptr;
+	}
+	void Transform::MarkMatricesDirty()
+	{
+		if (m_matricesDirty)
+			return;
+		m_matricesDirty = true;
+		if (const Entity* pEntity = GetEntity().Get())
+		{
+			for (Entity* pChild : pEntity->m_children)
+				pChild->m_transform.MarkMatricesDirty();
+		}
+	}
+	void Transform::UpdateWorldMatrices()
+	{
+		if (!m_matricesDirty)
+			return;
+
+		m_localToWorldMatrix = GetLocalToParentMatrix();
+		const bool hasZeroScale = m_scale.x == 0.0f || m_scale.y == 0.0f || m_scale.z == 0.0f;
+		m_worldToLocalMatrix = hasZeroScale ? Float4x4::zero : m_localToWorldMatrix.Inverse();
+		if (Transform* pParent = GetParentTransform())
+		{
+			pParent->UpdateWorldMatrices();
+			m_localToWorldMatrix = pParent->m_localToWorldMatrix * m_localToWorldMatrix;
+			m_worldToLocalMatrix = m_worldToLocalMatrix * pParent->m_worldToLocalMatrix;
+		}
 		m_localToWorldNormalMatrix = m_worldToLocalMatrix.Transpose();
 		m_worldToLocalNormalMatrix = m_localToWorldMatrix.Transpose();
+		m_matricesDirty = false;
 	}
 }

@@ -112,7 +112,7 @@ namespace emberEcs
 		{
 			Float4x4 viewMatrix = Renderer::GetPointLightRotationMatrix(faceIndex) * GetViewMatrix();
 			Float4x4 worldToClipMatrix = GetProjectionMatrix() * viewMatrix;
-			Renderer::AddPositionalLight(GetTransform().Get()->GetPosition(), m_intensity, m_color, m_shadowType, blendStard, blendEnd, worldToClipMatrix);
+			Renderer::AddPositionalLight(GetTransform().Get()->GetWorldPosition(), m_intensity, m_color, m_shadowType, blendStard, blendEnd, worldToClipMatrix);
 		}
 
 		if (m_drawFrustum)

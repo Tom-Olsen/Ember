@@ -14,6 +14,7 @@
 
 namespace emberMath
 {
+	// Public Methods:
 	// Constructors:
 	Float3x3::Float3x3(const float* const array)
 	{
@@ -51,6 +52,13 @@ namespace emberMath
 		(row0x, row1x, row2x,
          row0y, row1y, row2y,
          row0z, row1z, row2z);
+	}
+	Float3x3 Float3x3::UpperTriangular(const Float3& diagonal, const Float3& offDiagonal)
+	{
+		return Rows
+		(diagonal.x, offDiagonal.x, offDiagonal.y,
+		 0.0f,       diagonal.y,    offDiagonal.z,
+		 0.0f,       0.0f,          diagonal.z);
 	}
 	Float3x3 Float3x3::Columns(const Float3& column0, const Float3& column1, const Float3& column2)
 	{
@@ -118,6 +126,60 @@ namespace emberMath
 			if (!math::IsEpsilonZero(data[i], absEpsilon))
 				return false;
 		return true;
+	}
+
+	// Factors the matrix as a proper rotation times an upper triangular matrix.
+	void Float3x3::DecomposeQR(Float3x3& rotation, Float3x3& upper) const
+	{
+		// Apply Givens rotations to eliminate entries below the diagonal.
+		Float3x3 upperValues(*this);
+		Float3x3 rotationValues = identity;
+
+		for (uint32_t column = 0; column < 2; column++)
+		{
+			for (uint32_t row = 2; row > column; row--)
+			{
+				const float lower = upperValues[{row, column}];
+				if (lower == 0.0f)
+					continue;
+
+				// Rescale the pair before squaring it to compute the rotation.
+				const float higher = upperValues[{row - 1, column}];
+				const float pairScale = math::Max(math::Abs(higher), math::Abs(lower));
+				const float scaledHigher = higher / pairScale;
+				const float scaledLower = lower / pairScale;
+				const float scaledMagnitude = math::Sqrt(scaledHigher * scaledHigher + scaledLower * scaledLower);
+				const float cosine = scaledHigher / scaledMagnitude;
+				const float sine = scaledLower / scaledMagnitude;
+				upperValues[{row - 1, column}] = pairScale * scaledMagnitude;
+				upperValues[{row, column}] = 0.0f;
+				for (uint32_t index = column + 1; index < 3; index++)
+				{
+					const float value = upperValues[{row - 1, index}];
+					upperValues[{row - 1, index}] = cosine * value + sine * upperValues[{row, index}];
+					upperValues[{row, index}] = cosine * upperValues[{row, index}] - sine * value;
+				}
+				for (uint32_t index = 0; index < 3; index++)
+				{
+					const float value = rotationValues[{index, row - 1}];
+					rotationValues[{index, row - 1}] = cosine * value + sine * rotationValues[{index, row}];
+					rotationValues[{index, row}] = cosine * rotationValues[{index, row}] - sine * value;
+				}
+			}
+		}
+
+		// Choose nonnegative X and Y diagonals while keeping the rotation right-handed.
+		const float signX = upperValues[{0, 0}] < 0.0f ? -1.0f : 1.0f;
+		const float signY = upperValues[{1, 1}] < 0.0f ? -1.0f : 1.0f;
+		const float signs[3] = {signX, signY, signX * signY};
+		for (uint32_t row = 0; row < 3; row++)
+		{
+			for (uint32_t column = 0; column < 3; column++)
+			{
+				rotation[{row, column}] = rotationValues[{row, column}] * signs[column];
+				upper[{row, column}] = upperValues[{row, column}] * signs[row];
+			}
+		}
 	}
 
 

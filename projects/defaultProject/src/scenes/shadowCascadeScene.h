@@ -30,14 +30,14 @@ inline void ShadowCascadeScene()
 
 		Transform* pTransform = entity.GetTransform().Get();
 		pTransform->SetPosition(pos);
-		pTransform->SetRotationMatrix(matrix);
+		pTransform->SetRotation(matrix);
 
 		ComponentHandle<Camera> camera = entity.AddComponent<Camera>();
 		Camera* pCamera = camera.Get();
 		pCamera->SetFarClip(200.0f);
 
 		PostRenderEffects* pPostRenderEffects = entity.AddComponent<PostRenderEffects>().Get();
-		CameraController* cameraController = entity.AddComponent<CameraController>().Get();
+		CameraController* pCameraController = entity.AddComponent<CameraController>().Get();
 
 		World::SetActiveCamera(camera);
 	}
@@ -57,7 +57,7 @@ inline void ShadowCascadeScene()
 	//
 	//	Transform* pTransform = entity.GetTransform().Get();
 	//	pTransform->SetPosition(pos);
-	//	pTransform->SetRotationEuler(EulerDegrees(0.0f, 0.0f, 0.0f));
+	//	pTransform->SetRotation(EulerDegrees(0.0f, 0.0f, 0.0f));
 	//
 	//	MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();
 	//	pMeshRenderer->SetMesh(MeshManager::GetMesh("threeLeg"));
@@ -73,7 +73,7 @@ inline void ShadowCascadeScene()
 
 		Transform* pTransform = entity.GetTransform().Get();
 		pTransform->SetPosition(pos);
-		pTransform->SetRotationMatrix(matrix);
+		pTransform->SetRotation(matrix);
 
 		ComponentHandle<Camera> camera = entity.AddComponent<Camera>();
 		Camera* pCamera = camera.Get();
@@ -89,8 +89,8 @@ inline void ShadowCascadeScene()
 		pMeshRenderer->SetCastShadows(false);
 		pMeshRenderer->SetReceiveShadows(false);
 
-		CameraController* cameraController = entity.AddComponent<CameraController>().Get();
-		cameraController->SetIsActive(false);
+		CameraController* pCameraController = entity.AddComponent<CameraController>().Get();
+		pCameraController->SetIsActive(false);
 	}
 	{// Directional Light:
 		Entity& entity = *World::CreateEntity("directionalLight").Get();
@@ -100,7 +100,7 @@ inline void ShadowCascadeScene()
 
 		Transform* pTransform = entity.GetTransform().Get();
 		pTransform->SetPosition(pos);
-		pTransform->SetRotationMatrix(matrix);
+		pTransform->SetRotation(matrix);
 
 		DirectionalLight* pDirectionalLight = entity.AddComponent<DirectionalLight>().Get();
 		pDirectionalLight->SetIntensity(1.0f);
