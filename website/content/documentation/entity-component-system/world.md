@@ -30,8 +30,8 @@ The registry stays internal so the world can enforce ownership and lifetime rule
 | `std::vector<EntityHandle>`<br>`FindEntities(std::string)`| Finds all entities with that name. A miss returns an empty list. |
 | `std::vector<EntityHandle>`<br>`GetEntities()`            | Returns all existing entities. |
 | `uint32_t GetEntityCount()`                               | Number of entities in the world. |
-| `void DestroyEntity(EntityId)`                            | Queues destruction of the entity by ID. Its handle stops resolving immediately. Children move to the destroyed entity's parent or become root entities if it had no parent. They keep their world transforms. |
-| `void DestroyEntityAll(EntityId)`                         | Queues destruction of the entity and all its descendants by ID. All their handles stop resolving immediately. Teardown runs from the leaves up, so each child and its components are destroyed before its parent. |
+| `void DestroyEntity(EntityId)`                            | Queues destruction of the entity and all its descendants by ID. All their handles stop resolving immediately. Teardown runs from the leaves up, so each child and its components are destroyed before its parent. |
+| `void DestroyEntityAndReparentChildren`<br>`(EntityId)`   | Queues destruction of the entity by ID. Its handle stops resolving immediately. Direct children move to the destroyed entity's parent or become root entities if it had no parent. They keep their world transforms. |
 
 ## Private native API
 The private native API is mostly used in the application layer (add link later), which is a friend of `World`.
@@ -41,8 +41,9 @@ and drives the [update](index.md#update-callbacks) and [deferred](index.md#defer
 | Management {: .nowrap-first-column } | Explanation |
 | --- | --- |
 | `void Init()`  | Initializes all containers to an empty state. |
-| `void Clear()` | Calls OnDestroy() for all components, clears the component registry, and destroys all entities. |
-| `void Start()` | Dispatched before a component's first [update callback](index.md#update-callbacks). |
+| `void Clear()` | Stops accepting new entities, queues the remaining entities for destruction, and runs the same cleanup used at the end of a frame. |
+
+Each update phase invokes `Start()` before the first update callback of any eligible component that hasn't  started yet.
 
 | Update Callbacks {: .nowrap-first-column } | Explanation |
 | --- | --- |

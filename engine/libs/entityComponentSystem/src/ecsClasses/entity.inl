@@ -62,6 +62,10 @@ namespace emberEcs
 			return {};
 		else
 		{
+			// Can't add to entity that is queued for destruction:
+			if (m_isDestructionQueued)
+				return {};
+
 			// Preserve the owner handle across component construction:
 			const EntityHandle owner = GetHandle();
 			const ComponentRegistry::ComponentEntry componentEntry = World::s_componentRegistry.Construct<T>(std::forward<Args>(args)...);
@@ -76,8 +80,10 @@ namespace emberEcs
 
 			// Attach component to entity:
 			World::s_componentRegistry.AttachComponent(*pEntity, componentEntry, entt::type_name<T>());
-			const Component& base = *componentEntry.pComponent;
-			return ComponentHandle<T>(base.m_componentId, base.m_runtimeId);
+			Component& component = *componentEntry.pComponent;
+			const ComponentHandle<T> handle(component.m_componentId, component.m_runtimeId);
+			World::s_componentRegistry.InitializeComponent(component);
+			return handle;
 		}
 	}
 	template<typename T>
@@ -85,7 +91,7 @@ namespace emberEcs
 	{
 		static_assert(std::is_base_of_v<Component, T>, "T must derive from Component");
 		const Component* pComponent = World::s_componentRegistry.Find(id);
-		if (pComponent == nullptr || pComponent->m_entity != GetHandle() || typeid(*pComponent) != typeid(T))
+		if (pComponent == nullptr || pComponent->m_pEntity != this || typeid(*pComponent) != typeid(T))
 			return {};
 		return ComponentHandle<T>(id, pComponent->m_runtimeId);
 	}
@@ -93,8 +99,9 @@ namespace emberEcs
 	inline void Entity::RemoveComponent(ComponentHandle<T> handle)
 	{
 		const Component* pComponent = handle.Resolve();
-		if (pComponent == nullptr || pComponent == &m_transform || pComponent->m_entity != GetHandle())
+		if (pComponent == nullptr || pComponent == &m_transform || pComponent->m_pEntity != this)
 			return;
 		World::s_componentRegistry.RemoveComponent(*this, pComponent->m_componentId);
+		World::s_componentRegistry.DispatchActivationChanges();
 	}
 }

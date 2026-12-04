@@ -31,6 +31,7 @@ namespace emberEcs
 		uint64_t m_runtimeId;
 		std::string m_name;
 		bool m_isEnabled;
+		bool m_isDestructionQueued = false;
 		Transform& m_transform;
 		Entity* m_pParent = nullptr;
 		std::vector<Entity*> m_children;
@@ -68,6 +69,7 @@ namespace emberEcs
 
 		// Entity management:
 		void Destroy();
+		void DestroyAndReparentChildren();
 
 		// Components:
 		template<typename T>

@@ -18,14 +18,19 @@ namespace emberEcs
 		// Friends:
 		friend class ComponentRegistry;
 		friend class Entity;
+		friend class Transform;
 
 	private: // Members:
 		ComponentId m_componentId;
 		uint64_t m_runtimeId;
 		std::string m_name;			// automatically set when attaching a component to an entity.
 		bool m_isEnabled;
+		bool m_isCreated = false;
+		bool m_isActive = false;
+		bool m_hasStarted = false;
 		bool m_removalQueued;
-		EntityHandle m_entity;
+		uint64_t m_activationPhase = 0;
+		Entity* m_pEntity = nullptr;
 
 	public: // Methods:
 		// Constructor/Destructor:
@@ -55,12 +60,19 @@ namespace emberEcs
 		template<typename T>
 		ComponentHandle<T> GetComponent(uint32_t index = 0) const;
 
-		// ECS methods:
+		// Lifecycle callbacks:
+		virtual void OnCreate() {};
+		virtual void OnActivate() {};
+		virtual void OnDeactivate() {};
 		virtual void Start() {};
+
+		// Update callbacks:
 		virtual void EarlyUpdate() {};
 		virtual void Update() {};
 		virtual void LateUpdate() {};
 		virtual void FixedUpdate() {};
+
+		// Deferred callbacks:
 		virtual void OnDestroy() {};
 	};
 }

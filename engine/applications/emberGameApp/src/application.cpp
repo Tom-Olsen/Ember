@@ -82,7 +82,6 @@ namespace emberApplication
 		{
 			bool running = true;
 			Time::Reset();
-			emberEcs::World::Start();
 
 			while (running)
 			{
@@ -127,6 +126,7 @@ namespace emberApplication
 					emberEcs::World::LateUpdate();
 				}
 				Renderer::RenderFrame();
+				emberEcs::World::OnDestroy();
 			}
 			Renderer::WaitDeviceIdle();
 		}

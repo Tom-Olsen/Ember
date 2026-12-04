@@ -4,6 +4,7 @@ Entities are differentiated by an `EntityId`, and their names are editable label
 [`EntityHandle`](#entityhandle) is the copyable reference to an entity.
 
 Creation, lookup, and destruction go through the static [World](world.md#public-native-api) API.
+`Destroy()` queues the entity and its descendants for destruction. `DestroyAndReparentChildren()` queues just the entity and moves its direct children up one level.
 Destroying an entity immediately removes it from lookup and prevents its components from receiving further updates.
 The application processes queued destruction at the end of the frame,
 and all invoked [update callbacks](index.md#update-callbacks) will finish their execution.
@@ -72,8 +73,8 @@ Besides the required transform component, you can attach any number of component
 | `void SetParent(EntityHandle)`                      | Sets a parent. The entity's world transform doesn't change, and the transform gets updated into the parent's local space. |
 | `void SetChild(EntityHandle)`                       | Sets a child. The child entity's world transform doesn't change, and the transform gets updated into the parent's local space. |
 | `void SetChildren`<br>`(const std::vector<EntityHandle>&)` | Applies `SetChild(EntityHandle)` to each supplied handle in order. |
-| `void Destroy()`                                    | Queues the entity for destruction. Its children move to its parent or become root entities if it had no parent. They keep their world transforms. |
-| `void DestroyAll()`                                 | Queues the entity and all its descendants for destruction. Teardown runs from the leaves up, so each child and its components are destroyed before its parent. |
+| `void Destroy()`                                    | Queues the entity and all its descendants for destruction. Teardown runs from the leaves up, so each child and its components are destroyed before its parent. |
+| `void DestroyAndReparentChildren()`                  | Queues the entity for destruction. Its direct children move to its parent or become root entities if it had no parent. They keep their world transforms. |
 
 | Components {: .nowrap-first-column } | Explanation |
 | --- | --- |
@@ -82,7 +83,7 @@ Besides the required transform component, you can attach any number of component
 | `std::vector<ComponentHandle<T>>`<br>`GetComponents<T>()` | Returns all handles of type T attached to the entity in attachment order. |
 | `ComponentHandle<T>`<br>`AddComponent<T>(Args&&...)`      | Creates a new component of type T with the supplied constructor arguments, attaches it to the entity, and returns a ComponentHandle to that component. An attempt to attach another `Transform` returns an invalid handle. |
 | `ComponentHandle<T>`<br>`FindComponent<T>(ComponentId)`   | Resolves a ComponentId to a handle. Returns an invalid handle if the ID does not belong to a live component of type T on this entity. |
-| `void RemoveComponent`<br>`(ComponentHandle<T>)`          | Detaches the component from the entity, then disables and destroys it. Expired handles, handles to another entity's component, and the required `Transform` are ignored. |
+| `void RemoveComponent`<br>`(ComponentHandle<T>)`          | Detaches and disables the component immediately and queues it for destruction at the end of the frame. Expired handles, handles to another entity's component, and the required `Transform` are ignored. |
 
 | Other Methods {: .nowrap-first-column } | Explanation |
 | --- | --- |

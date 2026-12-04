@@ -1,10 +1,12 @@
 #include "componentRegistry.h"
 #include "component.h"
 #include "entity.h"
+#include "logger.h"
 #include "transform.h"
 #include "world.h"
 #include <algorithm>
 #include <entt/entity/registry.hpp>
+#include <stddef.h>
 #include <stdexcept>
 
 
@@ -32,8 +34,17 @@ namespace emberEcs
 	// Lookup:
 	Component* ComponentRegistry::Resolve(ComponentId id, uint64_t runtimeId)
 	{
-		Component* pComponent = World::s_componentRegistry.Find(id);
-		return pComponent != nullptr && pComponent->m_runtimeId == runtimeId ? pComponent : nullptr;
+		// Component is in registry with valid runtimeId:
+		const ComponentRegistry& registry = World::s_componentRegistry;
+		Component* pComponent = registry.Find(id);
+		if (pComponent != nullptr && pComponent->m_runtimeId == runtimeId)
+			return pComponent;
+
+		// OnDestroy() tries to access transform component. Give access through DestructionContext:
+		const DestructionContext& destruction = registry.m_destructionContext;
+		if (destruction.pEntity != nullptr && destruction.transformRuntimeId == runtimeId && destruction.pEntity->m_transform.GetId() == id)
+			return &destruction.pEntity->m_transform;
+		return nullptr;
 	}
 	Component* ComponentRegistry::Find(ComponentId id) const
 	{
@@ -51,7 +62,7 @@ namespace emberEcs
 		component.m_name = name;
 		component.m_componentId = World::s_nextComponentId++;
 		component.m_runtimeId = World::s_nextComponentRuntimeId++;
-		component.m_entity = entity.GetHandle();
+		component.m_pEntity = &entity;
 
 		// Add the component to the Entity and keep track of it in the ComponentRegistry:
 		entity.m_componentIds.push_back(component.m_componentId);
@@ -74,7 +85,7 @@ namespace emberEcs
 			auto transformIt = std::find(componentIds.begin(), componentIds.end(), transformId);
 			if (transformIt == componentIds.end())
 				throw std::logic_error("ComponentRegistry::RemoveAllComponents() could not find the entity's Transform.");
-				std::rotate(componentIds.begin(), transformIt, transformIt + 1);
+			std::rotate(componentIds.begin(), transformIt, transformIt + 1);
 		}
 
 		// Remove all components in reversed attachement order and only keep the Transform:
@@ -86,23 +97,52 @@ namespace emberEcs
 		auto entryIt = m_components.find(*it);
 		const ComponentEntry entry = entryIt->second;
 
-		// Keep the typed pool stable until iteration ends, but hide the component immediately:
-		if (m_isDispatching)
-			m_pendingRemovals.push_back(entry);
+		// Hide the component immediately and keep it alive through running callbacks:
+		m_pendingRemovals.push_back(entry);
 		entry.pComponent->m_removalQueued = true;
-
-		// Remove component entry from state vectors:
 		componentIds.erase(it);
 		m_components.erase(entryIt);
 
-		// Destroy component immediatly if not dispatching. Else its deferred to end of frame:
-		if (!m_isDispatching)
-			DestroyComponent(entry);
+		// Components queued for removal are interpreted as deactivates by Component::GetIsActive().
+		// Queue its possible state transition for OnDeactivate():
+		UpdateComponentActiveState(*entry.pComponent);
 	}
 	void ComponentRegistry::DestroyComponent(const ComponentEntry& componentEntry)
 	{
 		componentEntry.pErase(*m_pRegistry, componentEntry.componentKey);
 		m_pRegistry->storage<entt::entity>().erase(componentEntry.componentKey);
+	}
+	void ComponentRegistry::DrainDestructionQueue()
+	{
+		while (!m_pendingRemovals.empty())
+		{
+			// Retrieve pending removals in order:
+			const ComponentEntry entry = m_pendingRemovals.front();
+			m_pendingRemovals.pop_front();
+
+			// Component and entity references:
+			Component& component = *entry.pComponent;
+			Entity& entity = *component.m_pEntity;
+
+			// Update destruction context so entity and transform resolve during OnDestroy():
+			m_destructionContext = {&component, &entity, World::s_nextRuntimeId++, World::s_nextComponentRuntimeId++};
+			try
+			{
+				component.OnDestroy();
+			}
+			catch (...)
+			{
+				emberLogger::Logger::TerminateWithCurrentException("Component::OnDestroy");
+			}
+			// Clear destruction context so entity and transform stop resolving:
+			m_destructionContext = {};
+
+			// Transform component is required on every entity.
+			// So if a transform component gets deleted, delete the entity with it:
+			DestroyComponent(entry);
+			if (&component == &entity.m_transform)
+				m_pendingEntities.erase(entity.GetId());
+		}
 	}
 	entt::entity ComponentRegistry::CreateComponentKey()
 	{
@@ -114,20 +154,60 @@ namespace emberEcs
 
 
 	// Callbacks:
+	void ComponentRegistry::InitializeComponent(Component& component)
+	{
+		component.OnCreate();
+		component.m_isCreated = true;
+		UpdateComponentActiveState(component);
+		DispatchActivationChanges();
+	}
+	void ComponentRegistry::UpdateComponentActiveState(Component& component)
+	{
+		// Skip if component not created yet.
+		if (!component.m_isCreated)
+			return;
+
+		// Active state did not change:
+		const bool isActive = component.GetIsActive();
+		if (isActive == component.m_isActive)
+			return;
+
+		// Active state changed, queue respective callback:
+		m_activationChanges.push_back({&component, isActive});
+		component.m_isActive = isActive;
+		if (isActive)
+			component.m_activationPhase = m_updatePhase;
+	}
+	void ComponentRegistry::UpdateSubtreeComponentActiveStates(const Entity& entity)
+	{
+		// Update active state of all attached components:
+		for (ComponentId componentId : entity.m_componentIds)
+			UpdateComponentActiveState(*Find(componentId));
+		// Recursively activate state of all child entities:
+		for (const Entity* pChild : entity.m_children)
+			UpdateSubtreeComponentActiveStates(*pChild);
+	}
+
+
+	// Callback dispatch:
+	void ComponentRegistry::DispatchActivationChanges()
+	{
+		// Record all affected components before running callbacks that can change the hierarchy again.
+		while (!m_activationChanges.empty())
+		{
+			const ActivationChange change = m_activationChanges.front();
+			m_activationChanges.pop_front();
+			if (change.isActive)
+				change.pComponent->OnActivate();
+			else
+				change.pComponent->OnDeactivate();
+		}
+	}
 	void ComponentRegistry::Dispatch(const std::vector<Callback>& callbacks)
 	{
-		// Invoke callbacks (= one of Start/Update/etc...) for all existing component instances:
+		m_updatePhase++;
 		const size_t callbackCount = callbacks.size();
-		m_isDispatching = true;
-		uint64_t runtimeIdOnDispatch = World::s_nextComponentRuntimeId;
 		for (size_t i = 0; i < callbackCount; i++)
-			callbacks[i](*m_pRegistry, runtimeIdOnDispatch);
-		m_isDispatching = false;
-
-		// Deferred destruction (will be handeled differently in final ECS version):
-		for (const ComponentEntry& entry : m_pendingRemovals)
-			DestroyComponent(entry);
-		m_pendingRemovals.clear();
-		m_pendingEntities.clear();
+			callbacks[i](*m_pRegistry, m_updatePhase);
 	}
 }

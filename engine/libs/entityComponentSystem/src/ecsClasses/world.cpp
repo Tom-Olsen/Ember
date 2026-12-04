@@ -7,6 +7,7 @@
 #include "meshRenderer.h"
 #include "transform.h"
 #include <entt/core/type_info.hpp>
+#include <stddef.h>
 #include <utility>
 
 
@@ -61,11 +62,13 @@ namespace emberEcs
 		// Create component with transform:
 		const ComponentRegistry::ComponentEntry transform = s_componentRegistry.Construct<Transform>();
 		std::unique_ptr<Entity> pEntity(new Entity(entityId, runtimeId, name, *static_cast<Transform*>(transform.pComponent)));
+		const EntityHandle handle = pEntity->GetHandle();
 
 		// Add entity and component to registry:
 		auto it = s_entities.emplace(entityId, std::move(pEntity)).first;
 		s_componentRegistry.AttachComponent(*it->second, transform, entt::type_name<Transform>());
-		return it->second->GetHandle();
+		s_componentRegistry.InitializeComponent(*transform.pComponent);
+		return handle;
 	}
 	EntityHandle World::FindEntity(EntityId entityId)
 	{
@@ -101,17 +104,20 @@ namespace emberEcs
 		if (it == s_entities.end())
 			return;
 
-		it->second->RemoveFromHierarchy();
+		// Destroy descendents:
+		QueueSubtreeDestruction(*it->second);
+		s_componentRegistry.DispatchActivationChanges();
+	}
+	void World::DestroyEntityAndReparentChildren(EntityId entityId)
+	{
+		// Skip if entityId doesnt exist:
+		auto it = s_entities.find(entityId);
+		if (it == s_entities.end())
+			return;
 
-		// Invalidate handles while keeping the Entity object alive through component teardown:
-		std::unique_ptr<Entity> pEntity = std::move(it->second);
-		s_entities.erase(it);
-		s_componentRegistry.RemoveAllComponents(*pEntity);
-		s_componentRegistry.RemoveComponent(*pEntity, pEntity->m_transform.GetId());
-
-		// If dispatching, defer entity destruction:
-		if (s_componentRegistry.m_isDispatching)
-			s_componentRegistry.m_pendingEntities.push_back(std::move(pEntity));
+		// Destroy entity and reparent its children to entities parent:
+		QueueEntityDestruction(*it->second);
+		s_componentRegistry.DispatchActivationChanges();
 	}
 
 
@@ -131,20 +137,29 @@ namespace emberEcs
 		if (!s_isInitialized)
 			return;
 
-		s_activeCamera = {};
-		while (!s_entities.empty())
-			DestroyEntity(s_entities.begin()->first);
-		s_bounds = emberMath::Bounds();
 		s_isInitialized = false;
+		s_activeCamera = {};
+
+		// Collect all root entities:
+		std::vector<Entity*> roots;
+		for (const auto& [entityId, pEntity] : s_entities)
+		{
+			if (pEntity->m_pParent == nullptr)
+				roots.push_back(pEntity.get());
+		}
+
+		// Destroy all root entities, this ensures correct ordering, descendents first:
+		for (Entity* pRoot : roots)
+			QueueSubtreeDestruction(*pRoot);
+
+		s_componentRegistry.DispatchActivationChanges();
+		OnDestroy();
+		s_bounds = emberMath::Bounds();
 	}
 
 
 
 	// ECS callbacks:
-	void World::Start()
-	{
-		s_componentRegistry.Dispatch(s_componentRegistry.m_startCallbacks);
-	}
 	void World::EarlyUpdate()
 	{
 		UpdateBounds();
@@ -162,14 +177,55 @@ namespace emberEcs
 	{
 		s_componentRegistry.Dispatch(s_componentRegistry.m_lateUpdateCallbacks);
 	}
+	void World::OnDestroy()
+	{
+		s_componentRegistry.DrainDestructionQueue();
+	}
 
 
 
 	// Registry:
 	Entity* World::ResolveEntity(EntityId entityId, uint64_t runtimeId)
 	{
+		// Normal access:
 		auto it = s_entities.find(entityId);
-		return it != s_entities.end() && it->second->m_runtimeId == runtimeId ? it->second.get() : nullptr;
+		if (it != s_entities.end() && it->second->m_runtimeId == runtimeId)
+			return it->second.get();
+
+		// Access to temporary Entity* via DestructionContext for access during OnDestroy():
+		const ComponentRegistry::DestructionContext& destruction = s_componentRegistry.m_destructionContext;
+		if (destruction.pEntity != nullptr && destruction.entityRuntimeId == runtimeId && destruction.pEntity->GetId() == entityId)
+			return destruction.pEntity;
+
+		// Failed access:
+		return nullptr;
+	}
+	void World::QueueEntityDestruction(Entity& entity)
+	{
+		// Queue entity for destruction:
+		auto it = s_entities.find(entity.GetId());
+		s_componentRegistry.m_pendingEntities.emplace(entity.GetId(), std::move(it->second));
+		s_entities.erase(it);
+		entity.m_isDestructionQueued = true;
+
+		// Remove all components (transform is removed separately):
+		s_componentRegistry.RemoveAllComponents(entity);
+		s_componentRegistry.RemoveComponent(entity, entity.m_transform.GetId());
+		entity.RemoveFromHierarchy();
+	}
+	void World::QueueSubtreeDestruction(Entity& root)
+	{
+		// Build descendents subtree, starting with root:
+		std::vector<Entity*> subtree{&root};
+		for (size_t i = 0; i < subtree.size(); i++)
+		{
+			const std::vector<Entity*>& children = subtree[i]->m_children;
+			subtree.insert(subtree.end(), children.begin(), children.end());
+		}
+
+		// Queue destruction in reversed order:
+		for (auto it = subtree.rbegin(); it != subtree.rend(); it++)
+			QueueEntityDestruction(**it);
 	}
 
 

@@ -1,8 +1,8 @@
 #include "entity.h"
 #include "component.h"
+#include "componentRegistry.h"
 #include "transform.h"
 #include "world.h"
-#include <vector>
 
 
 
@@ -16,7 +16,19 @@ namespace emberEcs
 	}
 	void Entity::SetIsEnabled(bool isEnabled)
 	{
+		if (m_isEnabled == isEnabled || m_isDestructionQueued)
+			return;
+
+		// Check if active state changes:
+		const bool wasActive = GetIsActive();
 		m_isEnabled = isEnabled;
+		if (wasActive != GetIsActive())
+		{
+			// Update active state of all components of this entity and of all children and all their components:
+			ComponentRegistry& registry = World::s_componentRegistry;
+			registry.UpdateSubtreeComponentActiveStates(*this);
+			registry.DispatchActivationChanges();
+		}
 	}
 
 
@@ -42,7 +54,8 @@ namespace emberEcs
 	{
 		for (const Entity* pEntity = this; pEntity != nullptr; pEntity = pEntity->m_pParent)
 		{
-			if (!pEntity->m_isEnabled)
+			// Entities marked for destruction also count as deactivated!
+			if (!pEntity->m_isEnabled || pEntity->m_isDestructionQueued)
 				return false;
 		}
 		return true;
@@ -50,6 +63,12 @@ namespace emberEcs
 	ComponentHandle<Transform> Entity::GetTransform() const
 	{
 		const Component& transform = m_transform;
+		// Access to temporary ComponentHandle<Transform> via DestructionContext for access during OnDestroy():
+		const ComponentRegistry::DestructionContext& destruction = World::s_componentRegistry.m_destructionContext;
+		if (m_isDestructionQueued && destruction.pEntity == this)
+			return ComponentHandle<Transform>(transform.m_componentId, destruction.transformRuntimeId);
+
+		// Normal access:
 		return ComponentHandle<Transform>(transform.m_componentId, transform.m_runtimeId);
 	}
 
@@ -77,8 +96,19 @@ namespace emberEcs
 	}
 	void Entity::SetParent(EntityHandle parent)
 	{
+		// Can't set a parent for entity that is queued for destruction:
+		if (m_isDestructionQueued)
+			return;
+
 		Entity* pParent = parent.Get();
-		if (pParent == m_pParent || (pParent == nullptr && parent != EntityHandle()))
+		// New parent can't be old parent:
+		if (pParent == m_pParent)
+			return;
+		// Entity without a parent can't have its parent be invalidated:
+		if (pParent == nullptr && parent != EntityHandle())
+			return;
+		// Finish destruction of old parent first:
+		if (pParent != nullptr && pParent->m_isDestructionQueued)
 			return;
 
 		// Cycles prevention: rejecting this entity and its descendants as parents.
@@ -100,9 +130,19 @@ namespace emberEcs
 		}
 
 		// Replace old parent with new parent:
+		const bool wasActive = GetIsActive();
 		UnlinkFromParent();
 		m_pParent = pParent;
 		m_transform.SetLocalToParentMatrix(localToNewParent);
+
+		// Active state changed:
+		if (wasActive != GetIsActive())
+		{
+			// Update active state of all components of this entity and of all children and all their components:
+			ComponentRegistry& registry = World::s_componentRegistry;
+			registry.UpdateSubtreeComponentActiveStates(*this);
+			registry.DispatchActivationChanges();
+		}
 	}
 	void Entity::SetChild(EntityHandle child)
 	{
@@ -111,8 +151,15 @@ namespace emberEcs
 	}
 	void Entity::SetChildren(const std::vector<EntityHandle>& children)
 	{
+		const EntityHandle parent = GetHandle();
 		for (EntityHandle child : children)
-			SetChild(child);
+		{
+			// Reparenting a child can trigger callbacks that queue the parent for destruction.
+			Entity* pParent = parent.Get();
+			if (pParent == nullptr)
+				return;
+			pParent->SetChild(child);
+		}
 	}
 	void Entity::DetachChild(EntityHandle child)
 	{
@@ -127,6 +174,10 @@ namespace emberEcs
 	void Entity::Destroy()
 	{
 		World::DestroyEntity(m_entityId);
+	}
+	void Entity::DestroyAndReparentChildren()
+	{
+		World::DestroyEntityAndReparentChildren(m_entityId);
 	}
 
 
@@ -153,6 +204,9 @@ namespace emberEcs
 		// Make space in parent for children of this:
 		if (m_pParent != nullptr)
 			m_pParent->m_children.reserve(m_pParent->m_children.size() - 1 + m_children.size());
+
+		// Remove this entity from its parent's child list.
+		// Keep m_pParent so OnDestroy() can still read this entity's world transform.
 		UnlinkFromParent();
 
 		// Forward parent of this to children, updating the transforms:
@@ -163,8 +217,8 @@ namespace emberEcs
 			if (m_pParent != nullptr)
 				m_pParent->m_children.push_back(pChild);
 			pChild->m_transform.SetLocalToParentMatrix(localToParent * pChild->m_transform.GetLocalToParentMatrix());
+			World::s_componentRegistry.UpdateSubtreeComponentActiveStates(*pChild);
 		}
 		m_children.clear();
-		m_pParent = nullptr;
 	}
 }

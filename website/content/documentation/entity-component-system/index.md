@@ -36,12 +36,24 @@ Each component exposes these virtual callback methods, which get called on their
 | Callback {: .nowrap-first-column } | Explanation |
 | --- | --- |
 | `OnCreate()`  | Invoked immediately after the component is attached to an entity, even if `GetIsActive() == false`, serving as an initialization hook; here, access to the owning entity and its transform is valid, while access to other components is not safe. |
-| `OnEnable()`  | Invoked immediately on a `GetIsActive()` toggle from `false` to `true`. If the callback is triggered in an update phase, the enabled component will not participate in the current phase, but later phases will contain it. |
-| `OnDisable()` | Invoked immediately on a `GetIsActive()` toggle from `true` to `false`. If the callback is triggered in an update phase, the disabled component will not participate in the current phase if its update callback was not already invoked. Otherwise, it will finish the callback. Destroying an entity/component automatically disables it first. |
-| `Start()` | Scheduled with the component’s first `OnEnable()`. The world invokes it once before the first [update callback](#update-callbacks) the component is eligible to join. A component that never gets enabled will trigger its `OnDestroy()` without ever running `Start()`. `Start()` serves as a second initialization hook; here, access to other components is valid. |
+| `OnActivate()` | Invoked immediately when `GetIsActive()` toggles from `false` to `true`. If the component becomes active during an update phase, it becomes eligible to participate in the next phase. |
+| `OnDeactivate()` | Invoked immediately when `GetIsActive()` toggles from `true` to `false`. An update callback that is already running finishes. Destroying an active entity or component triggers deactivation before teardown. |
+| `Start()` | Scheduled with the component’s first `OnActivate()`. The world invokes it once before the first [update callback](#update-callbacks) the component is eligible to join. A component that never becomes active skips `Start()` and receives `OnDestroy()` at teardown. `Start()` serves as a second initialization hook with access to other components. |
+
+Note that the lifecycle callbacks do not have dedicated places within a frame from which they are invoked.
+Each component's `Start()` runs just before its first eligible update callback.
+Let `Update()` be the first eligible phase for two components `A` and `B`, with `A`beeing visited first.
+The callback order would then be:
+
+```text
+A.Start()
+A.Update()
+B.Start()
+B.Update()
+```
 
 ### Update Callbacks
-The update callbacks are special virtual methods that each component provides
+The update callbacks (phases) are special virtual methods that each component provides
 and that you can override to achieve the desired behaviour.
 Every frame, the world invokes these callbacks in exactly this order:
 
@@ -52,8 +64,9 @@ Every frame, the world invokes these callbacks in exactly this order:
 | `Update()`      | Runs every frame if `GetIsActive() == true`. |
 | `LateUpdate()`  | Runs every frame if `GetIsActive() == true`. |
 
-A component enabled in the middle of a frame will participate in the subsequent [update callbacks](#update-callbacks).
-A component disabled/destroyed in the middle of a frame will finish all invoked callbacks (e.g. running `Update()`) but not the following ones (e.g. `LateUpdate()`).
+A component that becomes active in the middle of a frame will participate in the subsequent [update callbacks](#update-callbacks).
+A component that becomes inactive in the middle of a frame finishes its current callback and skips following callbacks while inactive.
+Each physics tick is a separate update phase, so a component that becomes active during one tick can participate in the next tick of the same frame.
 
 ### Deferred Callbacks
 Some actions are deferred to the very end of the frame, after all update callbacks and rendering have finished.
@@ -81,16 +94,15 @@ Component created in an enabled state and destroyed mid-frame:
 ```text
 ComponentHandle<T> comp = entity->AddComponent<T>(true) (enabled)
 	OnCreate()
-	OnEnable()
-Frame gets executed
+	OnActivate()
+First frame
 	Start()
 	EarlyUpdate()
-	FixedUpdate()
-	Update()
-	LateUpdate()
-comp gets destroyed in EarlyUpdate() by another component
-	OnDisable() runs immediately
+	...
+In a later frame, another component destroys comp during EarlyUpdate()
+	OnDeactivate() runs immediately
 	EarlyUpdate() finishes if already running
+Frame ends
 	OnDestroy()
 ```
 
@@ -99,23 +111,23 @@ Component created in a disabled state and enabled mid-frame:
 ComponentHandle<T> comp = entity->AddComponent<T>(false) (disabled)
 	OnCreate()
 comp gets enabled in EarlyUpdate() by another component
-	OnEnable()
+	OnActivate()
 	Start()
 	Update()
 	LateUpdate()
 ```
 
 A component disables itself in its own Update() callback.
-This is dangerous, as OnDisable() can change state that Update() relies on, breaking it mid-execution:
+`OnDeactivate()` can change state that `Update()` still relies on:
 ```text
 ComponentHandle<T> comp = entity->AddComponent<T>(true) (enabled)
 	OnCreate()
-	OnEnable()
+	OnActivate()
 Frame gets executed
 	Start()
 	EarlyUpdate()
 comp disables itself in Update()
 	Update()	update part before disabling itself
-	OnDisable() runs immediately
+	OnDeactivate() runs immediately
 	Update() 	update part after disabling itself still executes.
 ```

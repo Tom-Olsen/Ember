@@ -274,23 +274,24 @@ namespace emberEcs
 	// World transform:
 	Transform* Transform::GetParentTransform() const
 	{
-		const Entity* pEntity = GetEntity().Get();
-		return pEntity != nullptr && pEntity->m_pParent != nullptr ? &pEntity->m_pParent->m_transform : nullptr;
+		return m_pEntity != nullptr && m_pEntity->m_pParent != nullptr ? &m_pEntity->m_pParent->m_transform : nullptr;
 	}
 	void Transform::MarkMatricesDirty()
 	{
 		if (m_matricesDirty)
 			return;
 		m_matricesDirty = true;
-		if (const Entity* pEntity = GetEntity().Get())
+		if (m_pEntity != nullptr)
 		{
-			for (Entity* pChild : pEntity->m_children)
+			for (Entity* pChild : m_pEntity->m_children)
 				pChild->m_transform.MarkMatricesDirty();
 		}
 	}
 	void Transform::UpdateWorldMatrices()
 	{
-		if (!m_matricesDirty)
+		// Entities queued for destruction keep their parent pointer but are removed from its child list.
+		// Recompute their world matrices because parent changes no longer mark them dirty.
+		if (!m_matricesDirty && (m_pEntity == nullptr || !m_pEntity->m_isDestructionQueued))
 			return;
 
 		m_localToWorldMatrix = GetLocalToParentMatrix();

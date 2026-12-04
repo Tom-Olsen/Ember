@@ -37,7 +37,7 @@ Use the `C++` constructor to initialize the component's own data.
 `Start()` runs before the first update callback. Here you have access to other components attached to the same entity.
 `OnDestroy()` runs before the `C++` destructor and gives the component a chance to clean up.
 During `OnDestroy()`, `GetEntity()` and `GetTransform()` provide access to the owning entity and its transform.
-Handles obtained through these getters are valid until the `OnDestroy()` callback returns.
+During that callback, these getters return temporary handles that expire as soon as the callback returns.
 Previously expired handles stay expired.
 
 ## Public native API
@@ -55,8 +55,8 @@ Previously expired handles stay expired.
 All components also contain the [lifecycle](index.md#lifecycle-callbacks), [update](index.md#update-callbacks), and [deferred](index.md#deferred-callbacks) callbacks as virtual void methods:
 
 	OnCreate()
-	OnEnable()
-	OnDisable()
+	OnActivate()
+	OnDeactivate()
 	Start()
 	EarlyUpdate()
 	FixedUpdate()

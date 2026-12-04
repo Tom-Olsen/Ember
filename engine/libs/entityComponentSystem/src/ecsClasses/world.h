@@ -26,6 +26,7 @@ namespace emberEcs
 {
 	// Forward declarations:
 	class Camera;
+	class Component;
 	class ComponentRegistry;
 	class Entity;
 
@@ -34,6 +35,7 @@ namespace emberEcs
 	class World
 	{
 		// Friends:
+		friend class Component;
 		friend class ComponentRegistry;
 		friend class Entity;
 		friend class EntityHandle;
@@ -65,6 +67,7 @@ namespace emberEcs
 		static std::vector<EntityHandle> GetEntities();
 		static uint32_t GetEntityCount();
 		static void DestroyEntity(EntityId entityId);
+		static void DestroyEntityAndReparentChildren(EntityId entityId);
 
 	private: // Methods:
 		// Constructor:
@@ -75,14 +78,16 @@ namespace emberEcs
 		static void Clear();
 
 		// ECS callbacks:
-		static void Start();
 		static void EarlyUpdate();
 		static void FixedUpdate();
 		static void Update();
 		static void LateUpdate();
+		static void OnDestroy();
 
 		// Registry:
-		static Entity* ResolveEntity(EntityId entityId, uint64_t runtimeId);	// returns a borrowed pointer only when both IDs match a live entity.
+		static Entity* ResolveEntity(EntityId entityId, uint64_t runtimeId);
+		static void QueueEntityDestruction(Entity& entity);
+		static void QueueSubtreeDestruction(Entity& root);
 
 		// Render bounds:
 		static void UpdateBounds(); // combines the world-space bounds of active mesh renderers that have a mesh.

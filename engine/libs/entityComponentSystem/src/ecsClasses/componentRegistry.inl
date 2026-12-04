@@ -42,7 +42,7 @@ namespace emberEcs
 
 
 
-	// Callbacks:
+	// Callback registration:
 	template<typename T>
 	inline ComponentRegistry::ComponentPool<T>& ComponentRegistry::Register()
 	{
@@ -65,15 +65,14 @@ namespace emberEcs
 	inline void ComponentRegistry::RegisterCallbacks(entt::id_type typeId)
 	{
 		// Add component type Ts callbacks to callback vectors:
-		m_startCallbacks.push_back(&DispatchPool<T, &Component::Start>);
-		m_earlyUpdateCallbacks.push_back(&DispatchPool<T, &Component::EarlyUpdate>);
-		m_fixedUpdateCallbacks.push_back(&DispatchPool<T, &Component::FixedUpdate>);
-		m_updateCallbacks.push_back(&DispatchPool<T, &Component::Update>);
-		m_lateUpdateCallbacks.push_back(&DispatchPool<T, &Component::LateUpdate>);
+		m_earlyUpdateCallbacks.push_back(&PoolUpdateCallback<T, &Component::EarlyUpdate>);
+		m_fixedUpdateCallbacks.push_back(&PoolUpdateCallback<T, &Component::FixedUpdate>);
+		m_updateCallbacks.push_back(&PoolUpdateCallback<T, &Component::Update>);
+		m_lateUpdateCallbacks.push_back(&PoolUpdateCallback<T, &Component::LateUpdate>);
 		m_registeredCallbackTypes.insert(typeId);
 	}
 	template<typename T, void (Component::*pCallback)()>
-	inline void ComponentRegistry::DispatchPool(entt::registry& registry, uint64_t runtimeIdOnDispatch)
+	inline void ComponentRegistry::PoolUpdateCallback(entt::registry& registry, uint64_t updatePhase)
 	{
 		// Get registry pool for component type T:
 		ComponentPool<T>& pool = registry.storage<ComponentSlot<T>>();
@@ -87,15 +86,23 @@ namespace emberEcs
 			if (componentKey == entt::tombstone || !slotIt->component.has_value())
 				continue;
 
-			// Only components participate that:
-			// - not queued for removal (!base.m_removalQueued)
-			// - valid runtimeId (base.m_runtimeId != 0)
-			// - component was created before this dipatch (runtimeID < runtimeIdOnDispatch)
-			// - component is active (base.GetIsActive())
-			T& component = *slotIt->component;
-			const Component& base = component;
-			if (!base.m_removalQueued && base.m_runtimeId != 0 && base.m_runtimeId < runtimeIdOnDispatch && base.GetIsActive())
-				(component.*pCallback)();
+			// Component activated in this phase do not participate yet:
+			Component& component = *slotIt->component;
+			if (!component.m_isActive || component.m_activationPhase == updatePhase)
+				continue;
+
+			// Components first update phase contribution, call Start():
+			if (!component.m_hasStarted)
+			{
+				component.m_hasStarted = true;
+				component.Start();
+				// Start may disable, remove, or reactivate the component.
+				if (!component.m_isActive || component.m_activationPhase == updatePhase)
+					continue;
+			}
+
+			// Invoke callback:
+			(component.*pCallback)();
 		}
 	}
 }

@@ -109,7 +109,6 @@ namespace emberApplication
 		{
 			bool running = true;
 			Time::Reset();
-			emberEcs::World::Start();
 
 			while (running)
 			{
@@ -156,6 +155,7 @@ namespace emberApplication
 				UpdateMainViewportHandleContext();
 				Editor::PreRender();
 				Renderer::RenderFrame();
+				emberEcs::World::OnDestroy();
 			}
 			Renderer::WaitDeviceIdle();
 		}

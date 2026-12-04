@@ -16,6 +16,7 @@ namespace emberEcs
 	class ComponentHandle
 	{
 		// Friends:
+		friend class Component;
 		friend class Entity;
 
 	private: // Members:

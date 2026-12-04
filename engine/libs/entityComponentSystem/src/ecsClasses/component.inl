@@ -10,7 +10,7 @@ namespace emberEcs
 	template<typename T>
 	inline ComponentHandle<T> Component::GetComponent(uint32_t index) const
 	{
-		const Entity* pEntity = m_entity.Get();
+		const Entity* pEntity = GetEntity().Get();
 		return pEntity != nullptr ? pEntity->GetComponent<T>(index) : ComponentHandle<T>();
 	}
 }

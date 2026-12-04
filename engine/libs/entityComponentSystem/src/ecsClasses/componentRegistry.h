@@ -1,8 +1,9 @@
 #pragma once
 #include "componentId.h"
+#include "entityId.h"
 #include <entt/entity/fwd.hpp>
-#include <stddef.h>
 #include <stdint.h>
+#include <deque>
 #include <memory>
 #include <string_view>
 #include <unordered_map>
@@ -25,15 +26,14 @@ namespace emberEcs
 	{
 		// Friends:
 		template<typename T> friend class ComponentHandle;
+		friend class Component;
 		friend class Entity;
 		friend class World;
 
 	private: // Structs:
 		// Struct stored by the registry. One pool ter Component type T:
 		template<typename T> struct ComponentSlot;
-
-		template<typename T>
-		using ComponentPool = entt::storage_type_t<ComponentSlot<T>>;
+		template<typename T> using ComponentPool = entt::storage_type_t<ComponentSlot<T>>;
 
 		// Struct for finding components in the registry:
 		struct ComponentEntry
@@ -43,21 +43,42 @@ namespace emberEcs
 			void (*pErase)(entt::registry&, entt::entity);	// stores Erase<T> as an untyped function pointer, which makes the destruction path independent of T.
 		};
 
-		// Function pointer naming:
+		// For tracking which components changed activation state:
+		struct ActivationChange
+		{
+			Component* pComponent;
+			bool isActive;
+		};
+
+		// Allows temporary handles to the owning entity and its Transform to resolve during OnDestroy(),
+		// even after both objects have been removed from live lookup. The temporary handles expire when OnDestroy() returns.
+		struct DestructionContext
+		{
+			Component* pComponent = nullptr;
+			Entity* pEntity = nullptr;
+			uint64_t entityRuntimeId = 0;
+			uint64_t transformRuntimeId = 0;
+		};
+
 		using Callback = void (*)(entt::registry&, uint64_t);
 
 	private: // Members:
-		std::unique_ptr<entt::registry> m_pRegistry;						// owns one pool per Component type T holding all components as ComponentSlots.
+		std::unique_ptr<entt::registry> m_pRegistry;					// owns one pool per Component type T holding all components as ComponentSlots.
 		std::unordered_map<ComponentId, ComponentEntry> m_components;	// allows quick lookup of a components in the registry.
 		std::unordered_set<entt::id_type> m_registeredCallbackTypes;	// tracks the component types T whose callbacks are registered.
-		std::vector<Callback> m_startCallbacks;							// vector of registered start callbacks, one entry per component type T.
 		std::vector<Callback> m_earlyUpdateCallbacks;					// vector of registered early update callbacks, one entry per component type T.
 		std::vector<Callback> m_fixedUpdateCallbacks;					// vector of registered fixed update callbacks, one entry per component type T.
 		std::vector<Callback> m_updateCallbacks;						// vector of registered update callbacks, one entry per component type T.
 		std::vector<Callback> m_lateUpdateCallbacks;					// vector of registered late update callbacks, one entry per component type T.
-		std::vector<ComponentEntry> m_pendingRemovals;					// components waiting for destruction at the end of the frame.
-		std::vector<std::unique_ptr<Entity>> m_pendingEntities;			// keeps entities alive until their queued components are destroyed.
-		bool m_isDispatching = false;
+		std::deque<ActivationChange> m_activationChanges;				// tracks component activation cahnges for dispatch in DispatchActivationChanges().
+		std::deque<ComponentEntry> m_pendingRemovals;					// keeps removed components alive until teardown.
+		std::unordered_map<EntityId, std::unique_ptr<Entity>> m_pendingEntities;	// keeps entities alive until their Transform is destroyed.
+		DestructionContext m_destructionContext;						// allows access to transform component in OnDestroy().
+		// Increments with each EarlyUpdate/Update/FixedUpdate/LateUpdate in Dispatch().
+		// Each component has a m_activationPhase, set in UpdateComponentActiveState().
+		// Callbacks of a phase are only invoked for components that carry a missmatching m_activationPhase.
+		// This way components activated in phase N only start participating in phase N+1.
+		uint64_t m_updatePhase = 0;
 
 	private: // Methods:
 		// Constructor/Destructor:
@@ -79,17 +100,26 @@ namespace emberEcs
 		void RemoveAllComponents(Entity& entity);
 		void RemoveComponentAt(std::vector<ComponentId>& componentIds, std::vector<ComponentId>::iterator it);
 		void DestroyComponent(const ComponentEntry& componentEntry);
+		void DrainDestructionQueue();
 		template<typename T>
 		static void Erase(entt::registry& registry, entt::entity componentKey);
 		entt::entity CreateComponentKey();
 
 		// Callbacks:
+		void InitializeComponent(Component& component);
+		void UpdateComponentActiveState(Component& component);			// called by component on active state change.
+		void UpdateSubtreeComponentActiveStates(const Entity& entity);	// called by entity on active state change.
+
+		// Callback dispatch:
+		void DispatchActivationChanges();
 		void Dispatch(const std::vector<Callback>& callbacks);
+
+		// Callback registration:
 		template<typename T>
 		ComponentPool<T>& Register();
 		template<typename T>
 		void RegisterCallbacks(entt::id_type typeId);
 		template<typename T, void (Component::*pCallback)()>
-		static void DispatchPool(entt::registry& registry, uint64_t runtimeIdOnDispatch);
+		static void PoolUpdateCallback(entt::registry& registry, uint64_t updatePhase);
 	};
 }

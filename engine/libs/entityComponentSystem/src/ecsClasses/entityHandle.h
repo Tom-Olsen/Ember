@@ -7,6 +7,7 @@
 namespace emberEcs
 {
 	// Forward declarations:
+	class Component;
 	class Entity;
 
 
@@ -14,6 +15,7 @@ namespace emberEcs
 	class EntityHandle
 	{
 		// Friends:
+		friend class Component;
 		friend class Entity;
 
 	private: // Members:
