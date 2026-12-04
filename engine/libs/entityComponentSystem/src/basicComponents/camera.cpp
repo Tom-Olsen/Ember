@@ -1,9 +1,7 @@
 ﻿#include "camera.h"
 #include "eventSystem.h"
 #include "gizmo.h"
-#include "renderer.h"
 #include "transform.h"
-#include "world.h"
 using namespace emberCore;
 
 
@@ -159,16 +157,13 @@ namespace emberEcs
 	// Overrides:
 	void Camera::LateUpdate()
 	{
-		Transform* pTransform = GetTransform().Get();
-		if (World::GetActiveCamera().Get() == this)
-			Renderer::SetActiveCamera(pTransform->GetWorldPosition(), GetViewMatrix(), GetProjectionMatrix());
 		if (m_drawFrustum)
         {
             Gizmo::SetIsOpaque(true);
             Gizmo::SetIsLit(false);
             Gizmo::SetCullMode(emberCommon::CullMode::back);
             Gizmo::SetColor(Float4::white);
-            Gizmo::DrawFrustum(pTransform->GetLocalToWorldMatrix(), GetProjectionMatrix());
+            Gizmo::DrawFrustum(GetTransform().Get()->GetLocalToWorldMatrix(), GetProjectionMatrix());
         }
 	}
 

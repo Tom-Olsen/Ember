@@ -50,7 +50,6 @@ namespace emberEcs
 		static ComponentId s_nextComponentId;		// supplies the next stable ID assigned to a new component.
 		static uint64_t s_nextComponentRuntimeId;	// gives reloaded components a fresh runtime ID so old handles stay invalid even when a saved ComponentId is reused.
 		static ComponentHandle<Camera> s_activeCamera;
-		static emberMath::Bounds s_bounds;			// world-space bounds of active mesh renderers with meshes.
 
 	public: // Methods:
 		// Setters:
@@ -59,6 +58,7 @@ namespace emberEcs
 		// Getters:
 		static ComponentHandle<Camera> GetActiveCamera();
 		static emberMath::Bounds GetBounds();
+		static emberMath::Bounds GetActiveBounds();
 
 		// Entity management:
 		static EntityHandle CreateEntity(const std::string& name);
@@ -90,6 +90,6 @@ namespace emberEcs
 		static void QueueSubtreeDestruction(Entity& root);
 
 		// Render bounds:
-		static void UpdateBounds(); // combines the world-space bounds of active mesh renderers that have a mesh.
+		static emberMath::Bounds CalculateBounds(bool activeOnly);
 	};
 }

@@ -69,6 +69,6 @@ namespace emberEcs
 	private: // Methods:
 		void InvalidateShadowCascades() const;
 		void UpdateShadowCascadeSplits(const Camera& camera) const;
-		void UpdateShadowCascade(int shadowCascadeIndex, const Float4x4& cameraLocalToWorldMatrix, const Float4x4& cameraProjectionMatrix, const Float3& direction) const;
+		void UpdateShadowCascades(Camera& camera, int firstCascade, int endCascade) const;
 	};
 }

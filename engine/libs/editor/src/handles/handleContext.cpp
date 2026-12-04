@@ -2,6 +2,7 @@
 #include "camera.h"
 #include "eventSystem.h"
 #include "transform.h"
+#include "world.h"
 
 
 
@@ -14,7 +15,6 @@ namespace emberEditor
     float HandleContext::s_globalHandleScale;
 	float HandleContext::s_screenSizeInPixels;
     // Viewport:
-	emberEcs::ComponentHandle<emberEcs::Camera> HandleContext::s_camera;
 	Float2 HandleContext::s_viewportSize;
 	Float2 HandleContext::s_viewportMousePos;
 	Float2 HandleContext::s_viewportMousePos01;
@@ -40,7 +40,6 @@ namespace emberEditor
         s_globalHandleScale = 1.5f;
 		s_screenSizeInPixels = 100.0f;
         // Viewport:
-		s_camera = {};
 		s_viewportSize = Float2::zero;
 		s_viewportMousePos = Float2::zero;
 		s_viewportMousePos01 = Float2::zero;
@@ -55,7 +54,6 @@ namespace emberEditor
     void HandleContext::Clear()
     {
         s_isInitialized = false;
-		s_camera = {};
     }
 
 
@@ -64,10 +62,6 @@ namespace emberEditor
     void HandleContext::SetGlobalHandleScale(float scale)
     {
         s_globalHandleScale = scale;
-    }
-    void HandleContext::SetCamera(emberEcs::ComponentHandle<emberEcs::Camera> camera)
-    {
-        s_camera = camera;
     }
     void HandleContext::SetViewportSize(const Float2& viewportSize)
     {
@@ -115,7 +109,7 @@ namespace emberEditor
     }
     emberEcs::Camera* HandleContext::GetCamera()
     {
-        return s_camera.Get();
+        return emberEcs::World::GetActiveCamera().Get();
     }
     Float2 HandleContext::GetViewportSize()
     {

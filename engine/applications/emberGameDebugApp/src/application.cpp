@@ -195,7 +195,6 @@ namespace emberApplication
 			viewportMousePos01.y >= 0.0f && viewportMousePos01.y <= 1.0f;
 		bool viewportIsHovered = mouseInsideViewport && !Editor::GetHoveredWindowWantCaptureEvents();
 
-		emberEditor::HandleContext::SetCamera(emberEcs::World::GetActiveCamera());
 		emberEditor::HandleContext::SetViewportSize(viewportSize);
 		emberEditor::HandleContext::SetViewportMousePos(viewportMousePos);
 		emberEditor::HandleContext::SetViewportMousePos01(viewportMousePos01);

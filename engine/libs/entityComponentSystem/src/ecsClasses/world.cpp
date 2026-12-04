@@ -5,6 +5,7 @@
 #include "componentRegistry.inl"
 #include "entity.h"
 #include "meshRenderer.h"
+#include "renderer.h"
 #include "transform.h"
 #include <entt/core/type_info.hpp>
 #include <stddef.h>
@@ -23,7 +24,6 @@ namespace emberEcs
 	ComponentId World::s_nextComponentId = 1;
 	uint64_t World::s_nextComponentRuntimeId = 1;
 	ComponentHandle<Camera> World::s_activeCamera;
-	emberMath::Bounds World::s_bounds;
 
 
 
@@ -44,7 +44,11 @@ namespace emberEcs
 	}
 	emberMath::Bounds World::GetBounds()
 	{
-		return s_bounds;
+		return CalculateBounds(false);
+	}
+	emberMath::Bounds World::GetActiveBounds()
+	{
+		return CalculateBounds(true);
 	}
 
 
@@ -154,7 +158,6 @@ namespace emberEcs
 
 		s_componentRegistry.DispatchActivationChanges();
 		OnDestroy();
-		s_bounds = emberMath::Bounds();
 	}
 
 
@@ -162,7 +165,6 @@ namespace emberEcs
 	// ECS callbacks:
 	void World::EarlyUpdate()
 	{
-		UpdateBounds();
 		s_componentRegistry.Dispatch(s_componentRegistry.m_earlyUpdateCallbacks);
 	}
 	void World::FixedUpdate()
@@ -176,6 +178,10 @@ namespace emberEcs
 	void World::LateUpdate()
 	{
 		s_componentRegistry.Dispatch(s_componentRegistry.m_lateUpdateCallbacks);
+
+		Camera* pCamera = GetActiveCamera().Get();
+		if (pCamera != nullptr)
+			emberCore::Renderer::SetActiveCamera(pCamera->GetTransform().Get()->GetWorldPosition(), pCamera->GetViewMatrix(), pCamera->GetProjectionMatrix());
 	}
 	void World::OnDestroy()
 	{
@@ -231,26 +237,26 @@ namespace emberEcs
 
 
 	// Render bounds:
-	void World::UpdateBounds()
+	emberMath::Bounds World::CalculateBounds(bool activeOnly)
 	{
+		emberMath::Bounds bounds;
 		bool hasBounds = false;
 		for (const auto& [componentId, entry] : s_componentRegistry.m_components)
 		{
 			// Grab all active meshRenderer components:
-			MeshRenderer* pMeshRenderer = dynamic_cast<MeshRenderer*>(entry.pComponent);
-			if (pMeshRenderer == nullptr || !pMeshRenderer->GetIsActive() || !pMeshRenderer->HasMesh())
+			const MeshRenderer* pMeshRenderer = dynamic_cast<const MeshRenderer*>(entry.pComponent);
+			if (pMeshRenderer == nullptr || !pMeshRenderer->HasMesh() || (activeOnly && !pMeshRenderer->GetIsActive()))
 				continue;
 
 			// Seed the union from the first mesh's bounds:
 			if (!hasBounds)
 			{
-				s_bounds = pMeshRenderer->GetWorldBounds();
+				bounds = pMeshRenderer->GetWorldBounds();
 				hasBounds = true;
 			}
 			else
-				s_bounds.Encapsulate(pMeshRenderer->GetWorldBounds());
+				bounds.Encapsulate(pMeshRenderer->GetWorldBounds());
 		}
-		if (!hasBounds)
-			s_bounds = emberMath::Bounds();
+		return bounds;
 	}
 }

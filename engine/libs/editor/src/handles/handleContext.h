@@ -1,5 +1,4 @@
 #pragma once
-#include "componentHandle.h"
 #include "emberMath.h"
 
 
@@ -23,7 +22,6 @@ namespace emberEditor
         static float s_globalHandleScale;
 		static float s_screenSizeInPixels;
         // Viewport:
-		static emberEcs::ComponentHandle<emberEcs::Camera> s_camera;
 		static Float2 s_viewportSize;
 		static Float2 s_viewportMousePos;
 		static Float2 s_viewportMousePos01;
@@ -42,7 +40,6 @@ namespace emberEditor
 
         // Setters:
         static void SetGlobalHandleScale(float scale);
-        static void SetCamera(emberEcs::ComponentHandle<emberEcs::Camera> camera);
         static void SetViewportSize(const Float2& viewportSize);
         static void SetViewportMousePos(const Float2& viewportMousePos);
         static void SetViewportMousePos01(const Float2& viewportMousePos01);

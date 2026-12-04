@@ -11,7 +11,6 @@
 #include "renderer.h"
 #include "texture2d.h"
 #include "transform.h"
-#include "world.h"
 
 
 
@@ -37,17 +36,16 @@ namespace emberEditor
     // Overrides:
     void ViewportEditorWindow::PreRender()
     {
-        // Viewport window closed:
-        if (!m_isOpen)
+        // Viewport unavailable:
+        if (!m_isOpen || HandleContext::GetCamera() == nullptr)
         {
 			m_transformHandleTarget.SetTransform({});
             m_transformHandle.ClearTarget();
+            HandleContext::SetViewPortIsHovered(false);
             return;
         }
 
         // Update global handle context:
-        const ComponentHandle<Camera> camera = World::GetActiveCamera();
-        HandleContext::SetCamera(camera);
         HandleContext::SetViewportSize(m_imageSize);
         HandleContext::SetViewportMousePos(m_viewportMousePos);
         HandleContext::SetViewportMousePos01(m_viewportMousePos01);
@@ -77,8 +75,7 @@ namespace emberEditor
             m_transformHandle.ClearTarget();
         }
 
-		if (camera.IsValid()
-			&& m_isHovered
+		if (m_isHovered
 			&& m_isMouseInsideViewport
 			&& !m_transformHandle.GetIsDragging()
 			&& emberCore::EventSystem::MouseDown(emberCommon::Input::MouseButton::Left))
