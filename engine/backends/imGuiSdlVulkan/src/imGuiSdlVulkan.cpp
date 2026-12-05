@@ -408,6 +408,23 @@ namespace imGuiSdlVulkanBackend
 	{
 		return ImGui::Selectable(label, selected);
 	}
+	bool Gui::SelectableTreeNode(const char* id, const char* label, bool selected, bool hasChildren, bool& selectionRequested)
+	{
+		ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_SpanFullWidth | ImGuiTreeNodeFlags_OpenOnArrow | ImGuiTreeNodeFlags_DefaultOpen;
+		if (selected)
+			flags |= ImGuiTreeNodeFlags_Selected;
+		if (!hasChildren)
+			flags |= ImGuiTreeNodeFlags_Leaf | ImGuiTreeNodeFlags_NoTreePushOnOpen;
+
+		const bool isOpen = ImGui::TreeNodeEx(id, flags, "%s", label);
+		const bool clickedArrow = ImGui::IsItemToggledOpen() && ImGui::IsMouseDown(ImGuiMouseButton_Left);
+		selectionRequested = ImGui::IsItemActivated() && !clickedArrow;
+		return hasChildren && isOpen;
+	}
+	void Gui::TreePop()
+	{
+		ImGui::TreePop();
+	}
 	void Gui::Image(emberBackendInterface::ITexture* pTexture, const Float2& imageSize, const Float2& uv0, const Float2& uv1)
 	{
 		uintptr_t textureID = GetTextureID(pTexture);

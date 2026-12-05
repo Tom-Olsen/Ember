@@ -97,6 +97,16 @@ namespace emberEcs
 			handles.push_back(pEntity->GetHandle());
 		return handles;
 	}
+	std::vector<EntityHandle> World::GetRootEntities()
+	{
+		std::vector<EntityHandle> roots;
+		for (const auto& [entityId, pEntity] : s_entities)
+		{
+			if (pEntity->m_pParent == nullptr)
+				roots.push_back(pEntity->GetHandle());
+		}
+		return roots;
+	}
 	uint32_t World::GetEntityCount()
 	{
 		return static_cast<uint32_t>(s_entities.size());
@@ -144,17 +154,9 @@ namespace emberEcs
 		s_isInitialized = false;
 		s_activeCamera = {};
 
-		// Collect all root entities:
-		std::vector<Entity*> roots;
-		for (const auto& [entityId, pEntity] : s_entities)
-		{
-			if (pEntity->m_pParent == nullptr)
-				roots.push_back(pEntity.get());
-		}
-
 		// Destroy all root entities, this ensures correct ordering, descendents first:
-		for (Entity* pRoot : roots)
-			QueueSubtreeDestruction(*pRoot);
+		for (EntityHandle root : GetRootEntities())
+			QueueSubtreeDestruction(*root.Get());
 
 		s_componentRegistry.DispatchActivationChanges();
 		OnDestroy();

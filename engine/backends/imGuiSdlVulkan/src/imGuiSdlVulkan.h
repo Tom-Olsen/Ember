@@ -115,6 +115,8 @@ namespace imGuiSdlVulkanBackend
 		bool Button(const char* label, const Float2& size = Float2::zero) override;
 		bool InvisibleButton(const char* strID, const Float2& size, emberCommon::GuiButtonFlags flags = emberCommon::GuiButtonFlags::none) override;
 		bool Selectable(const char* label, bool selected) override;
+		bool SelectableTreeNode(const char* id, const char* label, bool selected, bool hasChildren, bool& selectionRequested) override;
+		void TreePop() override;
 		void Image(emberBackendInterface::ITexture* pTexture, const Float2& imageSize, const Float2& uv0 = Float2::zero, const Float2& uv1 = Float2::one) override;
 
 	private: // Methods:

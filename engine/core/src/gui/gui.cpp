@@ -221,6 +221,14 @@ namespace emberCore
 	{
 		return s_pIGui->Selectable(label, selected);
 	}
+	bool Gui::SelectableTreeNode(const char* id, const char* label, bool selected, bool hasChildren, bool& selectionRequested)
+	{
+		return s_pIGui->SelectableTreeNode(id, label, selected, hasChildren, selectionRequested);
+	}
+	void Gui::TreePop()
+	{
+		s_pIGui->TreePop();
+	}
 	void Gui::Image(const Texture& texture, const Float2& imageSize, const Float2& uv0, const Float2& uv1)
 	{
 		s_pIGui->Image(texture.GetInterfaceHandle(), imageSize, uv0, uv1);

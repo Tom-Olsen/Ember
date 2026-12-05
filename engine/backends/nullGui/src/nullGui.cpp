@@ -222,6 +222,15 @@ namespace nullGuiBackend
 	{
 		return false;
 	}
+	bool Gui::SelectableTreeNode(const char* id, const char* label, bool selected, bool hasChildren, bool& selectionRequested)
+	{
+		selectionRequested = false;
+		return false;
+	}
+	void Gui::TreePop()
+	{
+
+	}
 	void Gui::Image(emberBackendInterface::ITexture* pTexture, const Float2& imageSize, const Float2& uv0, const Float2& uv1)
 	{
 

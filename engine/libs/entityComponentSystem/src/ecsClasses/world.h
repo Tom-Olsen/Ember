@@ -65,6 +65,7 @@ namespace emberEcs
 		static EntityHandle FindEntity(EntityId entityId);
 		static std::vector<EntityHandle> FindEntities(const std::string& name);
 		static std::vector<EntityHandle> GetEntities();
+		static std::vector<EntityHandle> GetRootEntities();
 		static uint32_t GetEntityCount();
 		static void DestroyEntity(EntityId entityId);
 		static void DestroyEntityAndReparentChildren(EntityId entityId);

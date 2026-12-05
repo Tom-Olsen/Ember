@@ -1,5 +1,7 @@
 #pragma once
 #include "editorWindow.h"
+#include "entityHandle.h"
+#include <vector>
 
 
 
@@ -14,5 +16,8 @@ namespace emberEditor
 
 		// Overrides:
 		void Render() override;
+
+	private: // Methods:
+		static void RenderEntities(std::vector<emberEcs::EntityHandle>& entities);
 	};
 }

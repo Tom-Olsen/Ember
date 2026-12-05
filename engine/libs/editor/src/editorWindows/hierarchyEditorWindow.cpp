@@ -5,6 +5,8 @@
 #include "gui.h"
 #include "world.h"
 #include <algorithm>
+#include <string>
+#include <vector>
 
 
 
@@ -35,24 +37,36 @@ namespace emberEditor
 	// Overrides:
 	void HierarchyEditorWindow::Render()
 	{
-		std::vector<emberEcs::EntityHandle> entities = emberEcs::World::GetEntities();
-		std::sort(entities.begin(), entities.end(), [](emberEcs::EntityHandle left, emberEcs::EntityHandle right)
-		{
-			const emberEcs::Entity& leftEntity = *left.Get();
-			const emberEcs::Entity& rightEntity = *right.Get();
-			if (leftEntity.GetName() == rightEntity.GetName())
-				return leftEntity.GetId() < rightEntity.GetId();
-			return leftEntity.GetName() < rightEntity.GetName();
-		});
+		std::vector<emberEcs::EntityHandle> roots = emberEcs::World::GetRootEntities();
+		RenderEntities(roots);
+	}
 
+
+
+	// Private Methods:
+	void HierarchyEditorWindow::RenderEntities(std::vector<emberEcs::EntityHandle>& entities)
+	{
 		for (emberEcs::EntityHandle handle : entities)
 		{
-			const emberEcs::Entity& entity = *handle.Get();
-			const std::string guiId = std::to_string(entity.GetId());
-			Gui::PushID(guiId.c_str());
-			if (Gui::Selectable(entity.GetName().c_str(), EditorSelection::GetSelectedEntity() == handle))
+			// Setup:
+			emberEcs::Entity& entity = *handle.Get();
+			std::vector<emberEcs::EntityHandle> children = entity.GetChildren();
+			std::string guiId = std::to_string(entity.GetId());
+			bool selected = EditorSelection::GetSelectedEntity() == handle;
+			bool selectionRequested = false;
+			bool hasChildren = !children.empty();
+
+			// Draw selectable tree node for entity, moved indentation left if expanded:
+			bool expanded = Gui::SelectableTreeNode(guiId.c_str(), entity.GetName().c_str(), selected, hasChildren, selectionRequested);
+			if (selectionRequested)
 				EditorSelection::SetSelectedEntity(handle);
-			Gui::PopID();
+
+			// Draw descendents recursively:
+			if (expanded)
+			{
+				RenderEntities(children);
+				Gui::TreePop();		// move indentation back to previous level.
+			}
 		}
 	}
 }
