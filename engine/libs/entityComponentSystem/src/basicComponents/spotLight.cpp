@@ -108,7 +108,7 @@ namespace emberEcs
 	}
 	Float4x4 SpotLight::GetViewMatrix() const
 	{
-		return GetTransform().Get()->GetWorldToLocalMatrix();
+		return GetTransform()->GetWorldToLocalMatrix();
 	}
 	Float4x4 SpotLight::GetProjectionMatrix()
 	{
@@ -133,12 +133,12 @@ namespace emberEcs
 	void SpotLight::LateUpdate()
 	{
 		Float4x4 worldToClipMatrix = GetProjectionMatrix() * GetViewMatrix();
-		Renderer::AddPositionalLight(GetTransform().Get()->GetWorldPosition(), m_intensity, m_color, m_shadowType, m_blendStart, m_blendEnd, worldToClipMatrix);
+		Renderer::AddPositionalLight(GetTransform()->GetWorldPosition(), m_intensity, m_color, m_shadowType, m_blendStart, m_blendEnd, worldToClipMatrix);
 
 		if (m_drawFrustum)
 		{
 			Gizmo::SetColor(Float4(m_color, 1.0f));
-			Gizmo::DrawFrustum(GetTransform().Get()->GetLocalToWorldMatrix(), GetProjectionMatrix());
+			Gizmo::DrawFrustum(GetTransform()->GetLocalToWorldMatrix(), GetProjectionMatrix());
 		}
 	}
 }

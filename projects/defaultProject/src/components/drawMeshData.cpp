@@ -41,8 +41,8 @@ namespace emberEngine
 		bool castShadows = false;
 
 		// Transformation matrices:
-		Float4x4 localToWorld = GetTransform().Get()->GetLocalToWorldMatrix();
-		Float4x4 normalMatrix = GetTransform().Get()->GetLocalToWorldNormalMatrix();
+		Float4x4 localToWorld = GetTransform()->GetLocalToWorldMatrix();
+		Float4x4 normalMatrix = GetTransform()->GetLocalToWorldNormalMatrix();
 
 		for (uint32_t i = 0; i < mesh.GetVertexCount(); i++)
 		{

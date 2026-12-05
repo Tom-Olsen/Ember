@@ -38,8 +38,8 @@ namespace emberEcs
 		float t1 = index1 / (count - 1.0f);
 		float y0 = height * (0.5f - t0);
 		float y1 = height * (0.5f - t1);
-		Float3 pos0 = Float3(GetTransform().Get()->GetLocalToWorldMatrix() * Float4(x, y0, 0.1, 1));
-		Float3 pos1 = Float3(GetTransform().Get()->GetLocalToWorldMatrix() * Float4(x, y1, 0.1, 1));
+		Float3 pos0 = Float3(GetTransform()->GetLocalToWorldMatrix() * Float4(x, y0, 0.1, 1));
+		Float3 pos1 = Float3(GetTransform()->GetLocalToWorldMatrix() * Float4(x, y1, 0.1, 1));
 		Gizmo::SetColor(Float4::red);
 		Gizmo::DrawSphere(Float4x4::TRS(pos0, Float3x3::identity, 3.0f * lineWidth));
 		Gizmo::DrawSphere(Float4x4::TRS(pos1, Float3x3::identity, 3.0f * lineWidth));
@@ -58,8 +58,8 @@ namespace emberEcs
 		float t1 = index1 / (count - 1.0f);
 		float y0 = height * (0.5f - t0);
 		float y1 = height * (0.5f - t1);
-		Float3 pos0 = Float3(GetTransform().Get()->GetLocalToWorldMatrix() * Float4(x, y0, 0.1, 1));
-		Float3 pos1 = Float3(GetTransform().Get()->GetLocalToWorldMatrix() * Float4(x, y1, 0.1, 1));
+		Float3 pos0 = Float3(GetTransform()->GetLocalToWorldMatrix() * Float4(x, y0, 0.1, 1));
+		Float3 pos1 = Float3(GetTransform()->GetLocalToWorldMatrix() * Float4(x, y1, 0.1, 1));
 		Gizmo::SetColor(Float4::orange);
 		Gizmo::DrawSphere(Float4x4::TRS(pos0, Float3x3::identity, 3.0f * lineWidth));
 		Gizmo::DrawSphere(Float4x4::TRS(pos1, Float3x3::identity, 3.0f * lineWidth));

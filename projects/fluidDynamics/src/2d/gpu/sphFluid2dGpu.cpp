@@ -189,7 +189,7 @@ namespace fluidDynamics
 			SetAttractorState(0);
 
 		// Rendering:
-		Float4x4 localToWorldMatrix = GetTransform().Get()->GetLocalToWorldMatrix();
+		Float4x4 localToWorldMatrix = GetTransform()->GetLocalToWorldMatrix();
 		Gizmo::SetDefaultState();
 		Gizmo::DrawBounds(localToWorldMatrix, m_settings.fluidBounds, 0.01f);
 		m_tripleBufferState.MarkRead();

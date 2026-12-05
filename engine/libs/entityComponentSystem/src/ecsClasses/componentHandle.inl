@@ -17,6 +17,11 @@ namespace emberEcs
 	{
 		return dynamic_cast<T*>(Resolve());
 	}
+	template<typename T>
+	inline T* ComponentHandle<T>::operator->() const
+	{
+		return Get();
+	}
 
 
 

@@ -12,12 +12,13 @@ and all invoked [update callbacks](index.md#update-callbacks) will finish their 
 ## EntityHandle
 An `EntityHandle` gives borrowed access to an entity.
 Copies refer to the same instance, and a default-constructed handle is invalid.
-If you are unsure whether the entity exists, check `IsValid()` before calling `Get()`.
+If you are unsure whether the entity exists, check `IsValid()` before using `->`.
 
 | Methods {: .nowrap-first-column } | Explanation |
 | --- | --- |
-| `bool IsValid() const`     | Checks whether the handle resolves to a live entity. |
-| `Entity* Get() const`      | Returns a borrowed pointer to the entity. Requires a valid handle. |
+| `bool IsValid() const`       | Checks whether the handle resolves to a live entity. |
+| `Entity* Get() const`        | Returns a borrowed pointer to the entity, or `nullptr` if the handle is invalid. |
+| `Entity* operator->() const` | Resolves the handle through `Get()` for direct access to entity members. |
 | `operator==(EntityHandle)`, `operator!=(EntityHandle)` | Compare the runtime identities held by two handles. |
 
 ## Transform

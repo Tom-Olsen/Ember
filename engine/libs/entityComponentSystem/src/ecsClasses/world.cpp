@@ -181,7 +181,7 @@ namespace emberEcs
 
 		Camera* pCamera = GetActiveCamera().Get();
 		if (pCamera != nullptr)
-			emberCore::Renderer::SetActiveCamera(pCamera->GetTransform().Get()->GetWorldPosition(), pCamera->GetViewMatrix(), pCamera->GetProjectionMatrix());
+			emberCore::Renderer::SetActiveCamera(pCamera->GetTransform()->GetWorldPosition(), pCamera->GetViewMatrix(), pCamera->GetProjectionMatrix());
 	}
 	void World::OnDestroy()
 	{

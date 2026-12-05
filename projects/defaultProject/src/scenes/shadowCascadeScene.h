@@ -33,8 +33,7 @@ inline void ShadowCascadeScene()
 		pTransform->SetRotation(matrix);
 
 		ComponentHandle<Camera> camera = entity.AddComponent<Camera>();
-		Camera* pCamera = camera.Get();
-		pCamera->SetFarClip(200.0f);
+		camera->SetFarClip(200.0f);
 
 		PostRenderEffects* pPostRenderEffects = entity.AddComponent<PostRenderEffects>().Get();
 		CameraController* pCameraController = entity.AddComponent<CameraController>().Get();
@@ -89,8 +88,7 @@ inline void ShadowCascadeScene()
 		pMeshRenderer->SetCastShadows(false);
 		pMeshRenderer->SetReceiveShadows(false);
 
-		CameraController* pCameraController = entity.AddComponent<CameraController>().Get();
-		pCameraController->SetIsActive(false);
+		entity.AddComponent<CameraController>()->SetIsActive(false);
 	}
 	{// Directional Light:
 		Entity& entity = *World::CreateEntity("directionalLight").Get();
@@ -130,8 +128,7 @@ inline void ShadowCascadeScene()
 			Entity& entity = *World::CreateEntity("cube" + std::to_string(i)).Get();
 			Float3 pos(-2 * i + 25, 0.0f, 0.0f);
 
-			Transform* pTransform = entity.GetTransform().Get();
-			pTransform->SetPosition(pos);
+			entity.GetTransform()->SetPosition(pos);
 
 			MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();
 			pMeshRenderer->SetMesh(MeshManager::GetMesh("cube"));

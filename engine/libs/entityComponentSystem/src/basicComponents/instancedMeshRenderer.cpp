@@ -101,7 +101,7 @@ namespace emberEcs
 		if (!m_pMesh)
 			return;
 
-		Float4x4 localToWorldMatrix = GetTransform().Get()->GetLocalToWorldMatrix();
+		Float4x4 localToWorldMatrix = GetTransform()->GetLocalToWorldMatrix();
 		DrawData drawData(localToWorldMatrix, *m_pMesh, m_material, m_instanceBuffer.GetCount(), &m_instanceBuffer, m_receiveShadows, m_castShadows, m_cullMode);
 		Renderer::DrawMesh(drawData, m_callProperties);
 	}

@@ -61,7 +61,7 @@ namespace emberEditor
 			{
 				MeshRenderer* pMeshRenderer = renderer.Get();
 				if (pMeshRenderer->GetIsActive() && pMeshRenderer->HasMesh())
-					emberCore::Renderer::DrawOutline(transform.Get()->GetLocalToWorldMatrix(), pMeshRenderer->GetMesh());
+					emberCore::Renderer::DrawOutline(transform->GetLocalToWorldMatrix(), pMeshRenderer->GetMesh());
 			}
 
 			m_transformHandleTarget.SetTransform(transform);

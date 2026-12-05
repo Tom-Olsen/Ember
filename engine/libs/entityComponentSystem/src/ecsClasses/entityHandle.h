@@ -29,6 +29,7 @@ namespace emberEcs
 		// Access:
 		bool IsValid() const;
 		Entity* Get() const;
+		Entity* operator->() const;
 
 		// Comparison:
 		bool operator==(const EntityHandle& other) const = default;

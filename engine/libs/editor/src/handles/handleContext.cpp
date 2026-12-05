@@ -162,7 +162,7 @@ namespace emberEditor
 		if (pCamera->GetProjectionType() == emberEcs::Camera::ProjectionType::orthographic)
 			return pCamera->GetOrthographicSize() * viewportFraction;
 
-		Float3 cameraPos = pCamera->GetTransform().Get()->GetWorldPosition();
+		Float3 cameraPos = pCamera->GetTransform()->GetWorldPosition();
 		float distance = (worldPos - cameraPos).Length();
 		return 2.0f * distance * math::Tan(0.5f * pCamera->GetFov().ToRadians()) * viewportFraction;
 	}

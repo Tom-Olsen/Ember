@@ -94,8 +94,7 @@ inline void DefaultScene()
 		pTransform->SetRotation(EulerDegrees(45.5620f, 54.4469f, 62.9650f));
 
 		ComponentHandle<Camera> camera = entity.AddComponent<Camera>();
-		Camera* pCamera = camera.Get();
-		pCamera->SetFarClip(1000.0f);
+		camera->SetFarClip(1000.0f);
 
 		PostRenderEffects* pPostRenderEffects = entity.AddComponent<PostRenderEffects>().Get();
 		CameraController* pCameraController = entity.AddComponent<CameraController>().Get();
@@ -224,8 +223,7 @@ inline void DefaultScene()
 	}
 	{// Skybox:
 		Entity& entity = *World::CreateEntity("Skybox").Get();
-		Transform* pTransform = entity.GetTransform().Get();
-		pTransform->SetRotation(EulerDegrees(90.0f, 0.0f, 0.0f));
+		entity.GetTransform()->SetRotation(EulerDegrees(90.0f, 0.0f, 0.0f));
 
 		MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();
 		pMeshRenderer->SetMesh(MeshManager::GetMesh("cube"));
@@ -257,8 +255,7 @@ inline void DefaultScene()
 	}
 	{// ThreeLeg:
 		Entity& entity = *World::CreateEntity("ThreeLeg").Get();
-		Transform* pTransform = entity.GetTransform().Get();
-		pTransform->SetPosition(Float3(-1.0f, -0.5f, 0.0f));
+		entity.GetTransform()->SetPosition(Float3(-1.0f, -0.5f, 0.0f));
 
 		MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();
 		pMeshRenderer->SetMesh(MeshManager::GetMesh("threeLeg"));
@@ -280,8 +277,7 @@ inline void DefaultScene()
 	}
 	{// MeshTester:
 		Entity& entity = *World::CreateEntity("MeshTester").Get();
-		Transform* pTransform = entity.GetTransform().Get();
-		pTransform->SetPosition(Float3(2.0f, 0.0f, 0.0f));
+		entity.GetTransform()->SetPosition(Float3(2.0f, 0.0f, 0.0f));
 
 		ComponentHandle<MeshRenderer> meshRenderer = entity.AddComponent<MeshRenderer>();
 		MeshRenderer* pMeshRenderer = meshRenderer.Get();
@@ -311,8 +307,7 @@ inline void DefaultScene()
 	{// Zylinder:
 		Entity& entity = *World::CreateEntity("Zylinder").Get();
 		zylinderEntity = entity.GetHandle();
-		Transform* pTransform = entity.GetTransform().Get();
-		pTransform->SetPosition(Float3(0.5f, 0.0f, 0.0f));
+		entity.GetTransform()->SetPosition(Float3(0.5f, 0.0f, 0.0f));
 
 		MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();
 		pMeshRenderer->SetMesh(MeshManager::GetMesh("zylinderSmooth"));
@@ -322,8 +317,7 @@ inline void DefaultScene()
 	}
 	{// Sphere:
 		Entity& entity = *World::CreateEntity("Sphere").Get();
-		Transform* pTransform = entity.GetTransform().Get();
-		pTransform->SetPosition(Float3(-0.5f, -2.0f, 0.0f));
+		entity.GetTransform()->SetPosition(Float3(-0.5f, -2.0f, 0.0f));
 		entity.SetParent(zylinderEntity);
 
 		MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();
@@ -334,8 +328,7 @@ inline void DefaultScene()
 	}
 	{// Submesh test:
 		Entity& entity = *World::CreateEntity("SubmeshTest").Get();
-		Transform* pTransform = entity.GetTransform().Get();
-		pTransform->SetPosition(Float3(3.5f, 0.0f, 0.0f));
+		entity.GetTransform()->SetPosition(Float3(3.5f, 0.0f, 0.0f));
 
 		std::vector<Mesh> subMeshes;
 		subMeshes.reserve(2);

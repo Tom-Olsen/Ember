@@ -107,7 +107,7 @@ namespace emberEcs
 	}
 	Float3 Camera::GetViewDirection() const
 	{
-		return GetTransform().Get()->GetDown();
+		return GetTransform()->GetDown();
 	}
 	Camera::ProjectionType Camera::GetProjectionType() const
 	{
@@ -115,7 +115,7 @@ namespace emberEcs
 	}
 	Float4x4 Camera::GetViewMatrix() const
 	{
-		return GetTransform().Get()->GetWorldToLocalMatrix();
+		return GetTransform()->GetWorldToLocalMatrix();
 	}
 	Float4x4 Camera::GetProjectionMatrix()
 	{
@@ -163,7 +163,7 @@ namespace emberEcs
             Gizmo::SetIsLit(false);
             Gizmo::SetCullMode(emberCommon::CullMode::back);
             Gizmo::SetColor(Float4::white);
-            Gizmo::DrawFrustum(GetTransform().Get()->GetLocalToWorldMatrix(), GetProjectionMatrix());
+            Gizmo::DrawFrustum(GetTransform()->GetLocalToWorldMatrix(), GetProjectionMatrix());
         }
 	}
 

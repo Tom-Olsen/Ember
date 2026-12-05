@@ -15,6 +15,10 @@ namespace emberEcs
 	{
 		return m_runtimeId == 0 ? nullptr : World::ResolveEntity(m_entityId, m_runtimeId);
 	}
+	Entity* EntityHandle::operator->() const
+	{
+		return Get();
+	}
 
 
 

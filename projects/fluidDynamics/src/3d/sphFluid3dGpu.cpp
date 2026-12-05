@@ -214,7 +214,7 @@ namespace fluidDynamics
 		}
 
 		// Rendering:
-		Float4x4 localToWorld = GetTransform().Get()->GetLocalToWorldMatrix();
+		Float4x4 localToWorld = GetTransform()->GetLocalToWorldMatrix();
 		Gizmo::SetDefaultState();
 		//Gizmo::DrawRotatedBounds(localToWorld, m_settings.fluidBounds, 0.2f);
 		if (m_attractor.state != 0)
@@ -863,8 +863,8 @@ namespace fluidDynamics
 		// Match the initial camera transform in Fluid3dScene:
 		Float3 position(25.0f, -25.0f, 10.0f);
 		Float3x3 rotation = Float3x3::RotateThreeLeg(Float3::down, -position + 8.0f * Float3::down, Float3::forward, Float3::up);
-		pCamera->GetTransform().Get()->SetWorldPosition(position);
-		pCamera->GetTransform().Get()->SetWorldRotation(rotation);
+		pCamera->GetTransform()->SetWorldPosition(position);
+		pCamera->GetTransform()->SetWorldRotation(rotation);
 
 		// Set benchmark stats to 0:
 		m_isRunning = false;
@@ -1034,7 +1034,7 @@ namespace fluidDynamics
 		if (!Renderer::TryGetDirectionalLight(directionalLight, 0))
 			return false;
 
-		Float3 lightDirection = Float3(GetTransform().Get()->GetWorldToLocalMatrix() * Float4(directionalLight.direction, 0.0f)).Normalize();
+		Float3 lightDirection = Float3(GetTransform()->GetWorldToLocalMatrix() * Float4(directionalLight.direction, 0.0f)).Normalize();
 		Float3x3 lightBoundsRotation = Float3x3::RotateFromTo(Float3::up, lightDirection);
 		Float3x3 inverseLightBoundsRotation = lightBoundsRotation.Inverse();
 		Float3 boundsCenter = m_settings.fluidBounds.localBounds.center;

@@ -30,6 +30,7 @@ namespace emberEcs
 		// Access:
 		bool IsValid() const;
 		T* Get() const;
+		T* operator->() const;
 
 		// Comparison:
 		bool operator==(const ComponentHandle& other) const = default;

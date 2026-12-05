@@ -101,7 +101,7 @@ namespace emberEcs
 			// Rotate around global Z-axis and local X-axis (note matrix multiplication order):
 			Float3x3 rotZ = Float3x3::RotateZ(-deltaX.ToRadians());
 			Float3x3 rotX = Float3x3::RotateX(-deltaY.ToRadians());
-			GetTransform().Get()->SetWorldRotation(rotZ * m_rotationMatrixOnDown * rotX);
+			GetTransform()->SetWorldRotation(rotZ * m_rotationMatrixOnDown * rotX);
 		}
 	}
 	void CameraController::Zoom()
@@ -187,7 +187,7 @@ namespace emberEcs
 				EventSystem::TryLockKeyboard();
 				EventSystem::ConsumeMouseButton(Input::MouseButton::Right);
 				m_mousePosOnDown = EventSystem::MousePos();
-				m_rotationMatrixOnDown = GetTransform().Get()->GetWorldRotation3x3();
+				m_rotationMatrixOnDown = GetTransform()->GetWorldRotation3x3();
 			}
 		}
 

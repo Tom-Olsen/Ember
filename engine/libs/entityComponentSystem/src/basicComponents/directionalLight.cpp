@@ -141,7 +141,7 @@ namespace emberEcs
 
 		// Update shadow cascades and add directional lights to renderer:
 		UpdateShadowCascades(*pCamera, 0, m_shadowCascadeCount);
-		Float3 direction = GetTransform().Get()->GetDown();
+		Float3 direction = GetTransform()->GetDown();
 		for (int i = 0; i < m_shadowCascadeCount; i++)
 		{
 			Float4x4 worldToClipMatrix = m_shadowCascades[i].GetProjectionMatrix() * m_shadowCascades[i].GetViewMatrix();
@@ -205,9 +205,9 @@ namespace emberEcs
 
 		UpdateShadowCascadeSplits(camera);
 		const Bounds sceneBounds = World::GetActiveBounds();
-		const Float4x4 cameraLocalToWorldMatrix = camera.GetTransform().Get()->GetLocalToWorldMatrix();
+		const Float4x4 cameraLocalToWorldMatrix = camera.GetTransform()->GetLocalToWorldMatrix();
 		const Float4x4 cameraProjectionMatrix = camera.GetProjectionMatrix();
-		const Float3 direction = GetTransform().Get()->GetDown();
+		const Float3 direction = GetTransform()->GetDown();
 		for (int i = firstCascade; i < endCascade; i++)
 		{
 			if (m_shadowCascadeMatricesValid[i])

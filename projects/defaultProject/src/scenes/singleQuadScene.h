@@ -34,8 +34,7 @@ inline void SingleQuadScene()
 		pTransform->SetRotation(matrix);
 
 		ComponentHandle<Camera> camera = entity.AddComponent<Camera>();
-		Camera* pCamera = camera.Get();
-		pCamera->SetFarClip(1000.0f);
+		camera->SetFarClip(1000.0f);
 
 		PostRenderEffects* pPostRenderEffects = entity.AddComponent<PostRenderEffects>().Get();
 		CameraController* pCameraController = entity.AddComponent<CameraController>().Get();
@@ -46,8 +45,7 @@ inline void SingleQuadScene()
 		Entity& entity = *World::CreateEntity("light2").Get();
 		Float3 pos = Float3(0.0f, 0.0f, 5.0f);
 
-		Transform* pTransform = entity.GetTransform().Get();
-		pTransform->SetPosition(pos);
+		entity.GetTransform()->SetPosition(pos);
 
 		MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();
 		pMeshRenderer->SetMesh(MeshManager::GetMesh("fourLeg"));
@@ -71,8 +69,7 @@ inline void SingleQuadScene()
 	{// Quad:
 		Entity& entity = *World::CreateEntity("quad").Get();
 
-		Transform* pTransform = entity.GetTransform().Get();
-		pTransform->SetPosition(0.0f, 0.0f, 0.0f);
+		entity.GetTransform()->SetPosition(0.0f, 0.0f, 0.0f);
 
 		MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();
 		pMeshRenderer->SetMesh(MeshManager::GetMesh("quad"));

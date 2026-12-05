@@ -35,8 +35,8 @@ namespace emberEngine
 		Float4x4 translate = Float4x4::Translate(m_position);
 		Float4x4 translateInverse = Float4x4::Translate(-m_position);
 
-		Float4x4 localToWorldMatrix = GetTransform().Get()->GetLocalToWorldMatrix();
+		Float4x4 localToWorldMatrix = GetTransform()->GetLocalToWorldMatrix();
 		Float4x4 newLocalToWorldMatrix = translate * rotation * translateInverse * localToWorldMatrix;
-		GetTransform().Get()->SetLocalToWorldMatrix(newLocalToWorldMatrix);
+		GetTransform()->SetLocalToWorldMatrix(newLocalToWorldMatrix);
 	}
 }

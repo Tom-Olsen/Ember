@@ -13,12 +13,13 @@ See [IDs and handles](index.md#ids-and-handles).
 ## ComponentHandle
 A `ComponentHandle<T>` gives borrowed access to one component instance of type `T`.
 Copies refer to the same instance, and a default-constructed handle is invalid.
-If you are unsure whether the component exists, check `IsValid()` before calling `Get()`.
+If you are unsure whether the component exists, check `IsValid()` before using `->`.
 
 | Methods {: .nowrap-first-column } | Explanation |
 | --- | --- |
 | `bool IsValid() const`                                             | Checks whether the handle resolves to a live component. |
 | `T* Get() const`                                                   | Returns a borrowed pointer to the component, or `nullptr` if the handle is invalid. |
+| `T* operator->() const`                                            | Resolves the handle through `Get()` for direct access to component members. |
 | `operator==(ComponentHandle<T>)`, `operator!=(ComponentHandle<T>)` | Compare the runtime identities held by two handles of the same type. |
 
 ## Callbacks

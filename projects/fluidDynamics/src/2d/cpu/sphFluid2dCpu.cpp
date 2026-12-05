@@ -373,7 +373,7 @@ namespace fluidDynamics
 
 
 		// Rendering:
-		Float4x4 localToWorld = GetTransform().Get()->GetLocalToWorldMatrix();
+		Float4x4 localToWorld = GetTransform()->GetLocalToWorldMatrix();
 		Gizmo::SetDefaultState();
 		Gizmo::DrawBounds(localToWorld, m_settings.fluidBounds, 0.01f);
 		for (int i = 0; i < m_particleCount; i++)

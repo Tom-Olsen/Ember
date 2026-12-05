@@ -17,8 +17,8 @@ The same type of component can be attached to an entity multiple times, and each
 ## IDs and handles
 The world owns its entity objects and attached component instances.
 `EntityHandle` and `ComponentHandle<T>` are copyable, non-owning references to specific live instances.
-`Get()` resolves a valid handle to a borrowed `Entity*` or `T*`.
-Methods that return handles can return an invalid handle. Check `IsValid()` before calling `Get()` when you are unsure whether the instance exists.
+Use `->` to call methods on the instance, or `Get()` to retrieve a borrowed `Entity*` or `T*`.
+Methods that return handles can return an invalid handle. Check `IsValid()` before using `->` when you are unsure whether the instance exists.
 
 Handles stop resolving when their instance is queued for destruction. `World::Clear()` invalidates all remaining handles.
 See [component callbacks](component.md#callbacks) for access to the owning entity and its transform during `OnDestroy()`.
@@ -84,8 +84,8 @@ Here you can find example use cases for the public native (`C++`) API:
 Entity creation and attaching a component:
 ```cpp
 EntityHandle guard = World::CreateEntity("Guard");
-ComponentHandle<Health> health = guard.Get()->AddComponent<Health>(100);
-health.Get()->ApplyDamage(25);
+ComponentHandle<Health> health = guard->AddComponent<Health>(100);
+health->ApplyDamage(25);
 ```
 
 Here are some examples of how a component's callbacks might be triggered (pseudocode):<br>

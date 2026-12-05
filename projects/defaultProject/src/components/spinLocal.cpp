@@ -42,6 +42,6 @@ namespace emberEngine
 		if (EventSystem::KeyDownOrHeld(Input::Key::Up))
 			rotX *= Float3x3::RotateX(m_speed.ToRadians() * Time::GetDeltaTime());
 
-		GetTransform().Get()->SetRotation(rotZ * GetTransform().Get()->GetRotation3x3() * rotX);
+		GetTransform()->SetRotation(rotZ * GetTransform()->GetRotation3x3() * rotX);
 	}
 }
