@@ -6,7 +6,6 @@
 #include "materialManager.h"
 #include "meshManager.h"
 #include "renderer.h"
-#include "shadowCascade.h"
 #include "transform.h"
 #include "world.h"
 #include <algorithm>
@@ -24,22 +23,14 @@ namespace emberEcs
 		m_intensity = 1.0f;
 		m_color = Float3::white;
 		m_shadowType = ShadowType::hard;
-		m_shadowCascadeCount = 4;
+		m_shadowCascadeCount = s_maxShadowCascadeCount;
 		m_distributionFactor = 0.0f;
-		for (int i = 0; i < 5; i++)
-			m_shadowCascadeSplits[i] = (float)i / 4;
-		for (int i = 0; i < 4; i++)
-		{
-			m_shadowCascades[i] = new ShadowCascade();
-			m_shadowCascadeMatricesValid[i] = false;
-		}
-		m_shadowCascadeSplitsValid = false;
 		m_drawFrustum = false;
+		InitializeShadowCascades();
 	}
 	DirectionalLight::~DirectionalLight()
 	{
-		for (int i = 0; i < 4; i++)
-			delete m_shadowCascades[i];
+
 	}
 
 
@@ -69,10 +60,10 @@ namespace emberEcs
 			LOG_WARN("Directional Light Shadow Cascade Count '{}' invalid. Setting it to min value, 1.", shadowCascadeCount);
 			shadowCascadeCount = 1;
 		}
-		if (shadowCascadeCount > 4)
+		if (shadowCascadeCount > s_maxShadowCascadeCount)
 		{
-			LOG_WARN("Directional Light Shadow Cascade Count '{}' invalid. Setting it to max value, 4.", shadowCascadeCount);
-			shadowCascadeCount = 4;
+			LOG_WARN("Directional Light Shadow Cascade Count '{}' invalid. Setting it to max value, {}.", shadowCascadeCount, s_maxShadowCascadeCount);
+			shadowCascadeCount = s_maxShadowCascadeCount;
 		}
 		m_shadowCascadeCount = shadowCascadeCount;
 		InvalidateShadowCascades();
@@ -115,7 +106,7 @@ namespace emberEcs
 	}
 	float DirectionalLight::GetShadowCascadeSplit(int index) const
 	{
-		index = math::Clamp(index, 0, 4);
+		index = math::Clamp(index, 0, s_maxShadowCascadeCount);
 		return m_shadowCascadeSplits[index];
 	}
 	Float4x4 DirectionalLight::GetViewMatrix(int shadowCascadeIndex)
@@ -124,7 +115,7 @@ namespace emberEcs
 		if (pCamera == nullptr)
 			return Float4x4::identity;
 		UpdateShadowCascades(*pCamera, shadowCascadeIndex, shadowCascadeIndex + 1);
-		return m_shadowCascades[shadowCascadeIndex]->GetViewMatrix();
+		return m_shadowCascades[shadowCascadeIndex].GetViewMatrix();
 	}
 	Float4x4 DirectionalLight::GetProjectionMatrix(int shadowCascadeIndex)
 	{
@@ -132,7 +123,7 @@ namespace emberEcs
 		if (pCamera == nullptr)
 			return Float4x4::identity;
 		UpdateShadowCascades(*pCamera, shadowCascadeIndex, shadowCascadeIndex + 1);
-		return m_shadowCascades[shadowCascadeIndex]->GetProjectionMatrix();
+		return m_shadowCascades[shadowCascadeIndex].GetProjectionMatrix();
 	}
 
 
@@ -153,7 +144,7 @@ namespace emberEcs
 		Float3 direction = GetTransform().Get()->GetDown();
 		for (int i = 0; i < m_shadowCascadeCount; i++)
 		{
-			Float4x4 worldToClipMatrix = m_shadowCascades[i]->GetProjectionMatrix() * m_shadowCascades[i]->GetViewMatrix();
+			Float4x4 worldToClipMatrix = m_shadowCascades[i].GetProjectionMatrix() * m_shadowCascades[i].GetViewMatrix();
 			Renderer::AddDirectionalLight(direction, m_intensity, m_color, m_shadowType, worldToClipMatrix);
 		}
 
@@ -161,17 +152,17 @@ namespace emberEcs
 		if (m_drawFrustum)
 		{
 			Mesh& fourLeg = MeshManager::GetMesh("fourLeg");
-			Float4 colors[4] = { Float4::red, Float4::green, Float4::blue, Float4::yellow };
+			Float4 colors[s_maxShadowCascadeCount] = { Float4::red, Float4::green, Float4::blue, Float4::yellow };
 			for (int i = 0; i < (int)m_shadowCascadeCount; i++)
 			{
-				Float4x4 localToWorldMatrix = m_shadowCascades[i]->GetViewMatrix().Inverse();
+				Float4x4 localToWorldMatrix = m_shadowCascades[i].GetViewMatrix().Inverse();
             	Gizmo::SetIsOpaque(true);
             	Gizmo::SetIsLit(false);
             	Gizmo::SetCullMode(emberCommon::CullMode::back);
             	Gizmo::SetColor(Float4::white);
 				Gizmo::DrawMesh(fourLeg, localToWorldMatrix);
 				Gizmo::SetColor(colors[i]);
-				Gizmo::DrawFrustum(localToWorldMatrix, m_shadowCascades[i]->GetProjectionMatrix());
+				Gizmo::DrawFrustum(localToWorldMatrix, m_shadowCascades[i].GetProjectionMatrix());
 			}
 		}
 	}
@@ -179,10 +170,16 @@ namespace emberEcs
 
 
 	// Private Methods:
+	void DirectionalLight::InitializeShadowCascades()
+	{
+		for (int i = 0; i <= s_maxShadowCascadeCount; i++)
+			m_shadowCascadeSplits[i] = static_cast<float>(i) / s_maxShadowCascadeCount;
+		InvalidateShadowCascades();
+	}
 	void DirectionalLight::InvalidateShadowCascades() const
 	{
 		m_shadowCascadeSplitsValid = false;
-		for (int i = 0; i < 4; i++)
+		for (int i = 0; i < s_maxShadowCascadeCount; i++)
 			m_shadowCascadeMatricesValid[i] = false;
 	}
 	void DirectionalLight::UpdateShadowCascadeSplits(const Camera& camera) const
@@ -200,7 +197,7 @@ namespace emberEcs
 		}
 		m_shadowCascadeSplitsValid = true;
 	}
-	void DirectionalLight::UpdateShadowCascades(Camera& camera, int firstCascade, int endCascade) const
+	void DirectionalLight::UpdateShadowCascades(Camera& camera, int firstCascade, int endCascade)
 	{
 		const auto end = m_shadowCascadeMatricesValid.cbegin() + endCascade;
 		if (std::find(m_shadowCascadeMatricesValid.cbegin() + firstCascade, end, false) == end)
@@ -215,7 +212,7 @@ namespace emberEcs
 		{
 			if (m_shadowCascadeMatricesValid[i])
 				continue;
-			m_shadowCascades[i]->Update(cameraLocalToWorldMatrix, cameraProjectionMatrix, direction, m_shadowCascadeSplits[i], m_shadowCascadeSplits[i + 1], sceneBounds);
+			m_shadowCascades[i].Update(cameraLocalToWorldMatrix, cameraProjectionMatrix, direction, m_shadowCascadeSplits[i], m_shadowCascadeSplits[i + 1], sceneBounds);
 			m_shadowCascadeMatricesValid[i] = true;
 		}
 	}

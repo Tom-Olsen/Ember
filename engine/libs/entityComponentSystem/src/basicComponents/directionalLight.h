@@ -2,15 +2,10 @@
 #include "component.h"
 #include "commonLighting.h"
 #include "emberMath.h"
+#include "shadowCascade.h"
 #include <array>
 
 
-
-// Forward declarations:
-namespace emberCore
-{
-    class ShadowCascade;
-}
 
 namespace emberEcs
 {
@@ -25,15 +20,16 @@ namespace emberEcs
 	class DirectionalLight : public Component
 	{
 	private: // Members:
+		static constexpr int s_maxShadowCascadeCount = 4;
 		float m_intensity;
 		Float3 m_color;
 		emberCommon::ShadowType m_shadowType;
 		ComponentHandle<Camera> m_camera;	// optional camera override for shadow cascades.
 		int m_shadowCascadeCount;
 		float m_distributionFactor;				// €[0,1], 0 = linear, 1 = logarithmic
-		mutable float m_shadowCascadeSplits[5];	// percentile splits for each shadow cascade € [0,1].
-		std::array<emberCore::ShadowCascade*, 4> m_shadowCascades;
-		mutable std::array<bool, 4> m_shadowCascadeMatricesValid;
+		mutable float m_shadowCascadeSplits[s_maxShadowCascadeCount + 1];	// percentile splits for each shadow cascade € [0,1].
+		std::array<emberCore::ShadowCascade, s_maxShadowCascadeCount> m_shadowCascades;
+		mutable std::array<bool, s_maxShadowCascadeCount> m_shadowCascadeMatricesValid;
 		mutable bool m_shadowCascadeSplitsValid;
 		bool m_drawFrustum;
 
@@ -67,8 +63,9 @@ namespace emberEcs
 		void LateUpdate() override;
 
 	private: // Methods:
+		void InitializeShadowCascades();
 		void InvalidateShadowCascades() const;
 		void UpdateShadowCascadeSplits(const Camera& camera) const;
-		void UpdateShadowCascades(Camera& camera, int firstCascade, int endCascade) const;
+		void UpdateShadowCascades(Camera& camera, int firstCascade, int endCascade);
 	};
 }
