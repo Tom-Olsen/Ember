@@ -50,8 +50,8 @@ All components also contain the [lifecycle](index.md#lifecycle-callbacks), [upda
 	OnDeactivate()
 	Start()
 	EarlyUpdate()
-	FixedUpdate()
 	Update()
+	FixedUpdate()
 	LateUpdate()
 	OnDestroy()
 

@@ -159,10 +159,20 @@ namespace emberApplication
 				Renderer::CollectGarbage();
 				running = EventSystem::ProcessEvents();
 
-				// Frame update loop:
+				// EarlyUpdate:
 				{
 					EventConsumerScope consumerScope(EventSystem::Consumer::scene);
 					emberEcs::World::EarlyUpdate();
+				}
+				// Gui Update:
+				{
+					EventConsumerScope consumerScope(EventSystem::Consumer::gui);
+					Gui::Update();  // contains hidden nested EventConsumerScope consumerScope(EventSystem::Consumer::editor);
+				}
+				// Update/FixedUpdate/LateUpdate
+				{
+					EventConsumerScope consumerScope(EventSystem::Consumer::scene);
+					emberEcs::World::Update();
 
 					// Skip delayed physics updates:
 					// Runs at most one fixed update per render frame. This avoids stacking physics work when a frame is late, but drops simulation steps under load.
@@ -181,16 +191,7 @@ namespace emberApplication
 					//		emberEcs::World::FixedUpdate();
 					//	Compute::Physics::EndSession();
 					//}
-				}
 
-				// Game update loop:
-				{
-					EventConsumerScope consumerScope(EventSystem::Consumer::gui);
-					Gui::Update();  // contains hidden nested EventConsumerScope consumerScope(EventSystem::Consumer::editor);
-				}
-				{
-					EventConsumerScope consumerScope(EventSystem::Consumer::scene);
-					emberEcs::World::Update();
 					emberEcs::World::LateUpdate();
 				}
 				Editor::PreRender();

@@ -7,7 +7,6 @@ These notes track the planned C# scripting work for Ember.
 - Write project components and built-in components such as cameras and lights as C# classes derived from `Component`. They can define fields, methods, and callback overrides.
 - Expose entity creation and lookup, hierarchy and transform access, and add, find, and remove operations for components. Support multiple components of the same type and removal by instance.
 - Let C# code access entity and component members through the wrappers. Expose validity checks for references that can expire after removal.
-- Move `FixedUpdate()` between `Update()` and `LateUpdate()` when integrating the managed lifecycle.
 
 ## Component data and persistence
 - Use .NET reflection to discover component types and the fields or properties that should be saved. Reuse that data for persistence, copy and paste, and blueprints.

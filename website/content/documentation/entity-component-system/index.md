@@ -61,8 +61,8 @@ Every frame, the world invokes these callbacks in exactly this order:
 | Callback {: .nowrap-first-column } | Explanation |
 | --- | --- |
 | `EarlyUpdate()` | Runs every frame if `GetIsActive() == true`. |
-| `FixedUpdate()` | Runs every physics tick if `GetIsActive() == true`. |
 | `Update()`      | Runs every frame if `GetIsActive() == true`. |
+| `FixedUpdate()` | Runs every physics tick if `GetIsActive() == true`. A frame can contain zero or more physics ticks. |
 | `LateUpdate()`  | Runs every frame if `GetIsActive() == true`. |
 
 A component that becomes active in the middle of a frame will participate in the subsequent [update callbacks](#update-callbacks).
@@ -115,6 +115,7 @@ comp gets enabled in EarlyUpdate() by another component
 	OnActivate()
 	Start()
 	Update()
+	FixedUpdate() (if a physics tick is due)
 	LateUpdate()
 ```
 

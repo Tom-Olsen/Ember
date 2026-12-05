@@ -50,8 +50,8 @@ Each update phase invokes `Start()` before the first update callback of any elig
 | Update Callbacks {: .nowrap-first-column } | Explanation |
 | --- | --- |
 | `void EarlyUpdate()` | Dispatched for all active components. |
-| `void FixedUpdate()` | Dispatched for all active components. A frame can contain zero or more physics ticks. |
 | `void Update()`      | Dispatched for all active components. |
+| `void FixedUpdate()` | Dispatched for all active components. A frame can contain zero or more physics ticks. |
 | `void LateUpdate()`  | Dispatched for all active components. After the callbacks, the world passes the active camera's current transform and projection to the renderer if a camera is active. |
 
 | Deferred Callbacks {: .nowrap-first-column } | Explanation |
