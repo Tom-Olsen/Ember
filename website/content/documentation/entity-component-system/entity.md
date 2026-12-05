@@ -9,14 +9,6 @@ Destroying an entity immediately removes it from lookup and prevents its compone
 The application processes queued destruction at the end of the frame,
 and all invoked [update callbacks](index.md#update-callbacks) will finish their execution.
 
-The ECS can load and unload an entity together with its descendants. (API missing)
-Unloading removes an entity and all its descendants from the live ECS, invalidating their runtime handles and removing them from frame execution.
-The world keeps a reference to the saved data so it can reload those entities with the same EntityId values and fresh handles.
-
-Any entity can be saved as a blueprint, turning it and its descendants into a reusable linked building block.
-Modifications to the blueprint apply to all instances of it.
-Any blueprint instance can be detached, turning that instance and its descendants into an independent entity. (API missing)
-
 ## EntityHandle
 An `EntityHandle` gives borrowed access to an entity.
 Copies refer to the same instance, and a default-constructed handle is invalid.
@@ -74,7 +66,7 @@ Besides the required transform component, you can attach any number of component
 | `void SetChild(EntityHandle)`                       | Sets a child. The child entity's world transform doesn't change, and the transform gets updated into the parent's local space. |
 | `void SetChildren`<br>`(const std::vector<EntityHandle>&)` | Applies `SetChild(EntityHandle)` to each supplied handle in order. |
 | `void Destroy()`                                    | Queues the entity and all its descendants for destruction. Teardown runs from the leaves up, so each child and its components are destroyed before its parent. |
-| `void DestroyAndReparentChildren()`                  | Queues the entity for destruction. Its direct children move to its parent or become root entities if it had no parent. They keep their world transforms. |
+| `void DestroyAndReparentChildren()`                 | Queues the entity for destruction. Its direct children move to its parent or become root entities if it had no parent. They keep their world transforms. |
 
 | Components {: .nowrap-first-column } | Explanation |
 | --- | --- |

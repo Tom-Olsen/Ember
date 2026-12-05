@@ -3,6 +3,8 @@
 ## Introduction
 Ember's entity component system is the backbone of the scripting API,
 which allows you to attach instances of custom `Component` classes to an `Entity`.
+The native C++ guides explain how the ECS manages entities, components, and their lifecycles.
+The [C# scripting notes](scripting%28C%23%29.md) outline the planned API for working with the ECS in gameplay code.
 
 Ember has one [world](world.md), exposed through the static `World` class.
 It is the orchestrating container which holds entities and the component registry.
@@ -20,8 +22,7 @@ Methods that return handles can return an invalid handle. Check `IsValid()` befo
 
 Handles stop resolving when their instance is queued for destruction. `World::Clear()` invalidates all remaining handles.
 See [component callbacks](component.md#callbacks) for access to the owning entity and its transform during `OnDestroy()`.
-`EntityId` and `ComponentId` identify live and saved instances.
-After loading an entity, the ECS can resolve those IDs to fresh handles. The old handles stay expired.
+`EntityId` and `ComponentId` identify entities and component instances in the world.
 
 ## Active State
 Entities and components have an `isEnabled` boolean flag, which is for bookkeeping and can be queried via `GetIsEnabled()`.
