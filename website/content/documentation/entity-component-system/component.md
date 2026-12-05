@@ -21,15 +21,6 @@ If you are unsure whether the component exists, check `IsValid()` before calling
 | `T* Get() const`                                                   | Returns a borrowed pointer to the component, or `nullptr` if the handle is invalid. |
 | `operator==(ComponentHandle<T>)`, `operator!=(ComponentHandle<T>)` | Compare the runtime identities held by two handles of the same type. |
 
-## Copying components
-`Component` has a protected copy constructor that copies the local enabled flag.
-The copy starts detached with fresh lifecycle state and receives a new `ComponentId` when attached to its new entity.
-Copy assignment is deleted.
-
-A derived component can use its default copy constructor, define its own copy constructor for state that needs special handling, or delete it.
-`Entity::Copy(std::string)` skips components that cannot be copy-constructed.
-Copied components go through the usual lifecycle when attached to the new entity.
-
 ## Callbacks
 You can override the [lifecycle](index.md#lifecycle-callbacks), [update](index.md#update-callbacks), and [deferred](index.md#deferred-callbacks) callbacks to define how a component behaves.
 Use the `C++` constructor to initialize the component's own data.

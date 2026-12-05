@@ -88,4 +88,3 @@ Besides the required transform component, you can attach any number of component
 | Other Methods {: .nowrap-first-column } | Explanation |
 | --- | --- |
 | `void DetachChild`<br>`(EntityHandle)` | Detaches a child from this entity, turning it into a root entity. The child's world transform doesn't change. |
-| `EntityHandle Copy`<br>`(std::string)` | Creates a new entity with a fresh `EntityId` and an optional new name. Copies the transform values into its required `Transform` and attaches [copies of other components that support copying](component.md#copying-components). |
