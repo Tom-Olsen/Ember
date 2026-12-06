@@ -182,6 +182,20 @@ namespace emberEcs
 
 
 
+	// Components:
+	std::vector<ComponentHandle<Component>> Entity::GetComponents() const
+	{
+		std::vector<ComponentHandle<Component>> handles;
+		for (ComponentId id : m_componentIds)
+		{
+    		const Component* pComponent = World::s_componentRegistry.Find(id);
+    		if (pComponent != nullptr)
+    		    handles.push_back(ComponentHandle<Component>(id, pComponent->m_runtimeId));
+		}
+		return handles;
+	}
+
+
 	// Private Methods:
 	// Constructor/Destructor:
 	Entity::Entity(EntityId entityId, uint64_t runtimeId, const std::string& name, Transform& transform)

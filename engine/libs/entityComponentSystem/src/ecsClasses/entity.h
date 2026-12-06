@@ -78,6 +78,7 @@ namespace emberEcs
 		ComponentHandle<T> GetComponent(uint32_t index = 0) const;
 		template<typename T>
 		std::vector<ComponentHandle<T>> GetComponents() const;
+		std::vector<ComponentHandle<Component>> GetComponents() const;
 		template<typename T, typename... Args>
 		ComponentHandle<T> AddComponent(Args&&... args);
 		template<typename T>
