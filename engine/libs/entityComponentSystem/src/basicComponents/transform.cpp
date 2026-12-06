@@ -1,5 +1,6 @@
 #include "transform.h"
 #include "entity.h"
+#include "reflection.h"
 
 
 
@@ -24,6 +25,20 @@ namespace emberEcs
 
 
 
+	// Reflection callback:
+	void Transform::RegisterReflection()
+	{
+		Reflection::Register<Transform>()
+			.Property<&Transform::GetPosition, static_cast<void (Transform::*)(const Float3&)>(&Transform::SetPosition)>("position")
+				.Serializable().Inspectable()
+			.Property<&Transform::GetRotation, static_cast<void (Transform::*)(const EulerDegrees&)>(&Transform::SetRotation)>("rotation")
+				.Serializable().Inspectable()
+			.Property<&Transform::GetScale, static_cast<void (Transform::*)(const Float3&)>(&Transform::SetScale)>("scale")
+				.Serializable().Inspectable();
+	}
+
+
+
 	// Setters:
 	void Transform::SetPosition(float x, float y, float z)
 	{
@@ -43,21 +58,21 @@ namespace emberEcs
 		m_rotationMatrix = rotationMatrix;
 		MarkMatricesDirty();
 	}
-	void Transform::SetRotation(Degrees x, Degrees y, Degrees z, Uint3 rotationOrder, CoordinateSpace space)
+	void Transform::SetRotation(Degrees x, Degrees y, Degrees z)
 	{
-		SetRotation(EulerDegrees(x, y, z), rotationOrder, space);
+		SetRotation(EulerDegrees(x, y, z));
 	}
-	void Transform::SetRotation(Radians x, Radians y, Radians z, Uint3 rotationOrder, CoordinateSpace space)
+	void Transform::SetRotation(Radians x, Radians y, Radians z)
 	{
-		SetRotation(EulerRadians(x, y, z), rotationOrder, space);
+		SetRotation(EulerRadians(x, y, z));
 	}
-	void Transform::SetRotation(const EulerDegrees& angles, Uint3 rotationOrder, CoordinateSpace space)
+	void Transform::SetRotation(const EulerDegrees& angles)
 	{
-		SetRotation(angles.ToRadians(), rotationOrder, space);
+		SetRotation(angles.ToRadians());
 	}
-	void Transform::SetRotation(const EulerRadians& angles, Uint3 rotationOrder, CoordinateSpace space)
+	void Transform::SetRotation(const EulerRadians& angles)
 	{
-		SetRotation(Float3x3::Rotate(angles, rotationOrder, space));
+		SetRotation(Float3x3::Rotate(angles));
 	}
 	void Transform::SetScale(float scale)
 	{
@@ -105,21 +120,21 @@ namespace emberEcs
 		else
 			SetRotation(pParent->GetWorldRotation3x3().Transpose() * rotationMatrix);
 	}
-	void Transform::SetWorldRotation(Degrees x, Degrees y, Degrees z, Uint3 rotationOrder, CoordinateSpace space)
+	void Transform::SetWorldRotation(Degrees x, Degrees y, Degrees z)
 	{
-		SetWorldRotation(EulerDegrees(x, y, z), rotationOrder, space);
+		SetWorldRotation(EulerDegrees(x, y, z));
 	}
-	void Transform::SetWorldRotation(Radians x, Radians y, Radians z, Uint3 rotationOrder, CoordinateSpace space)
+	void Transform::SetWorldRotation(Radians x, Radians y, Radians z)
 	{
-		SetWorldRotation(EulerRadians(x, y, z), rotationOrder, space);
+		SetWorldRotation(EulerRadians(x, y, z));
 	}
-	void Transform::SetWorldRotation(const EulerDegrees& angles, Uint3 rotationOrder, CoordinateSpace space)
+	void Transform::SetWorldRotation(const EulerDegrees& angles)
 	{
-		SetWorldRotation(angles.ToRadians(), rotationOrder, space);
+		SetWorldRotation(angles.ToRadians());
 	}
-	void Transform::SetWorldRotation(const EulerRadians& angles, Uint3 rotationOrder, CoordinateSpace space)
+	void Transform::SetWorldRotation(const EulerRadians& angles)
 	{
-		SetWorldRotation(Float3x3::Rotate(angles, rotationOrder, space));
+		SetWorldRotation(Float3x3::Rotate(angles));
 	}
 	void Transform::SetLocalToWorldMatrix(const Float4x4& localToWorldMatrix)
 	{

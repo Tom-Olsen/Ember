@@ -41,14 +41,17 @@ namespace emberEcs
 		Transform(const Float3& position, const Float3x3& rotationMatrix = Float3x3::identity, const Float3& scale = Float3::one);
 		~Transform();
 
+		// Reflection callback:
+		void RegisterReflection() override;
+
 		// Setters:
 		void SetPosition(float x, float y, float z);
 		void SetPosition(const Float3& position);
 		void SetRotation(const Float3x3& rotationMatrix);
-		void SetRotation(Degrees x, Degrees y, Degrees z, Uint3 rotationOrder = Uint3(1, 0, 2), CoordinateSpace space = CoordinateSpace::local);
-		void SetRotation(Radians x, Radians y, Radians z, Uint3 rotationOrder = Uint3(1, 0, 2), CoordinateSpace space = CoordinateSpace::local);
-		void SetRotation(const EulerDegrees& angles, Uint3 rotationOrder = Uint3(1, 0, 2), CoordinateSpace space = CoordinateSpace::local);
-		void SetRotation(const EulerRadians& angles, Uint3 rotationOrder = Uint3(1, 0, 2), CoordinateSpace space = CoordinateSpace::local);
+		void SetRotation(Degrees x, Degrees y, Degrees z);
+		void SetRotation(Radians x, Radians y, Radians z);
+		void SetRotation(const EulerDegrees& angles);
+		void SetRotation(const EulerRadians& angles);
 		void SetScale(float scale);
 		void SetScale(float x, float y, float z);
 		void SetScale(const Float3& scale);
@@ -56,10 +59,10 @@ namespace emberEcs
 		void SetSkew(const Float3& skew);
 		void SetWorldPosition(const Float3& position);
 		void SetWorldRotation(const Float3x3& rotationMatrix);
-		void SetWorldRotation(Degrees x, Degrees y, Degrees z, Uint3 rotationOrder = Uint3(1, 0, 2), CoordinateSpace space = CoordinateSpace::local);
-		void SetWorldRotation(Radians x, Radians y, Radians z, Uint3 rotationOrder = Uint3(1, 0, 2), CoordinateSpace space = CoordinateSpace::local);
-		void SetWorldRotation(const EulerDegrees& angles, Uint3 rotationOrder = Uint3(1, 0, 2), CoordinateSpace space = CoordinateSpace::local);
-		void SetWorldRotation(const EulerRadians& angles, Uint3 rotationOrder = Uint3(1, 0, 2), CoordinateSpace space = CoordinateSpace::local);
+		void SetWorldRotation(Degrees x, Degrees y, Degrees z);
+		void SetWorldRotation(Radians x, Radians y, Radians z);
+		void SetWorldRotation(const EulerDegrees& angles);
+		void SetWorldRotation(const EulerRadians& angles);
 		void SetLocalToWorldMatrix(const Float4x4& localToWorldMatrix);
 
 		// Getters:
