@@ -1,6 +1,7 @@
 #pragma once
 #include "componentRegistry.h"
 #include "component.h"
+#include "reflection.h"
 #include <entt/entity/registry.hpp>
 #include <optional>
 #include <utility>
@@ -26,8 +27,9 @@ namespace emberEcs
 		ComponentPool<T>& pool = Register<T>();	// gets existing pool in registry for component type T, or adds new one.
 		const entt::entity componentKey = CreateComponentKey();
 		// Reserve the slot first so a component constructor can add other components of the same type.
-		ComponentSlot<T>& slot = pool.emplace(componentKey);							// reserve a slot.
+		ComponentSlot<T>& slot = pool.emplace(componentKey);				// reserve a slot.
 		T& component = slot.component.emplace(std::forward<Args>(args)...);	// construct new component.
+		RegisterReflection(component);										// register component reflection.
 		return {componentKey, &component, &Erase<T>};
 	}
 	template<typename T>
@@ -43,6 +45,17 @@ namespace emberEcs
 
 
 	// Callback registration:
+	template<typename T>
+	inline void ComponentRegistry::RegisterReflection(T& component)
+	{
+		const entt::id_type typeId = entt::type_id<T>().hash();
+		if (!m_registeredReflectionTypes.insert(typeId).second || Reflection::IsRegistered<T>())
+			return;
+
+		// Call through Component so virtual dispatch can reach even a private override.
+		Component& base = component;
+		base.RegisterReflection();
+	}
 	template<typename T>
 	inline ComponentRegistry::ComponentPool<T>& ComponentRegistry::Register()
 	{

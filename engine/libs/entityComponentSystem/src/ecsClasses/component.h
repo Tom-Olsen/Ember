@@ -60,6 +60,9 @@ namespace emberEcs
 		template<typename T>
 		ComponentHandle<T> GetComponent(uint32_t index = 0) const;
 
+		// Reflection callback:
+		virtual void RegisterReflection() {};
+
 		// Lifecycle callbacks:
 		virtual void OnCreate() {};
 		virtual void OnActivate() {};

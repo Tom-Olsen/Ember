@@ -32,6 +32,29 @@ During `OnDestroy()`, `GetEntity()` and `GetTransform()` provide access to the o
 During that callback, these getters return temporary handles that expire as soon as the callback returns.
 Previously expired handles stay expired.
 
+## Reflection registration
+The native C++ API does not provide an automatic component reflection system.
+To add reflection metadata you have to register it yourself by including `reflection.h` and overriding `void RegisterReflection()`.
+This example shows how you can register each member with dedicated getter/setter methods and asign it flags and properties.
+
+```cpp
+void Camera::RegisterReflection()
+{
+	Reflection::Register<Camera>()
+		.Property<&Camera::GetFov, &Camera::SetFov>("fov")
+			.Serializable().Inspectable()
+		.Property<&Camera::GetAspectRatio, &Camera::SetAspectRatio>("aspectRatio")
+			.Serializable().Inspectable();
+}
+```
+
+`Serializable()` marks the property for serialization, `Inspectable()` makes it visible in the inspector,
+and `Range(min,max)` adds a range property to it.
+The list of all available properties can be found here (link coming later).
+Native code can look up the property with `Reflection::GetType<Camera>().GetProperty("fov")`.
+
+The component registry calls `RegisterReflection()` on the first construction of an unregistered component type, including types first used during gameplay. The call runs after the constructor returns and before attachment.
+
 ## Public native API
 | Methods {: .nowrap-first-column } | Explanation |
 | --- | --- |

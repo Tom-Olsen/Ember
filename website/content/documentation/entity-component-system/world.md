@@ -36,13 +36,13 @@ Both queries return default-constructed bounds if no mesh renderer contributes.
 | `void DestroyEntityAndReparentChildren`<br>`(EntityId)`   | Queues destruction of the entity by ID. Its handle stops resolving immediately. Direct children move to the destroyed entity's parent or become root entities if it had no parent. They keep their world transforms. |
 
 ## Private native API
-The private native API is mostly used in the application layer (add link later), which is a friend of `World`.
+The application layer (add link later) is a friend of `World` and uses its private native API.
 The application initializes the world on startup, tears it down on shutdown,
 and drives the [update](index.md#update-callbacks) and [deferred](index.md#deferred-callbacks) callbacks in the correct locations during the frame.
 
 | Management {: .nowrap-first-column } | Explanation |
 | --- | --- |
-| `void Init()`  | Initializes all containers to an empty state. |
+| `void Init()`  | Initializes the component registry. |
 | `void Clear()` | Stops accepting new entities, queues the remaining entities for destruction, and runs the same cleanup used at the end of a frame. |
 
 Each update phase invokes `Start()` before the first update callback of any eligible component that hasn't  started yet.

@@ -66,6 +66,7 @@ namespace emberEcs
 		std::unique_ptr<entt::registry> m_pRegistry;					// owns one pool per Component type T holding all components as ComponentSlots.
 		std::unordered_map<ComponentId, ComponentEntry> m_components;	// allows quick lookup of a components in the registry.
 		std::unordered_set<entt::id_type> m_registeredCallbackTypes;	// tracks the component types T whose callbacks are registered.
+		std::unordered_set<entt::id_type> m_registeredReflectionTypes;	// prevents double reflection registration.
 		std::vector<Callback> m_earlyUpdateCallbacks;					// vector of registered early update callbacks, one entry per component type T.
 		std::vector<Callback> m_fixedUpdateCallbacks;					// vector of registered fixed update callbacks, one entry per component type T.
 		std::vector<Callback> m_updateCallbacks;						// vector of registered update callbacks, one entry per component type T.
@@ -117,6 +118,8 @@ namespace emberEcs
 		// Callback registration:
 		template<typename T>
 		ComponentPool<T>& Register();
+		template<typename T>
+		void RegisterReflection(T& component);
 		template<typename T>
 		void RegisterCallbacks(entt::id_type typeId);
 		template<typename T, void (Component::*pCallback)()>

@@ -34,6 +34,9 @@ namespace emberEcs
 		Camera();
 		~Camera();
 
+		// Reflection callback:
+		void RegisterReflection() override;
+
 		// Setters:
 		void SetFov(Degrees fov);
 		void SetAspectRatio(float aspectRatio);
@@ -51,6 +54,7 @@ namespace emberEcs
 		float GetOrthographicSize() const;
 		Float3 GetViewDirection() const;
 		ProjectionType GetProjectionType() const;
+		bool GetDrawFrustum() const;
 		Float4x4 GetViewMatrix() const;
 		Float4x4 GetProjectionMatrix();
 		Ray GetViewportRay(const Float2& viewportPosition01);

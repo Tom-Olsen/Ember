@@ -29,6 +29,7 @@
 	private: // Methods:
 	only those that have entries should be listed. If a section is empty it should be omitted.
 - The order of methods in .h and .cpp files should be the same. The .cpp must always contain the same header comments above the methods as the .h file.
+- No try catch blocks to guard every little functions possible crash. Throws will simply propagate to the application layer and crash the app.
 
 ## Architecture
 - For each class/struct use a .h and .cpp file. Only exceptions are helper structs within other classes/structs which can be defined in the same file as the class/struct they are helping.

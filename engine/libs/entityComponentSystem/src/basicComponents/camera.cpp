@@ -1,6 +1,7 @@
 ﻿#include "camera.h"
 #include "eventSystem.h"
 #include "gizmo.h"
+#include "reflection.h"
 #include "transform.h"
 using namespace emberCore;
 
@@ -24,6 +25,28 @@ namespace emberEcs
 	Camera::~Camera()
 	{
 
+	}
+
+
+
+	// Reflection callback:
+	void Camera::RegisterReflection()
+	{
+		Reflection::Register<Camera>()
+			.Property<&Camera::GetFov, &Camera::SetFov>("fov")
+				.Serializable().Inspectable()
+			.Property<&Camera::GetAspectRatio, &Camera::SetAspectRatio>("aspectRatio")
+				.Serializable().Inspectable()
+			.Property<&Camera::GetNearClip, &Camera::SetNearClip>("nearClip")
+				.Serializable().Inspectable()
+			.Property<&Camera::GetFarClip, &Camera::SetFarClip>("farClip")
+				.Serializable().Inspectable()
+			.Property<&Camera::GetOrthographicSize, &Camera::SetOrthographicSize>("orthographicSize")
+				.Serializable().Inspectable()
+			.Property<&Camera::GetProjectionType, &Camera::SetProjectionType>("projectionType")
+				.Serializable().Inspectable()
+			.Property<&Camera::GetDrawFrustum, &Camera::SetDrawFrustum>("drawFrustum")
+				.Serializable().Inspectable();
 	}
 
 
@@ -112,6 +135,10 @@ namespace emberEcs
 	Camera::ProjectionType Camera::GetProjectionType() const
 	{
 		return m_projectionType;
+	}
+	bool Camera::GetDrawFrustum() const
+	{
+		return m_drawFrustum;
 	}
 	Float4x4 Camera::GetViewMatrix() const
 	{
