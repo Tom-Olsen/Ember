@@ -25,6 +25,9 @@ source_group("Basic Components" FILES ${BASIC_COMPONENTS_FILES})
 
 file(GLOB ECS_CLASSES_FILES CONFIGURE_DEPENDS "src/ecsClasses/*.*")
 source_group("ECS Classes" FILES ${ECS_CLASSES_FILES})
+
+file(GLOB REFLECTION_FILES CONFIGURE_DEPENDS "src/reflection/*.*")
+source_group("Reflection" FILES ${REFLECTION_FILES})
 # ---------------------------------------------------
 
 
@@ -32,13 +35,15 @@ source_group("ECS Classes" FILES ${ECS_CLASSES_FILES})
 # ----------------- Create Library ------------------
 add_library(${TARGET_NAME} STATIC
     ${BASIC_COMPONENTS_FILES}
-    ${ECS_CLASSES_FILES})
+    ${ECS_CLASSES_FILES}
+    ${REFLECTION_FILES})
 
 # Source subdirectories:
 target_include_directories(${TARGET_NAME} PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/src
     ${CMAKE_CURRENT_SOURCE_DIR}/src/basicComponents
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/ecsClasses)
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/ecsClasses
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/reflection)
 
 # Allow linking this static library into shared libraries:
 set_target_properties(${TARGET_NAME} PROPERTIES POSITION_INDEPENDENT_CODE ON)
