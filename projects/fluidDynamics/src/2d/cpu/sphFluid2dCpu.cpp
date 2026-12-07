@@ -1,5 +1,6 @@
 #include "sphFluid2dCpu.h"
 #include "logger.h"
+#include "reflection.h"
 #include "sphFluid2dCpuEditorWindow.h"
 #include "world.h"
 
@@ -50,6 +51,39 @@ namespace fluidDynamics
 	SphFluid2dCpu::~SphFluid2dCpu()
 	{
 
+	}
+
+
+
+	// Reflection callback:
+	void SphFluid2dCpu::RegisterReflection()
+	{
+		if (Reflection::IsRegistered<SphFluid2dCpu>())
+			return;
+
+		Component::RegisterReflection();
+		Reflection::Register<SphFluid2dCpu>()
+			.Base<Component>()
+			.Property<&SphFluid2dCpu::GetIsRunning, &SphFluid2dCpu::SetIsRunning>("isRunning").Inspectable()
+			.Property<&SphFluid2dCpu::GetTimeScale, &SphFluid2dCpu::SetTimeScale>("timeScale").Inspectable()
+			.Property<&SphFluid2dCpu::GetUseHashGridOptimization, &SphFluid2dCpu::SetUseHashGridOptimization>("useHashGridOptimization").Inspectable()
+			.Property<&SphFluid2dCpu::GetParticleCount, &SphFluid2dCpu::SetParticleCount>("particleCount").Inspectable()
+			.Property<&SphFluid2dCpu::GetEffectRadius, &SphFluid2dCpu::SetEffectRadius>("effectRadius").Inspectable()
+			.Property<&SphFluid2dCpu::GetMass, &SphFluid2dCpu::SetMass>("mass").Inspectable()
+			.Property<&SphFluid2dCpu::GetViscosity, &SphFluid2dCpu::SetViscosity>("viscosity").Inspectable()
+			.Property<&SphFluid2dCpu::GetSurfaceTension, &SphFluid2dCpu::SetSurfaceTension>("surfaceTension").Inspectable()
+			.Property<&SphFluid2dCpu::GetCollisionDampening, &SphFluid2dCpu::SetCollisionDampening>("collisionDampening").Inspectable()
+			.Property<&SphFluid2dCpu::GetTargetDensity, &SphFluid2dCpu::SetTargetDensity>("targetDensity").Inspectable()
+			.Property<&SphFluid2dCpu::GetPressureMultiplier, &SphFluid2dCpu::SetPressureMultiplier>("pressureMultiplier").Inspectable()
+			.Property<&SphFluid2dCpu::GetNearPressureRatio, &SphFluid2dCpu::SetNearPressureRatio>("nearPressureRatio").Inspectable()
+			.Property<&SphFluid2dCpu::GetGravity, &SphFluid2dCpu::SetGravity>("gravity").Inspectable()
+			.Property<&SphFluid2dCpu::GetMaxVelocity, &SphFluid2dCpu::SetMaxVelocity>("maxVelocity").Inspectable()
+			.Property<&SphFluid2dCpu::GetAttractorRadius, &SphFluid2dCpu::SetAttractorRadius>("attractorRadius").Inspectable()
+			.Property<&SphFluid2dCpu::GetAttractorStrength, &SphFluid2dCpu::SetAttractorStrength>("attractorStrength").Inspectable()
+			.Property<&SphFluid2dCpu::GetFluidBounds, &SphFluid2dCpu::SetFluidBounds>("fluidBounds").Inspectable()
+			.Property<&SphFluid2dCpu::GetColorMode, &SphFluid2dCpu::SetColorMode>("colorMode").Inspectable()
+			.Property<&SphFluid2dCpu::GetInitialDistributionRadius, &SphFluid2dCpu::SetInitialDistributionRadius>("initialDistributionRadius").Inspectable()
+			.Property<&SphFluid2dCpu::GetVisualRadius, &SphFluid2dCpu::SetVisualRadius>("visualRadius").Inspectable();
 	}
 
 

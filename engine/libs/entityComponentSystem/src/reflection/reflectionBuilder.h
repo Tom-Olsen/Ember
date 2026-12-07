@@ -19,6 +19,10 @@ namespace emberEcs
     	PropertyMetadata* m_pCurrentProperty = nullptr;
 
 	public: // Methods:
+		// Add base type:
+		template<typename BaseType>
+		ReflectionBuilder& Base();
+
 		// Add property:
 		template<auto Getter, auto Setter = nullptr>
 	    ReflectionBuilder& Property(std::string_view name);

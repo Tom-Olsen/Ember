@@ -107,8 +107,12 @@ namespace fluidDynamics
 		std::unique_ptr<emberEditor::SphFluid3dGpuEditorWindow> editorWindow;
 
 	public: // Methods:
+		// Constructor/Destructor:
 		SphFluid3dGpu(Texture environmentMap, RotatedBounds bounds);
 		~SphFluid3dGpu();
+
+		// Reflection callback:
+		void RegisterReflection() override;
 
 		// Overrides:
 		void Start() override;

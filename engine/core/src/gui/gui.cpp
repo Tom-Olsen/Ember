@@ -1,11 +1,13 @@
 #include "gui.h"
 #include "commonGuiFlags.h"
-#include "emberMath.h"
 #include "editor.h"
+#include "emberMath.h"
 #include "iGui.h"
 #include "texture2d.h"
 #include <algorithm>
+#include <cmath>
 #include <limits>
+#include <type_traits>
 
 
 
@@ -13,6 +15,7 @@ namespace emberCore
 {
 	// Static members:
 	bool Gui::s_isInitialized = false;
+	double Gui::s_integerDragAccumulator = 0.0;
 	float Gui::s_intDragSensitivityBase = 0.1f;
 	float Gui::s_floatDragSensitivityBase = 0.01f;
 	float Gui::s_dragSensitivityExponent = 1.5f;
@@ -201,6 +204,10 @@ namespace emberCore
 	{
 		s_pIGui->SeparatorText(label);
 	}
+	bool Gui::SeparatorCheckbox(const char* label, bool* pValue)
+	{
+		return s_pIGui->SeparatorCheckbox(label, pValue);
+	}
 	//void TextV(const char* format, va_list args); 	// not sure if i want to expose this yet.
 	void Gui::Text(const char* format, ...)
 	{
@@ -301,497 +308,276 @@ namespace emberCore
 		Gui::PopID();
 		return changed;
 	}
-	bool Gui::InputInt(const std::string& label, int* value, int step, int stepFast, emberCommon::GuiInputTextFlags flags)
+	bool Gui::InputInt(const std::string& label, int* pValue, int step, int stepFast, emberCommon::GuiInputTextFlags flags)
 	{
-		// Draw label:
-		Gui::TextUnformatted(label.c_str());
+		return InputNumericScalar(label, *pValue, NumericInputOptions<int>{step, stepFast, flags, false});
+	}
+	bool Gui::InputInt2(const std::string& label, Int2* pValue, int step, int stepFast, emberCommon::GuiInputTextFlags flags)
+	{
+		return InputNumericVector(label, NumericInputOptions<int>{step, stepFast, flags, false}, pValue->x, pValue->y);
+	}
+	bool Gui::InputInt3(const std::string& label, Int3* pValue, int step, int stepFast, emberCommon::GuiInputTextFlags flags)
+	{
+		return InputNumericVector(label, NumericInputOptions<int>{step, stepFast, flags, false}, pValue->x, pValue->y, pValue->z);
+	}
+	bool Gui::DragInt(const std::string& label, int* pValue, int step, int stepFast, emberCommon::GuiInputTextFlags flags)
+	{
+		return InputNumericScalar(label, *pValue, NumericInputOptions<int>{step, stepFast, flags, true});
+	}
+	bool Gui::DragInt2(const std::string& label, Int2* pValue, int step, int stepFast, emberCommon::GuiInputTextFlags flags)
+	{
+		return InputNumericVector(label, NumericInputOptions<int>{step, stepFast, flags, true}, pValue->x, pValue->y);
+	}
+	bool Gui::DragInt3(const std::string& label, Int3* pValue, int step, int stepFast, emberCommon::GuiInputTextFlags flags)
+	{
+		return InputNumericVector(label, NumericInputOptions<int>{step, stepFast, flags, true}, pValue->x, pValue->y, pValue->z);
+	}
+	bool Gui::InputUint(const std::string& label, uint32_t* pValue, uint32_t step, uint32_t stepFast, emberCommon::GuiInputTextFlags flags)
+	{
+		return InputNumericScalar(label, *pValue, NumericInputOptions<uint32_t>{step, stepFast, flags, false});
+	}
+	bool Gui::InputUint2(const std::string& label, Uint2* pValue, uint32_t step, uint32_t stepFast, emberCommon::GuiInputTextFlags flags)
+	{
+		return InputNumericVector(label, NumericInputOptions<uint32_t>{step, stepFast, flags, false}, pValue->x, pValue->y);
+	}
+	bool Gui::InputUint3(const std::string& label, Uint3* pValue, uint32_t step, uint32_t stepFast, emberCommon::GuiInputTextFlags flags)
+	{
+		return InputNumericVector(label, NumericInputOptions<uint32_t>{step, stepFast, flags, false}, pValue->x, pValue->y, pValue->z);
+	}
+	bool Gui::DragUint(const std::string& label, uint32_t* pValue, uint32_t step, uint32_t stepFast, emberCommon::GuiInputTextFlags flags)
+	{
+		return InputNumericScalar(label, *pValue, NumericInputOptions<uint32_t>{step, stepFast, flags, true});
+	}
+	bool Gui::DragUint2(const std::string& label, Uint2* pValue, uint32_t step, uint32_t stepFast, emberCommon::GuiInputTextFlags flags)
+	{
+		return InputNumericVector(label, NumericInputOptions<uint32_t>{step, stepFast, flags, true}, pValue->x, pValue->y);
+	}
+	bool Gui::DragUint3(const std::string& label, Uint3* pValue, uint32_t step, uint32_t stepFast, emberCommon::GuiInputTextFlags flags)
+	{
+		return InputNumericVector(label, NumericInputOptions<uint32_t>{step, stepFast, flags, true}, pValue->x, pValue->y, pValue->z);
+	}
+	bool Gui::InputFloat(const std::string& label, float* pValue, float step, float stepFast, const char* pFormat, emberCommon::GuiInputTextFlags flags)
+	{
+		return InputNumericScalar(label, *pValue, NumericInputOptions<float>{step, stepFast, flags, false, pFormat});
+	}
+	bool Gui::InputFloat2(const std::string& label, Float2* pValue, float step, float stepFast, const char* pFormat, emberCommon::GuiInputTextFlags flags)
+	{
+		return InputNumericVector(label, NumericInputOptions<float>{step, stepFast, flags, false, pFormat}, pValue->x, pValue->y);
+	}
+	bool Gui::InputFloat3(const std::string& label, Float3* pValue, float step, float stepFast, const char* pFormat, emberCommon::GuiInputTextFlags flags)
+	{
+		return InputNumericVector(label, NumericInputOptions<float>{step, stepFast, flags, false, pFormat}, pValue->x, pValue->y, pValue->z);
+	}
+	bool Gui::InputFloat4(const std::string& label, Float4* pValue, float step, float stepFast, const char* pFormat, emberCommon::GuiInputTextFlags flags)
+	{
+		return InputNumericVector(label, NumericInputOptions<float>{step, stepFast, flags, false, pFormat}, pValue->x, pValue->y, pValue->z, pValue->w);
+	}
+	bool Gui::InputFloat2x2(const std::string& label, Float2x2* pValue, float step, float stepFast, const char* pFormat, emberCommon::GuiInputTextFlags flags)
+	{
+		return InputNumericMatrix(label, *pValue, NumericInputOptions<float>{step, stepFast, flags, false, pFormat});
+	}
+	bool Gui::InputFloat2x3(const std::string& label, Float2x3* pValue, float step, float stepFast, const char* pFormat, emberCommon::GuiInputTextFlags flags)
+	{
+		return InputNumericMatrix(label, *pValue, NumericInputOptions<float>{step, stepFast, flags, false, pFormat});
+	}
+	bool Gui::InputFloat3x2(const std::string& label, Float3x2* pValue, float step, float stepFast, const char* pFormat, emberCommon::GuiInputTextFlags flags)
+	{
+		return InputNumericMatrix(label, *pValue, NumericInputOptions<float>{step, stepFast, flags, false, pFormat});
+	}
+	bool Gui::InputFloat3x3(const std::string& label, Float3x3* pValue, float step, float stepFast, const char* pFormat, emberCommon::GuiInputTextFlags flags)
+	{
+		return InputNumericMatrix(label, *pValue, NumericInputOptions<float>{step, stepFast, flags, false, pFormat});
+	}
+	bool Gui::InputFloat4x4(const std::string& label, Float4x4* pValue, float step, float stepFast, const char* pFormat, emberCommon::GuiInputTextFlags flags)
+	{
+		return InputNumericMatrix(label, *pValue, NumericInputOptions<float>{step, stepFast, flags, false, pFormat});
+	}
+	bool Gui::DragFloat(const std::string& label, float* pValue, float step, float stepFast, const char* pFormat, emberCommon::GuiInputTextFlags flags)
+	{
+		return InputNumericScalar(label, *pValue, NumericInputOptions<float>{step, stepFast, flags, true, pFormat});
+	}
+	bool Gui::DragFloat2(const std::string& label, Float2* pValue, float step, float stepFast, const char* pFormat, emberCommon::GuiInputTextFlags flags)
+	{
+		return InputNumericVector(label, NumericInputOptions<float>{step, stepFast, flags, true, pFormat}, pValue->x, pValue->y);
+	}
+	bool Gui::DragFloat3(const std::string& label, Float3* pValue, float step, float stepFast, const char* pFormat, emberCommon::GuiInputTextFlags flags)
+	{
+		return InputNumericVector(label, NumericInputOptions<float>{step, stepFast, flags, true, pFormat}, pValue->x, pValue->y, pValue->z);
+	}
+	bool Gui::DragFloat4(const std::string& label, Float4* pValue, float step, float stepFast, const char* pFormat, emberCommon::GuiInputTextFlags flags)
+	{
+		return InputNumericVector(label, NumericInputOptions<float>{step, stepFast, flags, true, pFormat}, pValue->x, pValue->y, pValue->z, pValue->w);
+	}
+	bool Gui::DragFloat2x2(const std::string& label, Float2x2* pValue, float step, float stepFast, const char* pFormat, emberCommon::GuiInputTextFlags flags)
+	{
+		return InputNumericMatrix(label, *pValue, NumericInputOptions<float>{step, stepFast, flags, true, pFormat});
+	}
+	bool Gui::DragFloat2x3(const std::string& label, Float2x3* pValue, float step, float stepFast, const char* pFormat, emberCommon::GuiInputTextFlags flags)
+	{
+		return InputNumericMatrix(label, *pValue, NumericInputOptions<float>{step, stepFast, flags, true, pFormat});
+	}
+	bool Gui::DragFloat3x2(const std::string& label, Float3x2* pValue, float step, float stepFast, const char* pFormat, emberCommon::GuiInputTextFlags flags)
+	{
+		return InputNumericMatrix(label, *pValue, NumericInputOptions<float>{step, stepFast, flags, true, pFormat});
+	}
+	bool Gui::DragFloat3x3(const std::string& label, Float3x3* pValue, float step, float stepFast, const char* pFormat, emberCommon::GuiInputTextFlags flags)
+	{
+		return InputNumericMatrix(label, *pValue, NumericInputOptions<float>{step, stepFast, flags, true, pFormat});
+	}
+	bool Gui::DragFloat4x4(const std::string& label, Float4x4* pValue, float step, float stepFast, const char* pFormat, emberCommon::GuiInputTextFlags flags)
+	{
+		return InputNumericMatrix(label, *pValue, NumericInputOptions<float>{step, stepFast, flags, true, pFormat});
+	}
 
-		// Move cursor to label|fields seperator:
-		Gui::SameLine();
-		Float2 cursorPos = Gui::GetCursorPos();
-		cursorPos.x = math::Max(cursorPos.x, s_labelPercentile * Editor::GetWindowWidth());
-		Gui::SetCursorPos(cursorPos);
+
+
+	// Private Methods:
+	template<typename T>
+	bool Gui::InputNumericScalar(const std::string& label, T& value, const NumericInputOptions<T>& options)
+	{
+		PushID(label.c_str());
+		const bool dragged = DrawNumericLabel(label.c_str(), value, options);
+		AlignNumericInputs();
+		const float remainingWidth = GetWindowSize().x - GetCursorPos().x;
+		const float inputWidth = math::Max(remainingWidth - GetStyle().itemSpacing.x, s_minWidgetWidth);
+		const bool edited = InputNumericValue(value, inputWidth, options);
+		PopID();
+		return dragged || edited;
+	}
+	template<typename T, typename... Components>
+	bool Gui::InputNumericVector(const std::string& label, const NumericInputOptions<T>& options, Components&... components)
+	{
+		static constexpr const char* axisLabels[] = { "X", "Y", "Z", "W" };
+		constexpr uint32_t componentCount = sizeof...(Components);
+		T* const pComponents[] = {&components...};
+
+		PushID(label.c_str());
+		TextUnformatted(label.c_str());
+		AlignNumericInputs();
+		const float remainingWidth = GetWindowSize().x - GetCursorPos().x;
+		float inputWidth = remainingWidth - GetStyle().itemSpacing.x * (2 * componentCount - 1);
+		for (uint32_t index = 0; index < componentCount; index++)
+			inputWidth -= CalcTextSize(axisLabels[index]).x;
+		inputWidth = math::Max(inputWidth / componentCount, s_minWidgetWidth);
 
 		bool changed = false;
-		Gui::PushID(label.c_str());
+		for (uint32_t index = 0; index < componentCount; index++)
 		{
-			// Clamp input width:
-			float inputWidth = Editor::GetRemainingWidth() - Editor::GetSpacingX();
-			inputWidth = math::Max(inputWidth, s_minWidgetWidth);
-
-			// Draw input field:
-			Gui::SetNextItemWidth(inputWidth);
-			changed = s_pIGui->InputInt("##Input", value, step, stepFast, flags);
+			if (index > 0)
+				SameLine();
+			changed |= InputNumericComponent(axisLabels[index], *pComponents[index], inputWidth, -1.0f, options);
 		}
-		Gui::PopID();
+		PopID();
 		return changed;
 	}
-	bool Gui::InputInt2(const std::string& label, Int2* value, int step, int stepFast, emberCommon::GuiInputTextFlags flags)
+	template<typename Matrix>
+	bool Gui::InputNumericMatrix(const std::string& label, Matrix& value, const NumericInputOptions<float>& options)
 	{
-		int values[] = { value->x, value->y };
-		bool changed = InputIntComponents(label, values, 2, step, stepFast, flags, false);
-		value->x = values[0];
-		value->y = values[1];
-		return changed;
-	}
-	bool Gui::InputInt3(const std::string& label, Int3* value, int step, int stepFast, emberCommon::GuiInputTextFlags flags)
-	{
-		int values[] = { value->x, value->y, value->z };
-		bool changed = InputIntComponents(label, values, 3, step, stepFast, flags, false);
-		value->x = values[0];
-		value->y = values[1];
-		value->z = values[2];
-		return changed;
-	}
-	bool Gui::DragInt(const std::string& label, int* value, int step, int stepFast, emberCommon::GuiInputTextFlags flags)
-	{
-		static float accumulator;
-		bool changed = false;
-		Gui::PushID(label.c_str());
+		static constexpr const char* cellLabels[4][4] =
 		{
-			Float2 textSize = Gui::CalcTextSize(label.c_str());
-			Float2 cursorPos = Gui::GetCursorScreenPos();
-
-			// Invisible interactive area for click and drag detection:
-			static_cast<void>(Gui::InvisibleButton("##drag_text", textSize));
-			bool mouseDown = Gui::IsItemActivated();
-			bool dragging = Gui::IsItemActive() && Gui::IsMouseDragging(emberCommon::GuiMouseButton::left);
-
-			// Draw text above invisible button:
-			Gui::SetCursorScreenPos(cursorPos);
-			Gui::TextUnformatted(label.c_str());
-
-			// On initial interaction get int value:
-			if (mouseDown)
-				accumulator = *value;
-
-			// Change current value on dragging motion on label:
-			if (dragging)
+			{ "xx", "xy", "xz", "xw" },
+			{ "yx", "yy", "yz", "yw" },
+			{ "zx", "zy", "zz", "zw" },
+			{ "wx", "wy", "wz", "ww" }
+		};
+		constexpr uint32_t rowCount = decltype(value.GetColumn(0))::size;
+		constexpr uint32_t columnCount = decltype(value.GetRow(0))::size;
+		float labelWidths[rowCount][columnCount];
+		float maxLabelWidth = 0.0f;
+		for (uint32_t row = 0; row < rowCount; row++)
+		{
+			for (uint32_t column = 0; column < columnCount; column++)
 			{
-				Float2 delta = Gui::GetMouseDragDelta(emberCommon::GuiMouseButton::left);
-
-				float sensitivity = s_intDragSensitivityBase * std::pow(std::abs(delta.x), s_dragSensitivityExponent);
-				float sign = (delta.x >= 0.0f) ? 1.0f : -1.0f;
-				accumulator += sign * sensitivity;
-				*value = static_cast<int>(std::round(accumulator));
-
-				Gui::ResetMouseDragDelta(emberCommon::GuiMouseButton::left);
-			}
-
-			// Move cursor to label|fields seperator:
-			Gui::SameLine();
-			cursorPos = Gui::GetCursorPos();
-			cursorPos.x = math::Max(cursorPos.x, s_labelPercentile * Editor::GetWindowWidth());
-			Gui::SetCursorPos(cursorPos);
-
-			// Float input field:
-			float inputWidth = Editor::GetRemainingWidth() - Editor::GetSpacingX();
-			inputWidth = math::Max(inputWidth, s_minWidgetWidth);
-			Gui::SetNextItemWidth(inputWidth);
-			bool interaction = s_pIGui->InputInt("##Input", value, step, stepFast, flags);
-
-			changed = dragging || interaction;
-		}
-		Gui::PopID();
-		return changed;
-	}
-	bool Gui::DragInt2(const std::string& label, Int2* value, int step, int stepFast, emberCommon::GuiInputTextFlags flags)
-	{
-		int values[] = { value->x, value->y };
-		bool changed = InputIntComponents(label, values, 2, step, stepFast, flags, true);
-		value->x = values[0];
-		value->y = values[1];
-		return changed;
-	}
-	bool Gui::DragInt3(const std::string& label, Int3* value, int step, int stepFast, emberCommon::GuiInputTextFlags flags)
-	{
-		int values[] = { value->x, value->y, value->z };
-		bool changed = InputIntComponents(label, values, 3, step, stepFast, flags, true);
-		value->x = values[0];
-		value->y = values[1];
-		value->z = values[2];
-		return changed;
-	}
-	bool Gui::InputUint(const std::string& label, uint32_t* value, uint32_t step, uint32_t stepFast, emberCommon::GuiInputTextFlags flags)
-	{
-		Gui::TextUnformatted(label.c_str());
-
-		Gui::SameLine();
-		Float2 cursorPos = Gui::GetCursorPos();
-		cursorPos.x = math::Max(cursorPos.x, s_labelPercentile * Editor::GetWindowWidth());
-		Gui::SetCursorPos(cursorPos);
-
-		bool changed = false;
-		Gui::PushID(label.c_str());
-		{
-			float inputWidth = Editor::GetRemainingWidth() - Editor::GetSpacingX();
-			inputWidth = math::Max(inputWidth, s_minWidgetWidth);
-
-			Gui::SetNextItemWidth(inputWidth);
-			changed = s_pIGui->InputUint("##Input", value, step, stepFast, flags);
-		}
-		Gui::PopID();
-		return changed;
-	}
-	bool Gui::InputUint2(const std::string& label, Uint2* value, uint32_t step, uint32_t stepFast, emberCommon::GuiInputTextFlags flags)
-	{
-		uint32_t values[] = { value->x, value->y };
-		bool changed = InputUintComponents(label, values, 2, step, stepFast, flags, false);
-		value->x = values[0];
-		value->y = values[1];
-		return changed;
-	}
-	bool Gui::InputUint3(const std::string& label, Uint3* value, uint32_t step, uint32_t stepFast, emberCommon::GuiInputTextFlags flags)
-	{
-		uint32_t values[] = { value->x, value->y, value->z };
-		bool changed = InputUintComponents(label, values, 3, step, stepFast, flags, false);
-		value->x = values[0];
-		value->y = values[1];
-		value->z = values[2];
-		return changed;
-	}
-	bool Gui::DragUint(const std::string& label, uint32_t* value, uint32_t step, uint32_t stepFast, emberCommon::GuiInputTextFlags flags)
-	{
-		static double accumulator;
-		bool changed = false;
-		Gui::PushID(label.c_str());
-		{
-			Float2 textSize = Gui::CalcTextSize(label.c_str());
-			Float2 cursorPos = Gui::GetCursorScreenPos();
-
-			static_cast<void>(Gui::InvisibleButton("##drag_text", textSize));
-			bool mouseDown = Gui::IsItemActivated();
-			bool dragging = Gui::IsItemActive() && Gui::IsMouseDragging(emberCommon::GuiMouseButton::left);
-
-			Gui::SetCursorScreenPos(cursorPos);
-			Gui::TextUnformatted(label.c_str());
-
-			if (mouseDown)
-				accumulator = *value;
-			if (dragging)
-			{
-				Float2 delta = Gui::GetMouseDragDelta(emberCommon::GuiMouseButton::left);
-				double sensitivity = s_intDragSensitivityBase * std::pow(std::abs(delta.x), s_dragSensitivityExponent);
-				double signedSensitivity = (delta.x >= 0.0f) ? sensitivity : -sensitivity;
-				accumulator = std::clamp(accumulator + signedSensitivity, 0.0, static_cast<double>(std::numeric_limits<uint32_t>::max()));
-				*value = static_cast<uint32_t>(std::round(accumulator));
-				Gui::ResetMouseDragDelta(emberCommon::GuiMouseButton::left);
-			}
-
-			Gui::SameLine();
-			cursorPos = Gui::GetCursorPos();
-			cursorPos.x = math::Max(cursorPos.x, s_labelPercentile * Editor::GetWindowWidth());
-			Gui::SetCursorPos(cursorPos);
-
-			float inputWidth = Editor::GetRemainingWidth() - Editor::GetSpacingX();
-			inputWidth = math::Max(inputWidth, s_minWidgetWidth);
-			Gui::SetNextItemWidth(inputWidth);
-			bool interaction = s_pIGui->InputUint("##Input", value, step, stepFast, flags);
-
-			changed = dragging || interaction;
-		}
-		Gui::PopID();
-		return changed;
-	}
-	bool Gui::DragUint2(const std::string& label, Uint2* value, uint32_t step, uint32_t stepFast, emberCommon::GuiInputTextFlags flags)
-	{
-		uint32_t values[] = { value->x, value->y };
-		bool changed = InputUintComponents(label, values, 2, step, stepFast, flags, true);
-		value->x = values[0];
-		value->y = values[1];
-		return changed;
-	}
-	bool Gui::DragUint3(const std::string& label, Uint3* value, uint32_t step, uint32_t stepFast, emberCommon::GuiInputTextFlags flags)
-	{
-		uint32_t values[] = { value->x, value->y, value->z };
-		bool changed = InputUintComponents(label, values, 3, step, stepFast, flags, true);
-		value->x = values[0];
-		value->y = values[1];
-		value->z = values[2];
-		return changed;
-	}
-	bool Gui::InputFloat(const std::string& label, float* value, float step, float stepFast, const char* format, emberCommon::GuiInputTextFlags flags)
-	{
-		// Draw label:
-		Gui::TextUnformatted(label.c_str());
-
-		// Move cursor to label|fields seperator:
-		Gui::SameLine();
-		Float2 cursorPos = Gui::GetCursorPos();
-		cursorPos.x = math::Max(cursorPos.x, s_labelPercentile * Editor::GetWindowWidth());
-		Gui::SetCursorPos(cursorPos);
-
-		bool changed = false;
-		Gui::PushID(label.c_str());
-		{
-			// Clamp input width:
-			float inputWidth = Editor::GetRemainingWidth() - Editor::GetSpacingX();
-			inputWidth = math::Max(inputWidth, s_minWidgetWidth);
-
-			// Draw input field:
-			Gui::SetNextItemWidth(inputWidth);
-			changed = s_pIGui->InputFloat("##Input", value, step, stepFast, format, flags);
-		}
-		Gui::PopID();
-		return changed;
-	}
-	bool Gui::InputFloat2(const std::string& label, Float2* value, float step, float stepFast, const char* format, emberCommon::GuiInputTextFlags flags)
-	{
-		float values[] = { value->x, value->y };
-		bool changed = InputFloatComponents(label, values, 2, step, stepFast, format, flags, false);
-		value->x = values[0];
-		value->y = values[1];
-		return changed;
-	}
-	bool Gui::InputFloat3(const std::string& label, Float3* value, float step, float stepFast, const char* format, emberCommon::GuiInputTextFlags flags)
-	{
-		float values[] = { value->x, value->y, value->z };
-		bool changed = InputFloatComponents(label, values, 3, step, stepFast, format, flags, false);
-		value->x = values[0];
-		value->y = values[1];
-		value->z = values[2];
-		return changed;
-	}
-	bool Gui::InputFloat4(const std::string& label, Float4* value, float step, float stepFast, const char* format, emberCommon::GuiInputTextFlags flags)
-	{
-		float values[] = { value->x, value->y, value->z, value->w };
-		bool changed = InputFloatComponents(label, values, 4, step, stepFast, format, flags, false);
-		value->x = values[0];
-		value->y = values[1];
-		value->z = values[2];
-		value->w = values[3];
-		return changed;
-	}
-	bool Gui::DragFloat(const std::string& label, float* value, float step, float stepFast, const char* format, emberCommon::GuiInputTextFlags flags)
-	{
-		bool changed = false;
-		Gui::PushID(label.c_str());
-		{
-			Float2 textSize = Gui::CalcTextSize(label.c_str());
-			Float2 cursorPos = Gui::GetCursorScreenPos();
-
-			// Invisible interactive area for click and drag detection:
-			bool clicked = Gui::InvisibleButton("##drag_text", textSize);
-			bool dragging = Gui::IsItemActive() && Gui::IsMouseDragging(emberCommon::GuiMouseButton::left);
-
-			// Draw text above invisible button:
-			Gui::SetCursorScreenPos(cursorPos);
-			Gui::TextUnformatted(label.c_str());
-
-			// Change current value on dragging motion on label:
-			if (dragging)
-			{
-				Float2 delta = Gui::GetMouseDragDelta(emberCommon::GuiMouseButton::left);
-
-				float sensitivity = s_floatDragSensitivityBase * std::pow(std::abs(delta.x), s_dragSensitivityExponent);
-				float sign = (delta.x >= 0.0f) ? 1.0f : -1.0f;
-				*value += sign * sensitivity;
-
-				Gui::ResetMouseDragDelta(emberCommon::GuiMouseButton::left);
-			}
-
-			// Move cursor to label|fields seperator:
-			Gui::SameLine();
-			cursorPos = Gui::GetCursorPos();
-			cursorPos.x = math::Max(cursorPos.x, s_labelPercentile * Editor::GetWindowWidth());
-			Gui::SetCursorPos(cursorPos);
-
-			// Float input field:
-			float inputWidth = Editor::GetRemainingWidth() - Editor::GetSpacingX();
-			inputWidth = math::Max(inputWidth, s_minWidgetWidth);
-			Gui::SetNextItemWidth(inputWidth);
-			bool interaction = s_pIGui->InputFloat("##Input", value, step, stepFast, format, flags);
-
-			changed = dragging || interaction;
-		}
-		Gui::PopID();
-		return changed;
-	}
-	bool Gui::DragFloat2(const std::string& label, Float2* value, float step, float stepFast, const char* format, emberCommon::GuiInputTextFlags flags)
-	{
-		float values[] = { value->x, value->y };
-		bool changed = InputFloatComponents(label, values, 2, step, stepFast, format, flags, true);
-		value->x = values[0];
-		value->y = values[1];
-		return changed;
-	}
-	bool Gui::DragFloat3(const std::string& label, Float3* value, float step, float stepFast, const char* format, emberCommon::GuiInputTextFlags flags)
-	{
-		float values[] = { value->x, value->y, value->z };
-		bool changed = InputFloatComponents(label, values, 3, step, stepFast, format, flags, true);
-		value->x = values[0];
-		value->y = values[1];
-		value->z = values[2];
-		return changed;
-	}
-	bool Gui::DragFloat4(const std::string& label, Float4* value, float step, float stepFast, const char* format, emberCommon::GuiInputTextFlags flags)
-	{
-		float values[] = { value->x, value->y, value->z, value->w };
-		bool changed = InputFloatComponents(label, values, 4, step, stepFast, format, flags, true);
-		value->x = values[0];
-		value->y = values[1];
-		value->z = values[2];
-		value->w = values[3];
-		return changed;
-	}
-
-
-
-	// Private methods:
-	bool Gui::InputIntComponents(const std::string& label, int* values, int componentCount, int step, int stepFast, emberCommon::GuiInputTextFlags flags, bool drag)
-	{
-		static double accumulators[4];
-		static const char* componentIDs[] = { "##X", "##Y", "##Z", "##W" };
-		static const char* componentDragIDs[] = { "##DragX", "##DragY", "##DragZ", "##DragW" };
-		static const char* componentLabels[] = { "X", "Y", "Z", "W" };
-		bool changed = false;
-		Gui::PushID(label.c_str());
-		{
-			Gui::TextUnformatted(label.c_str());
-			Gui::SameLine();
-			Float2 cursorPos = Gui::GetCursorPos();
-			cursorPos.x = math::Max(cursorPos.x, s_labelPercentile * Editor::GetWindowWidth());
-			Gui::SetCursorPos(cursorPos);
-
-			float inputWidth = Editor::GetRemainingWidth() - Editor::GetSpacingX() * (2 * componentCount - 1);
-			for (int i = 0; i < componentCount; i++)
-				inputWidth -= Gui::CalcTextSize(componentLabels[i]).x;
-			inputWidth = math::Max(inputWidth / componentCount, s_minWidgetWidth);
-			for (int i = 0; i < componentCount; i++)
-			{
-				if (i > 0)
-					Gui::SameLine();
-				if (drag)
-				{
-					Float2 axisCursorPos = Gui::GetCursorScreenPos();
-					static_cast<void>(Gui::InvisibleButton(componentDragIDs[i], Gui::CalcTextSize(componentLabels[i])));
-					bool mouseDown = Gui::IsItemActivated();
-					bool dragging = Gui::IsItemActive() && Gui::IsMouseDragging(emberCommon::GuiMouseButton::left);
-					Gui::SetCursorScreenPos(axisCursorPos);
-					Gui::TextUnformatted(componentLabels[i]);
-					if (mouseDown)
-						accumulators[i] = values[i];
-					if (dragging)
-					{
-						Float2 delta = Gui::GetMouseDragDelta(emberCommon::GuiMouseButton::left);
-						double sensitivity = s_intDragSensitivityBase * std::pow(std::abs(delta.x), s_dragSensitivityExponent);
-						double signedSensitivity = (delta.x >= 0.0f) ? sensitivity : -sensitivity;
-						accumulators[i] = std::clamp(accumulators[i] + signedSensitivity, static_cast<double>(std::numeric_limits<int>::min()), static_cast<double>(std::numeric_limits<int>::max()));
-						values[i] = static_cast<int>(std::round(accumulators[i]));
-						Gui::ResetMouseDragDelta(emberCommon::GuiMouseButton::left);
-						changed = true;
-					}
-				}
-				else
-					Gui::TextUnformatted(componentLabels[i]);
-				Gui::SameLine();
-				Gui::SetNextItemWidth(inputWidth);
-				changed |= s_pIGui->InputInt(componentIDs[i], &values[i], step, stepFast, flags);
+				labelWidths[row][column] = CalcTextSize(cellLabels[row][column]).x;
+				maxLabelWidth = math::Max(maxLabelWidth, labelWidths[row][column]);
 			}
 		}
-		Gui::PopID();
-		return changed;
-	}
-	bool Gui::InputUintComponents(const std::string& label, uint32_t* values, int componentCount, uint32_t step, uint32_t stepFast, emberCommon::GuiInputTextFlags flags, bool drag)
-	{
-		static double accumulators[4];
-		static const char* componentIDs[] = { "##X", "##Y", "##Z", "##W" };
-		static const char* componentDragIDs[] = { "##DragX", "##DragY", "##DragZ", "##DragW" };
-		static const char* componentLabels[] = { "X", "Y", "Z", "W" };
-		bool changed = false;
-		Gui::PushID(label.c_str());
-		{
-			Gui::TextUnformatted(label.c_str());
-			Gui::SameLine();
-			Float2 cursorPos = Gui::GetCursorPos();
-			cursorPos.x = math::Max(cursorPos.x, s_labelPercentile * Editor::GetWindowWidth());
-			Gui::SetCursorPos(cursorPos);
 
-			float inputWidth = Editor::GetRemainingWidth() - Editor::GetSpacingX() * (2 * componentCount - 1);
-			for (int i = 0; i < componentCount; i++)
-				inputWidth -= Gui::CalcTextSize(componentLabels[i]).x;
-			inputWidth = math::Max(inputWidth / componentCount, s_minWidgetWidth);
-			for (int i = 0; i < componentCount; i++)
+		PushID(label.c_str());
+		TextUnformatted(label.c_str());
+		const float spacing = GetStyle().itemSpacing.x;
+		const float gridWidth = GetContentRegionAvail().x;
+		const float inputWidth = math::Max((gridWidth - spacing * (2 * columnCount - 1)) / columnCount - maxLabelWidth, 1.0f);
+		bool changed = false;
+		for (uint32_t row = 0; row < rowCount; row++)
+		{
+			for (uint32_t column = 0; column < columnCount; column++)
 			{
-				if (i > 0)
-					Gui::SameLine();
-				if (drag)
-				{
-					Float2 axisCursorPos = Gui::GetCursorScreenPos();
-					static_cast<void>(Gui::InvisibleButton(componentDragIDs[i], Gui::CalcTextSize(componentLabels[i])));
-					bool mouseDown = Gui::IsItemActivated();
-					bool dragging = Gui::IsItemActive() && Gui::IsMouseDragging(emberCommon::GuiMouseButton::left);
-					Gui::SetCursorScreenPos(axisCursorPos);
-					Gui::TextUnformatted(componentLabels[i]);
-					if (mouseDown)
-						accumulators[i] = values[i];
-					if (dragging)
-					{
-						Float2 delta = Gui::GetMouseDragDelta(emberCommon::GuiMouseButton::left);
-						double sensitivity = s_intDragSensitivityBase * std::pow(std::abs(delta.x), s_dragSensitivityExponent);
-						double signedSensitivity = (delta.x >= 0.0f) ? sensitivity : -sensitivity;
-						accumulators[i] = std::clamp(accumulators[i] + signedSensitivity, 0.0, static_cast<double>(std::numeric_limits<uint32_t>::max()));
-						values[i] = static_cast<uint32_t>(std::round(accumulators[i]));
-						Gui::ResetMouseDragDelta(emberCommon::GuiMouseButton::left);
-						changed = true;
-					}
-				}
-				else
-					Gui::TextUnformatted(componentLabels[i]);
-				Gui::SameLine();
-				Gui::SetNextItemWidth(inputWidth);
-				changed |= s_pIGui->InputUint(componentIDs[i], &values[i], step, stepFast, flags);
+				if (column > 0)
+					SameLine();
+				const float labelSpacing = spacing + maxLabelWidth - labelWidths[row][column];
+				changed |= InputNumericComponent(cellLabels[row][column], value[Index2{row, column}], inputWidth, labelSpacing, options);
 			}
 		}
-		Gui::PopID();
+		PopID();
 		return changed;
 	}
-	bool Gui::InputFloatComponents(const std::string& label, float* values, int componentCount, float step, float stepFast, const char* format, emberCommon::GuiInputTextFlags flags, bool drag)
+	void Gui::AlignNumericInputs()
 	{
-		static const char* componentIDs[] = { "##X", "##Y", "##Z", "##W" };
-		static const char* componentDragIDs[] = { "##DragX", "##DragY", "##DragZ", "##DragW" };
-		static const char* componentLabels[] = { "X", "Y", "Z", "W" };
-		bool changed = false;
-		Gui::PushID(label.c_str());
+		SameLine();
+		Float2 cursorPos = GetCursorPos();
+		cursorPos.x = math::Max(cursorPos.x, s_labelPercentile * GetWindowSize().x);
+		SetCursorPos(cursorPos);
+	}
+	template<typename T>
+	bool Gui::InputNumericComponent(const char* pLabel, T& value, float inputWidth, float labelSpacing, const NumericInputOptions<T>& options)
+	{
+		PushID(pLabel);
+		const bool dragged = DrawNumericLabel(pLabel, value, options);
+		SameLine(0.0f, labelSpacing);
+		const bool edited = InputNumericValue(value, inputWidth, options);
+		PopID();
+		return dragged || edited;
+	}
+	template<typename T>
+	bool Gui::DrawNumericLabel(const char* pLabel, T& value, const NumericInputOptions<T>& options)
+	{
+		bool dragging = false;
+		if (options.drag && !emberCommon::HasFlag(options.flags, emberCommon::GuiInputTextFlags::readOnly))
 		{
-			Gui::TextUnformatted(label.c_str());
-			Gui::SameLine();
-			Float2 cursorPos = Gui::GetCursorPos();
-			cursorPos.x = math::Max(cursorPos.x, s_labelPercentile * Editor::GetWindowWidth());
-			Gui::SetCursorPos(cursorPos);
-
-			float inputWidth = Editor::GetRemainingWidth() - Editor::GetSpacingX() * (2 * componentCount - 1);
-			for (int i = 0; i < componentCount; i++)
-				inputWidth -= Gui::CalcTextSize(componentLabels[i]).x;
-			inputWidth = math::Max(inputWidth / componentCount, s_minWidgetWidth);
-			for (int i = 0; i < componentCount; i++)
+			const Float2 cursorPos = GetCursorScreenPos();
+			static_cast<void>(InvisibleButton("##Drag", CalcTextSize(pLabel)));
+			if constexpr (std::is_integral_v<T>)
 			{
-				if (i > 0)
-					Gui::SameLine();
-				if (drag)
-				{
-					Float2 axisCursorPos = Gui::GetCursorScreenPos();
-					static_cast<void>(Gui::InvisibleButton(componentDragIDs[i], Gui::CalcTextSize(componentLabels[i])));
-					bool dragging = Gui::IsItemActive() && Gui::IsMouseDragging(emberCommon::GuiMouseButton::left);
-					Gui::SetCursorScreenPos(axisCursorPos);
-					Gui::TextUnformatted(componentLabels[i]);
-					if (dragging)
-					{
-						Float2 delta = Gui::GetMouseDragDelta(emberCommon::GuiMouseButton::left);
-						float sensitivity = s_floatDragSensitivityBase * std::pow(std::abs(delta.x), s_dragSensitivityExponent);
-						values[i] += (delta.x >= 0.0f) ? sensitivity : -sensitivity;
-						Gui::ResetMouseDragDelta(emberCommon::GuiMouseButton::left);
-						changed = true;
-					}
-				}
-				else
-					Gui::TextUnformatted(componentLabels[i]);
-				Gui::SameLine();
-				Gui::SetNextItemWidth(inputWidth);
-				changed |= s_pIGui->InputFloat(componentIDs[i], &values[i], step, stepFast, format, flags);
+				// Only one widget can own the active drag. Start from that value when its label is pressed.
+				if (IsItemActivated())
+					s_integerDragAccumulator = static_cast<double>(value);
 			}
+			dragging = IsItemActive() && IsMouseDragging(emberCommon::GuiMouseButton::left);
+			SetCursorScreenPos(cursorPos);
 		}
-		Gui::PopID();
-		return changed;
+		TextUnformatted(pLabel);
+
+		if (dragging)
+		{
+			const double deltaX = GetMouseDragDelta(emberCommon::GuiMouseButton::left).x;
+			const double sensitivity = std::is_integral_v<T> ? s_intDragSensitivityBase : s_floatDragSensitivityBase;
+			const double delta = std::copysign(sensitivity * std::pow(std::abs(deltaX), s_dragSensitivityExponent), deltaX);
+			if constexpr (std::is_integral_v<T>)
+			{
+				const double minValue = static_cast<double>(std::numeric_limits<T>::lowest());
+				const double maxValue = static_cast<double>(std::numeric_limits<T>::max());
+				s_integerDragAccumulator = std::clamp(s_integerDragAccumulator + delta, minValue, maxValue);
+				value = static_cast<T>(std::round(s_integerDragAccumulator));
+			}
+			else
+				value += static_cast<T>(delta);
+			ResetMouseDragDelta(emberCommon::GuiMouseButton::left);
+		}
+		return dragging;
+	}
+	template<typename T>
+	bool Gui::InputNumericValue(T& value, float inputWidth, const NumericInputOptions<T>& options)
+	{
+		SetNextItemWidth(inputWidth);
+		if constexpr (std::is_same_v<T, int>)
+			return s_pIGui->InputInt("##Input", &value, options.step, options.stepFast, options.flags);
+		else if constexpr (std::is_same_v<T, uint32_t>)
+			return s_pIGui->InputUint("##Input", &value, options.step, options.stepFast, options.flags);
+		else
+		{
+			static_assert(std::is_same_v<T, float>);
+			return s_pIGui->InputFloat("##Input", &value, options.step, options.stepFast, options.pFormat, options.flags);
+		}
 	}
 }

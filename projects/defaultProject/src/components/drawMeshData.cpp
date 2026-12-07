@@ -1,5 +1,6 @@
 #include "drawMeshData.h"
 #include "meshRenderer.h"
+#include "reflection.h"
 using namespace emberCore;
 using namespace emberEcs;
 
@@ -18,6 +19,18 @@ namespace emberEngine
 	{
 		delete m_pSphereMesh;
 		delete m_pArrowMesh;
+	}
+
+
+
+	// Reflection callback:
+	void DrawMeshData::RegisterReflection()
+	{
+		if (Reflection::IsRegistered<DrawMeshData>())
+			return;
+
+		Component::RegisterReflection();
+		Reflection::Register<DrawMeshData>().Base<Component>();
 	}
 
 

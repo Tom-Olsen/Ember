@@ -5,6 +5,7 @@
 #include "material.h"
 #include "materialManager.h"
 #include "meshManager.h"
+#include "reflection.h"
 #include "renderer.h"
 #include "transform.h"
 #include "world.h"
@@ -31,6 +32,32 @@ namespace emberEcs
 	DirectionalLight::~DirectionalLight()
 	{
 
+	}
+
+
+
+	// Reflection callback:
+	void DirectionalLight::RegisterReflection()
+	{
+		if (Reflection::IsRegistered<DirectionalLight>())
+			return;
+
+		Component::RegisterReflection();
+		Reflection::Register<DirectionalLight>()
+			.Base<Component>()
+			.Property<&DirectionalLight::GetIntensity, &DirectionalLight::SetIntensity>("intensity").Inspectable()
+			.Property<&DirectionalLight::GetColor, &DirectionalLight::SetColor>("color").Inspectable()
+			.Property<&DirectionalLight::GetShadowType, &DirectionalLight::SetShadowType>("shadowType").Inspectable()
+			.Property<&DirectionalLight::GetCamera, &DirectionalLight::SetCamera>("camera").Inspectable().ReadOnly()
+			.Property<&DirectionalLight::GetShadowCascadeCount, &DirectionalLight::SetShadowCascadeCount>("shadowCascadeCount").Inspectable()
+			.Property<&DirectionalLight::GetDistributionFactor, &DirectionalLight::SetDistributionFactor>("distributionFactor").Inspectable().Range({0.0f, 1.0f});
+
+		if (!Reflection::IsRegistered<emberCommon::ShadowType>())
+		{
+			Reflection::Register<emberCommon::ShadowType>()
+				.EnumValue<emberCommon::ShadowType::hard>("Hard")
+				.EnumValue<emberCommon::ShadowType::soft>("Soft");
+		}
 	}
 
 
@@ -91,10 +118,9 @@ namespace emberEcs
 	{
 		return m_shadowType;
 	}
-	Camera* DirectionalLight::GetCamera() const
+	ComponentHandle<Camera> DirectionalLight::GetCamera() const
 	{
-		Camera* pCamera = m_camera.Get();
-		return pCamera != nullptr ? pCamera : World::GetActiveCamera().Get();
+		return m_camera;
 	}
 	int DirectionalLight::GetShadowCascadeCount() const
 	{
@@ -111,7 +137,7 @@ namespace emberEcs
 	}
 	Float4x4 DirectionalLight::GetViewMatrix(int shadowCascadeIndex)
 	{
-		Camera* pCamera = GetCamera();
+		Camera* pCamera = GetCameraComponent();
 		if (pCamera == nullptr)
 			return Float4x4::identity;
 		UpdateShadowCascades(*pCamera, shadowCascadeIndex, shadowCascadeIndex + 1);
@@ -119,7 +145,7 @@ namespace emberEcs
 	}
 	Float4x4 DirectionalLight::GetProjectionMatrix(int shadowCascadeIndex)
 	{
-		Camera* pCamera = GetCamera();
+		Camera* pCamera = GetCameraComponent();
 		if (pCamera == nullptr)
 			return Float4x4::identity;
 		UpdateShadowCascades(*pCamera, shadowCascadeIndex, shadowCascadeIndex + 1);
@@ -135,7 +161,7 @@ namespace emberEcs
 	}
 	void DirectionalLight::LateUpdate()
 	{
-		Camera* pCamera = GetCamera();
+		Camera* pCamera = GetCameraComponent();
 		if (pCamera == nullptr)
 			return;
 
@@ -170,6 +196,11 @@ namespace emberEcs
 
 
 	// Private Methods:
+	Camera* DirectionalLight::GetCameraComponent() const
+	{
+		Camera* pCamera = GetCamera().Get();
+		return pCamera != nullptr ? pCamera : World::GetActiveCamera().Get();
+	}
 	void DirectionalLight::InitializeShadowCascades()
 	{
 		for (int i = 0; i <= s_maxShadowCascadeCount; i++)

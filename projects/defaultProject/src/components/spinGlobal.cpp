@@ -1,4 +1,5 @@
 #include "spinGlobal.h"
+#include "reflection.h"
 using namespace emberCore;
 using namespace emberEcs;
 using namespace emberCommon;
@@ -7,6 +8,7 @@ using namespace emberCommon;
 
 namespace emberEngine
 {
+	// Public Methods:
 	// Constructor/Destructor:
 	SpinGlobal::SpinGlobal(Float3 position, EulerDegrees speed, Uint3 rotationOrder)
 	{
@@ -17,6 +19,18 @@ namespace emberEngine
 	SpinGlobal::~SpinGlobal()
 	{
 
+	}
+
+
+
+	// Reflection callback:
+	void SpinGlobal::RegisterReflection()
+	{
+		if (Reflection::IsRegistered<SpinGlobal>())
+			return;
+
+		Component::RegisterReflection();
+		Reflection::Register<SpinGlobal>().Base<Component>();
 	}
 
 

@@ -28,7 +28,12 @@ namespace emberEcs
 	// Reflection callback:
 	void Transform::RegisterReflection()
 	{
+		if (Reflection::IsRegistered<Transform>())
+			return;
+
+		Component::RegisterReflection();
 		Reflection::Register<Transform>()
+			.Base<Component>()
 			.Property<&Transform::GetPosition, static_cast<void (Transform::*)(const Float3&)>(&Transform::SetPosition)>("position")
 				.Serializable().Inspectable()
 			.Property<&Transform::GetRotation, static_cast<void (Transform::*)(const EulerDegrees&)>(&Transform::SetRotation)>("rotation")
@@ -155,6 +160,10 @@ namespace emberEcs
 
 
 	// Getters:
+	bool Transform::CanDisable() const
+	{
+		return false;
+	}
 	Float3 Transform::GetPosition() const
 	{
 		return m_position;

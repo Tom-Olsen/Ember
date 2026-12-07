@@ -1,6 +1,7 @@
 #include "bitonicSortGraph.h"
 #include "emberMath.h"
 #include "gizmo.h"
+#include "reflection.h"
 #include "transform.h"
 using namespace emberCore;
 
@@ -8,6 +9,7 @@ using namespace emberCore;
 
 namespace emberEcs
 {
+	// Public Methods:
 	// Constructor/Destructor:
 	BitonicSortGraph::BitonicSortGraph()
 	{
@@ -25,7 +27,44 @@ namespace emberEcs
 
 
 
+	// Reflection callback:
+	void BitonicSortGraph::RegisterReflection()
+	{
+		if (Reflection::IsRegistered<BitonicSortGraph>())
+			return;
+
+		Component::RegisterReflection();
+		Reflection::Register<BitonicSortGraph>().Base<Component>();
+	}
+
+
+
 	// Overrides:
+	void BitonicSortGraph::Update()
+	{
+		DrawHorizontalLines();
+
+		//float x = -0.48f * width;
+		//DrawLocalBitonicSort(x, 0, count);
+
+		//float x = -0.48f * width;
+		//DrawLocalBitonicSort(x, 0, count / 2);
+		//x = -0.48f * width;
+		//DrawLocalBitonicSort(x, count / 4, count / 2);
+
+		float x = -0.48f * width;
+		DrawLocalBitonicSort(x, 0, count / 4);
+		x = -0.48f * width;
+		DrawLocalBitonicSort(x, 1 * count / 8, count / 4);
+		x = -0.48f * width;
+		DrawLocalBitonicSort(x, 2 * count / 8, count / 4);
+		x = -0.48f * width;
+		DrawLocalBitonicSort(x, 3 * count / 8, count / 4);
+	}
+
+
+
+	// Private Methods:
 	void BitonicSortGraph::DrawFlip(int k, int index, float x)
 	{
 		int q = ((2 * index) / k) * k;
@@ -99,26 +138,5 @@ namespace emberEcs
 	void BitonicSortGraph::DrawBigFlip(float& x)
 	{
 
-	}
-	void BitonicSortGraph::Update()
-	{
-		DrawHorizontalLines();
-
-		//float x = -0.48f * width;
-		//DrawLocalBitonicSort(x, 0, count);
-
-		//float x = -0.48f * width;
-		//DrawLocalBitonicSort(x, 0, count / 2);
-		//x = -0.48f * width;
-		//DrawLocalBitonicSort(x, count / 4, count / 2);
-
-		float x = -0.48f * width;
-		DrawLocalBitonicSort(x, 0, count / 4);
-		x = -0.48f * width;
-		DrawLocalBitonicSort(x, 1 * count / 8, count / 4);
-		x = -0.48f * width;
-		DrawLocalBitonicSort(x, 2 * count / 8, count / 4);
-		x = -0.48f * width;
-		DrawLocalBitonicSort(x, 3 * count / 8, count / 4);
 	}
 }

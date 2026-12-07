@@ -33,6 +33,9 @@ namespace emberEcs
 		// Constructor/Destructor:
 		explicit InstancedMeshRenderer(uint32_t instanceCount);
 		~InstancedMeshRenderer();
+
+		// Reflection callback:
+		void RegisterReflection() override;
 		
 		// Setter:
 		void SetInstanceCount(uint32_t instanceCount);
@@ -54,5 +57,8 @@ namespace emberEcs
 
 		// Overrides:
 		void Update() override;
+
+	private: // Methods:
+		const emberCore::Mesh* GetMeshPointer() const;
 	};
 }

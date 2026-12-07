@@ -1,5 +1,6 @@
 #include "sphFluid2dGpu.h"
 #include "logger.h"
+#include "reflection.h"
 #include "sphFluid2dGpuEditorWindow.h"
 #include "world.h"
 
@@ -81,6 +82,39 @@ namespace fluidDynamics
 	SphFluid2dGpu::~SphFluid2dGpu()
 	{
 
+	}
+
+
+
+	// Reflection callback:
+	void SphFluid2dGpu::RegisterReflection()
+	{
+		if (Reflection::IsRegistered<SphFluid2dGpu>())
+			return;
+
+		Component::RegisterReflection();
+		Reflection::Register<SphFluid2dGpu>()
+			.Base<Component>()
+			.Property<&SphFluid2dGpu::GetIsRunning, &SphFluid2dGpu::SetIsRunning>("isRunning").Inspectable()
+			.Property<&SphFluid2dGpu::GetTimeScale, &SphFluid2dGpu::SetTimeScale>("timeScale").Inspectable()
+			.Property<&SphFluid2dGpu::GetUseGridOptimization, &SphFluid2dGpu::SetUseHashGridOptimization>("useHashGridOptimization").Inspectable()
+			.Property<&SphFluid2dGpu::GetParticleCount, &SphFluid2dGpu::SetParticleCount>("particleCount").Inspectable()
+			.Property<&SphFluid2dGpu::GetEffectRadius, &SphFluid2dGpu::SetEffectRadius>("effectRadius").Inspectable()
+			.Property<&SphFluid2dGpu::GetMass, &SphFluid2dGpu::SetMass>("mass").Inspectable()
+			.Property<&SphFluid2dGpu::GetViscosity, &SphFluid2dGpu::SetViscosity>("viscosity").Inspectable()
+			.Property<&SphFluid2dGpu::GetSurfaceTension, &SphFluid2dGpu::SetSurfaceTension>("surfaceTension").Inspectable()
+			.Property<&SphFluid2dGpu::GetCollisionDampening, &SphFluid2dGpu::SetCollisionDampening>("collisionDampening").Inspectable()
+			.Property<&SphFluid2dGpu::GetTargetDensity, &SphFluid2dGpu::SetTargetDensity>("targetDensity").Inspectable()
+			.Property<&SphFluid2dGpu::GetPressureMultiplier, &SphFluid2dGpu::SetPressureMultiplier>("pressureMultiplier").Inspectable()
+			.Property<&SphFluid2dGpu::GetNearPressureRatio, &SphFluid2dGpu::SetNearPressureRatio>("nearPressureRatio").Inspectable()
+			.Property<&SphFluid2dGpu::GetGravity, &SphFluid2dGpu::SetGravity>("gravity").Inspectable()
+			.Property<&SphFluid2dGpu::GetMaxVelocity, &SphFluid2dGpu::SetMaxVelocity>("maxVelocity").Inspectable()
+			.Property<&SphFluid2dGpu::GetFluidBounds, &SphFluid2dGpu::SetFluidBounds>("fluidBounds").Inspectable()
+			.Property<&SphFluid2dGpu::GetAttractorRadius, &SphFluid2dGpu::SetAttractorRadius>("attractorRadius").Inspectable()
+			.Property<&SphFluid2dGpu::GetAttractorStrength, &SphFluid2dGpu::SetAttractorStrength>("attractorStrength").Inspectable()
+			.Property<&SphFluid2dGpu::GetColorMode, &SphFluid2dGpu::SetColorMode>("colorMode").Inspectable()
+			.Property<&SphFluid2dGpu::GetInitialDistributionRadius, &SphFluid2dGpu::SetInitialDistributionRadius>("initialDistributionRadius").Inspectable()
+			.Property<&SphFluid2dGpu::GetVisualRadius, &SphFluid2dGpu::SetVisualRadius>("visualRadius").Inspectable();
 	}
 
 

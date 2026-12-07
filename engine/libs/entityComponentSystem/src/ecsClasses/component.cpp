@@ -1,6 +1,7 @@
 #include "component.h"
 #include "componentRegistry.h"
 #include "entity.h"
+#include "reflection.h"
 #include "world.h"
 
 
@@ -24,8 +25,7 @@ namespace emberEcs
 	// Setters:
 	void Component::SetIsEnabled(bool isEnabled)
 	{
-		// Skip if state does not change or component not queued for removal:
-		if (m_isEnabled == isEnabled || m_removalQueued)
+		if (m_isEnabled == isEnabled || m_removalQueued || (!isEnabled && !CanDisable()))
 			return;
 
 		// Only enable/disable component, active/deactive changes in UpdateComponentActiveState:
@@ -70,6 +70,10 @@ namespace emberEcs
 	{
 		return m_isEnabled;
 	}
+	bool Component::CanDisable() const
+	{
+		return true;
+	}
 	bool Component::GetIsActive() const
 	{
 		return m_isEnabled && !m_removalQueued && m_pEntity != nullptr && m_pEntity->GetIsActive();
@@ -98,5 +102,17 @@ namespace emberEcs
 		// Normal access:
 		const Entity* pEntity = GetEntity().Get();
 		return pEntity != nullptr ? pEntity->GetTransform() : ComponentHandle<Transform>();
+	}
+
+
+
+	// Reflection callback:
+	void Component::RegisterReflection()
+	{
+		if (Reflection::IsRegistered<Component>())
+			return;
+
+		Reflection::Register<Component>()
+			.Property<&Component::GetIsEnabled, &Component::SetIsEnabled>("isEnabled");
 	}
 }

@@ -9,6 +9,17 @@
 namespace emberEcs
 {
 	// Public Methods:
+	// Add base type:
+	template<typename T>
+	template<typename BaseType>
+	inline ReflectionBuilder<T>& ReflectionBuilder<T>::Base()
+	{
+		m_factory.template base<BaseType>();
+		return *this;
+	}
+
+
+
 	// Add property:
     template<typename T>
     template<auto Getter, auto Setter>

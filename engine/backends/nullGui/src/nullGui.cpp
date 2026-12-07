@@ -206,6 +206,10 @@ namespace nullGuiBackend
 	{
 
 	}
+	bool Gui::SeparatorCheckbox(const char* label, bool* pValue)
+	{
+		return false;
+	}
 	void Gui::TextV(const char* format, va_list args)
 	{
 

@@ -53,34 +53,36 @@ namespace emberEditor
 	void InspectorEditorWindow::RenderComponent(const ComponentHandle<Component>& component)
 	{
 		// Invalid component:
-		const Component* pComponent = component.Get();
+		Component* pComponent = component.Get();
 		if (pComponent == nullptr)
 			return;
 
-		// Draw header with component name:
-		Gui::SeparatorText(pComponent->GetClassName().data());
-
-		// Entt wrapper around component:
-		entt::meta_any metaInstance = component.GetComponentAsMeta();
-		if (!metaInstance)
-			return;
-
-		// Retrieve component type T as reflected data:
-		const ReflectionType type = Reflection::GetType(metaInstance.type().info());
-		if (!type.IsValid())
-			return;
-
-		// Component id as gui id:
 		const std::string componentId = std::to_string(pComponent->GetId());
 		Gui::PushID(componentId.c_str());
 
-		// Draw each property:
-		for (const ReflectionProperty& property : type.GetProperties())
+		// Draw header with component name:
+		const char* pClassName = pComponent->GetClassName().data();
+		if (pComponent->CanDisable())
 		{
-			const PropertyMetadata* pMetadata = property.GetMetadata();
-			if (pMetadata == nullptr || !pMetadata->inspectable)
-				continue;
-			RenderProperty(metaInstance, property, *pMetadata);
+			bool isEnabled = pComponent->GetIsEnabled();
+			if (Gui::SeparatorCheckbox(pClassName, &isEnabled))
+				pComponent->SetIsEnabled(isEnabled);
+		}
+		else
+			Gui::SeparatorText(pClassName);
+
+		// Resolve the component again because enabling or disabling it can run lifecycle callbacks:
+		entt::meta_any metaInstance = component.GetComponentAsMeta();
+		if (metaInstance)
+		{
+			// Draw each property:
+			const ReflectionType type = Reflection::GetType(metaInstance.type().info());
+			for (const ReflectionProperty& property : type.GetProperties())
+			{
+				const PropertyMetadata* pMetadata = property.GetMetadata();
+				if (pMetadata != nullptr && pMetadata->inspectable)
+					RenderProperty(metaInstance, property, *pMetadata);
+			}
 		}
 
 		Gui::PopID();

@@ -54,6 +54,7 @@ namespace emberEcs
 		const std::string& GetName() const;
 		std::string_view GetClassName() const;
 		bool GetIsEnabled() const;
+		virtual bool CanDisable() const;
 		bool GetIsActive() const;
 		EntityHandle GetEntity() const;
 		ComponentHandle<Transform> GetTransform() const;
@@ -63,7 +64,7 @@ namespace emberEcs
 		ComponentHandle<T> GetComponent(uint32_t index = 0) const;
 
 		// Reflection callback:
-		virtual void RegisterReflection() {};
+		virtual void RegisterReflection();
 
 		// Lifecycle callbacks:
 		virtual void OnCreate() {};

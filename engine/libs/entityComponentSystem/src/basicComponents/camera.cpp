@@ -32,22 +32,19 @@ namespace emberEcs
 	// Reflection callback:
 	void Camera::RegisterReflection()
 	{
-		// Register camera properties with their respective getters and setters:
+		if (Reflection::IsRegistered<Camera>())
+			return;
+
+		Component::RegisterReflection();
 		Reflection::Register<Camera>()
-			.Property<&Camera::GetFov, &Camera::SetFov>("fov")
-				.Serializable().Inspectable().Range({1, 179})
-			.Property<&Camera::GetAspectRatio, &Camera::SetAspectRatio>("aspectRatio")
-				.Serializable().Inspectable()
-			.Property<&Camera::GetNearClip, &Camera::SetNearClip>("nearClip")
-				.Serializable().Inspectable()
-			.Property<&Camera::GetFarClip, &Camera::SetFarClip>("farClip")
-				.Serializable().Inspectable()
-			.Property<&Camera::GetOrthographicSize, &Camera::SetOrthographicSize>("orthographicSize")
-				.Serializable().Inspectable()
-			.Property<&Camera::GetProjectionType, &Camera::SetProjectionType>("projectionType")
-				.Serializable().Inspectable()
-			.Property<&Camera::GetDrawFrustum, &Camera::SetDrawFrustum>("drawFrustum")
-				.Serializable().Inspectable().ReadOnly();
+			.Base<Component>()
+			.Property<&Camera::GetFov, &Camera::SetFov>("fov").Serializable().Inspectable().Range({1, 179})
+			.Property<&Camera::GetAspectRatio, &Camera::SetAspectRatio>("aspectRatio").Serializable().Inspectable()
+			.Property<&Camera::GetNearClip, &Camera::SetNearClip>("nearClip").Serializable().Inspectable()
+			.Property<&Camera::GetFarClip, &Camera::SetFarClip>("farClip").Serializable().Inspectable()
+			.Property<&Camera::GetOrthographicSize, &Camera::SetOrthographicSize>("orthographicSize").Serializable().Inspectable()
+			.Property<&Camera::GetProjectionType, &Camera::SetProjectionType>("projectionType").Serializable().Inspectable()
+			.Property<&Camera::GetDrawFrustum, &Camera::SetDrawFrustum>("drawFrustum").Serializable().Inspectable();
 
 		// Register enum values to expose:
 		Reflection::Register<ProjectionType>()

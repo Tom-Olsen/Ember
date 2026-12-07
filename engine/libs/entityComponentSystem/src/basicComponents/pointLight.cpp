@@ -1,5 +1,6 @@
 #include "pointLight.h"
 #include "gizmo.h"
+#include "reflection.h"
 #include "renderer.h"
 #include "transform.h"
 using namespace emberCore;
@@ -9,6 +10,7 @@ using namespace emberCommon;
 
 namespace emberEcs
 {
+	// Public Methods:
 	// Constructor/Destructor:
 	PointLight::PointLight()
 	{
@@ -23,6 +25,31 @@ namespace emberEcs
 	PointLight::~PointLight()
 	{
 
+	}
+
+
+
+	// Reflection callback:
+	void PointLight::RegisterReflection()
+	{
+		if (Reflection::IsRegistered<PointLight>())
+			return;
+
+		Component::RegisterReflection();
+		Reflection::Register<PointLight>()
+			.Base<Component>()
+			.Property<&PointLight::GetIntensity, &PointLight::SetIntensity>("intensity").Inspectable()
+			.Property<&PointLight::GetColor, &PointLight::SetColor>("color").Inspectable()
+			.Property<&PointLight::GetShadowType, &PointLight::SetShadowType>("shadowType").Inspectable()
+			.Property<&PointLight::GetNearClip, &PointLight::SetNearClip>("nearClip").Inspectable()
+			.Property<&PointLight::GetFarClip, &PointLight::SetFarClip>("farClip").Inspectable();
+
+		if (!Reflection::IsRegistered<emberCommon::ShadowType>())
+		{
+			Reflection::Register<emberCommon::ShadowType>()
+				.EnumValue<emberCommon::ShadowType::hard>("Hard")
+				.EnumValue<emberCommon::ShadowType::soft>("Soft");
+		}
 	}
 
 

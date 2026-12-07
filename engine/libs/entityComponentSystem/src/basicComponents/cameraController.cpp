@@ -5,6 +5,7 @@
 #include "emberTime.h"
 #include "entity.inl"
 #include "eventSystem.h"
+#include "reflection.h"
 #include "transform.h"
 #include <cstdint>
 using namespace emberCore;
@@ -14,7 +15,8 @@ using namespace emberCommon;
 
 namespace emberEcs
 {
-	// Constructors/Destructor:
+	// Public Methods:
+	// Constructor/Destructor:
 	CameraController::CameraController()
 	{
 		m_isActive = true;
@@ -31,7 +33,19 @@ namespace emberEcs
 
 
 
-	// Public methods:
+	// Reflection callback:
+	void CameraController::RegisterReflection()
+	{
+		if (Reflection::IsRegistered<CameraController>())
+			return;
+			
+		Component::RegisterReflection();
+		Reflection::Register<CameraController>().Base<Component>();
+	}
+
+
+
+	// Setter:
 	void CameraController::SetIsActive(bool isActive)
 	{
 		m_isActive = isActive;
@@ -39,7 +53,32 @@ namespace emberEcs
 
 
 
-	// Private methods:
+	// Overrides:
+	void CameraController::Update()
+	{
+		// Toggle isActive:
+		if (EventSystem::KeyDown(Input::Key::Tab))
+		{
+			EventSystem::ConsumeKey(Input::Key::Tab);
+			m_isActive = !m_isActive;
+			if (!m_isActive)
+				CancelNavigation();
+		}
+
+		if (!m_isActive)
+			return;
+
+		UpdateNavigationLock();
+		Translation();
+		Rotation();
+		Zoom();
+		ControllerControls();
+		TogglePerspectiveType();
+	}
+
+
+
+	// Private Methods:
 	void CameraController::Translation()
 	{
 		if (!m_isNavigating)
@@ -208,30 +247,5 @@ namespace emberEcs
 		EventSystem::UnlockKeyboard();
 		EventSystem::UnlockMouseButton(Input::MouseButton::Right);
 		m_isNavigating = false;
-	}
-
-
-
-	// Overrides:
-	void CameraController::Update()
-	{
-		// Toggle isActive:
-		if (EventSystem::KeyDown(Input::Key::Tab))
-		{
-			EventSystem::ConsumeKey(Input::Key::Tab);
-			m_isActive = !m_isActive;
-			if (!m_isActive)
-				CancelNavigation();
-		}
-
-		if (!m_isActive)
-			return;
-
-		UpdateNavigationLock();
-		Translation();
-		Rotation();
-		Zoom();
-		ControllerControls();
-		TogglePerspectiveType();
 	}
 }

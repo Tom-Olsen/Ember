@@ -1,4 +1,5 @@
 #include "spinLocal.h"
+#include "reflection.h"
 using namespace emberCore;
 using namespace emberEcs;
 using namespace emberCommon;
@@ -7,6 +8,7 @@ using namespace emberCommon;
 
 namespace emberEngine
 {
+	// Public Methods:
 	// Constructor/Destructor:
 	SpinLocal::SpinLocal(Degrees speed)
 	{
@@ -16,6 +18,23 @@ namespace emberEngine
 	{
 
 	}
+
+
+
+	// Reflection callback:
+	void SpinLocal::RegisterReflection()
+	{
+		if (Reflection::IsRegistered<SpinLocal>())
+			return;
+
+		Component::RegisterReflection();
+		Reflection::Register<SpinLocal>()
+			.Base<Component>()
+			.Property<&SpinLocal::GetSpeed, &SpinLocal::SetSpeed>("speed").Inspectable();
+	}
+
+
+
 	void SpinLocal::SetSpeed(Degrees speed)
 	{
 		m_speed = speed;

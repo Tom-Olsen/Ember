@@ -1,6 +1,7 @@
 #include "meshRenderer.h"
 #include "gizmo.h"
 #include "materialManager.h"
+#include "reflection.h"
 #include "renderer.h"
 #include "transform.h"
 #include <array>
@@ -10,6 +11,7 @@ using namespace emberCore;
 
 namespace emberEcs
 {
+	// Public Methods:
 	// Constructor/Destructor:
 	MeshRenderer::MeshRenderer()
 	{
@@ -28,7 +30,35 @@ namespace emberEcs
 
 
 
-	// Public methods:
+	// Reflection callback:
+	void MeshRenderer::RegisterReflection()
+	{
+		if (Reflection::IsRegistered<MeshRenderer>())
+			return;
+
+		Component::RegisterReflection();
+		Reflection::Register<MeshRenderer>()
+			.Base<Component>()
+			.Property<&MeshRenderer::GetCastShadows, &MeshRenderer::SetCastShadows>("castShadows").Inspectable()
+			.Property<&MeshRenderer::GetReceiveShadows, &MeshRenderer::SetReceiveShadows>("receiveShadows").Inspectable()
+			.Property<&MeshRenderer::GetCullMode, &MeshRenderer::SetCullMode>("cullMode").Inspectable()
+			.Property<&MeshRenderer::GetMeshPointer>("mesh").Inspectable()
+			.Property<&MeshRenderer::GetMaterials, &MeshRenderer::SetMaterials>("materials").Inspectable().ReadOnly()
+			.Property<&MeshRenderer::GetRaycastEnabled, &MeshRenderer::SetRaycastEnabled>("raycastEnabled").Inspectable();
+
+		if (!Reflection::IsRegistered<emberCommon::CullMode>())
+		{
+			Reflection::Register<emberCommon::CullMode>()
+				.EnumValue<emberCommon::CullMode::none>("None")
+				.EnumValue<emberCommon::CullMode::front>("Front")
+				.EnumValue<emberCommon::CullMode::back>("Back")
+				.EnumValue<emberCommon::CullMode::both>("Both")
+				.EnumValue<emberCommon::CullMode::materialDefault>("Material Default");
+		}
+	}
+
+
+
 	// Setter:
 	void MeshRenderer::SetCastShadows(bool castShadows)
 	{
@@ -156,7 +186,14 @@ namespace emberEcs
 
 
 
-	// Private methods:
+	// Private Methods:
+	const Mesh* MeshRenderer::GetMeshPointer() const
+	{
+		return m_pMesh;
+	}
+
+
+
 	// Submesh properties:
 	void MeshRenderer::SyncSubmeshProperties() const
 	{

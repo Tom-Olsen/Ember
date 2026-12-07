@@ -66,6 +66,7 @@ namespace emberEcs
 		void SetLocalToWorldMatrix(const Float4x4& localToWorldMatrix);
 
 		// Getters:
+		bool CanDisable() const final;
 		Float3 GetPosition() const;
 		Float4x4 GetPosition4x4() const;
 		EulerDegrees GetRotation() const;

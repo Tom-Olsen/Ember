@@ -1,5 +1,6 @@
 #include "spotLight.h"
 #include "gizmo.h"
+#include "reflection.h"
 #include "renderer.h"
 #include "transform.h"
 using namespace emberCommon;
@@ -9,6 +10,7 @@ using namespace emberCore;
 
 namespace emberEcs
 {
+	// Public Methods:
 	// Constructor/Destructor:
 	SpotLight::SpotLight()
 	{
@@ -26,6 +28,34 @@ namespace emberEcs
 	SpotLight::~SpotLight()
 	{
 
+	}
+
+
+
+	// Reflection callback:
+	void SpotLight::RegisterReflection()
+	{
+		if (Reflection::IsRegistered<SpotLight>())
+			return;
+
+		Component::RegisterReflection();
+		Reflection::Register<SpotLight>()
+			.Base<Component>()
+			.Property<&SpotLight::GetIntensity, &SpotLight::SetIntensity>("intensity").Inspectable()
+			.Property<&SpotLight::GetColor, &SpotLight::SetColor>("color").Inspectable()
+			.Property<&SpotLight::GetShadowType, &SpotLight::SetShadowType>("shadowType").Inspectable()
+			.Property<&SpotLight::GetFov, &SpotLight::SetFov>("fov").Inspectable().Range({1.0f, 179.0f})
+			.Property<&SpotLight::GetNearClip, &SpotLight::SetNearClip>("nearClip").Inspectable()
+			.Property<&SpotLight::GetFarClip, &SpotLight::SetFarClip>("farClip").Inspectable()
+			.Property<&SpotLight::GetBlendStart, &SpotLight::SetBlendStart>("blendStart").Inspectable()
+			.Property<&SpotLight::GetBlendEnd, &SpotLight::SetBlendEnd>("blendEnd").Inspectable();
+
+		if (!Reflection::IsRegistered<emberCommon::ShadowType>())
+		{
+			Reflection::Register<emberCommon::ShadowType>()
+				.EnumValue<emberCommon::ShadowType::hard>("Hard")
+				.EnumValue<emberCommon::ShadowType::soft>("Soft");
+		}
 	}
 
 

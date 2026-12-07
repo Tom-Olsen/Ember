@@ -1,5 +1,6 @@
 #include "sphFluid3dGpu.h"
 #include "logger.h"
+#include "reflection.h"
 #include "sphFluid3dGpuEditorWindow.h"
 #include "world.h"
 #include <algorithm>
@@ -89,6 +90,68 @@ namespace fluidDynamics
 	SphFluid3dGpu::~SphFluid3dGpu()
 	{
 		EndBenchmark();
+	}
+
+
+
+	// Reflection callback:
+	void SphFluid3dGpu::RegisterReflection()
+	{
+		if (Reflection::IsRegistered<SphFluid3dGpu>())
+			return;
+
+		Component::RegisterReflection();
+		Reflection::Register<SphFluid3dGpu>()
+			.Base<Component>()
+			.Property<&SphFluid3dGpu::GetIsRunning, &SphFluid3dGpu::SetIsRunning>("isRunning").Inspectable()
+			.Property<&SphFluid3dGpu::GetUseGridOptimization, &SphFluid3dGpu::SetUseHashGridOptimization>("useHashGridOptimization").Inspectable()
+			.Property<&SphFluid3dGpu::GetFluidBounds, &SphFluid3dGpu::SetFluidBounds>("fluidBounds").Inspectable()
+			.Property<&SphFluid3dGpu::GetTimeScale, &SphFluid3dGpu::SetTimeScale>("timeScale").Inspectable()
+			.Property<&SphFluid3dGpu::GetPhysicsTimeScale, &SphFluid3dGpu::SetPhysicsTimeScale>("physicsTimeScale").Inspectable()
+			.Property<&SphFluid3dGpu::GetSolverType, &SphFluid3dGpu::SetSolverType>("solverType").Inspectable()
+			.Property<&SphFluid3dGpu::GetParticleCount, &SphFluid3dGpu::SetParticleCount>("particleCount").Inspectable()
+			.Property<&SphFluid3dGpu::GetInitialDistributionRadius, &SphFluid3dGpu::SetInitialDistributionRadius>("initialDistributionRadius").Inspectable()
+			.Property<&SphFluid3dGpu::GetInitialDistributionPosition, &SphFluid3dGpu::SetInitialDistributionPosition>("initialDistributionPosition").Inspectable()
+			.Property<&SphFluid3dGpu::GetEffectRadius, &SphFluid3dGpu::SetEffectRadius>("effectRadius").Inspectable()
+			.Property<&SphFluid3dGpu::GetMass, &SphFluid3dGpu::SetMass>("mass").Inspectable()
+			.Property<&SphFluid3dGpu::GetViscosity, &SphFluid3dGpu::SetViscosity>("viscosity").Inspectable()
+			.Property<&SphFluid3dGpu::GetSurfaceTension, &SphFluid3dGpu::SetSurfaceTension>("surfaceTension").Inspectable()
+			.Property<&SphFluid3dGpu::GetCollisionDampening, &SphFluid3dGpu::SetCollisionDampening>("collisionDampening").Inspectable()
+			.Property<&SphFluid3dGpu::GetTargetDensity, &SphFluid3dGpu::SetTargetDensity>("targetDensity").Inspectable()
+			.Property<&SphFluid3dGpu::GetPressureMultiplier, &SphFluid3dGpu::SetPressureMultiplier>("pressureMultiplier").Inspectable()
+			.Property<&SphFluid3dGpu::GetNearPressureRatio, &SphFluid3dGpu::SetNearPressureRatio>("nearPressureRatio").Inspectable()
+			.Property<&SphFluid3dGpu::GetMaxVelocity, &SphFluid3dGpu::SetMaxVelocity>("maxVelocity").Inspectable()
+			.Property<&SphFluid3dGpu::GetGravity, &SphFluid3dGpu::SetGravity>("gravity").Inspectable()
+			.Property<&SphFluid3dGpu::GetAttractorRadius, &SphFluid3dGpu::SetAttractorRadius>("attractorRadius").Inspectable()
+			.Property<&SphFluid3dGpu::GetAttractorStrength, &SphFluid3dGpu::SetAttractorStrength>("attractorStrength").Inspectable()
+			.Property<&SphFluid3dGpu::GetAttractorState, &SphFluid3dGpu::SetAttractorState>("attractorState").Inspectable()
+			.Property<&SphFluid3dGpu::GetAttractorPoint, &SphFluid3dGpu::SetAttractorPoint>("attractorPoint").Inspectable()
+			.Property<&SphFluid3dGpu::GetRenderMode, &SphFluid3dGpu::SetRenderMode>("renderMode").Inspectable()
+			.Property<&SphFluid3dGpu::GetColorMode, &SphFluid3dGpu::SetColorMode>("colorMode").Inspectable()
+			.Property<&SphFluid3dGpu::GetVisualRadius, &SphFluid3dGpu::SetVisualRadius>("visualRadius").Inspectable()
+			.Property<&SphFluid3dGpu::GetVolumetricDensityResolution, &SphFluid3dGpu::SetVolumetricDensityResolution>("volumetricDensityResolution").Inspectable()
+			.Property<&SphFluid3dGpu::GetVolumetricDensityRayStepLength, &SphFluid3dGpu::SetVolumetricDensityRayStepLength>("volumetricDensityRayStepLength").Inspectable()
+			.Property<&SphFluid3dGpu::GetVolumetricDensityAbsorption, &SphFluid3dGpu::SetVolumetricDensityAbsorption>("volumetricDensityAbsorption").Inspectable()
+			.Property<&SphFluid3dGpu::GetVolumetricScattering, &SphFluid3dGpu::SetVolumetricScattering>("volumetricScattering").Inspectable()
+			.Property<&SphFluid3dGpu::GetVolumetricLightMultiplier, &SphFluid3dGpu::SetVolumetricLightMultiplier>("volumetricLightMultiplier").Inspectable()
+			.Property<&SphFluid3dGpu::GetRenderVolumetricLight, &SphFluid3dGpu::SetRenderVolumetricLight>("renderVolumetricLight").Inspectable()
+			.Property<&SphFluid3dGpu::GetVolumetricLightingResolution, &SphFluid3dGpu::SetVolumetricLightingResolution>("volumetricLightingResolution").Inspectable()
+			.Property<&SphFluid3dGpu::GetWaterSurfaceDensity, &SphFluid3dGpu::SetWaterSurfaceDensity>("waterSurfaceDensity").Inspectable()
+			.Property<&SphFluid3dGpu::GetWaterIndexOfRefraction, &SphFluid3dGpu::SetWaterIndexOfRefraction>("waterIndexOfRefraction").Inspectable()
+			.Property<&SphFluid3dGpu::GetWaterAbsorption, &SphFluid3dGpu::SetWaterAbsorption>("waterAbsorption").Inspectable()
+			.Property<&SphFluid3dGpu::GetWaterStepCount, &SphFluid3dGpu::SetWaterStepCount>("waterStepCount").Inspectable()
+			.Property<&SphFluid3dGpu::GetWaterRefinementStepCount, &SphFluid3dGpu::SetWaterRefinementStepCount>("waterRefinementStepCount").Inspectable()
+			.Property<&SphFluid3dGpu::GetWaterStepLength, &SphFluid3dGpu::SetWaterStepLength>("waterStepLength").Inspectable()
+			.Property<&SphFluid3dGpu::GetWaterSurfaceInteractions, &SphFluid3dGpu::SetWaterSurfaceInteractions>("waterSurfaceInteractions").Inspectable();
+
+		Reflection::Register<SphFluid3dGpuSolver::SolverType>()
+			.EnumValue<SphFluid3dGpuSolver::SolverType::leapFrog>("Leapfrog")
+			.EnumValue<SphFluid3dGpuSolver::SolverType::velocityVerlet>("Velocity Verlet")
+			.EnumValue<SphFluid3dGpuSolver::SolverType::rungeKutta2>("Runge-Kutta 2");
+		Reflection::Register<RenderMode>()
+			.EnumValue<RenderMode::particles>("Particles")
+			.EnumValue<RenderMode::cloud>("Cloud")
+			.EnumValue<RenderMode::water>("Water");
 	}
 
 

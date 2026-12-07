@@ -22,8 +22,12 @@ namespace emberEcs
 		bool m_drawFrustum;
 
 	public: // Methods:
+		// Constructor/Destructor:
 		PointLight();
 		~PointLight();
+
+		// Reflection callback:
+		void RegisterReflection() override;
 
 		// Setters:
 		void SetIntensity(const float& intensity);

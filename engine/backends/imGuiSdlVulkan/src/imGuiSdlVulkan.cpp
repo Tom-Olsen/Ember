@@ -392,6 +392,33 @@ namespace imGuiSdlVulkanBackend
 	{
 		ImGui::SeparatorText(label);
 	}
+	bool Gui::SeparatorCheckbox(const char* label, bool* pValue)
+	{
+		const ImGuiStyle& style = ImGui::GetStyle();
+		const float left = ImGui::GetCursorScreenPos().x;
+		const float right = left + ImGui::GetContentRegionAvail().x;
+
+		ImGui::SetCursorPosX(ImGui::GetCursorPosX() + style.SeparatorTextPadding.x);
+		ImGui::PushID("SeparatorCheckbox");
+		const bool changed = ImGui::Checkbox(label, pValue);
+		ImGui::PopID();
+
+		if (ImGui::IsItemVisible() && style.SeparatorTextBorderSize > 0.0f)
+		{
+			const ImVec2 itemMin = ImGui::GetItemRectMin();
+			const ImVec2 itemMax = ImGui::GetItemRectMax();
+			const float y = (itemMin.y + itemMax.y) * 0.5f;
+			const float leftEnd = itemMin.x - style.ItemSpacing.x;
+			const float rightStart = itemMax.x + style.ItemSpacing.x;
+			const ImU32 color = ImGui::GetColorU32(ImGuiCol_Separator);
+			ImDrawList* pDrawList = ImGui::GetWindowDrawList();
+			if (leftEnd > left)
+				pDrawList->AddLine(ImVec2(left, y), ImVec2(leftEnd, y), color, style.SeparatorTextBorderSize);
+			if (right > rightStart)
+				pDrawList->AddLine(ImVec2(rightStart, y), ImVec2(right, y), color, style.SeparatorTextBorderSize);
+		}
+		return changed;
+	}
 	void Gui::TextV(const char* format, va_list args)
 	{
 		return ImGui::TextV(format, args);

@@ -13,8 +13,12 @@ namespace emberEcs
 		std::vector<emberCore::ComputeShader> effects;
 
 	public: // Methods:
+		// Constructor/Destructor:
 		PostRenderEffects();
 		~PostRenderEffects();
+
+		// Reflection callback:
+		void RegisterReflection() override;
 
 		// Overrides:
 		void LateUpdate() override;

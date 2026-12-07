@@ -1,5 +1,6 @@
 #include "meshTester.h"
 #include "meshRenderer.h"
+#include "reflection.h"
 using namespace emberCore;
 using namespace emberEcs;
 using namespace emberCommon;
@@ -18,6 +19,18 @@ namespace emberEngine
 	MeshTester::~MeshTester()
 	{
 
+	}
+
+
+
+	// Reflection callback:
+	void MeshTester::RegisterReflection()
+	{
+		if (Reflection::IsRegistered<MeshTester>())
+			return;
+
+		Component::RegisterReflection();
+		Reflection::Register<MeshTester>().Base<Component>();
 	}
 
 

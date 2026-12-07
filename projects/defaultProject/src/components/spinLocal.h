@@ -11,8 +11,13 @@ namespace emberEngine
 		Degrees m_speed;
 
 	public: // Methods:
+		// Constructor/Destructor:
 		SpinLocal(Degrees speed = Degrees(45.0f));
 		~SpinLocal();
+
+		// Reflection callback:
+		void RegisterReflection() override;
+
 		void SetSpeed(Degrees speed);
 		Degrees GetSpeed() const;
 

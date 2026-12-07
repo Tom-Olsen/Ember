@@ -38,6 +38,9 @@ namespace emberEcs
 		DirectionalLight();
 		~DirectionalLight();
 
+		// Reflection callback:
+		void RegisterReflection() override;
+
 		// Setters:
 		void SetIntensity(float intensity);
 		void SetColor(const Float3& color);
@@ -51,7 +54,7 @@ namespace emberEcs
 		float GetIntensity() const;
 		Float3 GetColor() const;
 		emberCommon::ShadowType GetShadowType() const;
-		Camera* GetCamera() const;
+		ComponentHandle<Camera> GetCamera() const;
 		int GetShadowCascadeCount() const;
 		float GetDistributionFactor() const;
 		float GetShadowCascadeSplit(int index) const;
@@ -63,6 +66,7 @@ namespace emberEcs
 		void LateUpdate() override;
 
 	private: // Methods:
+		Camera* GetCameraComponent() const;
 		void InitializeShadowCascades();
 		void InvalidateShadowCascades() const;
 		void UpdateShadowCascadeSplits(const Camera& camera) const;

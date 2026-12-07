@@ -1,4 +1,5 @@
 #include "reflectionType.h"
+#include <algorithm>
 #include <entt/core/hashed_string.hpp>
 
 
@@ -42,9 +43,20 @@ namespace emberEcs
         if (!IsValid())
             return {};
 
+		// Collect the properties registered directly on this type:
         std::vector<ReflectionProperty> properties;
         for (auto [id, data] : m_type.data())
             properties.emplace_back(id, data);
+
+		// Recursively add inherited properties, skipping IDs already in the list:
+        for (auto [id, type] : m_type.base())
+        {
+            for (const ReflectionProperty& property : ReflectionType(type).GetProperties())
+            {
+                if (std::ranges::find(properties, property.GetId(), &ReflectionProperty::GetId) == properties.end())
+                    properties.push_back(property);
+            }
+        }
         return properties;
     }
 }

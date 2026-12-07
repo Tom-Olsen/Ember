@@ -39,6 +39,9 @@ namespace emberEcs
 		MeshRenderer();
 		~MeshRenderer();
 
+		// Reflection callback:
+		void RegisterReflection() override;
+
 		// Setter:
 		void SetCastShadows(bool castShadows);
 		void SetReceiveShadows(bool receiveShadows);
@@ -65,6 +68,8 @@ namespace emberEcs
 		void Update() override;
 
 	private: // Methods:
+		const emberCore::Mesh* GetMeshPointer() const;
+
 		// Submesh properties:
 		void SyncSubmeshProperties() const;
 		void AssignMaterial(uint32_t submeshIndex, const emberCore::Material& material);

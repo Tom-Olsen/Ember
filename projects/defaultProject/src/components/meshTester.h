@@ -17,6 +17,9 @@ namespace emberEngine
 		explicit MeshTester(emberEcs::ComponentHandle<emberEcs::MeshRenderer> meshRenderer);
 		~MeshTester();
 
+		// Reflection callback:
+		void RegisterReflection() override;
+
 		void AddMesh(emberCore::Mesh* pMesh);
 
 		// Overrides:

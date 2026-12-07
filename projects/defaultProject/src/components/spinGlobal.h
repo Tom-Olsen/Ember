@@ -14,8 +14,12 @@ namespace emberEngine
 		bool m_spin = true;
 
 	public: // Methods:
+		// Constructor/Destructor:
 		SpinGlobal(Float3 position, EulerDegrees speed = EulerDegrees(), Uint3 rotationOrder = Uint3(1, 0, 2));
 		~SpinGlobal();
+
+		// Reflection callback:
+		void RegisterReflection() override;
 
 		// Overrides:
 		void Update() override;

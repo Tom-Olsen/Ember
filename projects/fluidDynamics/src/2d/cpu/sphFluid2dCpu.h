@@ -50,8 +50,12 @@ namespace fluidDynamics
 		std::unique_ptr<emberEditor::SphFluid2dCpuEditorWindow> editorWindow;
 
 	public: // Methods:
+		// Constructor/Destructor:
 		SphFluid2dCpu();
 		~SphFluid2dCpu();
+
+		// Reflection callback:
+		void RegisterReflection() override;
 
 		// Overrides:
 		void Start() override;

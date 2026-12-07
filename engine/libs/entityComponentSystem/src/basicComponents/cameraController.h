@@ -19,8 +19,14 @@ namespace emberEcs
 		Float3x3 m_rotationMatrixOnDown;
 
 	public: // Methods:
+		// Constructor/Destructor:
 		CameraController();
 		~CameraController();
+
+		// Reflection callback:
+		void RegisterReflection() override;
+
+		// Setter:
 		void SetIsActive(bool isActive);
 
 		// Overrides:

@@ -6,7 +6,7 @@ namespace emberEcs
 {
 	struct RangeProperty
 	{
-	    float min;
-	    float max;
+	    double min;
+	    double max;
 	};
 }

@@ -19,6 +19,9 @@ namespace emberEngine
 		DrawMeshData();
 		~DrawMeshData();
 
+		// Reflection callback:
+		void RegisterReflection() override;
+
 		// Overrides:
 		void Start() override;
 		void LateUpdate() override;

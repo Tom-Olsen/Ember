@@ -14,11 +14,10 @@ namespace emberEditor
 		static entt::meta_any DrawPropertyWidget(const emberEcs::PropertyMetadata& metadata, const entt::meta_any& value);
 
 	private: // Methods:
-		// Property widgets:
 		static entt::meta_any DrawEnum(const emberEcs::PropertyMetadata& metadata, const entt::meta_any& value);
-		static bool DrawFloat(const emberEcs::PropertyMetadata& metadata, float& value);
-		static bool DrawFloat3(const emberEcs::PropertyMetadata& metadata, emberMath::Float3& value);
-		static float ClampToRange(const emberEcs::PropertyMetadata& metadata, float value);
+		static bool DrawBounds(const emberEcs::PropertyMetadata& metadata, emberMath::Bounds& value, emberMath::EulerDegrees* pRotation = nullptr);
+		template<typename T>
+		static T ClampToRange(const emberEcs::PropertyMetadata& metadata, T value);
 
 		// Delete all constructors:
 		PropertyWidgets() = delete;

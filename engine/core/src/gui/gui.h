@@ -26,8 +26,20 @@ namespace emberCore
 		// Friends:
 		friend class EditorWindow;
 
+	private: // Structs:
+		template<typename T>
+		struct NumericInputOptions
+		{
+			T step;
+			T stepFast;
+			emberCommon::GuiInputTextFlags flags;
+			bool drag;
+			const char* pFormat = nullptr;
+		};
+
 	private: // Members:
 		static bool s_isInitialized;
+		static double s_integerDragAccumulator;
 		static float s_intDragSensitivityBase;
 		static float s_floatDragSensitivityBase;
 		static float s_dragSensitivityExponent;
@@ -88,6 +100,7 @@ namespace emberCore
 		// Widgets:
 		static void TextUnformatted(const char* text, const char* textEnd = nullptr);
 		static void SeparatorText(const char* label);
+		static bool SeparatorCheckbox(const char* label, bool* pValue);
 		//static void TextV(const char* format, va_list args); 	// not sure if i want to expose this yet.
 		static void Text(const char* format, ...);
 		[[nodiscard]] static bool Button(const char* label, const Float2& size = Float2::zero);
@@ -101,31 +114,51 @@ namespace emberCore
 		static void TextSelectable(const std::string& label, const std::string& text);
 		static bool Checkbox(const std::string& label, bool* value);
 		static bool ColorEdit(const std::string& label, Float4* color);
-		static bool InputInt(const std::string& label, int* value, int step = 0, int stepFast = 0, emberCommon::GuiInputTextFlags flags = emberCommon::GuiInputTextFlags::none);
-		static bool InputInt2(const std::string& label, Int2* value, int step = 0, int stepFast = 0, emberCommon::GuiInputTextFlags flags = emberCommon::GuiInputTextFlags::none);
-		static bool InputInt3(const std::string& label, Int3* value, int step = 0, int stepFast = 0, emberCommon::GuiInputTextFlags flags = emberCommon::GuiInputTextFlags::none);
-		static bool DragInt(const std::string& label, int* value, int step = 0, int stepFast = 0, emberCommon::GuiInputTextFlags flags = emberCommon::GuiInputTextFlags::none);
-		static bool DragInt2(const std::string& label, Int2* value, int step = 0, int stepFast = 0, emberCommon::GuiInputTextFlags flags = emberCommon::GuiInputTextFlags::none);
-		static bool DragInt3(const std::string& label, Int3* value, int step = 0, int stepFast = 0, emberCommon::GuiInputTextFlags flags = emberCommon::GuiInputTextFlags::none);
-		static bool InputUint(const std::string& label, uint32_t* value, uint32_t step = 0, uint32_t stepFast = 0, emberCommon::GuiInputTextFlags flags = emberCommon::GuiInputTextFlags::none);
-		static bool InputUint2(const std::string& label, Uint2* value, uint32_t step = 0, uint32_t stepFast = 0, emberCommon::GuiInputTextFlags flags = emberCommon::GuiInputTextFlags::none);
-		static bool InputUint3(const std::string& label, Uint3* value, uint32_t step = 0, uint32_t stepFast = 0, emberCommon::GuiInputTextFlags flags = emberCommon::GuiInputTextFlags::none);
-		static bool DragUint(const std::string& label, uint32_t* value, uint32_t step = 0, uint32_t stepFast = 0, emberCommon::GuiInputTextFlags flags = emberCommon::GuiInputTextFlags::none);
-		static bool DragUint2(const std::string& label, Uint2* value, uint32_t step = 0, uint32_t stepFast = 0, emberCommon::GuiInputTextFlags flags = emberCommon::GuiInputTextFlags::none);
-		static bool DragUint3(const std::string& label, Uint3* value, uint32_t step = 0, uint32_t stepFast = 0, emberCommon::GuiInputTextFlags flags = emberCommon::GuiInputTextFlags::none);
-		static bool InputFloat(const std::string& label, float* value, float step = 0.0f, float stepFast = 0.0f, const char* format = "%.3f", emberCommon::GuiInputTextFlags flags = emberCommon::GuiInputTextFlags::none);
-		static bool InputFloat2(const std::string& label, Float2* value, float step = 0.0f, float stepFast = 0.0f, const char* format = "%.3f", emberCommon::GuiInputTextFlags flags = emberCommon::GuiInputTextFlags::none);
-		static bool InputFloat3(const std::string& label, Float3* value, float step = 0.0f, float stepFast = 0.0f, const char* format = "%.3f", emberCommon::GuiInputTextFlags flags = emberCommon::GuiInputTextFlags::none);
-		static bool InputFloat4(const std::string& label, Float4* value, float step = 0.0f, float stepFast = 0.0f, const char* format = "%.3f", emberCommon::GuiInputTextFlags flags = emberCommon::GuiInputTextFlags::none);
-		static bool DragFloat(const std::string& label, float* value, float step = 0.0f, float stepFast = 0.0f, const char* format = "%.3f", emberCommon::GuiInputTextFlags flags = emberCommon::GuiInputTextFlags::none);
-		static bool DragFloat2(const std::string& label, Float2* value, float step = 0.0f, float stepFast = 0.0f, const char* format = "%.3f", emberCommon::GuiInputTextFlags flags = emberCommon::GuiInputTextFlags::none);
-		static bool DragFloat3(const std::string& label, Float3* value, float step = 0.0f, float stepFast = 0.0f, const char* format = "%.3f", emberCommon::GuiInputTextFlags flags = emberCommon::GuiInputTextFlags::none);
-		static bool DragFloat4(const std::string& label, Float4* value, float step = 0.0f, float stepFast = 0.0f, const char* format = "%.3f", emberCommon::GuiInputTextFlags flags = emberCommon::GuiInputTextFlags::none);
+		static bool InputInt(const std::string& label, int* pValue, int step = 0, int stepFast = 0, emberCommon::GuiInputTextFlags flags = emberCommon::GuiInputTextFlags::none);
+		static bool InputInt2(const std::string& label, Int2* pValue, int step = 0, int stepFast = 0, emberCommon::GuiInputTextFlags flags = emberCommon::GuiInputTextFlags::none);
+		static bool InputInt3(const std::string& label, Int3* pValue, int step = 0, int stepFast = 0, emberCommon::GuiInputTextFlags flags = emberCommon::GuiInputTextFlags::none);
+		static bool DragInt(const std::string& label, int* pValue, int step = 0, int stepFast = 0, emberCommon::GuiInputTextFlags flags = emberCommon::GuiInputTextFlags::none);
+		static bool DragInt2(const std::string& label, Int2* pValue, int step = 0, int stepFast = 0, emberCommon::GuiInputTextFlags flags = emberCommon::GuiInputTextFlags::none);
+		static bool DragInt3(const std::string& label, Int3* pValue, int step = 0, int stepFast = 0, emberCommon::GuiInputTextFlags flags = emberCommon::GuiInputTextFlags::none);
+		static bool InputUint(const std::string& label, uint32_t* pValue, uint32_t step = 0, uint32_t stepFast = 0, emberCommon::GuiInputTextFlags flags = emberCommon::GuiInputTextFlags::none);
+		static bool InputUint2(const std::string& label, Uint2* pValue, uint32_t step = 0, uint32_t stepFast = 0, emberCommon::GuiInputTextFlags flags = emberCommon::GuiInputTextFlags::none);
+		static bool InputUint3(const std::string& label, Uint3* pValue, uint32_t step = 0, uint32_t stepFast = 0, emberCommon::GuiInputTextFlags flags = emberCommon::GuiInputTextFlags::none);
+		static bool DragUint(const std::string& label, uint32_t* pValue, uint32_t step = 0, uint32_t stepFast = 0, emberCommon::GuiInputTextFlags flags = emberCommon::GuiInputTextFlags::none);
+		static bool DragUint2(const std::string& label, Uint2* pValue, uint32_t step = 0, uint32_t stepFast = 0, emberCommon::GuiInputTextFlags flags = emberCommon::GuiInputTextFlags::none);
+		static bool DragUint3(const std::string& label, Uint3* pValue, uint32_t step = 0, uint32_t stepFast = 0, emberCommon::GuiInputTextFlags flags = emberCommon::GuiInputTextFlags::none);
+		static bool InputFloat(const std::string& label, float* pValue, float step = 0.0f, float stepFast = 0.0f, const char* pFormat = "%.3f", emberCommon::GuiInputTextFlags flags = emberCommon::GuiInputTextFlags::none);
+		static bool InputFloat2(const std::string& label, Float2* pValue, float step = 0.0f, float stepFast = 0.0f, const char* pFormat = "%.3f", emberCommon::GuiInputTextFlags flags = emberCommon::GuiInputTextFlags::none);
+		static bool InputFloat3(const std::string& label, Float3* pValue, float step = 0.0f, float stepFast = 0.0f, const char* pFormat = "%.3f", emberCommon::GuiInputTextFlags flags = emberCommon::GuiInputTextFlags::none);
+		static bool InputFloat4(const std::string& label, Float4* pValue, float step = 0.0f, float stepFast = 0.0f, const char* pFormat = "%.3f", emberCommon::GuiInputTextFlags flags = emberCommon::GuiInputTextFlags::none);
+		static bool InputFloat2x2(const std::string& label, Float2x2* pValue, float step = 0.0f, float stepFast = 0.0f, const char* pFormat = "%.3f", emberCommon::GuiInputTextFlags flags = emberCommon::GuiInputTextFlags::none);
+		static bool InputFloat2x3(const std::string& label, Float2x3* pValue, float step = 0.0f, float stepFast = 0.0f, const char* pFormat = "%.3f", emberCommon::GuiInputTextFlags flags = emberCommon::GuiInputTextFlags::none);
+		static bool InputFloat3x2(const std::string& label, Float3x2* pValue, float step = 0.0f, float stepFast = 0.0f, const char* pFormat = "%.3f", emberCommon::GuiInputTextFlags flags = emberCommon::GuiInputTextFlags::none);
+		static bool InputFloat3x3(const std::string& label, Float3x3* pValue, float step = 0.0f, float stepFast = 0.0f, const char* pFormat = "%.3f", emberCommon::GuiInputTextFlags flags = emberCommon::GuiInputTextFlags::none);
+		static bool InputFloat4x4(const std::string& label, Float4x4* pValue, float step = 0.0f, float stepFast = 0.0f, const char* pFormat = "%.3f", emberCommon::GuiInputTextFlags flags = emberCommon::GuiInputTextFlags::none);
+		static bool DragFloat(const std::string& label, float* pValue, float step = 0.0f, float stepFast = 0.0f, const char* pFormat = "%.3f", emberCommon::GuiInputTextFlags flags = emberCommon::GuiInputTextFlags::none);
+		static bool DragFloat2(const std::string& label, Float2* pValue, float step = 0.0f, float stepFast = 0.0f, const char* pFormat = "%.3f", emberCommon::GuiInputTextFlags flags = emberCommon::GuiInputTextFlags::none);
+		static bool DragFloat3(const std::string& label, Float3* pValue, float step = 0.0f, float stepFast = 0.0f, const char* pFormat = "%.3f", emberCommon::GuiInputTextFlags flags = emberCommon::GuiInputTextFlags::none);
+		static bool DragFloat4(const std::string& label, Float4* pValue, float step = 0.0f, float stepFast = 0.0f, const char* pFormat = "%.3f", emberCommon::GuiInputTextFlags flags = emberCommon::GuiInputTextFlags::none);
+		static bool DragFloat2x2(const std::string& label, Float2x2* pValue, float step = 0.0f, float stepFast = 0.0f, const char* pFormat = "%.3f", emberCommon::GuiInputTextFlags flags = emberCommon::GuiInputTextFlags::none);
+		static bool DragFloat2x3(const std::string& label, Float2x3* pValue, float step = 0.0f, float stepFast = 0.0f, const char* pFormat = "%.3f", emberCommon::GuiInputTextFlags flags = emberCommon::GuiInputTextFlags::none);
+		static bool DragFloat3x2(const std::string& label, Float3x2* pValue, float step = 0.0f, float stepFast = 0.0f, const char* pFormat = "%.3f", emberCommon::GuiInputTextFlags flags = emberCommon::GuiInputTextFlags::none);
+		static bool DragFloat3x3(const std::string& label, Float3x3* pValue, float step = 0.0f, float stepFast = 0.0f, const char* pFormat = "%.3f", emberCommon::GuiInputTextFlags flags = emberCommon::GuiInputTextFlags::none);
+		static bool DragFloat4x4(const std::string& label, Float4x4* pValue, float step = 0.0f, float stepFast = 0.0f, const char* pFormat = "%.3f", emberCommon::GuiInputTextFlags flags = emberCommon::GuiInputTextFlags::none);
 
-	private: // Methods
-		static bool InputIntComponents(const std::string& label, int* values, int componentCount, int step, int stepFast, emberCommon::GuiInputTextFlags flags, bool drag);
-		static bool InputUintComponents(const std::string& label, uint32_t* values, int componentCount, uint32_t step, uint32_t stepFast, emberCommon::GuiInputTextFlags flags, bool drag);
-		static bool InputFloatComponents(const std::string& label, float* values, int componentCount, float step, float stepFast, const char* format, emberCommon::GuiInputTextFlags flags, bool drag);
+	private: // Methods:
+		template<typename T>
+		static bool InputNumericScalar(const std::string& label, T& value, const NumericInputOptions<T>& options);
+		template<typename T, typename... Components>
+		static bool InputNumericVector(const std::string& label, const NumericInputOptions<T>& options, Components&... components);
+		template<typename Matrix>
+		static bool InputNumericMatrix(const std::string& label, Matrix& value, const NumericInputOptions<float>& options);
+		static void AlignNumericInputs();
+		template<typename T>
+		static bool InputNumericComponent(const char* pLabel, T& value, float inputWidth, float labelSpacing, const NumericInputOptions<T>& options);
+		template<typename T>
+		static bool DrawNumericLabel(const char* pLabel, T& value, const NumericInputOptions<T>& options);
+		template<typename T>
+		static bool InputNumericValue(T& value, float inputWidth, const NumericInputOptions<T>& options);
 
 		// Delete all constructors:
 		Gui() = delete;
