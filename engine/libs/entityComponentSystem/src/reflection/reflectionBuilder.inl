@@ -2,6 +2,7 @@
 #include "reflectionBuilder.h"
 #include <cassert>
 #include <entt/core/hashed_string.hpp>
+#include <type_traits>
 
 
 
@@ -17,14 +18,18 @@ namespace emberEcs
         const entt::id_type id = entt::hashed_string::value(name.data(), name.size());
 
         // Register property with its Setter/Getter methods and attach metadata:
-        m_factory.template data<Setter, Getter>(id)
-			.template custom<PropertyMetadata>(PropertyMetadata{.name = std::string(name)});
+        m_factory.template data<Setter, Getter>(id).template custom<PropertyMetadata>(PropertyMetadata
+			{
+				.name = std::string(name),
+				.readOnly = std::is_same_v<decltype(Setter), decltype(nullptr)>
+			});
 
         // Retrieve the metadata stored by EnTT:
         m_pCurrentProperty = static_cast<PropertyMetadata*>(entt::resolve<T>().data(id).custom());
 
         return *this;
     }
+
 
 
     // Flags:
@@ -60,6 +65,18 @@ namespace emberEcs
         m_pCurrentProperty->range = range;
         return *this;
     }
+
+
+
+	// Add enum names:
+	template<typename T>
+	template<auto Value>
+	inline ReflectionBuilder<T>& ReflectionBuilder<T>::EnumValue(const char* pName)
+	{
+		static_assert(std::is_enum_v<T> && std::is_same_v<T, decltype(Value)>);
+		m_factory.template data<Value>(pName);
+		return *this;
+	}
 
 
 

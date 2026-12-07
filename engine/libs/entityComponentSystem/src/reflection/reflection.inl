@@ -25,6 +25,6 @@ namespace emberEcs
 	template<typename T>
 	inline ReflectionType Reflection::GetType()
 	{
-		return ReflectionType(entt::resolve(entt::type_id<T>()));
+		return GetType(entt::type_id<T>());
 	}
 }

@@ -2,6 +2,7 @@
 #include "componentHandle.h"
 #include "entityHandle.h"
 #include <string>
+#include <string_view>
 
 
 
@@ -51,6 +52,7 @@ namespace emberEcs
 		// Getters:
 		ComponentId GetId() const;
 		const std::string& GetName() const;
+		std::string_view GetClassName() const;
 		bool GetIsEnabled() const;
 		bool GetIsActive() const;
 		EntityHandle GetEntity() const;

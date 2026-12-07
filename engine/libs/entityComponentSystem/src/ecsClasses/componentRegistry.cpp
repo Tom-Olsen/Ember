@@ -6,6 +6,7 @@
 #include "world.h"
 #include <algorithm>
 #include <entt/entity/registry.hpp>
+#include <entt/meta/meta.hpp>
 #include <stddef.h>
 #include <stdexcept>
 
@@ -45,6 +46,16 @@ namespace emberEcs
 		if (destruction.pEntity != nullptr && destruction.transformRuntimeId == runtimeId && destruction.pEntity->m_transform.GetId() == id)
 			return &destruction.pEntity->m_transform;
 		return nullptr;
+	}
+	entt::meta_any ComponentRegistry::ResolveComponentAsMeta(ComponentId id, uint64_t runtimeId)
+	{
+		const ComponentRegistry& registry = World::s_componentRegistry;
+		const auto it = registry.m_components.find(id);
+		if (it == registry.m_components.end() || it->second.pComponent->m_runtimeId != runtimeId)
+			return {};
+
+		const ComponentEntry& entry = it->second;
+		return entry.pGetComponentAsMeta(*entry.pComponent);
 	}
 	Component* ComponentRegistry::Find(ComponentId id) const
 	{

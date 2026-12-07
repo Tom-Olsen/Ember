@@ -32,15 +32,15 @@ namespace emberEcs
     {
         return IsValid() ? static_cast<const PropertyMetadata*>(m_data.custom()) : nullptr;
     }
-    entt::meta_any ReflectionProperty::Get(entt::meta_handle instance) const
+
+
+
+    // Invokes the registered getter/setter:
+    entt::meta_any ReflectionProperty::Getter(entt::meta_handle instance) const
     {
         return IsValid() ? m_data.get(std::move(instance)) : entt::meta_any{};
     }
-
-
-
-    // Invokes the registered setter:
-    bool ReflectionProperty::Set(entt::meta_handle instance, entt::meta_any value) const
+    bool ReflectionProperty::Setter(entt::meta_handle instance, entt::meta_any value) const
     {
         return IsValid() && m_data.set(std::move(instance), std::move(value));
     }

@@ -22,9 +22,9 @@ namespace emberEcs
         entt::id_type GetId() const;
         entt::meta_type GetType() const;
         const PropertyMetadata* GetMetadata() const;
-        entt::meta_any Get(entt::meta_handle instance) const;
 
-    	// Invokes the registered setter:
-        bool Set(entt::meta_handle instance, entt::meta_any value) const;
+        // Invokes the registered getter/setter:
+        entt::meta_any Getter(entt::meta_handle instance) const;
+        bool Setter(entt::meta_handle instance, entt::meta_any value) const;
     };
 }

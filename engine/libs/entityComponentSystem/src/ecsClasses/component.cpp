@@ -49,6 +49,23 @@ namespace emberEcs
 	{
 		return m_name;
 	}
+	std::string_view Component::GetClassName() const
+	{
+		const std::string_view name = m_name;
+		uint32_t templateDepth = 0;
+		for (std::string_view::size_type end = name.size(); end > 1; end--)
+		{
+			const char character = name[end - 1];
+			if (character == '>')
+				templateDepth++;
+			else if (character == '<' && templateDepth > 0)
+				templateDepth--;
+			else if (templateDepth == 0 && character == ':' && name[end - 2] == ':')
+				return name.substr(end);
+		}
+
+		return name;
+	}
 	bool Component::GetIsEnabled() const
 	{
 		return m_isEnabled;

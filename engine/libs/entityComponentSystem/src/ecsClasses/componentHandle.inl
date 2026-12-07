@@ -1,6 +1,7 @@
 #pragma once
 #include "componentHandle.h"
 #include "componentRegistry.h"
+#include <entt/meta/meta.hpp>
 
 
 
@@ -21,6 +22,11 @@ namespace emberEcs
 	inline T* ComponentHandle<T>::operator->() const
 	{
 		return Get();
+	}
+	template<typename T>
+	inline entt::meta_any ComponentHandle<T>::GetComponentAsMeta() const
+	{
+		return ComponentRegistry::ResolveComponentAsMeta(m_componentId, m_runtimeId);
 	}
 
 

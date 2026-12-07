@@ -32,9 +32,10 @@ namespace emberEcs
 	// Reflection callback:
 	void Camera::RegisterReflection()
 	{
+		// Register camera properties with their respective getters and setters:
 		Reflection::Register<Camera>()
 			.Property<&Camera::GetFov, &Camera::SetFov>("fov")
-				.Serializable().Inspectable()
+				.Serializable().Inspectable().Range({1, 179})
 			.Property<&Camera::GetAspectRatio, &Camera::SetAspectRatio>("aspectRatio")
 				.Serializable().Inspectable()
 			.Property<&Camera::GetNearClip, &Camera::SetNearClip>("nearClip")
@@ -46,7 +47,12 @@ namespace emberEcs
 			.Property<&Camera::GetProjectionType, &Camera::SetProjectionType>("projectionType")
 				.Serializable().Inspectable()
 			.Property<&Camera::GetDrawFrustum, &Camera::SetDrawFrustum>("drawFrustum")
-				.Serializable().Inspectable();
+				.Serializable().Inspectable().ReadOnly();
+
+		// Register enum values to expose:
+		Reflection::Register<ProjectionType>()
+			.EnumValue<ProjectionType::perspective>("Perspective")
+			.EnumValue<ProjectionType::orthographic>("Orthographic");
 	}
 
 

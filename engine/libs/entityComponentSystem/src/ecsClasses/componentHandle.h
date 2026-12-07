@@ -4,6 +4,14 @@
 
 
 
+// Forward declarations:
+namespace entt
+{
+	class meta_any;
+}
+
+
+
 namespace emberEcs
 {
 	// Forward declarations:
@@ -31,6 +39,7 @@ namespace emberEcs
 		bool IsValid() const;
 		T* Get() const;
 		T* operator->() const;
+		entt::meta_any GetComponentAsMeta() const;
 
 		// Comparison:
 		bool operator==(const ComponentHandle& other) const = default;

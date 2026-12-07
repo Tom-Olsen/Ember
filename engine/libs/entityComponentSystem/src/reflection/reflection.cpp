@@ -17,6 +17,10 @@ namespace emberEcs
 	{
     	return ReflectionType(entt::resolve(id));
 	}
+    ReflectionType Reflection::GetType(const entt::type_info& typeInfo)
+    {
+        return ReflectionType(entt::resolve(typeInfo));
+    }
     std::vector<ReflectionType> Reflection::GetTypes()
 	{
     	std::vector<ReflectionType> types;

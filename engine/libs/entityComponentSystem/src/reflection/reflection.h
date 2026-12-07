@@ -20,6 +20,7 @@ namespace emberEcs
     	static ReflectionType GetType();
     	static ReflectionType GetType(std::string_view name);
     	static ReflectionType GetType(entt::id_type id);
+		static ReflectionType GetType(const entt::type_info& typeInfo);
     	static std::vector<ReflectionType> GetTypes();
 
 	private: // Methods:

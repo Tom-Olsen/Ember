@@ -2,6 +2,7 @@
 #include "componentId.h"
 #include "entityId.h"
 #include <entt/entity/fwd.hpp>
+#include <entt/meta/fwd.hpp>
 #include <stdint.h>
 #include <deque>
 #include <memory>
@@ -38,9 +39,11 @@ namespace emberEcs
 		// Struct for finding components in the registry:
 		struct ComponentEntry
 		{
-			entt::entity componentKey;						// key into registry to find the component, needed for component destruction.
-			Component* pComponent;							// component itself lives inside the registry in the ComponentSlot.
-			void (*pErase)(entt::registry&, entt::entity);	// stores Erase<T> as an untyped function pointer, which makes the destruction path independent of T.
+			entt::entity componentKey;							// key into registry to find the component, needed for component destruction.
+			Component* pComponent;								// component itself lives inside the registry in the ComponentSlot.
+			// These function pointers allow to call T specialized functions on the stored Component instances: 
+			void (*pErase)(entt::registry&, entt::entity);		// stores Erase<T> as an untyped function pointer, which makes the destruction path independent of T.
+			entt::meta_any (*pGetComponentAsMeta)(Component&);	// stores &GetComponentAsMeta<T>, which allows to construct entt::meta_any wrapper around component type T, without knowing the type info.
 		};
 
 		// For tracking which components changed activation state:
@@ -91,6 +94,7 @@ namespace emberEcs
 
 		// Lookup:
 		static Component* Resolve(ComponentId id, uint64_t runtimeId);
+		static entt::meta_any ResolveComponentAsMeta(ComponentId id, uint64_t runtimeId);
 		Component* Find(ComponentId id) const;
 
 		// Ownership:
@@ -102,9 +106,13 @@ namespace emberEcs
 		void RemoveComponentAt(std::vector<ComponentId>& componentIds, std::vector<ComponentId>::iterator it);
 		void DestroyComponent(const ComponentEntry& componentEntry);
 		void DrainDestructionQueue();
+		entt::entity CreateComponentKey();
+
+		// Typed function pointers: (these are the functions that get stored in ComponentEntry)
 		template<typename T>
 		static void Erase(entt::registry& registry, entt::entity componentKey);
-		entt::entity CreateComponentKey();
+		template<typename T>
+		static entt::meta_any GetComponentAsMeta(Component& component);
 
 		// Callbacks:
 		void InitializeComponent(Component& component);

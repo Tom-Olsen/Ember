@@ -20,7 +20,7 @@ namespace emberEcs
 
 	public: // Methods:
 		// Add property:
-	    template<auto Getter, auto Setter>
+		template<auto Getter, auto Setter = nullptr>
 	    ReflectionBuilder& Property(std::string_view name);
 
 		// Flags:
@@ -30,6 +30,10 @@ namespace emberEcs
 
 		// Optional properties:
 	    ReflectionBuilder& Range(const RangeProperty& range);
+
+		// Add enum names:
+		template<auto Value>
+		ReflectionBuilder& EnumValue(const char* pName);
 
 	private: // Methods:
 		// Constructor:

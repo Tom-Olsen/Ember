@@ -3,6 +3,7 @@
 #include "component.h"
 #include "reflection.h"
 #include <entt/entity/registry.hpp>
+#include <entt/meta/meta.hpp>
 #include <optional>
 #include <utility>
 
@@ -30,8 +31,14 @@ namespace emberEcs
 		ComponentSlot<T>& slot = pool.emplace(componentKey);				// reserve a slot.
 		T& component = slot.component.emplace(std::forward<Args>(args)...);	// construct new component.
 		RegisterReflection(component);										// register component reflection.
-		return {componentKey, &component, &Erase<T>};
+		// The registered component looses its type T and only knows it is a Component.
+		// The function pointers &Erase<T> and &GetComponentAsMeta<T> give access to functions tpyed for T.
+		return {componentKey, &component, &Erase<T>, &GetComponentAsMeta<T>};
 	}
+
+
+
+	// Typed function pointers:
 	template<typename T>
 	inline void ComponentRegistry::Erase(entt::registry& registry, entt::entity componentKey)
 	{
@@ -40,6 +47,11 @@ namespace emberEcs
 		ComponentPool<T>& pool = registry.storage<ComponentSlot<T>>();	// grab typed pool.
 		pool.get(componentKey).component.reset();					// keep the slot reserved while the destructor runs, including if it adds another T.
 		pool.erase(componentKey);									// free the slot.
+	}
+	template<typename T>
+	inline entt::meta_any ComponentRegistry::GetComponentAsMeta(Component& component)
+	{
+		return entt::forward_as_meta(dynamic_cast<T&>(component));
 	}
 
 
