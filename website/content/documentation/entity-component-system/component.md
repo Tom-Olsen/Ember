@@ -44,16 +44,24 @@ void Camera::RegisterReflection()
 		.Property<&Camera::GetFov, &Camera::SetFov>("fov")
 			.Serializable().Inspectable()
 		.Property<&Camera::GetAspectRatio, &Camera::SetAspectRatio>("aspectRatio")
-			.Serializable().Inspectable();
+			.Serializable().Inspectable().Range(0.1f, 10.0f);
 }
 ```
 
 `Serializable()` marks the property for serialization, `Inspectable()` makes it visible in the inspector,
-and `Range(min,max)` adds a range property to it.
+and `Range(min, max)` adds a range property to it.
 The list of all available properties can be found here (link coming later).
 Native code can look up the property with `Reflection::GetType<Camera>().GetProperty("fov")`.
 
 The component registry calls `RegisterReflection()` on the first construction of an unregistered component type, including types first used during gameplay. The call runs after the constructor returns and before attachment.
+
+## Copying components
+When copying an entity with [`Entity::Copy()`](entity.md#copying-entities), each component attached to it is copied with it.
+Component provides a default copy constructor that copies all trivially copyable members;
+it preserves copied entity and component handles, so they keep pointing at their original targets.
+For components that have members that cannot be copied automatically, you need to implement the copy constructor yourself.
+Copied components go through the usual [lifecycle](#callbacks) when attached.
+C++ copy assignment is deleted.
 
 ## Public native API
 | Methods {: .nowrap-first-column } | Explanation |

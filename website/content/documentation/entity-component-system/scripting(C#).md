@@ -9,13 +9,9 @@ These notes track the planned C# scripting work for Ember.
 - Let C# code access entity and component members through the wrappers. Expose validity checks for references that can expire after removal.
 
 ## Component data and persistence
-- Use .NET reflection to discover component types and the fields or properties that should be saved. Reuse that data for persistence, copy and paste, and blueprints.
+- Use .NET reflection to discover component types and the fields or properties that should be saved. Reuse that data for persistence, [copy and paste](entity.md#copying-entities), and blueprints.
 - Define the API to save, unload, and reload an entity together with its descendants. Unloading removes the subtree from the live world, expires its runtime handles, and stops its callbacks. Keep the saved data available for reload.
 - Preserve saved entity and component IDs across reloads. Reloaded instances get fresh runtime handles. Resolve saved references by ID so they can be restored after unloading and reloading.
-
-## Editor copy and paste
-- Support Ctrl+C on an entity in the hierarchy and Ctrl+V under a chosen parent or at the root. Give the pasted entity and its components fresh IDs.
-- Preserve the entity's local transform values and saved component data. Let the new component instances build their runtime state through the normal lifecycle.
 
 ## Blueprints
 - Define the API to save an entity and its descendants as a reusable blueprint and create linked instances of it.

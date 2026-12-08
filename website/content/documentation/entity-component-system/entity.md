@@ -46,6 +46,10 @@ After reparenting, the child keeps its enabled flag and immediately inherits its
 ## Components
 Besides the required transform component, you can attach any number of components to an entity, including multiple instances of the same component class.
 
+## Copying entities
+`Entity::Copy(std::string)` creates a new entity with a fresh `EntityId` and returns its `EntityHandle`. You can pass a new name for the copy.
+It copies the local transform values into the new entity's required `Transform` and attaches [copies of the other components](component.md#copying-components).
+
 ## Public native API
 | Getters {: .nowrap-first-column } | Explanation |
 | --- | --- |
