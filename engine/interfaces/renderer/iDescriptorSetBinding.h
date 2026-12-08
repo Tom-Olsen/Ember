@@ -1,6 +1,7 @@
 #pragma once
 #include "emberMath.h"
 #include <cstdint>
+#include <memory>
 #include <string>
 
 
@@ -21,6 +22,9 @@ namespace emberBackendInterface
     public: // Methods:
         // Virtual destructor for v-table:
         virtual ~IDescriptorSetBinding() = default;
+
+		// Copy:
+        virtual std::unique_ptr<IDescriptorSetBinding> GetCopy() const = 0;
 
         //virtual void SetSampler(const std::string& name, vulkanRendererBackend::Sampler* pSampler) = 0;
         virtual void SetTexture(const std::string& name, ITexture* pTexture2d) = 0;

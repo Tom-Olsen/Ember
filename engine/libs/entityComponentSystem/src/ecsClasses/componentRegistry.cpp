@@ -66,6 +66,40 @@ namespace emberEcs
 
 
 	// Ownership:
+	bool ComponentRegistry::CopyComponent(EntityHandle owner, ComponentId componentId)
+	{
+		// Validate src component:
+		const auto it = m_components.find(componentId);
+		if (it == m_components.end() || !owner.IsValid())
+			return false;
+
+		// Create component copy:
+		const ComponentEntry& source = it->second;
+		const std::string name = source.pComponent->GetName();
+		const ComponentEntry copy = source.pConstructCopy(*this, *source.pComponent);
+
+		// Attach copied component to new entity:
+		Component* pComponent = AttachComponent(owner, copy, name);
+		if (pComponent == nullptr)
+			return false;
+
+		InitializeComponent(*pComponent);
+		return true;
+	}
+	Component* ComponentRegistry::AttachComponent(EntityHandle owner, const ComponentEntry& componentEntry, std::string_view name)
+	{
+		// Validate that owning entity is still valid:
+		Entity* pEntity = owner.Get();
+		if (pEntity == nullptr)
+		{
+			DestroyComponent(componentEntry);
+			return nullptr;
+		}
+
+		// Attach component to entity:
+		AttachComponent(*pEntity, componentEntry, name);
+		return componentEntry.pComponent;
+	}
 	void ComponentRegistry::AttachComponent(Entity& entity, const ComponentEntry& componentEntry, std::string_view name)
 	{
 		// Set up component:

@@ -113,6 +113,9 @@ namespace vulkanRendererBackend
 		DescriptorSetBinding(DescriptorSetBinding&& other) noexcept = delete;
 		DescriptorSetBinding& operator=(DescriptorSetBinding&& other) noexcept = delete;
 
+		// Copy:
+		std::unique_ptr<emberBackendInterface::IDescriptorSetBinding> GetCopy() const override;
+
 		// Setters:
 		void SetTexture(const std::string& name, emberBackendInterface::ITexture* pTexture) override;
 		// Descriptor layout at shader execution time; does not transition the image.

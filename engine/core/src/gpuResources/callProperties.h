@@ -54,6 +54,9 @@ namespace emberCore
 		CallProperties(CallProperties&& other) noexcept;
 		CallProperties& operator=(CallProperties&& other) noexcept;
 
+		// Copy:
+		CallProperties Copy() const;
+
 		// Setters:
 		void SetTexture(const std::string& name, const Texture& texture);
 		void SetBuffer(const std::string& name, Buffer& buffer);

@@ -54,7 +54,7 @@ namespace emberEcs
 
 
 	// Entity management:
-	EntityHandle World::CreateEntity(const std::string& name)
+	EntityHandle World::CreateEntity(const std::string& name, const Transform* pSourceTransform, bool isEnabled)
 	{
 		if (!s_isInitialized)
 			return {};
@@ -64,8 +64,10 @@ namespace emberEcs
 		const uint64_t runtimeId = s_nextRuntimeId++;
 
 		// Create component with transform:
-		const ComponentRegistry::ComponentEntry transform = s_componentRegistry.Construct<Transform>();
-		std::unique_ptr<Entity> pEntity(new Entity(entityId, runtimeId, name, *static_cast<Transform*>(transform.pComponent)));
+		const ComponentRegistry::ComponentEntry transform = pSourceTransform != nullptr
+			? s_componentRegistry.Construct<Transform>(*pSourceTransform)
+			: s_componentRegistry.Construct<Transform>();
+		std::unique_ptr<Entity> pEntity(new Entity(entityId, runtimeId, name, *static_cast<Transform*>(transform.pComponent), isEnabled));
 		const EntityHandle handle = pEntity->GetHandle();
 
 		// Add entity and component to registry:

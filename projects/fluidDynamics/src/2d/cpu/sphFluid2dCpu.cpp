@@ -48,6 +48,28 @@ namespace fluidDynamics
         
 		Reset();
 	}
+	SphFluid2dCpu::SphFluid2dCpu(const SphFluid2dCpu& other)
+		: Component(other)
+		, m_isRunning(other.m_isRunning)
+		, m_reset(other.m_reset)
+		, m_timeScale(other.m_timeScale)
+		, m_useHashGridOptimization(other.m_useHashGridOptimization)
+		, m_timeStep(other.m_timeStep)
+		, m_particleCount(other.m_particleCount)
+		, m_settings(other.m_settings)
+		, m_attractor(other.m_attractor)
+		, m_hashGrid(other.m_hashGrid)
+		, m_data(other.m_data)
+		, m_rungeKutta(other.m_rungeKutta)
+		, m_colorMode(other.m_colorMode)
+		, m_initialDistributionRadius(other.m_initialDistributionRadius)
+		, m_visualRadius(other.m_visualRadius)
+		, m_particleMesh(other.m_particleMesh.GetCopy())
+		, m_ringMesh(other.m_ringMesh.GetCopy())
+		, m_particleMaterial(other.m_particleMaterial)
+	{
+		m_settings.pHashGrid = m_useHashGridOptimization ? &m_hashGrid : nullptr;
+	}
 	SphFluid2dCpu::~SphFluid2dCpu()
 	{
 

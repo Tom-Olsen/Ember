@@ -24,6 +24,9 @@ namespace emberCore
 		InstanceBuffer(InstanceBuffer&& other) noexcept;
 		InstanceBuffer& operator=(InstanceBuffer&& other) noexcept;
 
+		// Copy:
+		InstanceBuffer Copy() const;
+
 		// History:
 		bool HasHistory() const;
 		void ResetHistory();

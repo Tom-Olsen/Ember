@@ -16,6 +16,9 @@ namespace emberBackendInterface
 		// Constructor/Destructor:
 		virtual ~IInstanceBuffer() = default;
 
+		// Copy:
+		virtual void Copy(IInstanceBuffer& destination) const = 0;
+
 		// History:
 		virtual bool HasHistory() const = 0;
 		virtual IBuffer& GetBufferOld() = 0;

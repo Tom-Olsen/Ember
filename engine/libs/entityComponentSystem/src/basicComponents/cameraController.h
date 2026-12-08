@@ -21,6 +21,7 @@ namespace emberEcs
 	public: // Methods:
 		// Constructor/Destructor:
 		CameraController();
+		CameraController(const CameraController& other);
 		~CameraController();
 
 		// Reflection callback:

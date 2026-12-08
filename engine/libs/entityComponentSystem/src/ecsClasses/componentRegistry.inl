@@ -5,6 +5,7 @@
 #include <entt/entity/registry.hpp>
 #include <entt/meta/meta.hpp>
 #include <optional>
+#include <type_traits>
 #include <utility>
 
 
@@ -25,15 +26,15 @@ namespace emberEcs
 	template<typename T, typename... Args>
 	inline ComponentRegistry::ComponentEntry ComponentRegistry::Construct(Args&&... args)
 	{
+		static_assert(std::is_copy_constructible_v<T>, "Components must have an accessible copy constructor.");
+
 		ComponentPool<T>& pool = Register<T>();	// gets existing pool in registry for component type T, or adds new one.
 		const entt::entity componentKey = CreateComponentKey();
 		// Reserve the slot first so a component constructor can add other components of the same type.
 		ComponentSlot<T>& slot = pool.emplace(componentKey);				// reserve a slot.
 		T& component = slot.component.emplace(std::forward<Args>(args)...);	// construct new component.
 		RegisterReflection(component);										// register component reflection.
-		// The registered component looses its type T and only knows it is a Component.
-		// The function pointers &Erase<T> and &GetComponentAsMeta<T> give access to functions tpyed for T.
-		return {componentKey, &component, &Erase<T>, &GetComponentAsMeta<T>};
+		return {componentKey, &component, &Erase<T>, &GetComponentAsMeta<T>, &ConstructCopy<T>};
 	}
 
 
@@ -52,6 +53,11 @@ namespace emberEcs
 	inline entt::meta_any ComponentRegistry::GetComponentAsMeta(Component& component)
 	{
 		return entt::forward_as_meta(dynamic_cast<T&>(component));
+	}
+	template<typename T>
+	inline ComponentRegistry::ComponentEntry ComponentRegistry::ConstructCopy(ComponentRegistry& registry, const Component& source)
+	{
+		return registry.Construct<T>(dynamic_cast<const T&>(source));
 	}
 
 

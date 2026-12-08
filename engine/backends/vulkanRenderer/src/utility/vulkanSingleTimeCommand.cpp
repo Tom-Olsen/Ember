@@ -3,8 +3,10 @@
 #include "vulkanDeviceQueue.h"
 #include "vulkanLogicalDevice.h"
 #include "vulkanMacros.h"
+#include <algorithm>
 #include <assert.h>
 #include <stdexcept>
+#include <vector>
 
 
 
@@ -151,6 +153,65 @@ namespace vulkanRendererBackend
 		// Wait for the fence:
 		VKA(vkWaitForFences(Context::GetVkDevice(), 1, pFence, VK_TRUE, UINT64_MAX));
 		VKA(vkResetFences(Context::GetVkDevice(), 1, pFence));
+	}
+	void SingleTimeCommand::EndCommandAndSynchronizeQueues(const DeviceQueue& queue, VkPipelineStageFlags2 waitDstStageMask)
+	{
+		// Collect all distinct queues:
+		const LogicalDevice& device = *Context::GetLogicalDevice();
+		const DeviceQueue& graphicsQueue = device.GetGraphicsQueue();
+		const DeviceQueue& transferQueue = device.GetTransferQueue();
+		std::vector<const DeviceQueue*> otherQueues;
+		if (&graphicsQueue != &queue)
+			otherQueues.push_back(&graphicsQueue);
+		if (&transferQueue != &queue && &transferQueue != &graphicsQueue)
+			otherQueues.push_back(&transferQueue);
+		for (const DeviceQueue* pComputeQueue : device.GetComputeQueues())
+			if (pComputeQueue != &queue && std::find(otherQueues.begin(), otherQueues.end(), pComputeQueue) == otherQueues.end())
+				otherQueues.push_back(pComputeQueue);
+
+		// Only one queue, nothing to synchronize:
+		if (otherQueues.empty())
+		{
+			EndCommand(queue);
+			return;
+		}
+
+		// End command buffer:
+		const VkCommandBuffer commandBuffer = *FindCommandBuffer(queue);
+		VKA(vkEndCommandBuffer(commandBuffer));
+
+		// Signal each queue after its earlier submissions so the command can wait on their writes:
+		std::vector<VkSemaphoreSubmitInfo> waits;
+		waits.reserve(otherQueues.size());
+		VkSubmitInfo2 submitInfo{VK_STRUCTURE_TYPE_SUBMIT_INFO_2};
+		for (const DeviceQueue* pQueue : otherQueues)
+		{
+			VkSemaphoreSubmitInfo wait{VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO};
+			wait.semaphore = pQueue->GetTimelineSemaphore();
+			wait.value = pQueue->Submit(submitInfo);
+			wait.stageMask = waitDstStageMask;
+			waits.push_back(wait);
+		}
+		VkCommandBufferSubmitInfo commandInfo{VK_STRUCTURE_TYPE_COMMAND_BUFFER_SUBMIT_INFO};
+		commandInfo.commandBuffer = commandBuffer;
+		submitInfo.commandBufferInfoCount = 1;
+		submitInfo.pCommandBufferInfos = &commandInfo;
+		submitInfo.waitSemaphoreInfoCount = static_cast<uint32_t>(waits.size());
+		submitInfo.pWaitSemaphoreInfos = waits.data();
+		const uint64_t signalValue = queue.Submit(submitInfo);
+		queue.WaitForValue(signalValue);
+
+		// Make the command's writes visible to later work on the other queues:
+		VkSemaphoreSubmitInfo completion{VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO};
+		completion.semaphore = queue.GetTimelineSemaphore();
+		completion.value = signalValue;
+		completion.stageMask = VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT;
+		VkSubmitInfo2 waitInfo{VK_STRUCTURE_TYPE_SUBMIT_INFO_2};
+		waitInfo.waitSemaphoreInfoCount = 1;
+		waitInfo.pWaitSemaphoreInfos = &completion;
+		for (const DeviceQueue* pQueue : otherQueues)
+			pQueue->Submit(waitInfo);
+		Context::MarkDeviceBusy();
 	}
 	void SingleTimeCommand::EndLinkedCommands(const DeviceQueue& firstQueue, const DeviceQueue& secondQueue, VkPipelineStageFlags2 waitDstStageMask)
 	{

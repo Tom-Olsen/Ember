@@ -23,6 +23,20 @@ namespace emberEcs
 		m_pMesh = nullptr;
 		m_raycastEnabled = true;
 	}
+	MeshRenderer::MeshRenderer(const MeshRenderer& other)
+		: Component(other)
+		, m_castShadows(other.m_castShadows)
+		, m_receiveShadows(other.m_receiveShadows)
+		, m_cullMode(other.m_cullMode)
+		, m_drawLocalBounds(other.m_drawLocalBounds)
+		, m_drawWorldBounds(other.m_drawWorldBounds)
+		, m_pMesh(other.m_pMesh)
+		, m_raycastEnabled(other.m_raycastEnabled)
+	{
+		m_submeshProperties.reserve(other.m_submeshProperties.size());
+		for (const SubmeshProperties& properties : other.m_submeshProperties)
+			m_submeshProperties.push_back({properties.material, properties.callProperties.Copy()});
+	}
 	MeshRenderer::~MeshRenderer()
 	{
 

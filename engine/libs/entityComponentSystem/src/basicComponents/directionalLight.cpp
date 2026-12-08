@@ -29,6 +29,18 @@ namespace emberEcs
 		m_drawFrustum = false;
 		InitializeShadowCascades();
 	}
+	DirectionalLight::DirectionalLight(const DirectionalLight& other)
+		: Component(other)
+		, m_intensity(other.m_intensity)
+		, m_color(other.m_color)
+		, m_shadowType(other.m_shadowType)
+		, m_camera(other.m_camera)
+		, m_shadowCascadeCount(other.m_shadowCascadeCount)
+		, m_distributionFactor(other.m_distributionFactor)
+		, m_drawFrustum(other.m_drawFrustum)
+	{
+		InitializeShadowCascades();
+	}
 	DirectionalLight::~DirectionalLight()
 	{
 

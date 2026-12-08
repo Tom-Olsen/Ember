@@ -36,6 +36,7 @@ namespace emberEcs
 	public: // Methods:
 		// Constructor/Destructor:
 		DirectionalLight();
+		DirectionalLight(const DirectionalLight& other);
 		~DirectionalLight();
 
 		// Reflection callback:

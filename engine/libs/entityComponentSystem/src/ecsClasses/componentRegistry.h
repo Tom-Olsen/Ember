@@ -19,6 +19,7 @@ namespace emberEcs
 	class Component;
 	template<typename T> class ComponentHandle;
 	class Entity;
+	class EntityHandle;
 	class World;
 
 
@@ -42,8 +43,9 @@ namespace emberEcs
 			entt::entity componentKey;							// key into registry to find the component, needed for component destruction.
 			Component* pComponent;								// component itself lives inside the registry in the ComponentSlot.
 			// These function pointers allow to call T specialized functions on the stored Component instances: 
-			void (*pErase)(entt::registry&, entt::entity);		// stores Erase<T> as an untyped function pointer, which makes the destruction path independent of T.
-			entt::meta_any (*pGetComponentAsMeta)(Component&);	// stores &GetComponentAsMeta<T>, which allows to construct entt::meta_any wrapper around component type T, without knowing the type info.
+			void (*pErase)(entt::registry&, entt::entity);							// stores Erase<T> as an untyped function pointer, which makes the destruction path independent of T.
+			entt::meta_any (*pGetComponentAsMeta)(Component&);						// stores &GetComponentAsMeta<T>, which allows to construct entt::meta_any wrapper around component type T, without knowing the type info.
+			ComponentEntry (*pConstructCopy)(ComponentRegistry&, const Component&);	// stores ConstructCopy<T> to copy-construct T in the registry.
 		};
 
 		// For tracking which components changed activation state:
@@ -100,6 +102,8 @@ namespace emberEcs
 		// Ownership:
 		template<typename T, typename... Args>
 		ComponentEntry Construct(Args&&... args);
+		bool CopyComponent(EntityHandle owner, ComponentId componentId);
+		Component* AttachComponent(EntityHandle owner, const ComponentEntry& componentEntry, std::string_view name);
 		void AttachComponent(Entity& entity, const ComponentEntry& componentEntry, std::string_view name);
 		void RemoveComponent(Entity& entity, ComponentId componentId);
 		void RemoveAllComponents(Entity& entity);
@@ -113,6 +117,8 @@ namespace emberEcs
 		static void Erase(entt::registry& registry, entt::entity componentKey);
 		template<typename T>
 		static entt::meta_any GetComponentAsMeta(Component& component);
+		template<typename T>
+		static ComponentEntry ConstructCopy(ComponentRegistry& registry, const Component& source);
 
 		// Callbacks:
 		void InitializeComponent(Component& component);

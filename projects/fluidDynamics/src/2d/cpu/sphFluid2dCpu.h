@@ -52,6 +52,7 @@ namespace fluidDynamics
 	public: // Methods:
 		// Constructor/Destructor:
 		SphFluid2dCpu();
+		SphFluid2dCpu(const SphFluid2dCpu& other);
 		~SphFluid2dCpu();
 
 		// Reflection callback:

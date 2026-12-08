@@ -70,19 +70,14 @@ namespace emberEcs
 			const EntityHandle owner = GetHandle();
 			const ComponentRegistry::ComponentEntry componentEntry = World::s_componentRegistry.Construct<T>(std::forward<Args>(args)...);
 
-			// Destroy the unattached component if its constructor removed the owner:
-			Entity* pEntity = owner.Get();
-			if (pEntity == nullptr)
-			{
-				World::s_componentRegistry.DestroyComponent(componentEntry);
+			// Attach only if the owner is still live after construction.
+			Component* pComponent = World::s_componentRegistry.AttachComponent(owner, componentEntry, entt::type_name<T>());
+			if (pComponent == nullptr)
 				return {};
-			}
 
-			// Attach component to entity:
-			World::s_componentRegistry.AttachComponent(*pEntity, componentEntry, entt::type_name<T>());
-			Component& component = *componentEntry.pComponent;
-			const ComponentHandle<T> handle(component.m_componentId, component.m_runtimeId);
-			World::s_componentRegistry.InitializeComponent(component);
+			// Capture the handle before lifecycle callbacks can remove the component.
+			const ComponentHandle<T> handle(pComponent->m_componentId, pComponent->m_runtimeId);
+			World::s_componentRegistry.InitializeComponent(*pComponent);
 			return handle;
 		}
 	}

@@ -115,4 +115,14 @@ namespace emberEcs
 		Reflection::Register<Component>()
 			.Property<&Component::GetIsEnabled, &Component::SetIsEnabled>("isEnabled");
 	}
+
+
+
+	// Protected Methods:
+	// Copy constructor:
+	Component::Component(const Component& other)
+		: Component()
+	{
+		m_isEnabled = other.m_isEnabled;
+	}
 }

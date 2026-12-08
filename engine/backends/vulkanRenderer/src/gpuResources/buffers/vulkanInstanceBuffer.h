@@ -32,6 +32,9 @@ namespace vulkanRendererBackend
 		InstanceBuffer(InstanceBuffer&&) = delete;
 		InstanceBuffer& operator=(InstanceBuffer&&) = delete;
 
+		// Copy:
+		void Copy(emberBackendInterface::IInstanceBuffer& destination) const override;
+
 		// History:
 		bool HasHistory() const override;
 		emberBackendInterface::IBuffer& GetBufferOld() override;

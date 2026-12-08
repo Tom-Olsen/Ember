@@ -26,6 +26,17 @@ namespace emberEcs
 		m_rotationSpeed = Degrees(90.0f);
 		m_zoomSpeed = 1.0f;
 	}
+	CameraController::CameraController(const CameraController& other)
+		: Component(other)
+		, m_isActive(other.m_isActive)
+		, m_isNavigating(false)
+		, m_moveSpeed(other.m_moveSpeed)
+		, m_fastMoveMultiplier(other.m_fastMoveMultiplier)
+		, m_rotationSpeed(other.m_rotationSpeed)
+		, m_zoomSpeed(other.m_zoomSpeed)
+	{
+
+	}
 	CameraController::~CameraController()
 	{
 

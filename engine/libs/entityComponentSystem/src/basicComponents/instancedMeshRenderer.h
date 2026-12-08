@@ -32,6 +32,7 @@ namespace emberEcs
 	public: // Methods:
 		// Constructor/Destructor:
 		explicit InstancedMeshRenderer(uint32_t instanceCount);
+		InstancedMeshRenderer(const InstancedMeshRenderer& other);
 		~InstancedMeshRenderer();
 
 		// Reflection callback:

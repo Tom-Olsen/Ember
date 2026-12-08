@@ -48,6 +48,7 @@ namespace vulkanRendererBackend
 		// Getters:
 		static VkCommandBuffer& BeginCommand(const DeviceQueue& queue);
 		static void EndCommand(const DeviceQueue& queue);
+		static void EndCommandAndSynchronizeQueues(const DeviceQueue& queue, VkPipelineStageFlags2 waitDstStageMask);
 		static void EndLinkedCommands(const DeviceQueue& firstQueue, const DeviceQueue& secondQueue, VkPipelineStageFlags2 waitDstStageMask);
 
 	private: // Methods

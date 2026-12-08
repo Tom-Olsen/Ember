@@ -37,6 +37,7 @@ namespace emberEcs
 	public: // Methods:
 		// Constructor/Destructor:
 		MeshRenderer();
+		MeshRenderer(const MeshRenderer& other);
 		~MeshRenderer();
 
 		// Reflection callback:

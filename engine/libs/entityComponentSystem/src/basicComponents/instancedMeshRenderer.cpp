@@ -23,6 +23,18 @@ namespace emberEcs
 		m_material = MaterialManager::TryGetMaterial("errorMaterial");
 		m_callProperties = CallProperties(m_material);
 	}
+	InstancedMeshRenderer::InstancedMeshRenderer(const InstancedMeshRenderer& other)
+		: Component(other)
+		, m_castShadows(other.m_castShadows)
+		, m_receiveShadows(other.m_receiveShadows)
+		, m_cullMode(other.m_cullMode)
+		, m_pMesh(other.m_pMesh)
+		, m_material(other.m_material)
+		, m_instanceBuffer(other.m_instanceBuffer.Copy())
+		, m_callProperties(other.m_callProperties.Copy())
+	{
+
+	}
 	InstancedMeshRenderer::~InstancedMeshRenderer()
 	{
 

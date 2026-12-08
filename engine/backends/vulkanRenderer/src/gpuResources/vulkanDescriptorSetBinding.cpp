@@ -139,6 +139,14 @@ namespace vulkanRendererBackend
 
 
 	
+	// Copy:
+	std::unique_ptr<emberBackendInterface::IDescriptorSetBinding> DescriptorSetBinding::GetCopy() const
+	{
+		return std::make_unique<DescriptorSetBinding>(*this, m_debugName);
+	}
+
+
+
 	// Setters:
 	void DescriptorSetBinding::SetTexture(const std::string& name, emberBackendInterface::ITexture* pTexture)
 	{

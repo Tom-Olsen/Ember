@@ -87,6 +87,45 @@ namespace fluidDynamics
 
 		Reset();
 	}
+	SphFluid3dGpu::SphFluid3dGpu(const SphFluid3dGpu& other)
+		: Component(other)
+		, m_timeScale(other.m_timeScale)
+		, m_physicsTimeScale(other.m_physicsTimeScale)
+		, m_particleCount(other.m_particleCount)
+		, m_initialDistributionRadius(other.m_initialDistributionRadius)
+		, m_initialDistributionPosition(other.m_initialDistributionPosition)
+		, m_settings(other.m_settings)
+		, m_attractor(other.m_attractor)
+		, m_computeShaders(other.m_computeShaders)
+		, m_renderMode(other.m_renderMode)
+		, m_colorMode(other.m_colorMode)
+		, m_visualRadius(other.m_visualRadius)
+		, m_volumetricDensityResolution(other.m_volumetricDensityResolution)
+		, m_volumetricDensityRayStepLength(other.m_volumetricDensityRayStepLength)
+		, m_volumetricDensityAbsorption(other.m_volumetricDensityAbsorption)
+		, m_volumetricScattering(other.m_volumetricScattering)
+		, m_volumetricLightMultiplier(other.m_volumetricLightMultiplier)
+		, m_renderVolumetricLight(other.m_renderVolumetricLight)
+		, m_volumetricLightingResolution(other.m_volumetricLightingResolution)
+		, m_waterSurfaceDensity(other.m_waterSurfaceDensity)
+		, m_waterIndexOfRefraction(other.m_waterIndexOfRefraction)
+		, m_waterAbsorption(other.m_waterAbsorption)
+		, m_waterStepCount(other.m_waterStepCount)
+		, m_waterRefinementStepCount(other.m_waterRefinementStepCount)
+		, m_waterSurfaceInteractions(other.m_waterSurfaceInteractions)
+		, m_particleMesh(other.m_particleMesh.GetCopy())
+		, m_attractorSphereMesh(other.m_attractorSphereMesh.GetCopy())
+		, m_volumetricDensityCube(other.m_volumetricDensityCube.GetCopy())
+		, m_particleMaterial(other.m_particleMaterial)
+		, m_volumeRaycastMaterial(other.m_volumeRaycastMaterial)
+		, m_transparentMaterial(other.m_transparentMaterial)
+		, m_waterComputeShader(other.m_waterComputeShader)
+		, m_callProperties(other.m_callProperties.Copy())
+		, m_environmentMap(other.m_environmentMap)
+	{
+		// The physics update allocates fresh simulation buffers and volume textures for the copy.
+		Reset();
+	}
 	SphFluid3dGpu::~SphFluid3dGpu()
 	{
 		EndBenchmark();

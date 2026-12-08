@@ -109,6 +109,7 @@ namespace fluidDynamics
 	public: // Methods:
 		// Constructor/Destructor:
 		SphFluid3dGpu(Texture environmentMap, RotatedBounds bounds);
+		SphFluid3dGpu(const SphFluid3dGpu& other);
 		~SphFluid3dGpu();
 
 		// Reflection callback:

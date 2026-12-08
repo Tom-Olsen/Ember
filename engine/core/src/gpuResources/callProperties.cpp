@@ -86,6 +86,24 @@ namespace emberCore
 
 
 
+	// Copy:
+	CallProperties CallProperties::Copy() const
+	{
+		ValidateCallDescriptorSetBinding();
+		CallProperties copy;
+		if (m_pICallDescriptorSetBinding != nullptr)
+		{
+			copy.m_pICallDescriptorSetBinding = m_pICallDescriptorSetBinding->GetCopy().release();
+			copy.m_ownsICallDescriptorSetBinding = true;
+			copy.m_callDescriptorSetBindingGeneration = copy.m_pICallDescriptorSetBinding->GetGeneration();
+		}
+		if (m_pShadowProperties != nullptr)
+			copy.m_pShadowProperties = std::make_unique<CallProperties>(m_pShadowProperties->Copy());
+		return copy;
+	}
+
+
+
 	// Setters:
 	void CallProperties::SetTexture(const std::string& name, const Texture& texture)
 	{

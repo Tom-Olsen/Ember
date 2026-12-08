@@ -53,6 +53,7 @@ namespace fluidDynamics
 	public: // Methods:
 		// Constructor/Destructor:
 		SphFluid2dGpu();
+		SphFluid2dGpu(const SphFluid2dGpu& other);
 		~SphFluid2dGpu();
 
 		// Reflection callback:

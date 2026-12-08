@@ -38,8 +38,7 @@ namespace emberEcs
 		Component();
 		virtual ~Component();
 
-		// Non-copyable:
-		Component(const Component&) = delete;
+		// Non-copy-assignable:
 		Component& operator=(const Component&) = delete;
 
 		// Non-movable:
@@ -80,5 +79,9 @@ namespace emberEcs
 
 		// Deferred callbacks:
 		virtual void OnDestroy() {};
+
+	protected: // Methods:
+		// Copy constructor:
+		Component(const Component& other);
 	};
 }

@@ -3,7 +3,6 @@
 #include "iBuffer.h"
 #include "iInstanceBuffer.h"
 #include "logger.h"
-#include <stdexcept>
 
 
 
@@ -26,6 +25,17 @@ namespace emberCore
 	// Movable:
 	InstanceBuffer::InstanceBuffer(InstanceBuffer&& other) noexcept = default;
 	InstanceBuffer& InstanceBuffer::operator=(InstanceBuffer&& other) noexcept = default;
+
+
+
+	// Copy:
+	InstanceBuffer InstanceBuffer::Copy() const
+	{
+		InstanceBuffer copy(GetCount(), GetName());
+		const emberBackendInterface::IInstanceBuffer& source = dynamic_cast<const emberBackendInterface::IInstanceBuffer&>(*m_pIBuffer);
+		source.Copy(dynamic_cast<emberBackendInterface::IInstanceBuffer&>(*copy.m_pIBuffer));
+		return copy;
+	}
 
 
 

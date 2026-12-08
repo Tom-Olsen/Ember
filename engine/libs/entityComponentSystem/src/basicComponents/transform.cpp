@@ -18,6 +18,15 @@ namespace emberEcs
 	{
 
 	}
+	Transform::Transform(const Transform& other)
+		: Component(other)
+		, m_position(other.m_position)
+		, m_rotationMatrix(other.m_rotationMatrix)
+		, m_scale(other.m_scale)
+		, m_skew(other.m_skew)
+	{
+
+	}
 	Transform::~Transform()
 	{
 
@@ -39,7 +48,9 @@ namespace emberEcs
 			.Property<&Transform::GetRotation, static_cast<void (Transform::*)(const EulerDegrees&)>(&Transform::SetRotation)>("rotation")
 				.Serializable().Inspectable()
 			.Property<&Transform::GetScale, static_cast<void (Transform::*)(const Float3&)>(&Transform::SetScale)>("scale")
-				.Serializable().Inspectable();
+				.Serializable().Inspectable()
+			.Property<&Transform::GetSkew, static_cast<void (Transform::*)(const Float3&)>(&Transform::SetSkew)>("skew")
+				.Serializable();
 	}
 
 

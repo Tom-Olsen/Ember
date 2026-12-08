@@ -68,6 +68,7 @@ namespace emberEcs
 		void DetachChild(EntityHandle child);
 
 		// Entity management:
+		EntityHandle Copy(std::string name = {}) const;
 		void Destroy();
 		void DestroyAndReparentChildren();
 
@@ -88,7 +89,7 @@ namespace emberEcs
 
 	private: // Methods:
 		// Constructor/Destructor:
-		Entity(EntityId entityId, uint64_t runtimeId, const std::string& name, Transform& transform);
+		Entity(EntityId entityId, uint64_t runtimeId, const std::string& name, Transform& transform, bool isEnabled);
 		~Entity();
 
 		// Hierarchy:

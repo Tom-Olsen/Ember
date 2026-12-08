@@ -79,6 +79,24 @@ namespace fluidDynamics
 
 		Reset();
 	}
+	SphFluid2dGpu::SphFluid2dGpu(const SphFluid2dGpu& other)
+		: Component(other)
+		, m_timeScale(other.m_timeScale)
+		, m_particleCount(other.m_particleCount)
+		, m_settings(other.m_settings)
+		, m_attractor(other.m_attractor)
+		, m_computeShaders(other.m_computeShaders)
+		, m_colorMode(other.m_colorMode)
+		, m_initialDistributionRadius(other.m_initialDistributionRadius)
+		, m_visualRadius(other.m_visualRadius)
+		, m_particleMesh(other.m_particleMesh.GetCopy())
+		, m_ringMesh(other.m_ringMesh.GetCopy())
+		, m_particleMaterial(other.m_particleMaterial)
+		, m_callProperties(other.m_callProperties.Copy())
+	{
+		// The physics update allocates fresh simulation buffers for the copy.
+		Reset();
+	}
 	SphFluid2dGpu::~SphFluid2dGpu()
 	{
 

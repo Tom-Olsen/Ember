@@ -171,6 +171,33 @@ namespace emberEcs
 
 
 	// Entity management:
+	EntityHandle Entity::Copy(std::string name) const
+	{
+		if (m_isDestructionQueued)
+			return {};
+
+		// Create new entity with same transform and isEnabled state:
+		const std::vector<ComponentId> componentIds = m_componentIds;
+		const ComponentId transformId = m_transform.GetId();
+		const EntityHandle copy = World::CreateEntity(name.empty() ? m_name : name, &m_transform, m_isEnabled);
+
+		ComponentRegistry& registry = World::s_componentRegistry;
+		for (ComponentId componentId : componentIds)
+		{
+			// Skip transform, already added on enrtity creation:
+			if (componentId == transformId)
+				continue;
+
+			// Copy the component. Constructors and callbacks can remove a source component or destroy the new entity:
+			if (!registry.CopyComponent(copy, componentId))
+			{
+				if (Entity* pCopy = copy.Get())
+					pCopy->Destroy();
+				return {};
+			}
+		}
+		return copy.IsValid() ? copy : EntityHandle();
+	}
 	void Entity::Destroy()
 	{
 		World::DestroyEntity(m_entityId);
@@ -198,8 +225,12 @@ namespace emberEcs
 
 	// Private Methods:
 	// Constructor/Destructor:
-	Entity::Entity(EntityId entityId, uint64_t runtimeId, const std::string& name, Transform& transform)
-		: m_entityId(entityId), m_runtimeId(runtimeId), m_name(name), m_isEnabled(true), m_transform(transform)
+	Entity::Entity(EntityId entityId, uint64_t runtimeId, const std::string& name, Transform& transform, bool isEnabled)
+		: m_entityId(entityId)
+		, m_runtimeId(runtimeId)
+		, m_name(name)
+		, m_isEnabled(isEnabled)
+		, m_transform(transform)
 	{
 
 	}
