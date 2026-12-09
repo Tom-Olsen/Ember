@@ -27,7 +27,7 @@ Both queries return default-constructed bounds if no mesh renderer contributes.
 
 | Entity Methods {: .nowrap-first-column } | Explanation |
 | --- | --- |
-| `EntityHandle CreateEntity`<br>`(const std::string&, const Transform* = nullptr, bool = true)` | Creates a new entity with a default transform or a copy of the supplied transform. Pass `false` to create the entity disabled. |
+| `EntityHandle CreateEntity`<br>`(const std::string&, const Transform* = nullptr, bool = true, Entity* = nullptr)` | Creates an entity with a default transform or a copy of the supplied local transform. Pass `false` to create the entity disabled. A null parent creates a root entity. |
 | `EntityHandle FindEntity(EntityId)`                       | Finds an entity by ID. A miss returns an invalid handle. |
 | `std::vector<EntityHandle>`<br>`FindEntities(std::string)`| Finds all entities with that name. A miss returns an empty list. |
 | `std::vector<EntityHandle>`<br>`GetEntities()`            | Returns all existing entities. |

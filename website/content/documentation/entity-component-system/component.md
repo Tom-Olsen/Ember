@@ -56,7 +56,7 @@ Native code can look up the property with `Reflection::GetType<Camera>().GetProp
 The component registry calls `RegisterReflection()` on the first construction of an unregistered component type, including types first used during gameplay. The call runs after the constructor returns and before attachment.
 
 ## Copying components
-When copying an entity with [`Entity::Copy()`](entity.md#copying-entities), each component attached to it is copied with it.
+When copying an entity with [`Entity::Copy()` or `Entity::CopyWithoutChildren()`](entity.md#copying-entities), each component attached to it is copied with it.
 Component provides a default copy constructor that copies all trivially copyable members;
 it preserves copied entity and component handles, so they keep pointing at their original targets.
 For components that have members that cannot be copied automatically, you need to implement the copy constructor yourself.

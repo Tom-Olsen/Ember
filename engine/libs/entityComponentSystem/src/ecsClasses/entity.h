@@ -68,7 +68,8 @@ namespace emberEcs
 		void DetachChild(EntityHandle child);
 
 		// Entity management:
-		EntityHandle Copy(std::string name = {}) const;
+		EntityHandle Copy(Entity* pNewParent = nullptr, std::string newName = {}) const;
+		EntityHandle CopyWithoutChildren(Entity* pNewParent = nullptr, std::string newName = {}) const;
 		void Destroy();
 		void DestroyAndReparentChildren();
 

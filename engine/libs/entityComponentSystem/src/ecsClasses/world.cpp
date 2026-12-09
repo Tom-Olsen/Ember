@@ -54,9 +54,9 @@ namespace emberEcs
 
 
 	// Entity management:
-	EntityHandle World::CreateEntity(const std::string& name, const Transform* pSourceTransform, bool isEnabled)
+	EntityHandle World::CreateEntity(const std::string& name, const Transform* pSourceTransform, bool isEnabled, Entity* pParent)
 	{
-		if (!s_isInitialized)
+		if (!s_isInitialized || (pParent != nullptr && pParent->m_isDestructionQueued))
 			return {};
 
 		// Get and update entity/runtime Id:
@@ -72,7 +72,15 @@ namespace emberEcs
 
 		// Add entity and component to registry:
 		auto it = s_entities.emplace(entityId, std::move(pEntity)).first;
-		s_componentRegistry.AttachComponent(*it->second, transform, entt::type_name<Transform>());
+		Entity& entity = *it->second;
+		s_componentRegistry.AttachComponent(entity, transform, entt::type_name<Transform>());
+
+		// Attach to the parent in local space before running lifecycle callbacks:
+		if (pParent != nullptr)
+		{
+			pParent->m_children.push_back(&entity);
+			entity.m_pParent = pParent;
+		}
 		s_componentRegistry.InitializeComponent(*transform.pComponent);
 		return handle;
 	}

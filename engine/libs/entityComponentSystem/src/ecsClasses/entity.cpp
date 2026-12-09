@@ -3,6 +3,9 @@
 #include "componentRegistry.h"
 #include "transform.h"
 #include "world.h"
+#include <algorithm>
+#include <stddef.h>
+#include <utility>
 
 
 
@@ -171,20 +174,68 @@ namespace emberEcs
 
 
 	// Entity management:
-	EntityHandle Entity::Copy(std::string name) const
+	EntityHandle Entity::Copy(Entity* pNewParent, std::string newName) const
 	{
 		if (m_isDestructionQueued)
 			return {};
 
-		// Create new entity with same transform and isEnabled state:
+		// Helper struct:
+		struct SubtreeEntry
+		{
+			size_t parentIndex;
+			EntityHandle source;
+			EntityHandle copy;
+		};
+
+		// Record the hierarchy before component callbacks can change it:
+		std::vector<SubtreeEntry> subtree{{0, GetHandle(), {}}};
+		for (size_t i = 0; i < subtree.size(); i++)
+		{
+			for (const Entity* pChild : subtree[i].source->m_children)
+				subtree.push_back({i, pChild->GetHandle(), {}});
+		}
+
+		// Copy each entity after its parent, keeping the recorded child order:
+		subtree.front().copy = CopyWithoutChildren(pNewParent, std::move(newName));
+		for (size_t i = 1; i < subtree.size(); i++)
+		{
+			SubtreeEntry& entry = subtree[i];
+			const Entity* pSource = entry.source.Get();
+			Entity* pParent = subtree[entry.parentIndex].copy.Get();
+			if (pSource == nullptr || pParent == nullptr)
+				break;
+
+			entry.copy = pSource->CopyWithoutChildren(pParent, {});
+			if (!entry.copy.IsValid())
+				break;
+		}
+		if (std::ranges::all_of(subtree, [](const SubtreeEntry& entry) { return entry.copy.IsValid(); }))
+			return subtree.front().copy;
+
+		// Clean up partial copies, including any moved by component callbacks:
+		for (auto it = subtree.rbegin(); it != subtree.rend(); it++)
+		{
+			if (Entity* pCopy = it->copy.Get())
+				pCopy->Destroy();
+		}
+		return {};
+	}
+	EntityHandle Entity::CopyWithoutChildren(Entity* pNewParent, std::string newName) const
+	{
+		if (m_isDestructionQueued)
+			return {};
+
+		// Create new entity with the same local transform and enabled state:
 		const std::vector<ComponentId> componentIds = m_componentIds;
 		const ComponentId transformId = m_transform.GetId();
-		const EntityHandle copy = World::CreateEntity(name.empty() ? m_name : name, &m_transform, m_isEnabled);
+		const EntityHandle copy = World::CreateEntity(newName.empty() ? m_name : newName, &m_transform, m_isEnabled, pNewParent);
+		if (!copy.IsValid())
+			return {};
 
 		ComponentRegistry& registry = World::s_componentRegistry;
 		for (ComponentId componentId : componentIds)
 		{
-			// Skip transform, already added on enrtity creation:
+			// Skip transform, already added on entity creation:
 			if (componentId == transformId)
 				continue;
 

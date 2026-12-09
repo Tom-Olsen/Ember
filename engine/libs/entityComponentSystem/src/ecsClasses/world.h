@@ -62,7 +62,7 @@ namespace emberEcs
 		static emberMath::Bounds GetActiveBounds();
 
 		// Entity management:
-		static EntityHandle CreateEntity(const std::string& name, const Transform* pSourceTransform = nullptr, bool isEnabled = true);
+		static EntityHandle CreateEntity(const std::string& name, const Transform* pSourceTransform = nullptr, bool isEnabled = true, Entity* pParent = nullptr);
 		static EntityHandle FindEntity(EntityId entityId);
 		static std::vector<EntityHandle> FindEntities(const std::string& name);
 		static std::vector<EntityHandle> GetEntities();

@@ -47,8 +47,11 @@ After reparenting, the child keeps its enabled flag and immediately inherits its
 Besides the required transform component, you can attach any number of components to an entity, including multiple instances of the same component class.
 
 ## Copying entities
-`Entity::Copy(std::string)` creates a new entity with a fresh `EntityId` and returns its `EntityHandle`. You can pass a new name for the copy.
-It copies the local transform values into the new entity's required `Transform` and attaches [copies of the other components](component.md#copying-components).
+`Entity::Copy()` copies the entity and all its descendants, preserving their hierarchy structure,
+and returning the `EntityHandle` of the original entities copy.
+`Entity::CopyWithoutChildren()` copies just the entity and returns its `EntityHandle`.
+Both methods accept an optional `Entity* pNewParent` and new `newName`. A null parent creates a root entity.
+Each copied entity gets its own `EntityId` and keeps its enabled flag, local transform values, and [copies of its other components](component.md#copying-components).
 
 ## Public native API
 | Getters {: .nowrap-first-column } | Explanation |
@@ -70,6 +73,8 @@ It copies the local transform values into the new entity's required `Transform` 
 | `void SetParent(EntityHandle)`                      | Sets a parent. The entity's world transform doesn't change, and the transform gets updated into the parent's local space. |
 | `void SetChild(EntityHandle)`                       | Sets a child. The child entity's world transform doesn't change, and the transform gets updated into the parent's local space. |
 | `void SetChildren`<br>`(const std::vector<EntityHandle>&)` | Applies `SetChild(EntityHandle)` to each supplied handle in order. |
+| `EntityHandle Copy(Entity*, std::string)`                                    | Copies the entity, its children, and all components attached to any of them. See [Copying entities](#copying-entities). |
+| `EntityHandle CopyWithoutChildren`<br>`(Entity*, std::string)`               | Copies only the entity and all components attached to it. See [Copying entities](#copying-entities). |
 | `void Destroy()`                                    | Queues the entity and all its descendants for destruction. Teardown runs from the leaves up, so each child and its components are destroyed before its parent. |
 | `void DestroyAndReparentChildren()`                 | Queues the entity for destruction. Its direct children move to its parent or become root entities if it had no parent. They keep their world transforms. |
 
