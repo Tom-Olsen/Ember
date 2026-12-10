@@ -72,12 +72,14 @@ namespace emberEcs
 		{
 			EventSystem::ConsumeKey(Input::Key::Tab);
 			m_isActive = !m_isActive;
-			if (!m_isActive)
-				CancelNavigation();
 		}
 
 		if (!m_isActive)
+		{
+			if (m_isNavigating)
+				CancelNavigation();
 			return;
+		}
 
 		UpdateNavigationLock();
 		Translation();

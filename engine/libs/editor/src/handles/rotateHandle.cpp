@@ -98,6 +98,13 @@ namespace emberEditor
 			ResetInteractionState();
 			return;
 		}
+		if (m_isDragging && !emberCore::EventSystem::MouseHeld(emberCommon::Input::MouseButton::Left))
+		{
+			if (emberCore::EventSystem::MouseUp(emberCommon::Input::MouseButton::Left))
+				emberCore::EventSystem::ConsumeMouseButton(emberCommon::Input::MouseButton::Left);
+			m_isDragging = false;
+			ResetInteractionState();
+		}
 		UpdateOctant();
 		UpdateHoveredSubHandle();
 		TryBeginDrag();
@@ -167,8 +174,6 @@ namespace emberEditor
 			return;
 		if (!emberCore::EventSystem::MouseDown(emberCommon::Input::MouseButton::Left))
 			return;
-		if (!emberCore::EventSystem::TryLockMouseButton(emberCommon::Input::MouseButton::Left))
-			return;
 
 		// Begin drag:
 		m_activeSubHandle = m_hoveredSubHandle;
@@ -178,13 +183,17 @@ namespace emberEditor
 		if (m_dragAxisDir.IsEpsilonZero())
 		{
 			m_activeSubHandle = RotateHandle::SubHandle::none;
-			emberCore::EventSystem::UnlockMouseButton(emberCommon::Input::MouseButton::Left);
 			return;
 		}
 		m_dragAxisDir = OctantRotationSign(m_octantIndex, m_activeSubHandle) * m_dragAxisDir.Normalize();
 		m_dragStartAngle = RotationAngle(m_dragStartRotation, m_dragAxisDir, m_activeSubHandle);
 
 		// Start drag:
+		if (!emberCore::EventSystem::TryLockMouseButton(emberCommon::Input::MouseButton::Left))
+		{
+			m_activeSubHandle = RotateHandle::SubHandle::none;
+			return;
+		}
 		m_isDragging = true;
 		emberCore::EventSystem::ConsumeMouseButton(emberCommon::Input::MouseButton::Left);
     }
@@ -192,14 +201,6 @@ namespace emberEditor
     {
 		if (!m_isDragging)
 			return;
-
-		// Cancel drag:
-		if (emberCore::EventSystem::MouseUp(emberCommon::Input::MouseButton::Left))
-		{
-			emberCore::EventSystem::ConsumeMouseButton(emberCommon::Input::MouseButton::Left);
-			ResetInteractionState();
-			return;
-		}
 
 		// Update entity rotation:
 		Float2 mouseDelta = HandleContext::GetViewportMousePos() - m_dragStartMousePos;

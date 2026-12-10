@@ -98,6 +98,13 @@ namespace emberEditor
 			ResetInteractionState();
 			return;
 		}
+		if (m_isDragging && !emberCore::EventSystem::MouseHeld(emberCommon::Input::MouseButton::Left))
+		{
+			if (emberCore::EventSystem::MouseUp(emberCommon::Input::MouseButton::Left))
+				emberCore::EventSystem::ConsumeMouseButton(emberCommon::Input::MouseButton::Left);
+			m_isDragging = false;
+			ResetInteractionState();
+		}
 		UpdateOctant();
 		UpdateHoveredSubHandle();
 		TryBeginDrag();
@@ -244,8 +251,6 @@ namespace emberEditor
 			return;
 		if (!emberCore::EventSystem::MouseDown(emberCommon::Input::MouseButton::Left))
 			return;
-		if (!emberCore::EventSystem::TryLockMouseButton(emberCommon::Input::MouseButton::Left))
-			return;
 
         // Begin drag:
 		m_activeSubHandle = m_hoveredSubHandle;
@@ -268,7 +273,6 @@ namespace emberEditor
 			if (m_dragPlaneNormal.IsEpsilonZero())
 			{
 				m_activeSubHandle = TranslateHandle::SubHandle::none;
-				emberCore::EventSystem::UnlockMouseButton(emberCommon::Input::MouseButton::Left);
 				return;
 			}
 			m_dragPlaneNormal = m_dragPlaneNormal.Normalize();
@@ -279,13 +283,17 @@ namespace emberEditor
 		if (!hit.GetHit())
 		{
 			m_activeSubHandle = TranslateHandle::SubHandle::none;
-			emberCore::EventSystem::UnlockMouseButton(emberCommon::Input::MouseButton::Left);
 			return;
 		}
 		m_dragStartHitPoint = hit.GetPoint();
 		m_dragGrabOffset = (m_dragStartHitPoint - m_dragStartPosition) / Size();
 
         // Start drag:
+		if (!emberCore::EventSystem::TryLockMouseButton(emberCommon::Input::MouseButton::Left))
+		{
+			m_activeSubHandle = TranslateHandle::SubHandle::none;
+			return;
+		}
 		m_isDragging = true;
 		emberCore::EventSystem::ConsumeMouseButton(emberCommon::Input::MouseButton::Left);
 	}
@@ -293,14 +301,6 @@ namespace emberEditor
 	{
 		if (!m_isDragging)
 			return;
-
-        // Cancel drag:
-		if (emberCore::EventSystem::MouseUp(emberCommon::Input::MouseButton::Left))
-		{
-			emberCore::EventSystem::ConsumeMouseButton(emberCommon::Input::MouseButton::Left);
-		    ResetInteractionState();
-			return;
-		}
 
         // Update entity (and handle) position:
 		Ray ray = HandleContext::GetCamera()->GetViewportRay(HandleContext::GetViewportMousePos01());

@@ -79,8 +79,8 @@ namespace emberCommon
 
         // Mouse:
 		Input::MouseButton mouseButton = Input::MouseButton::None;
-        int mousePosX = 0;
-        int mousePosY = 0;
+        float mousePosX = 0.0f;
+        float mousePosY = 0.0f;
 		float mouseWheelX = 0.0f;
         float mouseWheelY = 0.0f;
 

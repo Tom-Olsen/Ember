@@ -14,7 +14,8 @@ namespace emberCommon
             Right,
             Middle,
             X1,
-            X2
+            X2,
+            Count
         };
 
         enum class Key

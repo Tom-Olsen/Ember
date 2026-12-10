@@ -11,14 +11,11 @@ namespace emberCore
     // Static members:
     bool EventSystem::s_isInitialized = false;
     // Input states:
-    std::unordered_map<emberCommon::Input::Key, EventSystem::KeyState> EventSystem::s_keyStates;
-    std::unordered_map<emberCommon::Input::MouseButton, EventSystem::MouseState> EventSystem::s_mouseButtonStates;
+    std::unordered_map<emberCommon::Input::Key, EventSystem::KeyPressState> EventSystem::s_keyStates;
+    std::unordered_map<emberCommon::Input::MouseButton, EventSystem::MouseButtonPressState> EventSystem::s_mouseButtonStates;
     std::unordered_map<uint32_t, std::unordered_map<emberCommon::Input::ControllerButton, EventSystem::ControllerButtonState>> EventSystem::s_controllerButtonStates;
     std::unordered_map<uint32_t, std::unordered_map<emberCommon::Input::ControllerAxis, float>> EventSystem::s_controllerAxisStates;
     std::unordered_set<uint32_t> EventSystem::s_connectedControllers;
-    // MouseButton lock/unlock:
-    std::unordered_map<emberCommon::Input::MouseButton, EventSystem::Consumer> EventSystem::s_lockedMouseButtons;
-    std::unordered_set<emberCommon::Input::MouseButton> EventSystem::s_mouseButtonLocksPendingUnlock;
     // Input consumption:
     std::unordered_map<emberCommon::Input::Key, EventSystem::Consumer> EventSystem::s_consumedKeys;
     std::unordered_map<emberCommon::Input::MouseButton, EventSystem::Consumer> EventSystem::s_consumedMouseButtons;
@@ -26,10 +23,10 @@ namespace emberCore
     std::unordered_map<uint32_t, std::unordered_map<emberCommon::Input::ControllerAxis, EventSystem::Consumer>> EventSystem::s_consumedControllerAxes;
     EventSystem::Consumer EventSystem::s_currentConsumer;
     EventSystem::Consumer EventSystem::s_keyboardLockConsumer;
+    EventSystem::Consumer EventSystem::s_keyboardFocusConsumer;
     EventSystem::Consumer EventSystem::s_mouseScrollConsumer;
     // Basics:
-    float EventSystem::s_mouseX;
-    float EventSystem::s_mouseY;
+    Float2 EventSystem::s_mousePos;
     float EventSystem::s_mouseScrollX;
     float EventSystem::s_mouseScrollY;
     int EventSystem::s_windowWidth;
@@ -45,14 +42,11 @@ namespace emberCore
         s_isInitialized = true;
 
         // Input states:
-        s_keyStates = std::unordered_map<emberCommon::Input::Key, KeyState>();
-        s_mouseButtonStates = std::unordered_map<emberCommon::Input::MouseButton, MouseState>();
+        s_keyStates.clear();
+        s_mouseButtonStates.clear();
         s_controllerButtonStates = std::unordered_map<uint32_t, std::unordered_map<emberCommon::Input::ControllerButton, ControllerButtonState>>();
         s_controllerAxisStates = std::unordered_map<uint32_t, std::unordered_map<emberCommon::Input::ControllerAxis, float>>();
         s_connectedControllers = std::unordered_set<uint32_t>();
-        // MouseButton lock/unlock:
-        s_lockedMouseButtons = std::unordered_map<emberCommon::Input::MouseButton, Consumer>();
-        s_mouseButtonLocksPendingUnlock = std::unordered_set<emberCommon::Input::MouseButton>();
         // Input consumption:
         s_consumedKeys = std::unordered_map<emberCommon::Input::Key, Consumer>();
         s_consumedMouseButtons = std::unordered_map<emberCommon::Input::MouseButton, Consumer>();
@@ -60,10 +54,10 @@ namespace emberCore
         s_consumedControllerAxes = std::unordered_map<uint32_t, std::unordered_map<emberCommon::Input::ControllerAxis, Consumer>>();
         s_currentConsumer = Consumer::none;
         s_keyboardLockConsumer = Consumer::none;
+        s_keyboardFocusConsumer = Consumer::none;
         s_mouseScrollConsumer = Consumer::none;
         // Basics:
-        s_mouseX = 0;
-        s_mouseY = 0;
+        s_mousePos = Float2::zero;
         s_mouseScrollX = 0;
         s_mouseScrollY = 0;
         s_windowWidth = Window::GetSize().x;
@@ -88,9 +82,7 @@ namespace emberCore
         std::vector<emberCommon::Event> events = Window::PollEvents();
         for (const emberCommon::Event& event : events)
         {
-            // Events are also forwarded to gui. This checks if gui has claimed any ownership:
-            if (!ProcessGuiEventFilter(event))
-                continue;
+            s_keyboardFocusConsumer = event.guiWantsKeyboard ? Consumer::gui : Consumer::none;
 
             switch (event.type)
             {
@@ -135,30 +127,32 @@ namespace emberCore
 
                 // Keyboard events:
                 case emberCommon::EventType::KeyDown:
-                    s_keyStates[event.key] = KeyState::down;
+                    UpdateKeyState(event.key, KeyState::down);
                     break;
                 case emberCommon::EventType::KeyUp:
-                    s_keyStates[event.key] = KeyState::up;
+                    UpdateKeyState(event.key, KeyState::up);
                     break;
                 case emberCommon::EventType::TextInput:
                     break;
 
                     // Mouse events:
                 case emberCommon::EventType::MouseMoved:
-                    s_mouseX = event.mousePosX;
-                    s_mouseY = event.mousePosY;
+                    UpdateMousePosition(event);
                     break;
                 case emberCommon::EventType::MouseButtonDown:
-                    s_mouseButtonStates[event.mouseButton] = MouseState::down;
+                    UpdateMouseButtonState(event, MouseState::down);
+                    UpdateMousePosition(event);
                     break;
                 case emberCommon::EventType::MouseButtonUp:
-                    s_mouseButtonStates[event.mouseButton] = MouseState::up;
-                    if (MouseButtonLocked(event.mouseButton))
-                        s_mouseButtonLocksPendingUnlock.insert(event.mouseButton);
+                    UpdateMouseButtonState(event, MouseState::up);
+                    UpdateMousePosition(event);
                     break;
                 case emberCommon::EventType::MouseWheel:
-                    s_mouseScrollX = event.mouseWheelX;
-                    s_mouseScrollY = event.mouseWheelY;
+                    if (!event.guiWantsMouse)
+                    {
+                        s_mouseScrollX = event.mouseWheelX;
+                        s_mouseScrollY = event.mouseWheelY;
+                    }
                     break;
 
                 // Controller events:
@@ -199,97 +193,84 @@ namespace emberCore
     // Event queries:
     bool EventSystem::AnyKeyDown()
     {
-        for (auto& [key, state] : s_keyStates)
-            if (state == KeyState::down && !KeyBlocked(key))
+        for (const auto& [key, input] : s_keyStates)
+            if (input.state == KeyState::down && !KeyBlocked(key, input))
                 return true;
         return false;
     }
     bool EventSystem::AnyKeyUp()
     {
-        for (auto& [key, state] : s_keyStates)
-            if (state == KeyState::up && !KeyBlocked(key))
+        for (const auto& [key, input] : s_keyStates)
+            if (input.state == KeyState::up && !KeyBlocked(key, input))
                 return true;
         return false;
     }
     bool EventSystem::AnyKeyHeld()
     {
-        for (auto& [key, state] : s_keyStates)
-            if (state == KeyState::held && !KeyBlocked(key))
+        for (const auto& [key, input] : s_keyStates)
+            if (input.state == KeyState::held && !KeyBlocked(key, input))
                 return true;
         return false;
     }
     bool EventSystem::AnyMouseDown()
     {
-        for (auto& [button, state] : s_mouseButtonStates)
-            if (state == MouseState::down && !MouseButtonBlocked(button))
+        for (const auto& [button, input] : s_mouseButtonStates)
+            if (input.state == MouseState::down && !MouseButtonBlocked(button, input))
                 return true;
         return false;
     }
     bool EventSystem::AnyMouseUp()
     {
-        for (auto& [button, state] : s_mouseButtonStates)
-            if (state == MouseState::up && !MouseButtonBlocked(button))
+        for (const auto& [button, input] : s_mouseButtonStates)
+            if (input.state == MouseState::up && !MouseButtonBlocked(button, input))
                 return true;
         return false;
     }
     bool EventSystem::AnyMouseHeld()
     {
-        for (auto& [button, state] : s_mouseButtonStates)
-            if (state == MouseState::held && !MouseButtonBlocked(button))
+        for (const auto& [button, input] : s_mouseButtonStates)
+            if (input.state == MouseState::held && !MouseButtonBlocked(button, input))
                 return true;
         return false;
     }
     bool EventSystem::KeyDown(emberCommon::Input::Key key)
     {
-        return KeyDownRaw(key) && !KeyBlocked(key);
+        return GetKeyState(key) == KeyState::down;
     }
     bool EventSystem::KeyUp(emberCommon::Input::Key key)
     {
-        return KeyUpRaw(key) && !KeyBlocked(key);
+        return GetKeyState(key) == KeyState::up;
     }
     bool EventSystem::KeyHeld(emberCommon::Input::Key key)
     {
-        return KeyHeldRaw(key) && !KeyBlocked(key);
+        return GetKeyState(key) == KeyState::held;
     }
     bool EventSystem::KeyDownOrHeld(emberCommon::Input::Key key)
     {
-        return KeyDownOrHeldRaw(key) && !KeyBlocked(key);
+        const KeyState state = GetKeyState(key);
+        return state == KeyState::down || state == KeyState::held;
     }
     bool EventSystem::MouseDown(emberCommon::Input::MouseButton button)
     {
-        return MouseDownRaw(button) && !MouseButtonBlocked(button);
+        return GetMouseButtonState(button) == MouseState::down;
     }
     bool EventSystem::MouseUp(emberCommon::Input::MouseButton button)
     {
-        return MouseUpRaw(button) && !MouseButtonBlocked(button);
+        return GetMouseButtonState(button) == MouseState::up;
     }
     bool EventSystem::MouseHeld(emberCommon::Input::MouseButton button)
     {
-        return MouseHeldRaw(button) && !MouseButtonBlocked(button);
-    }
-    float EventSystem::MouseX()
-    {
-        return s_mouseX;
-    }
-    float EventSystem::MouseY()
-    {
-        return s_mouseY;
+        return GetMouseButtonState(button) == MouseState::held;
     }
     Float2 EventSystem::MousePos()
     {
-        return Float2(s_mouseX, s_mouseY);
-    }
-    float EventSystem::MouseX01()
-    {
-        return s_windowWidth == 0 ? 0 : s_mouseX / s_windowWidth;
-    }
-    float EventSystem::MouseY01()
-    {
-        return s_windowHeight == 0 ? 0 : s_mouseY / s_windowHeight;
+        return s_mousePos;
     }
     Float2 EventSystem::MousePos01()
     {
-        return Float2(MouseX01(), MouseY01());
+        return Float2(
+            s_windowWidth == 0 ? 0.0f : s_mousePos.x / s_windowWidth,
+            s_windowHeight == 0 ? 0.0f : s_mousePos.y / s_windowHeight);
     }
     float EventSystem::MouseScrollX()
     {
@@ -359,80 +340,74 @@ namespace emberCore
     // Raw event queries:
     bool EventSystem::AnyKeyDownRaw()
     {
-        for (auto& [key, state] : s_keyStates)
-            if (state == KeyState::down)
+        for (const auto& [key, input] : s_keyStates)
+            if (input.state == KeyState::down)
                 return true;
         return false;
     }
     bool EventSystem::AnyKeyUpRaw()
     {
-        for (auto& [key, state] : s_keyStates)
-            if (state == KeyState::up)
+        for (const auto& [key, input] : s_keyStates)
+            if (input.state == KeyState::up)
                 return true;
         return false;
     }
     bool EventSystem::AnyKeyHeldRaw()
     {
-        for (auto& [key, state] : s_keyStates)
-            if (state == KeyState::held)
+        for (const auto& [key, input] : s_keyStates)
+            if (input.state == KeyState::held)
                 return true;
         return false;
     }
     bool EventSystem::AnyMouseDownRaw()
     {
-        for (auto& [button, state] : s_mouseButtonStates)
-            if (state == MouseState::down)
+        for (const auto& [button, input] : s_mouseButtonStates)
+            if (input.state == MouseState::down)
                 return true;
         return false;
     }
     bool EventSystem::AnyMouseUpRaw()
     {
-        for (auto& [button, state] : s_mouseButtonStates)
-            if (state == MouseState::up)
+        for (const auto& [button, input] : s_mouseButtonStates)
+            if (input.state == MouseState::up)
                 return true;
         return false;
     }
     bool EventSystem::AnyMouseHeldRaw()
     {
-        for (auto& [button, state] : s_mouseButtonStates)
-            if (state == MouseState::held)
+        for (const auto& [button, input] : s_mouseButtonStates)
+            if (input.state == MouseState::held)
                 return true;
         return false;
     }
     bool EventSystem::KeyDownRaw(emberCommon::Input::Key key)
     {
-        auto it = s_keyStates.find(key);
-        return it != s_keyStates.end() && it->second == KeyState::down;
+        return GetKeyStateRaw(key) == KeyState::down;
     }
     bool EventSystem::KeyUpRaw(emberCommon::Input::Key key)
     {
-        auto it = s_keyStates.find(key);
-        return it != s_keyStates.end() && it->second == KeyState::up;
+        return GetKeyStateRaw(key) == KeyState::up;
     }
     bool EventSystem::KeyHeldRaw(emberCommon::Input::Key key)
     {
-        auto it = s_keyStates.find(key);
-        return it != s_keyStates.end() && it->second == KeyState::held;
+        return GetKeyStateRaw(key) == KeyState::held;
     }
     bool EventSystem::KeyDownOrHeldRaw(emberCommon::Input::Key key)
     {
-        auto it = s_keyStates.find(key);
-        return it != s_keyStates.end() && (it->second == KeyState::down || it->second == KeyState::held);
+        KeyState state = GetKeyStateRaw(key);
+        return state == KeyState::down || state == KeyState::held;
     }
     bool EventSystem::MouseDownRaw(emberCommon::Input::MouseButton button)
     {
-        auto it = s_mouseButtonStates.find(button);
-        return it != s_mouseButtonStates.end() && it->second == MouseState::down;
+        return GetMouseButtonStateRaw(button) == MouseState::down;
     }
     bool EventSystem::MouseUpRaw(emberCommon::Input::MouseButton button)
     {
-        auto it = s_mouseButtonStates.find(button);
-        return it != s_mouseButtonStates.end() && it->second == MouseState::up;
+        return GetMouseButtonStateRaw(button) == MouseState::up;
     }
     bool EventSystem::MouseHeldRaw(emberCommon::Input::MouseButton button)
     {
-        auto it = s_mouseButtonStates.find(button);
-        return it != s_mouseButtonStates.end() && it->second == MouseState::held;
+        return GetMouseButtonStateRaw(button) == MouseState::held;
     }
     float EventSystem::MouseScrollXRaw()
     {
@@ -590,47 +565,81 @@ namespace emberCore
 
 
 	// Event locking:
+    bool EventSystem::TryLockKey(emberCommon::Input::Key key)
+    {
+        if (key == emberCommon::Input::Key::Unknown || s_currentConsumer == Consumer::none)
+            return false;
+
+        auto it = s_keyStates.find(key);
+        if (it == s_keyStates.end())
+            return false;
+
+        KeyPressState& input = it->second;
+        if ((input.state != KeyState::down && input.state != KeyState::held) || KeyBlocked(key, input))
+            return false;
+
+        input.owner = s_currentConsumer;
+        return true;
+    }
+    bool EventSystem::UnlockKey(emberCommon::Input::Key key)
+    {
+        auto it = s_keyStates.find(key);
+        if (it == s_keyStates.end() || s_currentConsumer == Consumer::none || it->second.owner != s_currentConsumer)
+            return false;
+
+        // Keep the release exclusive for the rest of the frame.
+        if (it->second.state != KeyState::up)
+            it->second.owner = Consumer::none;
+        return true;
+    }
+    EventSystem::Consumer EventSystem::GetKeyLockConsumer(emberCommon::Input::Key key)
+    {
+        auto it = s_keyStates.find(key);
+        return it == s_keyStates.end() ? Consumer::none : it->second.owner;
+    }
     bool EventSystem::TryLockMouseButton(emberCommon::Input::MouseButton button)
     {
-        // No button or no consumer:
         if (button == emberCommon::Input::MouseButton::None || s_currentConsumer == Consumer::none)
             return false;
 
-        // Check if button already locked:
-        auto it = s_lockedMouseButtons.find(button);
-        if (it != s_lockedMouseButtons.end())
-            return it->second == s_currentConsumer;
+        auto it = s_mouseButtonStates.find(button);
+        if (it == s_mouseButtonStates.end())
+            return false;
 
-        // Lock button for current consumer and cancel any pending auto-unlock.
-        s_lockedMouseButtons[button] = s_currentConsumer;
-        s_mouseButtonLocksPendingUnlock.erase(button);
+        MouseButtonPressState& input = it->second;
+        if ((input.state != MouseState::down && input.state != MouseState::held) || MouseButtonBlocked(button, input))
+            return false;
+
+        input.owner = s_currentConsumer;
         return true;
     }
     bool EventSystem::UnlockMouseButton(emberCommon::Input::MouseButton button)
     {
-        // Find lock, if not found or owned by other consumer abort:
-        auto it = s_lockedMouseButtons.find(button);
-        if (it == s_lockedMouseButtons.end() || it->second != s_currentConsumer)
+        auto it = s_mouseButtonStates.find(button);
+        if (it == s_mouseButtonStates.end() || s_currentConsumer == Consumer::none || it->second.owner != s_currentConsumer)
             return false;
 
-        // Unlock button:
-        s_lockedMouseButtons.erase(it);
-        s_mouseButtonLocksPendingUnlock.erase(button);
+        MouseButtonPressState& input = it->second;
+        // Keep an observed release owned until the next frame.
+        if (input.state != MouseState::up)
+        {
+            input.owner = Consumer::none;
+            input.cancelled = true;
+        }
         return true;
     }
     bool EventSystem::MouseButtonLocked(emberCommon::Input::MouseButton button)
     {
-        return s_lockedMouseButtons.find(button) != s_lockedMouseButtons.end();
+        return GetMouseButtonLockConsumer(button) != Consumer::none;
     }
     bool EventSystem::MouseButtonLockedBy(emberCommon::Input::MouseButton button, Consumer consumer)
     {
-        auto it = s_lockedMouseButtons.find(button);
-        return consumer != Consumer::none && it != s_lockedMouseButtons.end() && it->second == consumer;
+        return consumer != Consumer::none && GetMouseButtonLockConsumer(button) == consumer;
     }
     EventSystem::Consumer EventSystem::GetMouseButtonLockConsumer(emberCommon::Input::MouseButton button)
     {
-        auto it = s_lockedMouseButtons.find(button);
-        return it == s_lockedMouseButtons.end() ? Consumer::none : it->second;
+        auto it = s_mouseButtonStates.find(button);
+        return it == s_mouseButtonStates.end() ? Consumer::none : it->second.owner;
     }
     bool EventSystem::TryLockKeyboard()
     {
@@ -683,11 +692,10 @@ namespace emberCore
     void EventSystem::ClearInputState()
     {
         s_keyStates.clear();
+        s_keyboardFocusConsumer = Consumer::none;
         s_mouseButtonStates.clear();
         s_controllerButtonStates.clear();
         s_controllerAxisStates.clear();
-        s_lockedMouseButtons.clear();
-        s_mouseButtonLocksPendingUnlock.clear();
         s_keyboardLockConsumer = Consumer::none;
         ClearConsumedEvents();
         s_mouseScrollX = 0;
@@ -695,25 +703,21 @@ namespace emberCore
     }
     void EventSystem::ClearEvents()
     {
-        UnlockPendingMouseButtons();
         ClearConsumedEvents();
 
-        // Reset released keys and transition pressed keys to held:
-        for (auto& [key, state] : s_keyStates)
+        for (auto& [key, input] : s_keyStates)
         {
-            if (state == KeyState::down)
-                state = KeyState::held;
-            else if (state == KeyState::up)
-                state = KeyState::none;
+            if (input.state == KeyState::down)
+                input.state = KeyState::held;
+            else if (input.state == KeyState::up)
+                input = {};
         }
-
-        // Reset released mouse button and transition pressed button to held:
-        for (auto& [button, state] : s_mouseButtonStates)
+        for (auto& [button, input] : s_mouseButtonStates)
         {
-            if (state == MouseState::down)
-                state = MouseState::held;
-            else if (state == MouseState::up)
-                state = MouseState::none;
+            if (input.state == MouseState::down)
+                input.state = MouseState::held;
+            else if (input.state == MouseState::up)
+                input = {};
         }
 
         // Reset released controller buttons and transition pressed controller buttons to held:
@@ -732,12 +736,6 @@ namespace emberCore
         s_mouseScrollX = 0;
         s_mouseScrollY = 0;
     }
-    void EventSystem::UnlockPendingMouseButtons()
-    {
-        for (emberCommon::Input::MouseButton button : s_mouseButtonLocksPendingUnlock)
-            s_lockedMouseButtons.erase(button);
-        s_mouseButtonLocksPendingUnlock.clear();
-    }
     void EventSystem::ClearConsumedEvents()
     {
         s_consumedKeys.clear();
@@ -746,20 +744,77 @@ namespace emberCore
         s_consumedControllerAxes.clear();
         s_mouseScrollConsumer = Consumer::none;
     }
-    bool EventSystem::KeyBlocked(emberCommon::Input::Key key)
+    void EventSystem::UpdateKeyState(emberCommon::Input::Key key, KeyState state)
     {
-        Consumer keyConsumer = GetKeyConsumer(key);
-        bool keyConsumedByOther = keyConsumer != Consumer::none && keyConsumer != s_currentConsumer;
-        bool keyboardLockedByOther = s_keyboardLockConsumer != Consumer::none && s_keyboardLockConsumer != s_currentConsumer;
-        return keyConsumedByOther || keyboardLockedByOther;
+        KeyPressState& input = s_keyStates[key];
+        // Keep ownership through auto-repeat and release, even if capture changes.
+        if (input.state == KeyState::none || input.state == KeyState::up)
+            input.owner = GetKeyboardCaptureConsumer();
+        input.state = state;
     }
-    bool EventSystem::MouseButtonBlocked(emberCommon::Input::MouseButton button)
+    void EventSystem::UpdateMouseButtonState(const emberCommon::Event& event, MouseState state)
     {
-        Consumer buttonConsumer = GetMouseButtonConsumer(button);
-        Consumer lockConsumer = GetMouseButtonLockConsumer(button);
-        bool buttonConsumedByOther = buttonConsumer != Consumer::none && buttonConsumer != s_currentConsumer;
-        bool buttonLockedByOther = lockConsumer != Consumer::none && lockConsumer != s_currentConsumer;
-        return buttonConsumedByOther || buttonLockedByOther;
+        const emberCommon::Input::MouseButton button = event.mouseButton;
+        if (button <= emberCommon::Input::MouseButton::None || button >= emberCommon::Input::MouseButton::Count)
+            return;
+
+        MouseButtonPressState& input = s_mouseButtonStates[button];
+        if (state == MouseState::down && input.state == MouseState::up)
+            input.cancelled = false;
+        if (input.state == MouseState::none || input.state == MouseState::up)
+            input.owner = event.guiWantsMouse ? Consumer::gui : Consumer::none;
+        input.state = state;
+    }
+    void EventSystem::UpdateMousePosition(const emberCommon::Event& event)
+    {
+        s_mousePos = Float2(event.mousePosX, event.mousePosY);
+    }
+    EventSystem::KeyState EventSystem::GetKeyState(emberCommon::Input::Key key)
+    {
+        auto it = s_keyStates.find(key);
+        return it == s_keyStates.end() || KeyBlocked(key, it->second) ? KeyState::none : it->second.state;
+    }
+    EventSystem::KeyState EventSystem::GetKeyStateRaw(emberCommon::Input::Key key)
+    {
+        auto it = s_keyStates.find(key);
+        return it == s_keyStates.end() ? KeyState::none : it->second.state;
+    }
+    EventSystem::MouseState EventSystem::GetMouseButtonState(emberCommon::Input::MouseButton button)
+    {
+        auto it = s_mouseButtonStates.find(button);
+        return it == s_mouseButtonStates.end() || MouseButtonBlocked(button, it->second) ? MouseState::none : it->second.state;
+    }
+    EventSystem::MouseState EventSystem::GetMouseButtonStateRaw(emberCommon::Input::MouseButton button)
+    {
+        auto it = s_mouseButtonStates.find(button);
+        return it == s_mouseButtonStates.end() ? MouseState::none : it->second.state;
+    }
+    EventSystem::Consumer EventSystem::GetKeyboardCaptureConsumer()
+    {
+        return s_keyboardLockConsumer != Consumer::none ? s_keyboardLockConsumer : s_keyboardFocusConsumer;
+    }
+    bool EventSystem::KeyBlocked(emberCommon::Input::Key key, const KeyPressState& input)
+    {
+        if (input.owner != Consumer::none)
+            return input.owner != s_currentConsumer;
+
+        const Consumer keyConsumer = GetKeyConsumer(key);
+        const bool keyConsumedByOther = keyConsumer != Consumer::none && keyConsumer != s_currentConsumer;
+        // Focus capture does not take releases from presses that were already shared.
+        const Consumer keyboardConsumer = input.state == KeyState::up ? s_keyboardLockConsumer : GetKeyboardCaptureConsumer();
+        const bool keyboardCapturedByOther = keyboardConsumer != Consumer::none && keyboardConsumer != s_currentConsumer;
+        return keyConsumedByOther || keyboardCapturedByOther;
+    }
+    bool EventSystem::MouseButtonBlocked(emberCommon::Input::MouseButton button, const MouseButtonPressState& input)
+    {
+        if (input.cancelled)
+            return true;
+
+        if (input.owner != Consumer::none)
+            return input.owner != s_currentConsumer;
+
+        const Consumer buttonConsumer = GetMouseButtonConsumer(button);
+        return buttonConsumer != Consumer::none && buttonConsumer != s_currentConsumer;
     }
     bool EventSystem::MouseScrollBlocked()
     {
@@ -774,48 +829,6 @@ namespace emberCore
     {
         Consumer axisConsumer = GetControllerAxisConsumer(controllerId, axis);
         return axisConsumer != Consumer::none && axisConsumer != s_currentConsumer;
-    }
-    bool EventSystem::ProcessGuiEventFilter(const emberCommon::Event& event)
-    {
-        switch (event.type)
-        {
-            case emberCommon::EventType::MouseMoved:
-                return !AnyMouseButtonLockedBy(Consumer::gui) && !event.guiWantsMouse;
-            case emberCommon::EventType::MouseButtonDown:
-                if (event.guiWantsMouse)
-                {
-                    if (event.mouseButton != emberCommon::Input::MouseButton::None)
-                    {
-                        s_lockedMouseButtons[event.mouseButton] = Consumer::gui;
-                        s_mouseButtonLocksPendingUnlock.erase(event.mouseButton);
-                    }
-                    return false;
-                }
-                return true;
-            case emberCommon::EventType::MouseButtonUp:
-                if (MouseButtonLockedBy(event.mouseButton, Consumer::gui))
-                {
-                    s_lockedMouseButtons.erase(event.mouseButton);
-                    s_mouseButtonLocksPendingUnlock.erase(event.mouseButton);
-                    return false;
-                }
-                return true;
-            case emberCommon::EventType::MouseWheel:
-                return !event.guiWantsMouse;
-            case emberCommon::EventType::KeyDown:
-            case emberCommon::EventType::KeyUp:
-            case emberCommon::EventType::TextInput:
-                return !event.guiWantsKeyboard;
-            default:
-                return true;
-        }
-    }
-    bool EventSystem::AnyMouseButtonLockedBy(Consumer consumer)
-    {
-        for (const auto& lock : s_lockedMouseButtons)
-            if (lock.second == consumer)
-                return true;
-        return false;
     }
     Float2 EventSystem::ApplyControllerDeadZone(const Float2& stick, float deadZone)
     {
