@@ -35,21 +35,27 @@ Previously expired handles stay expired.
 ## Reflection registration
 The native C++ API does not provide an automatic component reflection system.
 To add reflection metadata you have to register it yourself by including `reflection.h` and overriding `void RegisterReflection()`.
-This example shows how you can register each member with dedicated getter/setter methods and asign it flags and properties.
+This example shows how you can register each member with dedicated getter/setter methods and assign it flags and properties.
 
 ```cpp
 void Camera::RegisterReflection()
 {
+	if (Reflection::IsRegistered<Camera>())
+		return;
+
+	Component::RegisterReflection();
 	Reflection::Register<Camera>()
+		.Base<Component>()
 		.Property<&Camera::GetFov, &Camera::SetFov>("fov")
-			.Serializable().Inspectable()
+			.Serializable().Inspectable().Range({1, 179})
 		.Property<&Camera::GetAspectRatio, &Camera::SetAspectRatio>("aspectRatio")
-			.Serializable().Inspectable().Range(0.1f, 10.0f);
+			.Serializable().Inspectable();
 }
 ```
 
 `Serializable()` marks the property for serialization, `Inspectable()` makes it visible in the inspector,
-and `Range(min, max)` adds a range property to it.
+and `Range({min, max})` adds a range property to it.
+To make a property read only either use `ReadOnly()`, or register it only with a getter, leaving the setter empty.
 The list of all available properties can be found here (link coming later).
 Native code can look up the property with `Reflection::GetType<Camera>().GetProperty("fov")`.
 
@@ -57,8 +63,9 @@ The component registry calls `RegisterReflection()` on the first construction of
 
 ## Copying components
 When copying an entity with [`Entity::Copy()` or `Entity::CopyWithoutChildren()`](entity.md#copying-entities), each component attached to it is copied with it.
-Component provides a default copy constructor that copies all trivially copyable members;
-it preserves copied entity and component handles, so they keep pointing at their original targets.
+The copy constructor of `Component` only copies the enabled flag.
+The compiler-generated copy constructor of your component copies each of its members.
+This includes entity and component handles, so they keep pointing at their original targets.
 For components that have members that cannot be copied automatically, you need to implement the copy constructor yourself.
 Copied components go through the usual [lifecycle](#callbacks) when attached.
 C++ copy assignment is deleted.
