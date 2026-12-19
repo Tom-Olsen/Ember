@@ -16,6 +16,7 @@
 namespace emberEcs
 {
 	// Forward declarations:
+	class Camera;	// TMP: Remove with the Camera check in ConstructCopy<T>().
 	class Component;
 	template<typename T> class ComponentHandle;
 	class Entity;
@@ -45,7 +46,7 @@ namespace emberEcs
 			// These function pointers allow to call T specialized functions on the stored Component instances: 
 			void (*pErase)(entt::registry&, entt::entity);							// stores Erase<T> as an untyped function pointer, which makes the destruction path independent of T.
 			entt::meta_any (*pGetComponentAsMeta)(Component&);						// stores &GetComponentAsMeta<T>, which allows to construct entt::meta_any wrapper around component type T, without knowing the type info.
-			ComponentEntry (*pConstructCopy)(ComponentRegistry&, const Component&);	// stores ConstructCopy<T> to copy-construct T in the registry.
+			ComponentEntry (*pConstructCopy)(ComponentRegistry&, const Component&);	// constructs a copy of T before attachment and initialization.
 		};
 
 		// For tracking which components changed activation state:
@@ -103,6 +104,7 @@ namespace emberEcs
 		template<typename T, typename... Args>
 		ComponentEntry Construct(Args&&... args);
 		bool CopyComponent(EntityHandle owner, ComponentId componentId);
+		static bool CopySerializableProperties(const entt::meta_any& source, entt::meta_any& destination);
 		Component* AttachComponent(EntityHandle owner, const ComponentEntry& componentEntry, std::string_view name);
 		void AttachComponent(Entity& entity, const ComponentEntry& componentEntry, std::string_view name);
 		void RemoveComponent(Entity& entity, ComponentId componentId);

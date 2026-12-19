@@ -5,7 +5,7 @@
 #include <entt/entity/registry.hpp>
 #include <entt/meta/meta.hpp>
 #include <optional>
-#include <type_traits>
+#include <type_traits>	// TMP: Remove with the copy constructor fallback.
 #include <utility>
 
 
@@ -26,8 +26,6 @@ namespace emberEcs
 	template<typename T, typename... Args>
 	inline ComponentRegistry::ComponentEntry ComponentRegistry::Construct(Args&&... args)
 	{
-		static_assert(std::is_copy_constructible_v<T>, "Components must have an accessible copy constructor.");
-
 		ComponentPool<T>& pool = Register<T>();	// gets existing pool in registry for component type T, or adds new one.
 		const entt::entity componentKey = CreateComponentKey();
 		// Reserve the slot first so a component constructor can add other components of the same type.
@@ -57,7 +55,24 @@ namespace emberEcs
 	template<typename T>
 	inline ComponentRegistry::ComponentEntry ComponentRegistry::ConstructCopy(ComponentRegistry& registry, const Component& source)
 	{
-		return registry.Construct<T>(dynamic_cast<const T&>(source));
+		const T& typedSource = dynamic_cast<const T&>(source);
+
+		if constexpr (std::is_same_v<T, Camera>)	// TMP: Remove once all components use reflection for copying.
+		{
+			const ComponentEntry copy = registry.Construct<T>();
+			entt::meta_any destination = GetComponentAsMeta<T>(*copy.pComponent);
+			if (!CopySerializableProperties(entt::forward_as_meta(typedSource), destination))
+			{
+				registry.DestroyComponent(copy);
+				return {};
+			}
+			return copy;
+		}
+		else	// TMP: Remove this fallback after the last component migrates.
+		{
+			static_assert(std::is_copy_constructible_v<T>, "Components copied by constructor must have an accessible copy constructor.");	// TMP: Remove with the fallback.
+			return registry.Construct<T>(typedSource);	// TMP: Remove with the fallback.
+		}
 	}
 
 

@@ -2,6 +2,7 @@
 #include "component.h"
 #include "entity.h"
 #include "logger.h"
+#include "reflection.h"
 #include "transform.h"
 #include "world.h"
 #include <algorithm>
@@ -9,6 +10,7 @@
 #include <entt/meta/meta.hpp>
 #include <stddef.h>
 #include <stdexcept>
+#include <utility>
 
 
 
@@ -77,6 +79,8 @@ namespace emberEcs
 		const ComponentEntry& source = it->second;
 		const std::string name = source.pComponent->GetName();
 		const ComponentEntry copy = source.pConstructCopy(*this, *source.pComponent);
+		if (copy.pComponent == nullptr)
+			return false;
 
 		// Attach copied component to new entity:
 		Component* pComponent = AttachComponent(owner, copy, name);
@@ -84,6 +88,32 @@ namespace emberEcs
 			return false;
 
 		InitializeComponent(*pComponent);
+		return true;
+	}
+	bool ComponentRegistry::CopySerializableProperties(const entt::meta_any& source, entt::meta_any& destination)
+	{
+		const ReflectionType type = Reflection::GetType(source.type().info());
+		if (!type.IsValid())
+		{
+			LOG_ERROR("Cannot copy unregistered component type '{}'.", source.type().info().name());
+			return false;
+		}
+
+		// GetProperties also includes serializable properties inherited from base classes.
+		for (const ReflectionProperty& property : type.GetProperties())
+		{
+			const PropertyMetadata* pMetadata = property.GetMetadata();
+			if (pMetadata == nullptr || !pMetadata->serializable)
+				continue;
+
+			// Get value and set it in destination:
+			entt::meta_any value = property.Getter(source);
+			if (!value || !property.Setter(destination, std::move(value)))
+			{
+				LOG_ERROR("Cannot copy serializable property '{}.{}'.", type.GetName(), pMetadata->name);
+				return false;
+			}
+		}
 		return true;
 	}
 	Component* ComponentRegistry::AttachComponent(EntityHandle owner, const ComponentEntry& componentEntry, std::string_view name)
