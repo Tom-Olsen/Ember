@@ -113,7 +113,7 @@ namespace emberEcs
 			return;
 
 		Reflection::Register<Component>()
-			.Property<&Component::GetIsEnabled, &Component::SetIsEnabled>("isEnabled");
+			.Property<&Component::GetIsEnabled, &Component::SetIsEnabled>("isEnabled").Serializable();
 	}
 
 

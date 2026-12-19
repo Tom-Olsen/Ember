@@ -53,6 +53,8 @@ void Camera::RegisterReflection()
 }
 ```
 
+`Component::RegisterReflection();` creates the base component reflection
+and `.Base<Component>()` inherits it for your component, automatically adding the `isEnabled` property.
 `Serializable()` marks the property for serialization, `Inspectable()` makes it visible in the inspector,
 and `Range({min, max})` adds a range property to it.
 To make a property read only either use `ReadOnly()`, or register it only with a getter, leaving the setter empty.
