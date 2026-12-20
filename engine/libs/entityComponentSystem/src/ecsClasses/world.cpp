@@ -65,8 +65,10 @@ namespace emberEcs
 
 		// Create component with transform:
 		const ComponentRegistry::ComponentEntry transform = pSourceTransform != nullptr
-			? s_componentRegistry.Construct<Transform>(*pSourceTransform)
+			? ComponentRegistry::ConstructCopy<Transform>(s_componentRegistry, *pSourceTransform)
 			: s_componentRegistry.Construct<Transform>();
+		if (transform.pComponent == nullptr)
+			return {};
 		std::unique_ptr<Entity> pEntity(new Entity(entityId, runtimeId, name, *static_cast<Transform*>(transform.pComponent), isEnabled));
 		const EntityHandle handle = pEntity->GetHandle();
 

@@ -81,8 +81,8 @@ namespace emberEcs
 		template<typename T>
 		std::vector<ComponentHandle<T>> GetComponents() const;
 		std::vector<ComponentHandle<Component>> GetComponents() const;
-		template<typename T, typename... Args>
-		ComponentHandle<T> AddComponent(Args&&... args);
+		template<typename T>
+		ComponentHandle<T> AddComponent();
 		template<typename T>
 		ComponentHandle<T> FindComponent(ComponentId id) const;
 		template<typename T>

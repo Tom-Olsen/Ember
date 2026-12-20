@@ -12,7 +12,7 @@ namespace emberEngine
 
 	public: // Methods:
 		// Constructor/Destructor:
-		SpinLocal(Degrees speed = Degrees(45.0f));
+		SpinLocal();
 		~SpinLocal();
 
 		// Reflection callback:

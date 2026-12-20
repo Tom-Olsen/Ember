@@ -11,10 +11,9 @@ namespace emberEngine
 {
 	// Public Methods:
 	// Constructor/Destructor:
-	MeshTester::MeshTester(ComponentHandle<MeshRenderer> meshRenderer)
-		: m_meshRenderer(meshRenderer)
+	MeshTester::MeshTester()
 	{
-
+		
 	}
 	MeshTester::~MeshTester()
 	{
@@ -30,11 +29,14 @@ namespace emberEngine
 			return;
 
 		Component::RegisterReflection();
-		Reflection::Register<MeshTester>().Base<Component>();
+		Reflection::Register<MeshTester>()
+			.Base<Component>()
+			.Property<&MeshTester::m_meshes>("meshes").Serializable();
 	}
 
 
 
+	// Setters:
 	void MeshTester::AddMesh(Mesh* pMesh)
 	{
 		m_meshes.push_back(pMesh);
@@ -45,6 +47,7 @@ namespace emberEngine
 	// Overrides:
 	void MeshTester::Start()
 	{
+		m_meshRenderer = GetComponent<MeshRenderer>();
 		MeshRenderer* pMeshRenderer = m_meshRenderer.Get();
 		if (pMeshRenderer != nullptr && !m_meshes.empty())
 			pMeshRenderer->SetMesh(*m_meshes[m_index]);

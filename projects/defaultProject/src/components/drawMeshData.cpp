@@ -12,13 +12,11 @@ namespace emberEngine
 	// Constructor/Destructor:
 	DrawMeshData::DrawMeshData()
 	{
-		m_pSphereMesh = MeshManager::TryGetMesh("cubeSphere");
-		m_pArrowMesh = MeshManager::TryGetMesh("arrowFlat");
+		
 	}
 	DrawMeshData::~DrawMeshData()
 	{
-		delete m_pSphereMesh;
-		delete m_pArrowMesh;
+		
 	}
 
 
@@ -36,11 +34,14 @@ namespace emberEngine
 
 
 	// Overrides:
-	void DrawMeshData::Start()
+	void DrawMeshData::OnCreate()
 	{
 		m_pSphereMesh = MeshManager::TryGetMesh("cubeSphere");
 		m_pArrowMesh = MeshManager::TryGetMesh("arrowFlat");
 		m_material = MaterialManager::TryGetMaterial("pbrDeferredGeometryMaterial");
+	}
+	void DrawMeshData::Start()
+	{
 		m_meshRenderer = GetComponent<MeshRenderer>();
 	}
 	void DrawMeshData::LateUpdate()

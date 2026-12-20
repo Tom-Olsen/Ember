@@ -11,15 +11,20 @@ namespace emberEngine
 		Float3 m_position;
 		EulerDegrees m_speed;
 		Uint3 m_rotationOrder;
-		bool m_spin = true;
+		bool m_spin;
 
 	public: // Methods:
 		// Constructor/Destructor:
-		SpinGlobal(Float3 position, EulerDegrees speed = EulerDegrees(), Uint3 rotationOrder = Uint3(1, 0, 2));
+		SpinGlobal();
 		~SpinGlobal();
 
 		// Reflection callback:
 		void RegisterReflection() override;
+
+		// Setters:
+		void SetPosition(const Float3& position);
+		void SetSpeed(const EulerDegrees& speed);
+		void SetRotationOrder(const Uint3& rotationOrder);
 
 		// Overrides:
 		void Update() override;

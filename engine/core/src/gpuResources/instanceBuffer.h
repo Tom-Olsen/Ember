@@ -13,7 +13,8 @@ namespace emberCore
 	{
 	public: // Methods:
 		// Constructor/Destructor:
-		InstanceBuffer(uint32_t count, const std::string& name);
+		InstanceBuffer();
+		explicit InstanceBuffer(uint32_t count, const std::string& name = {});
 		~InstanceBuffer() override;
 
 		// Non-copyable:

@@ -41,14 +41,15 @@ namespace emberEcs
 		Component::RegisterReflection();
 		Reflection::Register<SpotLight>()
 			.Base<Component>()
-			.Property<&SpotLight::GetIntensity, &SpotLight::SetIntensity>("intensity").Inspectable()
-			.Property<&SpotLight::GetColor, &SpotLight::SetColor>("color").Inspectable()
-			.Property<&SpotLight::GetShadowType, &SpotLight::SetShadowType>("shadowType").Inspectable()
-			.Property<&SpotLight::GetFov, &SpotLight::SetFov>("fov").Inspectable().Range({1.0f, 179.0f})
-			.Property<&SpotLight::GetNearClip, &SpotLight::SetNearClip>("nearClip").Inspectable()
-			.Property<&SpotLight::GetFarClip, &SpotLight::SetFarClip>("farClip").Inspectable()
-			.Property<&SpotLight::GetBlendStart, &SpotLight::SetBlendStart>("blendStart").Inspectable()
-			.Property<&SpotLight::GetBlendEnd, &SpotLight::SetBlendEnd>("blendEnd").Inspectable();
+			.Property<&SpotLight::GetIntensity, &SpotLight::SetIntensity>("intensity").Serializable().Inspectable()
+			.Property<&SpotLight::GetColor, &SpotLight::SetColor>("color").Serializable().Inspectable()
+			.Property<&SpotLight::GetShadowType, &SpotLight::SetShadowType>("shadowType").Serializable().Inspectable()
+			.Property<&SpotLight::GetFov, &SpotLight::SetFov>("fov").Serializable().Inspectable().Range({1.0f, 179.0f})
+			.Property<&SpotLight::GetNearClip, &SpotLight::SetNearClip>("nearClip").Serializable().Inspectable()
+			.Property<&SpotLight::GetFarClip, &SpotLight::SetFarClip>("farClip").Serializable().Inspectable()
+			.Property<&SpotLight::GetBlendStart, &SpotLight::SetBlendStart>("blendStart").Serializable().Inspectable()
+			.Property<&SpotLight::GetBlendEnd, &SpotLight::SetBlendEnd>("blendEnd").Serializable().Inspectable()
+			.Property<&SpotLight::m_drawFrustum>("drawFrustum").Serializable();
 
 		if (!Reflection::IsRegistered<emberCommon::ShadowType>())
 		{

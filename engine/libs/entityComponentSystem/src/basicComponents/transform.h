@@ -38,8 +38,6 @@ namespace emberEcs
 	public: // Methods:
 		// Constructor/Destructor:
 		Transform();
-		Transform(const Float3& position, const Float3x3& rotationMatrix = Float3x3::identity, const Float3& scale = Float3::one);
-		Transform(const Transform& other);
 		~Transform();
 
 		// Reflection callback:

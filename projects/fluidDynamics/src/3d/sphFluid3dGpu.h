@@ -40,13 +40,13 @@ namespace fluidDynamics
 		bool m_reset = false;
 		bool m_pendingVolumetricDensityResolutionChange = false;
 		bool m_pendingVolumetricLightingResolutionChange = false;
-		float m_timeScale = 1.0f;			// increases the number of timesteps per fixedDeltaTime physics timestep. E.g. m_timeScale = 2.0f, means 2 full simulation steps per fixed update.
-		float m_physicsTimeScale = 1.25f;	// gets multiplied to certain values physical quantities to make the physics itself interact faster.
+		float m_timeScale;			// increases the number of timesteps per fixedDeltaTime physics timestep. E.g. m_timeScale = 2.0f, means 2 full simulation steps per fixed update.
+		float m_physicsTimeScale;	// gets multiplied to certain values physical quantities to make the physics itself interact faster.
 		uint32_t m_timeStep = 0;
-		int m_particleCount = -1;
+		int m_particleCount;
 		float m_initialDistributionRadius;
 		Float3 m_initialDistributionPosition;
-		bool m_forceSetters = false;
+		bool m_gpuSettingsDirty = true;
 
 		// Benchmark:
 		static constexpr double benchmarkDuration = 10.0;
@@ -69,7 +69,7 @@ namespace fluidDynamics
 		uint64_t m_pendingResetSessionID = Compute::Physics::invalidPhysicsSessionID;
 
 		// Visuals:
-		RenderMode m_renderMode = RenderMode::water;
+		RenderMode m_renderMode;
 		bool m_pendingRenderRefresh = false;
 		uint32_t m_lastRenderFrameIndex = PhysicsTripleBufferState::invalidFrameIndex;
 		// Particles:
@@ -108,14 +108,14 @@ namespace fluidDynamics
 
 	public: // Methods:
 		// Constructor/Destructor:
-		SphFluid3dGpu(Texture environmentMap, RotatedBounds bounds);
-		SphFluid3dGpu(const SphFluid3dGpu& other);
+		SphFluid3dGpu();
 		~SphFluid3dGpu();
 
 		// Reflection callback:
 		void RegisterReflection() override;
 
 		// Overrides:
+		void OnCreate() override;
 		void Start() override;
 		void FixedUpdate() override;
 		void Update() override;
@@ -126,6 +126,7 @@ namespace fluidDynamics
 		void SetIsRunning(bool isRunning);
 		void SetUseHashGridOptimization(bool useGridOptimization);
 		void SetFluidBounds(const RotatedBounds& bounds);
+		void SetEnvironmentMap(const Texture& environmentMap);
 		// Time:
 		void SetTimeScale(float timeScale);
 		void SetPhysicsTimeScale(float physicsTimeScale);
@@ -237,6 +238,8 @@ namespace fluidDynamics
 		void EndBenchmark();
 
 		// Reset and rendering:
+		void UpdateAttractorSphereMesh();
+		void ApplyGpuSettings();
 		void DispatchReset();
 		void RefreshRenderData();
 		void DispatchVolumetricRenderData(SphFluid3dGpuSolver::ComputeShaders& computeShaders, uint32_t dataIndex);

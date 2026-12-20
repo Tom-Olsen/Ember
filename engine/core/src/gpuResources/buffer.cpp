@@ -7,25 +7,26 @@
 
 namespace emberCore
 {
-	// Private methods:
+	// Private Methods:
 	emberBackendInterface::IBuffer* Buffer::GetInterfaceHandle()
 	{
+		if (!IsValid())
+			throw std::runtime_error("Buffer::GetInterfaceHandle() failed. Buffer is invalid.");
 		return m_pIBuffer.get();
 	}
 
 
 
-	// Public methods:
+	// Public Methods:
 	// Constructor/Destructor:
 	Buffer::Buffer()
 	{
 		m_pIBuffer = nullptr;
 	}
 	Buffer::Buffer(uint32_t count, uint32_t elementSize, const std::string& name, emberCommon::BufferUsage usage)
-        : m_name(name)
+		: Buffer(GpuResourceFactory::CreateBuffer(count, elementSize, usage), name)
 	{
-		m_pIBuffer = std::unique_ptr<emberBackendInterface::IBuffer>(GpuResourceFactory::CreateBuffer(count, elementSize, usage));
-        m_pIBuffer->SetDebugName(m_name);
+
 	}
 	Buffer::~Buffer()
 	{
@@ -47,15 +48,15 @@ namespace emberCore
 	}
 	uint64_t Buffer::GetSize() const
 	{
-		return m_pIBuffer->GetSize();
+		return IsValid() ? m_pIBuffer->GetSize() : 0;
 	}
 	uint32_t Buffer::GetCount() const
 	{
-		return m_pIBuffer->GetCount();
+		return IsValid() ? m_pIBuffer->GetCount() : 0;
 	}
 	uint32_t Buffer::GetElementSize() const
 	{
-		return m_pIBuffer->GetElementSize();
+		return IsValid() ? m_pIBuffer->GetElementSize() : 0;
 	}
 	bool Buffer::IsValid() const
 	{
@@ -67,22 +68,23 @@ namespace emberCore
 	// Upload/Download:
 	void Buffer::Upload(const void* pSrc, uint64_t size)
 	{
-		m_pIBuffer->Upload(pSrc, size);
+		GetInterfaceHandle()->Upload(pSrc, size);
 	}
 	void Buffer::Download(void* pDst, uint64_t size)
 	{
-		m_pIBuffer->Download(pDst, size);
+		GetInterfaceHandle()->Download(pDst, size);
 	}
 
 
 
-	// Protected methods:
+	// Protected Methods:
 	// Constructor/Destructor:
 	Buffer::Buffer(emberBackendInterface::IBuffer* pIBuffer, const std::string& name)
 		: m_name(name), m_pIBuffer(pIBuffer)
 	{
 		if (!m_pIBuffer)
 			throw std::runtime_error("Buffer constructor failed. Backend buffer is nullptr.");
-		m_pIBuffer->SetDebugName(m_name);
+		if (!m_name.empty())
+			m_pIBuffer->SetDebugName(m_name);
 	}
 }

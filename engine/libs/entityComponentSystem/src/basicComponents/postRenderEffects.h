@@ -1,16 +1,17 @@
 #pragma once
 #include "component.h"
 #include "computeShader.h"
+#include <optional>
 #include <vector>
 
 
 
 namespace emberEcs
 {
-	class PostRenderEffects : public Component
+	class PostRenderEffects : public Component	// TMP: Replace with a SceneComponent once available.
 	{
 	private: // Members:
-		std::vector<emberCore::ComputeShader> effects;
+		std::optional<std::vector<emberCore::ComputeShader>> m_effects;
 
 	public: // Methods:
 		// Constructor/Destructor:
@@ -21,6 +22,7 @@ namespace emberEcs
 		void RegisterReflection() override;
 
 		// Overrides:
+		void OnCreate() override;
 		void LateUpdate() override;
 	};
 }

@@ -273,18 +273,17 @@ inline void DefaultScene()
 		pMeshRenderer->SetMesh(MeshManager::GetMesh("monkey"));
 		pMeshRenderer->SetMaterial(mirrorMaterial);
 
-		SpinLocal* pSpinLocal = entity.AddComponent<SpinLocal>(Degrees(45.0f)).Get();
+		SpinLocal* pSpinLocal = entity.AddComponent<SpinLocal>().Get();
 	}
 	{// MeshTester:
 		Entity& entity = *World::CreateEntity("MeshTester").Get();
 		entity.GetTransform()->SetPosition(Float3(2.0f, 0.0f, 0.0f));
 
-		ComponentHandle<MeshRenderer> meshRenderer = entity.AddComponent<MeshRenderer>();
-		MeshRenderer* pMeshRenderer = meshRenderer.Get();
+		MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();
 		pMeshRenderer->SetMesh(MeshManager::GetMesh("cube"));
 		pMeshRenderer->SetMaterial(meshTesterMaterial);
 
-		MeshTester* pMeshTester = entity.AddComponent<MeshTester>(meshRenderer).Get();
+		MeshTester* pMeshTester = entity.AddComponent<MeshTester>().Get();
 		pMeshTester->AddMesh(&MeshManager::GetMesh("cube"));
 		pMeshTester->AddMesh(&MeshManager::GetMesh("quad"));
 		pMeshTester->AddMesh(&MeshManager::GetMesh("halfCube"));
@@ -313,7 +312,7 @@ inline void DefaultScene()
 		pMeshRenderer->SetMesh(MeshManager::GetMesh("zylinderSmooth"));
 		pMeshRenderer->SetMaterial(zylinder0Material);
 
-		SpinLocal* pSpinLocal = entity.AddComponent<SpinLocal>(Degrees(45.0f)).Get();
+		SpinLocal* pSpinLocal = entity.AddComponent<SpinLocal>().Get();
 	}
 	{// Sphere:
 		Entity& entity = *World::CreateEntity("Sphere").Get();
@@ -324,7 +323,7 @@ inline void DefaultScene()
 		pMeshRenderer->SetMesh(MeshManager::GetMesh("cubeSphere"));
 		pMeshRenderer->SetMaterial(sphere0Material);
 
-		SpinLocal* pSpinLocal = entity.AddComponent<SpinLocal>(Degrees(45.0f)).Get();
+		SpinLocal* pSpinLocal = entity.AddComponent<SpinLocal>().Get();
 	}
 	{// Submesh test:
 		Entity& entity = *World::CreateEntity("SubmeshTest").Get();

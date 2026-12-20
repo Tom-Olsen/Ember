@@ -26,5 +26,6 @@ namespace emberEcs
         // Invokes the registered getter/setter:
         entt::meta_any Getter(entt::meta_handle instance) const;
         bool Setter(entt::meta_handle instance, entt::meta_any value) const;
+		bool Copy(const entt::meta_any& source, entt::meta_any& destination) const;
     };
 }

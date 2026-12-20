@@ -29,18 +29,6 @@ namespace emberEcs
 		m_drawFrustum = false;
 		InitializeShadowCascades();
 	}
-	DirectionalLight::DirectionalLight(const DirectionalLight& other)
-		: Component(other)
-		, m_intensity(other.m_intensity)
-		, m_color(other.m_color)
-		, m_shadowType(other.m_shadowType)
-		, m_camera(other.m_camera)
-		, m_shadowCascadeCount(other.m_shadowCascadeCount)
-		, m_distributionFactor(other.m_distributionFactor)
-		, m_drawFrustum(other.m_drawFrustum)
-	{
-		InitializeShadowCascades();
-	}
 	DirectionalLight::~DirectionalLight()
 	{
 
@@ -57,12 +45,13 @@ namespace emberEcs
 		Component::RegisterReflection();
 		Reflection::Register<DirectionalLight>()
 			.Base<Component>()
-			.Property<&DirectionalLight::GetIntensity, &DirectionalLight::SetIntensity>("intensity").Inspectable()
-			.Property<&DirectionalLight::GetColor, &DirectionalLight::SetColor>("color").Inspectable()
-			.Property<&DirectionalLight::GetShadowType, &DirectionalLight::SetShadowType>("shadowType").Inspectable()
-			.Property<&DirectionalLight::GetCamera, &DirectionalLight::SetCamera>("camera").Inspectable().ReadOnly()
-			.Property<&DirectionalLight::GetShadowCascadeCount, &DirectionalLight::SetShadowCascadeCount>("shadowCascadeCount").Inspectable()
-			.Property<&DirectionalLight::GetDistributionFactor, &DirectionalLight::SetDistributionFactor>("distributionFactor").Inspectable().Range({0.0f, 1.0f});
+			.Property<&DirectionalLight::GetIntensity, &DirectionalLight::SetIntensity>("intensity").Serializable().Inspectable()
+			.Property<&DirectionalLight::GetColor, &DirectionalLight::SetColor>("color").Serializable().Inspectable()
+			.Property<&DirectionalLight::GetShadowType, &DirectionalLight::SetShadowType>("shadowType").Serializable().Inspectable()
+			.Property<&DirectionalLight::GetCamera, &DirectionalLight::SetCamera>("camera").Serializable().Inspectable().ReadOnly()
+			.Property<&DirectionalLight::GetShadowCascadeCount, &DirectionalLight::SetShadowCascadeCount>("shadowCascadeCount").Serializable().Inspectable()
+			.Property<&DirectionalLight::GetDistributionFactor, &DirectionalLight::SetDistributionFactor>("distributionFactor").Serializable().Inspectable().Range({0.0f, 1.0f})
+			.Property<&DirectionalLight::m_drawFrustum>("drawFrustum").Serializable();
 
 		if (!Reflection::IsRegistered<emberCommon::ShadowType>())
 		{

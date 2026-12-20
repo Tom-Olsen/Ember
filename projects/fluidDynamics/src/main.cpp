@@ -145,7 +145,9 @@ void Fluid3dScene()
 	}
 	{ // Sph Fluid 3d Gpu:
 		Entity& entity = *World::CreateEntity("sphFluid3dGpu").Get();
-		SphFluid3dGpu* pSphFluid3dGpu = entity.AddComponent<SphFluid3dGpu>(skyboxTexture, RotatedBounds(Float3::zero, Float3(16.0f, 12.0f, 10.0f))).Get();
+		SphFluid3dGpu* pSphFluid3dGpu = entity.AddComponent<SphFluid3dGpu>().Get();
+		pSphFluid3dGpu->SetEnvironmentMap(skyboxTexture);
+		pSphFluid3dGpu->SetFluidBounds(RotatedBounds(Float3::zero, Float3(16.0f, 12.0f, 10.0f)));
 	}
 }
 void Fluid3dSceneBig()
@@ -209,7 +211,9 @@ void Fluid3dSceneBig()
 	}
 	{ // Sph Fluid 3d Gpu:
 		Entity& entity = *World::CreateEntity("sphFluid3dGpu").Get();
-		SphFluid3dGpu* pSphFluid3dGpu = entity.AddComponent<SphFluid3dGpu>(skyboxTexture, RotatedBounds(Float3(0.0f, 0.0f, 20.0f), Float3(60.0f, 40.0f, 20.0f))).Get();
+		SphFluid3dGpu* pSphFluid3dGpu = entity.AddComponent<SphFluid3dGpu>().Get();
+		pSphFluid3dGpu->SetEnvironmentMap(skyboxTexture);
+		pSphFluid3dGpu->SetFluidBounds(RotatedBounds(Float3(0.0f, 0.0f, 20.0f), Float3(60.0f, 40.0f, 20.0f)));
 		pSphFluid3dGpu->SetParticleCount(1000000);
 		pSphFluid3dGpu->SetInitialDistributionRadius(19.0f);
 		pSphFluid3dGpu->SetInitialDistributionPosition(Float3(-30.0f, 0.0f, 19.0f));
@@ -249,6 +253,16 @@ int main()
 		const std::filesystem::path shadersDirectory = std::filesystem::path(PROJECT_SHADERS_DIR).make_preferred();
 		MaterialManager::LoadMaterialAssets(shadersDirectory / "materialAssets");
 		ComputeShaderManager::LoadComputeShaderAssets(shadersDirectory / "computeShaderAssets");
+
+		// Configure shared fluid materials once:
+		ForwardMaterial particleMaterial = MaterialManager::TryGetForwardMaterial("particleMaterial3d");
+		particleMaterial.SetShadowMaterial(MaterialManager::TryGetShadowMaterial("particleShadowMaterial3d"));
+		ForwardMaterial volumeMaterial = MaterialManager::TryGetForwardMaterial("volumeRaycastMaterial");
+		volumeMaterial.SetCullMode(emberCommon::CullMode::front);	// Draw the back faces so the volume is visible from inside.
+		ForwardMaterial transparentMaterial = MaterialManager::TryGetForwardMaterial("pbrForwardMaterial").CloneWithDefaultBindings("transparentMaterial");
+		transparentMaterial.SetRenderMode(emberCommon::ForwardRenderMode::transparent);
+		transparentMaterial.SetValue("SurfaceProperties", "surface_isLit", false);
+		transparentMaterial.SetValue("SurfaceProperties", "surface_diffuseColor", Float4(1.0f, 1.0f, 1.0f, 0.125f));
 
 		// Create scene:
 		//Fluid2dCpuScene();

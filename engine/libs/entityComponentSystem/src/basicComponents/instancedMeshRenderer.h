@@ -31,8 +31,7 @@ namespace emberEcs
 
 	public: // Methods:
 		// Constructor/Destructor:
-		explicit InstancedMeshRenderer(uint32_t instanceCount);
-		InstancedMeshRenderer(const InstancedMeshRenderer& other);
+		InstancedMeshRenderer();
 		~InstancedMeshRenderer();
 
 		// Reflection callback:
@@ -57,6 +56,7 @@ namespace emberEcs
 		emberCore::CallProperties& GetCallProperties();
 
 		// Overrides:
+		void OnCreate() override;
 		void Update() override;
 
 	private: // Methods:

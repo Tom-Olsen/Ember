@@ -106,9 +106,7 @@ namespace emberEcs
 			if (pMetadata == nullptr || !pMetadata->serializable)
 				continue;
 
-			// Get value and set it in destination:
-			entt::meta_any value = property.Getter(source);
-			if (!value || !property.Setter(destination, std::move(value)))
+			if (!property.Copy(source, destination))
 			{
 				LOG_ERROR("Cannot copy serializable property '{}.{}'.", type.GetName(), pMetadata->name);
 				return false;

@@ -11,27 +11,27 @@
 
 namespace emberCore
 {
-	// Public methods:
+	// Public Methods:
 	// Constructors/Destructor:
 	Mesh::Mesh()
 	{
-		m_name = "";
-		m_pIMesh = std::unique_ptr<emberBackendInterface::IMesh>(GpuResourceFactory::CreateMesh());
+
 	}
 	Mesh::Mesh(const std::string& name)
-	{
-		m_name = name;
-		m_pIMesh = std::unique_ptr<emberBackendInterface::IMesh>(GpuResourceFactory::CreateMesh());
-	}
-	Mesh::Mesh(emberBackendInterface::IMesh* pIMesh)
-	{
-		m_name = "";
-		m_pIMesh = std::unique_ptr<emberBackendInterface::IMesh>(pIMesh);
-	}
-	Mesh::~Mesh()
+		: m_name(name)
 	{
 
 	}
+	Mesh::Mesh(emberBackendInterface::IMesh* pIMesh)
+		: m_pIMesh(pIMesh)
+	{
+
+	}
+	Mesh::~Mesh()
+	{
+		
+	}
+
 
 
 	// Movable:
@@ -205,6 +205,10 @@ namespace emberCore
 	const std::string& Mesh::GetName() const
 	{
 		return m_name;
+	}
+	bool Mesh::IsEmpty() const
+	{
+		return m_positions.empty() || m_triangles.empty();
 	}
 	uint32_t Mesh::GetVertexCount() const
 	{
@@ -513,7 +517,7 @@ namespace emberCore
 
 
 
-	// Private methods:
+	// Private Methods:
 	// Backend access:
 	emberBackendInterface::IMesh* const Mesh::GetInterfaceHandle() const
 	{
@@ -568,16 +572,19 @@ namespace emberCore
 	// GPU upload/Bounds:
 	void Mesh::RegisterUpdate()
 	{
-		uint32_t vertexCount = GetVertexCount();
-		if (vertexCount == 0 || m_triangles.empty())
+		if (IsEmpty())
 			return;
+
+		// Create the backend mesh on the first upload. Queued draws may still reference it if the geometry is cleared.
+		if (!m_pIMesh)
+			m_pIMesh.reset(GpuResourceFactory::CreateMesh());
 
 		std::vector<Float3>* pNormals = m_normals.empty() ? nullptr : &m_normals;
 		std::vector<Float3>* pTangents = m_tangents.empty() ? nullptr : &m_tangents;
 		std::vector<Float4>* pColors = m_colors.empty() ? nullptr : &m_colors;
 		std::vector<Float4>* pUvs = m_uvs.empty() ? nullptr : &m_uvs;
 		m_pIMesh->UpdateVertexBuffer(m_positions, pNormals, pTangents, pColors, pUvs);
-		m_pIMesh->UpdateIndexBuffer(m_triangles, m_submeshes, m_bounds, vertexCount);
+		m_pIMesh->UpdateIndexBuffer(m_triangles, m_submeshes, m_bounds, GetVertexCount());
 	}
 	void Mesh::UpdateBounds()
 	{

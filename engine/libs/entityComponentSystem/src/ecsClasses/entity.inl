@@ -8,7 +8,6 @@
 #include <entt/core/type_info.hpp>
 #include <type_traits>
 #include <typeinfo>
-#include <utility>
 
 
 
@@ -52,8 +51,8 @@ namespace emberEcs
 		}
 		return handles;
 	}
-	template<typename T, typename... Args>
-	inline ComponentHandle<T> Entity::AddComponent(Args&&... args)
+	template<typename T>
+	inline ComponentHandle<T> Entity::AddComponent()
 	{
 		static_assert(std::is_base_of_v<Component, T>, "T must derive from Component");
 
@@ -68,7 +67,7 @@ namespace emberEcs
 
 			// Preserve the owner handle across component construction:
 			const EntityHandle owner = GetHandle();
-			const ComponentRegistry::ComponentEntry componentEntry = World::s_componentRegistry.Construct<T>(std::forward<Args>(args)...);
+			const ComponentRegistry::ComponentEntry componentEntry = World::s_componentRegistry.Construct<T>();
 
 			// Attach only if the owner is still live after construction.
 			Component* pComponent = World::s_componentRegistry.AttachComponent(owner, componentEntry, entt::type_name<T>());

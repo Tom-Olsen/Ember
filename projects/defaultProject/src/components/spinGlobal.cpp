@@ -10,11 +10,12 @@ namespace emberEngine
 {
 	// Public Methods:
 	// Constructor/Destructor:
-	SpinGlobal::SpinGlobal(Float3 position, EulerDegrees speed, Uint3 rotationOrder)
+	SpinGlobal::SpinGlobal()
 	{
-		m_position = position;
-		m_speed = speed;
-		m_rotationOrder = rotationOrder;
+		m_position = Float3::zero;
+		m_speed = EulerDegrees(0.0f, 0.0f, 45.0f);
+		m_rotationOrder = Uint3(1, 0, 2);
+		m_spin = true;
 	}
 	SpinGlobal::~SpinGlobal()
 	{
@@ -30,7 +31,27 @@ namespace emberEngine
 			return;
 
 		Component::RegisterReflection();
-		Reflection::Register<SpinGlobal>().Base<Component>();
+		Reflection::Register<SpinGlobal>()
+			.Base<Component>()
+			.Property<&SpinGlobal::m_position>("position").Serializable()
+			.Property<&SpinGlobal::m_speed>("speed").Serializable()
+			.Property<&SpinGlobal::m_rotationOrder>("rotationOrder").Serializable();
+	}
+
+
+
+	// Setters:
+	void SpinGlobal::SetPosition(const Float3& position)
+	{
+		m_position = position;
+	}
+	void SpinGlobal::SetSpeed(const EulerDegrees& speed)
+	{
+		m_speed = speed;
+	}
+	void SpinGlobal::SetRotationOrder(const Uint3& rotationOrder)
+	{
+		m_rotationOrder = rotationOrder;
 	}
 
 

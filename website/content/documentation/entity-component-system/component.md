@@ -5,7 +5,7 @@ You can define a new component by deriving from `Component` and adding your own 
 The world owns each component, and each component is attached to one entity.
 An entity can have multiple components of the same type, and they are differentiated by the `ComponentId`, which is unique for each component.
 
-`Entity::AddComponent<T>(Args&&...)` creates a component and returns a copyable `ComponentHandle<T>`.
+`Entity::AddComponent<T>()` creates a component and returns a copyable `ComponentHandle<T>`.
 `Get()` on the [component handle](#componenthandle) gives borrowed access to the component.
 See [IDs and handles](index.md#ids-and-handles).
 `Entity::RemoveComponent(ComponentHandle<T>)` queues the specified component for destruction, and its handle stops resolving immediately.
@@ -24,8 +24,11 @@ If you are unsure whether the component exists, check `IsValid()` before using `
 
 ## Callbacks
 You can override the [lifecycle](index.md#lifecycle-callbacks), [update](index.md#update-callbacks), and [deferred](index.md#deferred-callbacks) callbacks to define how a component behaves.
-Use the `C++` constructor to initialize the component's own data.
-`OnCreate()` runs after the component is attached. Here you have access to the owning entity and its transform.
+Components may only have a default constructor, use it to set the component's default values.
+
+`OnCreate()` runs after the component is attached and before `AddComponent<T>()` returns.
+Here you have access to the owning entity and its transform and can initialize the resources your component needs.
+
 `Start()` runs before the first update callback. Here you have access to other components attached to the same entity.
 `OnDestroy()` runs before the `C++` destructor and gives the component a chance to clean up.
 During `OnDestroy()`, `GetEntity()` and `GetTransform()` provide access to the owning entity and its transform.
@@ -58,6 +61,7 @@ and `.Base<Component>()` inherits it for your component, automatically adding th
 `Serializable()` marks the property for serialization, `Inspectable()` makes it visible in the inspector,
 and `Range({min, max})` adds a range property to it.
 To make a property read only either use `ReadOnly()`, or register it only with a getter, leaving the setter empty.
+You can also register a member directly with `.Property<&Health::m_hitPoints>("hitPoints")`, as shown in the [example](#examples) below.
 The list of all available properties can be found here (link coming later).
 Native code can look up the property with `Reflection::GetType<Camera>().GetProperty("fov")`.
 
@@ -65,12 +69,27 @@ The component registry calls `RegisterReflection()` on the first construction of
 
 ## Copying components
 When copying an entity with [`Entity::Copy()` or `Entity::CopyWithoutChildren()`](entity.md#copying-entities), each component attached to it is copied with it.
-The copy constructor of `Component` only copies the enabled flag.
-The compiler-generated copy constructor of your component copies each of its members.
-This includes entity and component handles, so they keep pointing at their original targets.
-For components that have members that cannot be copied automatically, you need to implement the copy constructor yourself.
+The registry default-constructs each component and copies the properties marked with `Serializable()` before attachment, including the inherited `isEnabled` flag.
+
+If you register a member variable directly, the registry copies its value.
+A property marked with `ReadOnly()` can still be copied through its setter.
+
+`PropertyCopier<T>` calls `T Copy() const` if the type provides it. Otherwise it uses the C++ copy constructor.
+For example, copying a `Material` keeps the reference to the same material, while copying an `InstanceBuffer` creates a separate buffer with the same contents.
+
+When copying a `std::vector<T>` or `std::array<T, N>`, the registry calls `PropertyCopier<T>::Copy()` for each element.
+For `std::optional<T>`, it calls `PropertyCopier<T>::Copy()` only if the optional contains a value.
+An empty optional stays empty.
+
+Note that by default, copying a property registered with a getter and setter invokes both methods.
+As a result, copying also triggers any side effects of these methods.
+In case you do not want this, or you want to supply an alternative copy behaviour, add `CopyWith()` to the property.
+
+- `CopyWith<&T::m_member>()` copies `m_member` directly without calling the getter or setter.
+- `CopyWith<&T::CopyMember>()` calls `void CopyMember(const T& source)` on the new component, passing the original component as `source`.
+
 Copied components go through the usual [lifecycle](#callbacks) when attached.
-C++ copy assignment is deleted.
+C++ copy construction and assignment are deleted.
 
 ## Public native API
 | Methods {: .nowrap-first-column } | Explanation |
@@ -105,13 +124,23 @@ Here is a simple component that stores an entity's health.
 class Health : public Component
 {
 private: // Members:
-    int m_hitPoints;
+    int m_hitPoints = 100;
 
 public: // Methods:
-    explicit Health(int hitPoints)
-        : m_hitPoints(hitPoints)
+    Health()
     {
 
+    }
+
+    void RegisterReflection() override
+    {
+        if (Reflection::IsRegistered<Health>())
+            return;
+
+        Component::RegisterReflection();
+        Reflection::Register<Health>()
+            .Base<Component>()
+            .Property<&Health::m_hitPoints>("hitPoints").Serializable();
     }
 
     void ApplyDamage(int damage)

@@ -40,6 +40,7 @@ namespace fluidDynamics
 			ComputeShader opticalDepthTexture3dComputeShader;
 
 			ComputeShaders();
+			void Init();
 			void SetUseHashGridOptimization(bool useHashGridOptimization);
 			void SetEffectRadius(float effectRadius);
 			void SetHashGridSize(int hashGridSize);

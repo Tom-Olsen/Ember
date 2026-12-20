@@ -92,6 +92,8 @@ namespace emberCore
 	// Draw calls:
     void Renderer::DrawOutline(const Float4x4& localToWorldMatrix, const Mesh& mesh)
     {
+		if (mesh.IsEmpty())
+			return;
 		emberBackendInterface::IMesh* pIMesh = mesh.GetInterfaceHandle();
 
 		// Missing mesh:
@@ -197,6 +199,8 @@ namespace emberCore
 	CallProperties Renderer::DrawGizmo(const DrawData& drawData)
 	{
 		ValidateDrawData(drawData);
+		if (drawData.mesh.IsEmpty())
+			return CallProperties();
 		emberBackendInterface::IMaterial* pIMaterial = ResolveGizmoMaterial(drawData.material);
 		emberCommon::CullMode cullMode = ResolveCullMode(drawData, pIMaterial);
 		emberBackendInterface::IMesh* pIMesh = drawData.mesh.GetInterfaceHandle();
@@ -218,6 +222,8 @@ namespace emberCore
 	void Renderer::DrawGizmo(const DrawData& drawData, CallProperties& callProperties)
 	{
 		ValidateDrawData(drawData);
+		if (drawData.mesh.IsEmpty())
+			return;
 		emberBackendInterface::IMaterial* pIMaterial = ResolveGizmoMaterial(drawData.material);
 		emberCommon::CullMode cullMode = ResolveCullMode(drawData, pIMaterial);
 		emberBackendInterface::IMesh* pIMesh = drawData.mesh.GetInterfaceHandle();
@@ -400,8 +406,7 @@ namespace emberCore
 	}
 	bool Renderer::IsDrawEmpty(const Mesh& mesh, uint32_t submeshIndex)
 	{
-		uint32_t triangleCount = (submeshIndex == emberCommon::Submesh::entireMesh) ? mesh.GetTriangleCount() : mesh.GetSubmesh(submeshIndex).triangleCount;
-		return triangleCount == 0 || mesh.GetVertexCount() == 0;
+		return mesh.IsEmpty() || (submeshIndex != emberCommon::Submesh::entireMesh && mesh.GetSubmesh(submeshIndex).triangleCount == 0);
 	}
 	emberCommon::CullMode Renderer::ResolveCullMode(const DrawData& drawData, emberBackendInterface::IMaterial* pIMaterial)
 	{

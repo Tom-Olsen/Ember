@@ -110,7 +110,9 @@ namespace fluidDynamics
 	{
 		computeType = ComputeType::physics;
 		sessionID = -1;
-
+	}
+	void SphFluid3dGpuSolver::ComputeShaders::Init()
+	{
 		// Retrieve compute shaders:
 		resetDataComputeShader = ComputeShaderManager::TryGetComputeShader("resetData3d");
 		resetRungeKuttaComputeShader = ComputeShaderManager::TryGetComputeShader("resetRungeKutta3d");

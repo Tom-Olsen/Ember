@@ -12,63 +12,32 @@ namespace fluidDynamics
 	// Constructor/Destructor:
 	SphFluid2dCpu::SphFluid2dCpu()
 	{
-        m_forceSetters = true;
-        {
-		    // Management:
-            SetTimeScale(2.0f);
-		    SetParticleCount(400);
-		    m_hashGrid.Reallocate(m_particleCount);
-		    m_settings.pHashGrid = (m_useHashGridOptimization ? & m_hashGrid : nullptr);
+		// Management:
+		m_timeScale = 2.0f;
+		m_particleCount = 400;
 
-		    // Settings:
-            SetUseHashGridOptimization(true);
-		    SetEffectRadius(0.5f);
-		    SetMass(1.0f);
-		    SetViscosity(0.5f);
-		    SetSurfaceTension(0.07f);
-		    SetCollisionDampening(0.95f);
-		    SetTargetDensity(15.0f);
-		    SetPressureMultiplier(20.0f);
-		    SetNearPressureRatio(0.1f);
-		    SetGravity(0.5f);
-		    SetMaxVelocity(5.0f);
-		    SetFluidBounds(Bounds(Float3::zero, Float3(16.0f, 9.0f, 0.01f)));
+		// Settings:
+		m_useHashGridOptimization = true;
+		m_settings.effectRadius = 0.5f;
+		m_settings.mass = 1.0f;
+		m_settings.viscosity = 0.5f;
+		m_settings.surfaceTension = 0.07f;
+		m_settings.collisionDampening = 0.95f;
+		m_settings.targetDensity = 15.0f;
+		m_settings.pressureMultiplier = 20.0f;
+		m_settings.nearPressureRatio = 0.1f;
+		m_settings.gravity = 0.5f;
+		m_settings.maxVelocity = 5.0f;
+		m_settings.fluidBounds = Bounds(Float3::zero, Float3(16.0f, 9.0f, 0.01f));
 
-		    // User Interaction:
-		    SetAttractorRadius(3.0f);
-		    SetAttractorStrength(2.0f);
+		// User Interaction:
+		m_attractor.radius = 3.0f;
+		m_attractor.strength = 2.0f;
 
-		    // Visuals:
-		    SetColorMode(0);
-		    SetInitialDistributionRadius(6.0f);
-		    SetVisualRadius(0.25f);
-		    m_particleMaterial = MaterialManager::TryGetMaterial("particleMaterial2d");
-        }
-        m_forceSetters = false;
-        
-		Reset();
-	}
-	SphFluid2dCpu::SphFluid2dCpu(const SphFluid2dCpu& other)
-		: Component(other)
-		, m_isRunning(other.m_isRunning)
-		, m_reset(other.m_reset)
-		, m_timeScale(other.m_timeScale)
-		, m_useHashGridOptimization(other.m_useHashGridOptimization)
-		, m_timeStep(other.m_timeStep)
-		, m_particleCount(other.m_particleCount)
-		, m_settings(other.m_settings)
-		, m_attractor(other.m_attractor)
-		, m_hashGrid(other.m_hashGrid)
-		, m_data(other.m_data)
-		, m_rungeKutta(other.m_rungeKutta)
-		, m_colorMode(other.m_colorMode)
-		, m_initialDistributionRadius(other.m_initialDistributionRadius)
-		, m_visualRadius(other.m_visualRadius)
-		, m_particleMesh(other.m_particleMesh.GetCopy())
-		, m_ringMesh(other.m_ringMesh.GetCopy())
-		, m_particleMaterial(other.m_particleMaterial)
-	{
-		m_settings.pHashGrid = m_useHashGridOptimization ? &m_hashGrid : nullptr;
+		// Visuals:
+		m_colorMode = 0;
+		m_initialDistributionRadius = 6.0f;
+		m_visualRadius = 0.25f;
 	}
 	SphFluid2dCpu::~SphFluid2dCpu()
 	{
@@ -87,30 +56,37 @@ namespace fluidDynamics
 		Reflection::Register<SphFluid2dCpu>()
 			.Base<Component>()
 			.Property<&SphFluid2dCpu::GetIsRunning, &SphFluid2dCpu::SetIsRunning>("isRunning").Inspectable()
-			.Property<&SphFluid2dCpu::GetTimeScale, &SphFluid2dCpu::SetTimeScale>("timeScale").Inspectable()
-			.Property<&SphFluid2dCpu::GetUseHashGridOptimization, &SphFluid2dCpu::SetUseHashGridOptimization>("useHashGridOptimization").Inspectable()
-			.Property<&SphFluid2dCpu::GetParticleCount, &SphFluid2dCpu::SetParticleCount>("particleCount").Inspectable()
-			.Property<&SphFluid2dCpu::GetEffectRadius, &SphFluid2dCpu::SetEffectRadius>("effectRadius").Inspectable()
-			.Property<&SphFluid2dCpu::GetMass, &SphFluid2dCpu::SetMass>("mass").Inspectable()
-			.Property<&SphFluid2dCpu::GetViscosity, &SphFluid2dCpu::SetViscosity>("viscosity").Inspectable()
-			.Property<&SphFluid2dCpu::GetSurfaceTension, &SphFluid2dCpu::SetSurfaceTension>("surfaceTension").Inspectable()
-			.Property<&SphFluid2dCpu::GetCollisionDampening, &SphFluid2dCpu::SetCollisionDampening>("collisionDampening").Inspectable()
-			.Property<&SphFluid2dCpu::GetTargetDensity, &SphFluid2dCpu::SetTargetDensity>("targetDensity").Inspectable()
-			.Property<&SphFluid2dCpu::GetPressureMultiplier, &SphFluid2dCpu::SetPressureMultiplier>("pressureMultiplier").Inspectable()
-			.Property<&SphFluid2dCpu::GetNearPressureRatio, &SphFluid2dCpu::SetNearPressureRatio>("nearPressureRatio").Inspectable()
-			.Property<&SphFluid2dCpu::GetGravity, &SphFluid2dCpu::SetGravity>("gravity").Inspectable()
-			.Property<&SphFluid2dCpu::GetMaxVelocity, &SphFluid2dCpu::SetMaxVelocity>("maxVelocity").Inspectable()
-			.Property<&SphFluid2dCpu::GetAttractorRadius, &SphFluid2dCpu::SetAttractorRadius>("attractorRadius").Inspectable()
-			.Property<&SphFluid2dCpu::GetAttractorStrength, &SphFluid2dCpu::SetAttractorStrength>("attractorStrength").Inspectable()
-			.Property<&SphFluid2dCpu::GetFluidBounds, &SphFluid2dCpu::SetFluidBounds>("fluidBounds").Inspectable()
-			.Property<&SphFluid2dCpu::GetColorMode, &SphFluid2dCpu::SetColorMode>("colorMode").Inspectable()
-			.Property<&SphFluid2dCpu::GetInitialDistributionRadius, &SphFluid2dCpu::SetInitialDistributionRadius>("initialDistributionRadius").Inspectable()
-			.Property<&SphFluid2dCpu::GetVisualRadius, &SphFluid2dCpu::SetVisualRadius>("visualRadius").Inspectable();
+			.Property<&SphFluid2dCpu::GetTimeScale, &SphFluid2dCpu::SetTimeScale>("timeScale").Serializable().Inspectable()
+			.Property<&SphFluid2dCpu::GetUseHashGridOptimization, &SphFluid2dCpu::SetUseHashGridOptimization>("useHashGridOptimization").Serializable().Inspectable()
+			.Property<&SphFluid2dCpu::GetParticleCount, &SphFluid2dCpu::SetParticleCount>("particleCount").Serializable().Inspectable()
+			.Property<&SphFluid2dCpu::GetEffectRadius, &SphFluid2dCpu::SetEffectRadius>("effectRadius").Serializable().Inspectable()
+			.Property<&SphFluid2dCpu::GetMass, &SphFluid2dCpu::SetMass>("mass").Serializable().Inspectable()
+			.Property<&SphFluid2dCpu::GetViscosity, &SphFluid2dCpu::SetViscosity>("viscosity").Serializable().Inspectable()
+			.Property<&SphFluid2dCpu::GetSurfaceTension, &SphFluid2dCpu::SetSurfaceTension>("surfaceTension").Serializable().Inspectable()
+			.Property<&SphFluid2dCpu::GetCollisionDampening, &SphFluid2dCpu::SetCollisionDampening>("collisionDampening").Serializable().Inspectable()
+			.Property<&SphFluid2dCpu::GetTargetDensity, &SphFluid2dCpu::SetTargetDensity>("targetDensity").Serializable().Inspectable()
+			.Property<&SphFluid2dCpu::GetPressureMultiplier, &SphFluid2dCpu::SetPressureMultiplier>("pressureMultiplier").Serializable().Inspectable()
+			.Property<&SphFluid2dCpu::GetNearPressureRatio, &SphFluid2dCpu::SetNearPressureRatio>("nearPressureRatio").Serializable().Inspectable()
+			.Property<&SphFluid2dCpu::GetGravity, &SphFluid2dCpu::SetGravity>("gravity").Serializable().Inspectable()
+			.Property<&SphFluid2dCpu::GetMaxVelocity, &SphFluid2dCpu::SetMaxVelocity>("maxVelocity").Serializable().Inspectable()
+			.Property<&SphFluid2dCpu::GetAttractorRadius, &SphFluid2dCpu::SetAttractorRadius>("attractorRadius").Serializable().Inspectable()
+			.Property<&SphFluid2dCpu::GetAttractorStrength, &SphFluid2dCpu::SetAttractorStrength>("attractorStrength").Serializable().Inspectable()
+			.Property<&SphFluid2dCpu::GetFluidBounds, &SphFluid2dCpu::SetFluidBounds>("fluidBounds").Serializable().Inspectable()
+			.Property<&SphFluid2dCpu::GetColorMode, &SphFluid2dCpu::SetColorMode>("colorMode").Serializable().Inspectable()
+			.Property<&SphFluid2dCpu::GetInitialDistributionRadius, &SphFluid2dCpu::SetInitialDistributionRadius>("initialDistributionRadius").Serializable().Inspectable()
+			.Property<&SphFluid2dCpu::GetVisualRadius, &SphFluid2dCpu::SetVisualRadius>("visualRadius").Serializable().Inspectable();
 	}
 
 
 
 	// Overrides:
+	void SphFluid2dCpu::OnCreate()
+	{
+		m_particleMaterial = MaterialManager::TryGetMaterial("particleMaterial2d");
+		UpdateParticleMesh();
+		UpdateRingMesh();
+		Reset();
+	}
 	void SphFluid2dCpu::Start()
 	{
 		editorWindow = std::make_unique<emberEditor::SphFluid2dCpuEditorWindow>(this);
@@ -120,6 +96,7 @@ namespace fluidDynamics
 	void SphFluid2dCpu::Reset()
 	{
 		m_timeStep = 0;
+		m_settings.pHashGrid = m_useHashGridOptimization ? &m_hashGrid : nullptr;
 		m_data.Reallocate(m_particleCount);
 		m_rungeKutta.Reallocate(m_particleCount);
 
@@ -127,7 +104,7 @@ namespace fluidDynamics
 		Radians phi(math::pi * (math::Sqrt(5.0f) - 1.0f));
 		for (int i = 0; i < m_particleCount; i++)
 		{
-			float r = i / (m_particleCount - 1.0f) * m_initialDistributionRadius;
+			float r = m_particleCount > 1 ? i / (m_particleCount - 1.0f) * m_initialDistributionRadius : 0.0f;
 			Radians theta = phi * i;
 			m_data.positions[i].x = math::Cos(theta) * r;
 			m_data.positions[i].y = math::Sin(theta) * r;
@@ -179,11 +156,16 @@ namespace fluidDynamics
 	}
 	void SphFluid2dCpu::SetUseHashGridOptimization(bool useGridOptimization)
 	{
-		m_useHashGridOptimization = useGridOptimization;
+		if (m_useHashGridOptimization != useGridOptimization)
+		{
+			m_useHashGridOptimization = useGridOptimization;
+			m_reset = true;
+		}
 	}
 	void SphFluid2dCpu::SetParticleCount(int particleCount)
 	{
-		if (m_forceSetters || m_particleCount != particleCount)
+		particleCount = math::Max(1, particleCount);
+		if (m_particleCount != particleCount)
 		{
 			m_particleCount = particleCount;
 			m_reset = true;
@@ -232,10 +214,11 @@ namespace fluidDynamics
 	void SphFluid2dCpu::SetAttractorRadius(float attractorRadius)
 	{
 		attractorRadius = math::Max(0.01f, attractorRadius);
-		if (m_forceSetters || m_attractor.radius != attractorRadius)
+		if (m_attractor.radius != attractorRadius)
 		{
-			m_ringMesh = MeshGenerator::ArcFlatUv(attractorRadius - 0.1f, attractorRadius + 0.1f, Degrees(360.0f), 100, "attractorRing");
 			m_attractor.radius = attractorRadius;
+			if (!m_ringMesh.IsEmpty())
+				UpdateRingMesh();
 		}
 	}
 	void SphFluid2dCpu::SetAttractorStrength(float attractorStrength)
@@ -249,12 +232,12 @@ namespace fluidDynamics
 	void SphFluid2dCpu::SetColorMode(int colorMode)
 	{
 		colorMode = math::Clamp(colorMode, 0, 3);
-		if (m_forceSetters || m_colorMode != colorMode)
+		if (m_colorMode != colorMode)
 			m_colorMode = colorMode;
 	}
 	void SphFluid2dCpu::SetInitialDistributionRadius(float initialDistributionRadius)
 	{
-		if (m_forceSetters || m_initialDistributionRadius != initialDistributionRadius)
+		if (m_initialDistributionRadius != initialDistributionRadius)
 		{
 			m_initialDistributionRadius = initialDistributionRadius;
 			m_reset = true;
@@ -263,10 +246,11 @@ namespace fluidDynamics
 	void SphFluid2dCpu::SetVisualRadius(float visualRadius)
 	{
 		visualRadius = math::Max(0.01f, visualRadius);
-		if (m_forceSetters || m_visualRadius != visualRadius)
+		if (m_visualRadius != visualRadius)
 		{
 			m_visualRadius = visualRadius;
-			m_particleMesh = MeshGenerator::Quad().Scale(m_visualRadius);
+			if (!m_particleMesh.IsEmpty())
+				UpdateParticleMesh();
 		}
 	}
 
@@ -473,5 +457,17 @@ namespace fluidDynamics
 				callProperties.SetValue("SurfaceProperties", "surface_diffuseColor", color);
 			}
 		}
+	}
+
+
+
+	// Private Methods:
+	void SphFluid2dCpu::UpdateParticleMesh()
+	{
+		m_particleMesh = MeshGenerator::Quad().Scale(m_visualRadius);
+	}
+	void SphFluid2dCpu::UpdateRingMesh()
+	{
+		m_ringMesh = MeshGenerator::ArcFlatUv(m_attractor.radius - 0.1f, m_attractor.radius + 0.1f, Degrees(360.0f), 100, "attractorRing");
 	}
 }

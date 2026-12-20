@@ -160,6 +160,7 @@ TEST_F(TEST_SphFluid2dGpu, WithoutHashGrid)
 		gpuSettings.fluidBounds = Bounds(Float3::zero, Float3(16.0f, 9.0f, 0.01f));
 
 		fluidDynamics::SphFluid2dGpuSolver::ComputeShaders computeShaders;
+		computeShaders.Init();
 		computeShaders.computeType = ComputeType::async;
 		computeShaders.SetUseHashGridOptimization(gpuSettings.useHashGridOptimization);
 		computeShaders.SetEffectRadius(gpuSettings.effectRadius);
@@ -380,6 +381,7 @@ TEST_F(TEST_SphFluid2dGpu, WithHashGrid)
 		gpuSettings.fluidBounds = Bounds(Float3::zero, Float3(16.0f, 9.0f, 0.01f));
 
 		fluidDynamics::SphFluid2dGpuSolver::ComputeShaders computeShaders;
+		computeShaders.Init();
 		computeShaders.computeType = ComputeType::async;
 		computeShaders.SetUseHashGridOptimization(gpuSettings.useHashGridOptimization);
 		computeShaders.SetEffectRadius(gpuSettings.effectRadius);

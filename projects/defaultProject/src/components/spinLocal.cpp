@@ -10,9 +10,9 @@ namespace emberEngine
 {
 	// Public Methods:
 	// Constructor/Destructor:
-	SpinLocal::SpinLocal(Degrees speed)
+	SpinLocal::SpinLocal()
 	{
-		m_speed = speed;
+		m_speed = Degrees(45.0f);
 	}
 	SpinLocal::~SpinLocal()
 	{
@@ -30,7 +30,7 @@ namespace emberEngine
 		Component::RegisterReflection();
 		Reflection::Register<SpinLocal>()
 			.Base<Component>()
-			.Property<&SpinLocal::GetSpeed, &SpinLocal::SetSpeed>("speed").Inspectable();
+			.Property<&SpinLocal::GetSpeed, &SpinLocal::SetSpeed>("speed").Serializable().Inspectable();
 	}
 
 

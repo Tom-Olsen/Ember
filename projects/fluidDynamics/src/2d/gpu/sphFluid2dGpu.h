@@ -22,10 +22,10 @@ namespace fluidDynamics
 		// Management:
 		bool m_isRunning = false;
 		bool m_reset = false;
-		float m_timeScale = 1.0f;
+		float m_timeScale;
 		uint32_t m_timeStep = 0;
-		int m_particleCount = -1;
-        bool m_forceSetters = false;
+		int m_particleCount;
+		bool m_gpuSettingsDirty = true;
 
 		// Settings:
 		SphFluid2dGpuSolver::Settings m_settings;
@@ -53,13 +53,13 @@ namespace fluidDynamics
 	public: // Methods:
 		// Constructor/Destructor:
 		SphFluid2dGpu();
-		SphFluid2dGpu(const SphFluid2dGpu& other);
 		~SphFluid2dGpu();
 
 		// Reflection callback:
 		void RegisterReflection() override;
 
 		// Overrides:
+		void OnCreate() override;
 		void Start() override;
 		void FixedUpdate() override;
 		void Update() override;
@@ -116,6 +116,9 @@ namespace fluidDynamics
 		void Print();
 
 	private: // Methods:
+		void UpdateParticleMesh();
+		void UpdateRingMesh();
+		void ApplyGpuSettings();
 		void DispatchReset();
 	};
 }

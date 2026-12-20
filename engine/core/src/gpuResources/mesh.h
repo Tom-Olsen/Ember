@@ -89,6 +89,7 @@ namespace emberCore
 
 		// Getters:
 		const std::string& GetName() const;
+		bool IsEmpty() const;
 		uint32_t GetVertexCount() const;
 		uint32_t GetTriangleCount() const;
 		uint32_t GetSubmeshCount() const;

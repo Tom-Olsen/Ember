@@ -23,11 +23,10 @@ namespace fluidDynamics
 		// Management:
 		bool m_isRunning = false;
 		bool m_reset = false;
-		float m_timeScale = 1.0f;
-		bool m_useHashGridOptimization = true;
+		float m_timeScale;
+		bool m_useHashGridOptimization;
 		uint32_t m_timeStep = 0;
-		int m_particleCount = -1;
-        bool m_forceSetters = false;
+		int m_particleCount;
 
 		// Settings:
 		SphFluid2dCpuSolver::Settings m_settings;
@@ -52,13 +51,13 @@ namespace fluidDynamics
 	public: // Methods:
 		// Constructor/Destructor:
 		SphFluid2dCpu();
-		SphFluid2dCpu(const SphFluid2dCpu& other);
 		~SphFluid2dCpu();
 
 		// Reflection callback:
 		void RegisterReflection() override;
 
 		// Overrides:
+		void OnCreate() override;
 		void Start() override;
 
 		// Physics update:
@@ -112,5 +111,9 @@ namespace fluidDynamics
 
 		// Overrides:
 		void Update() override;
+
+	private: // Methods:
+		void UpdateParticleMesh();
+		void UpdateRingMesh();
 	};
 }

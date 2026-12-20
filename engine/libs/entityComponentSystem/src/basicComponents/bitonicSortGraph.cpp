@@ -34,7 +34,14 @@ namespace emberEcs
 			return;
 
 		Component::RegisterReflection();
-		Reflection::Register<BitonicSortGraph>().Base<Component>();
+		Reflection::Register<BitonicSortGraph>()
+			.Base<Component>()
+			.Property<&BitonicSortGraph::count>("count").Serializable()
+			.Property<&BitonicSortGraph::width>("width").Serializable()
+			.Property<&BitonicSortGraph::height>("height").Serializable()
+			.Property<&BitonicSortGraph::lineWidth>("lineWidth").Serializable()
+			.Property<&BitonicSortGraph::lineGap>("lineGap").Serializable()
+			.Property<&BitonicSortGraph::blockGap>("blockGap").Serializable();
 	}
 
 

@@ -44,4 +44,9 @@ namespace emberEcs
     {
         return IsValid() && m_data.set(std::move(instance), std::move(value));
     }
+	bool ReflectionProperty::Copy(const entt::meta_any& source, entt::meta_any& destination) const
+	{
+		const PropertyMetadata* pMetadata = GetMetadata();
+		return pMetadata != nullptr && pMetadata->pCopy != nullptr && pMetadata->pCopy(source, destination);
+	}
 }

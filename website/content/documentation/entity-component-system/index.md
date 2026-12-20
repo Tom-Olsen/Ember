@@ -84,16 +84,16 @@ Here you can find example use cases for the public native (`C++`) API:
 Entity creation and attaching a component:
 ```cpp
 EntityHandle guard = World::CreateEntity("Guard");
-ComponentHandle<Health> health = guard->AddComponent<Health>(100);
+ComponentHandle<Health> health = guard->AddComponent<Health>();
 health->ApplyDamage(25);
 ```
 
-Here are some examples of how a component's callbacks might be triggered (pseudocode):<br>
-(In these examples, `T` takes a `bool` constructor argument that sets its initial enabled state.)
+Here are some examples of how a component's callbacks might be triggered (pseudocode).
 
-Component created in an enabled state and destroyed mid-frame:
+A component is attached to an enabled entity and destroyed mid-frame.
 ```text
-ComponentHandle<T> comp = entity->AddComponent<T>(true) (enabled)
+EntityHandle entity = World::CreateEntity("Guard", nullptr, true)
+ComponentHandle<T> comp = entity->AddComponent<T>()
 	OnCreate()
 	OnActivate()
 First frame
@@ -107,11 +107,12 @@ Frame ends
 	OnDestroy()
 ```
 
-Component created in a disabled state and enabled mid-frame:
+An entity is created in a disabled state and enabled mid-frame.
 ```text
-ComponentHandle<T> comp = entity->AddComponent<T>(false) (disabled)
+EntityHandle entity = World::CreateEntity("Guard", nullptr, false)
+ComponentHandle<T> comp = entity->AddComponent<T>()
 	OnCreate()
-comp gets enabled in EarlyUpdate() by another component
+A component on another entity calls entity->SetIsEnabled(true) during EarlyUpdate()
 	OnActivate()
 	Start()
 	Update()
@@ -119,17 +120,18 @@ comp gets enabled in EarlyUpdate() by another component
 	LateUpdate()
 ```
 
-A component disables itself in its own Update() callback.
+A component disables its entity in its own `Update()` callback.
 `OnDeactivate()` can change state that `Update()` still relies on:
 ```text
-ComponentHandle<T> comp = entity->AddComponent<T>(true) (enabled)
+EntityHandle entity = World::CreateEntity("Guard", nullptr, true)
+ComponentHandle<T> comp = entity->AddComponent<T>()
 	OnCreate()
 	OnActivate()
 Frame gets executed
 	Start()
 	EarlyUpdate()
-comp disables itself in Update()
-	Update()	update part before disabling itself
-	OnDeactivate() runs immediately
-	Update() 	update part after disabling itself still executes.
+	Update()
+		GetEntity()->SetIsEnabled(false)
+			OnDeactivate() runs immediately
+		The rest of Update() still executes.
 ```

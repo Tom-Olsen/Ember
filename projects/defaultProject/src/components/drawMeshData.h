@@ -23,6 +23,7 @@ namespace emberEngine
 		void RegisterReflection() override;
 
 		// Overrides:
+		void OnCreate() override;
 		void Start() override;
 		void LateUpdate() override;
 	};

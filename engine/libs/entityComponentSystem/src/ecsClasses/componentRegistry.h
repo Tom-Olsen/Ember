@@ -16,7 +16,6 @@
 namespace emberEcs
 {
 	// Forward declarations:
-	class Camera;	// TMP: Remove with the Camera check in ConstructCopy<T>().
 	class Component;
 	template<typename T> class ComponentHandle;
 	class Entity;
@@ -101,8 +100,8 @@ namespace emberEcs
 		Component* Find(ComponentId id) const;
 
 		// Ownership:
-		template<typename T, typename... Args>
-		ComponentEntry Construct(Args&&... args);
+		template<typename T>
+		ComponentEntry Construct();
 		bool CopyComponent(EntityHandle owner, ComponentId componentId);
 		static bool CopySerializableProperties(const entt::meta_any& source, entt::meta_any& destination);
 		Component* AttachComponent(EntityHandle owner, const ComponentEntry& componentEntry, std::string_view name);

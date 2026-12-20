@@ -93,6 +93,6 @@ inline void PointLightScene()
 		pMeshRenderer->SetMesh(MeshManager::GetMesh("frame"));
 		pMeshRenderer->SetMaterial(frameMaterial);
 
-		entity.AddComponent<SpinLocal>(Degrees(45.0f));
+		entity.AddComponent<SpinLocal>();
 	}
 }

@@ -83,7 +83,7 @@ Each copied entity gets its own `EntityId` and keeps its enabled flag, local tra
 | `bool HasComponent<T>()`                                  | Does the entity have a component of type T attached to it? |
 | `ComponentHandle<T>`<br>`GetComponent<T>(uint32_t)`       | Returns the component of type T at the given index, counting from 0 in attachment order. The default index is 0. Returns an invalid handle if the index is out of range. |
 | `std::vector<ComponentHandle<T>>`<br>`GetComponents<T>()` | Returns all handles of type T attached to the entity in attachment order. |
-| `ComponentHandle<T>`<br>`AddComponent<T>(Args&&...)`      | Creates a new component of type T with the supplied constructor arguments, attaches it to the entity, and returns a ComponentHandle to that component. An attempt to attach another `Transform` returns an invalid handle. |
+| `ComponentHandle<T>`<br>`AddComponent<T>()`      | Default-constructs a component of type T, attaches it to the entity, calls `OnCreate()`, and returns a ComponentHandle to that component. |
 | `ComponentHandle<T>`<br>`FindComponent<T>(ComponentId)`   | Resolves a ComponentId to a handle. Returns an invalid handle if the ID does not belong to a live component of type T on this entity. |
 | `void RemoveComponent`<br>`(ComponentHandle<T>)`          | Detaches and disables the component immediately and queues it for destruction at the end of the frame. Expired handles, handles to another entity's component, and the required `Transform` are ignored. |
 

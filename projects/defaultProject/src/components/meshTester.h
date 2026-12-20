@@ -14,12 +14,13 @@ namespace emberEngine
 
 	public: // Methods:
 		// Constructor/Destructor:
-		explicit MeshTester(emberEcs::ComponentHandle<emberEcs::MeshRenderer> meshRenderer);
+		MeshTester();
 		~MeshTester();
 
 		// Reflection callback:
 		void RegisterReflection() override;
 
+		// Setters:
 		void AddMesh(emberCore::Mesh* pMesh);
 
 		// Overrides:

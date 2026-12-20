@@ -53,7 +53,8 @@ inline void SingleQuadScene()
 		pMeshRenderer->SetCastShadows(false);
 		pMeshRenderer->SetReceiveShadows(false);
 
-		//SpinGlobal* pSpinGlobal = entity.AddComponent<SpinGlobal>(Float3::zero, EulerDegrees(0.0f, 90.0f, 0.0f)).Get();
+		//SpinGlobal* pSpinGlobal = entity.AddComponent<SpinGlobal>().Get();
+		//pSpinGlobal->SetSpeed(EulerDegrees(0.0f, 90.0f, 0.0f));
 
 		SpotLight* pSpotLight = entity.AddComponent<SpotLight>().Get();
 		pSpotLight->SetColor(Float3::white);
@@ -76,7 +77,7 @@ inline void SingleQuadScene()
 		pMeshRenderer->SetMaterial(quatMaterial);
 		pMeshRenderer->GetCallProperties().SetValue("SurfaceProperties", "surface_scaleOffset", Float4(1, 1, 0, 0));
 
-		SpinLocal* pSpinLocal = entity.AddComponent<SpinLocal>(Degrees(45.0f)).Get();
+		SpinLocal* pSpinLocal = entity.AddComponent<SpinLocal>().Get();
 
 		//DrawMeshData* pDrawMeshData = entity.AddComponent<DrawMeshData>().Get();
 	}

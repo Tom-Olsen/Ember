@@ -17,9 +17,9 @@ namespace emberEcs
 	private: // Structs:
 		struct SubmeshProperties
 		{
-		public: // Members:
 			emberCore::Material material;
 			emberCore::CallProperties callProperties;
+			SubmeshProperties Copy() const;
 		};
 
 	private: // Members:
@@ -37,7 +37,6 @@ namespace emberEcs
 	public: // Methods:
 		// Constructor/Destructor:
 		MeshRenderer();
-		MeshRenderer(const MeshRenderer& other);
 		~MeshRenderer();
 
 		// Reflection callback:
@@ -66,6 +65,7 @@ namespace emberEcs
 		bool GetRaycastEnabled() const;
 
 		// Overrides:
+		void OnCreate() override;
 		void Update() override;
 
 	private: // Methods:

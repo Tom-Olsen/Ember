@@ -11,6 +11,15 @@ using namespace emberCore;
 
 namespace emberEcs
 {
+	// SubmeshProperties:
+	// Public Methods:
+	MeshRenderer::SubmeshProperties MeshRenderer::SubmeshProperties::Copy() const
+	{
+		return {material, callProperties.Copy()};
+	}
+
+
+
 	// Public Methods:
 	// Constructor/Destructor:
 	MeshRenderer::MeshRenderer()
@@ -22,20 +31,6 @@ namespace emberEcs
         m_drawWorldBounds = false;
 		m_pMesh = nullptr;
 		m_raycastEnabled = true;
-	}
-	MeshRenderer::MeshRenderer(const MeshRenderer& other)
-		: Component(other)
-		, m_castShadows(other.m_castShadows)
-		, m_receiveShadows(other.m_receiveShadows)
-		, m_cullMode(other.m_cullMode)
-		, m_drawLocalBounds(other.m_drawLocalBounds)
-		, m_drawWorldBounds(other.m_drawWorldBounds)
-		, m_pMesh(other.m_pMesh)
-		, m_raycastEnabled(other.m_raycastEnabled)
-	{
-		m_submeshProperties.reserve(other.m_submeshProperties.size());
-		for (const SubmeshProperties& properties : other.m_submeshProperties)
-			m_submeshProperties.push_back({properties.material, properties.callProperties.Copy()});
 	}
 	MeshRenderer::~MeshRenderer()
 	{
@@ -53,12 +48,16 @@ namespace emberEcs
 		Component::RegisterReflection();
 		Reflection::Register<MeshRenderer>()
 			.Base<Component>()
-			.Property<&MeshRenderer::GetCastShadows, &MeshRenderer::SetCastShadows>("castShadows").Inspectable()
-			.Property<&MeshRenderer::GetReceiveShadows, &MeshRenderer::SetReceiveShadows>("receiveShadows").Inspectable()
-			.Property<&MeshRenderer::GetCullMode, &MeshRenderer::SetCullMode>("cullMode").Inspectable()
-			.Property<&MeshRenderer::GetMeshPointer>("mesh").Inspectable()
-			.Property<&MeshRenderer::GetMaterials, &MeshRenderer::SetMaterials>("materials").Inspectable().ReadOnly()
-			.Property<&MeshRenderer::GetRaycastEnabled, &MeshRenderer::SetRaycastEnabled>("raycastEnabled").Inspectable();
+			.Property<&MeshRenderer::GetCastShadows, &MeshRenderer::SetCastShadows>("castShadows").Serializable().Inspectable()
+			.Property<&MeshRenderer::GetReceiveShadows, &MeshRenderer::SetReceiveShadows>("receiveShadows").Serializable().Inspectable()
+			.Property<&MeshRenderer::GetCullMode, &MeshRenderer::SetCullMode>("cullMode").Serializable().Inspectable()
+			.Property<&MeshRenderer::m_drawLocalBounds>("drawLocalBounds").Serializable()
+			.Property<&MeshRenderer::m_drawWorldBounds>("drawWorldBounds").Serializable()
+			.Property<&MeshRenderer::GetMeshPointer>("mesh")
+				.Serializable().CopyWith<&MeshRenderer::m_pMesh>().Inspectable()
+			.Property<&MeshRenderer::GetMaterials, &MeshRenderer::SetMaterials>("materials")
+				.Serializable().CopyWith<&MeshRenderer::m_submeshProperties>().Inspectable().ReadOnly()
+			.Property<&MeshRenderer::GetRaycastEnabled, &MeshRenderer::SetRaycastEnabled>("raycastEnabled").Serializable().Inspectable();
 
 		if (!Reflection::IsRegistered<emberCommon::CullMode>())
 		{
@@ -178,6 +177,10 @@ namespace emberEcs
 
 
 	// Overrides:
+	void MeshRenderer::OnCreate()
+	{
+		SyncSubmeshProperties();
+	}
 	void MeshRenderer::Update()
 	{
 		Float4x4 localToWorldMatrix = GetTransform()->GetLocalToWorldMatrix();

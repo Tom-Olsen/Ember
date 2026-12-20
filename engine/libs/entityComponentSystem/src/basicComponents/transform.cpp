@@ -9,21 +9,10 @@ namespace emberEcs
 	// Public Methods:
 	// Constructor/Destructor:
 	Transform::Transform()
-		: Transform(Float3::zero)
-	{
-
-	}
-	Transform::Transform(const Float3& position, const Float3x3& rotationMatrix, const Float3& scale)
-		: m_position(position), m_rotationMatrix(rotationMatrix), m_scale(scale), m_skew(Float3::zero)
-	{
-
-	}
-	Transform::Transform(const Transform& other)
-		: Component(other)
-		, m_position(other.m_position)
-		, m_rotationMatrix(other.m_rotationMatrix)
-		, m_scale(other.m_scale)
-		, m_skew(other.m_skew)
+		: m_position(Float3::zero)
+		, m_rotationMatrix(Float3x3::identity)
+		, m_scale(Float3::one)
+		, m_skew(Float3::zero)
 	{
 
 	}
@@ -46,7 +35,9 @@ namespace emberEcs
 			.Property<&Transform::GetPosition, static_cast<void (Transform::*)(const Float3&)>(&Transform::SetPosition)>("position")
 				.Serializable().Inspectable()
 			.Property<&Transform::GetRotation, static_cast<void (Transform::*)(const EulerDegrees&)>(&Transform::SetRotation)>("rotation")
-				.Serializable().Inspectable()
+				.Inspectable()
+			.Property<&Transform::GetRotation3x3, static_cast<void (Transform::*)(const Float3x3&)>(&Transform::SetRotation)>("rotationMatrix")
+				.Serializable()
 			.Property<&Transform::GetScale, static_cast<void (Transform::*)(const Float3&)>(&Transform::SetScale)>("scale")
 				.Serializable().Inspectable()
 			.Property<&Transform::GetSkew, static_cast<void (Transform::*)(const Float3&)>(&Transform::SetSkew)>("skew")

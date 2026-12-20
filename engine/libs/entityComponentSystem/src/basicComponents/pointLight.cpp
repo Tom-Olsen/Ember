@@ -38,11 +38,12 @@ namespace emberEcs
 		Component::RegisterReflection();
 		Reflection::Register<PointLight>()
 			.Base<Component>()
-			.Property<&PointLight::GetIntensity, &PointLight::SetIntensity>("intensity").Inspectable()
-			.Property<&PointLight::GetColor, &PointLight::SetColor>("color").Inspectable()
-			.Property<&PointLight::GetShadowType, &PointLight::SetShadowType>("shadowType").Inspectable()
-			.Property<&PointLight::GetNearClip, &PointLight::SetNearClip>("nearClip").Inspectable()
-			.Property<&PointLight::GetFarClip, &PointLight::SetFarClip>("farClip").Inspectable();
+			.Property<&PointLight::GetIntensity, &PointLight::SetIntensity>("intensity").Serializable().Inspectable()
+			.Property<&PointLight::GetColor, &PointLight::SetColor>("color").Serializable().Inspectable()
+			.Property<&PointLight::GetShadowType, &PointLight::SetShadowType>("shadowType").Serializable().Inspectable()
+			.Property<&PointLight::GetNearClip, &PointLight::SetNearClip>("nearClip").Serializable().Inspectable()
+			.Property<&PointLight::GetFarClip, &PointLight::SetFarClip>("farClip").Serializable().Inspectable()
+			.Property<&PointLight::m_drawFrustum>("drawFrustum").Serializable();
 
 		if (!Reflection::IsRegistered<emberCommon::ShadowType>())
 		{
