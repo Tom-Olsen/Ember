@@ -299,7 +299,7 @@ namespace emberCore
 
 	// Explicit template instantiations:
 	//template Texture1d TextureManager::GetTexture<Texture1d>(const std::string& name);
-	template Texture2d TextureManager::GetTexture<Texture2d>(const std::string& name);
-	template Texture3d TextureManager::GetTexture<Texture3d>(const std::string& name);
-	template TextureCube TextureManager::GetTexture<TextureCube>(const std::string& name);
+	template EMBER_CORE_API Texture2d TextureManager::GetTexture<Texture2d>(const std::string& name);
+	template EMBER_CORE_API Texture3d TextureManager::GetTexture<Texture3d>(const std::string& name);
+	template EMBER_CORE_API TextureCube TextureManager::GetTexture<TextureCube>(const std::string& name);
 }
