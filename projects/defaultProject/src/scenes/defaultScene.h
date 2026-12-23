@@ -208,7 +208,6 @@ inline void DefaultScene()
 		pMeshRenderer->SetMaterial(lightSourceMaterial3);
 		pMeshRenderer->SetCastShadows(false);
 		pMeshRenderer->SetReceiveShadows(false);
-		pMeshRenderer->GetCallProperties().SetValue("SurfaceProperties", "surface_diffuseColor", Float3::blue);
 
 		SpotLight* pSpotLight = entity.AddComponent<SpotLight>().Get();
 		pSpotLight->SetColor(Float3::blue);
