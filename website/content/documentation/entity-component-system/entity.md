@@ -47,11 +47,35 @@ After reparenting, the child keeps its enabled flag and immediately inherits its
 Besides the required transform component, you can attach any number of components to an entity, including multiple instances of the same component class.
 
 ## Copying entities
-`Entity::Copy()` copies the entity and all its descendants, preserving their hierarchy structure,
-and returning the `EntityHandle` of the original entities copy.
-`Entity::CopyWithoutChildren()` copies just the entity and returns its `EntityHandle`.
-Both methods accept an optional `Entity* pNewParent` and new `newName`. A null parent creates a root entity.
-Each copied entity gets its own `EntityId` and keeps its enabled flag, local transform values, and [copies of its other components](component.md#copying-components).
+`Entity::Copy()` duplicates an entity and all its descendants, preserving child ordering.
+`Entity::CopyWithoutChildren()` duplicates only the entity itself.
+Both return a handle to the new entity. Omit the parent to create a root, or pass a parent to attach the copy in local space.
+Each entity gets a new ID and keeps its name, enabled flag, local transform and [authored component properties](component.md#copying-components).
+
+```cpp
+EntityHandle hierarchy = root->Copy();
+EntityHandle single = root->CopyWithoutChildren();
+```
+
+A copied handle follows its target if the target is part of the same copy operation. Otherwise it keeps its original live target.
+An expired handle becomes an empty handle. This applies to entities, transforms and individual component instances, even when several have the same type.
+
+For example, a directional light may use the second camera on a child entity for shadow cascades.
+Copying the whole hierarchy points the new light at the second camera on the new child.
+Copying the light's entity without its children keeps the original camera.
+
+Both methods remap references automatically. Sometimes you also need to know what a particular source became, for example which new camera corresponds to a camera inside the copied hierarchy.
+Pass a `CopyContext` to receive the mapping from every copied entity and component to its copy.
+
+```cpp
+CopyContext context;
+EntityHandle duplicate = root->Copy(nullptr, &context);
+ComponentHandle<Camera> copiedCamera = context.FindCopy(camera);
+```
+
+`FindCopy()` returns an empty handle for targets outside the copy. The context holds only handles, so it can be discarded after lookup.
+If the source or the new parent expires, or a property cannot be copied, nothing is created. The copy returns an empty handle and clears the supplied context.
+Once the copies are attached, their lifecycle callbacks run like those of any new entity. If a callback destroys the new root, the returned handle is no longer valid.
 
 ## Public native API
 | Getters {: .nowrap-first-column } | Explanation |
@@ -73,8 +97,10 @@ Each copied entity gets its own `EntityId` and keeps its enabled flag, local tra
 | `void SetParent(EntityHandle)`                      | Sets a parent. The entity's world transform doesn't change, and the transform gets updated into the parent's local space. |
 | `void SetChild(EntityHandle)`                       | Sets a child. The child entity's world transform doesn't change, and the transform gets updated into the parent's local space. |
 | `void SetChildren`<br>`(const std::vector<EntityHandle>&)` | Applies `SetChild(EntityHandle)` to each supplied handle in order. |
-| `EntityHandle Copy(Entity*, std::string)`                                    | Copies the entity, its children, and all components attached to any of them. See [Copying entities](#copying-entities). |
-| `EntityHandle CopyWithoutChildren`<br>`(Entity*, std::string)`               | Copies only the entity and all components attached to it. See [Copying entities](#copying-entities). |
+| `EntityHandle Copy(Entity*)`                         | Copies the entity, its descendants and their components. The parent is optional. See [Copying entities](#copying-entities). |
+| `EntityHandle Copy`<br>`(Entity*, CopyContext*)` | Also records the mapping for the entire hierarchy in the supplied context. |
+| `EntityHandle CopyWithoutChildren(Entity*)`          | Copies only the entity and its components. The parent is optional. |
+| `EntityHandle CopyWithoutChildren`<br>`(Entity*, CopyContext*)` | Also records the mapping for the entity and its components in the supplied context. |
 | `void Destroy()`                                    | Queues the entity and all its descendants for destruction. Teardown runs from the leaves up, so each child and its components are destroyed before its parent. |
 | `void DestroyAndReparentChildren()`                 | Queues the entity for destruction. Its direct children move to its parent or become root entities if it had no parent. They keep their world transforms. |
 

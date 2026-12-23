@@ -30,3 +30,12 @@ namespace emberEcs
 
 	}
 }
+
+
+
+// Hash support for unordered containers:
+std::size_t std::hash<emberEcs::EntityHandle>::operator()(const emberEcs::EntityHandle& handle) const
+{
+	// Runtime IDs are unique across all entities.
+	return std::hash<uint64_t>{}(handle.m_runtimeId);
+}

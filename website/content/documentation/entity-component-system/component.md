@@ -75,20 +75,32 @@ If you register a member variable directly, the registry copies its value.
 A property marked with `ReadOnly()` can still be copied through its setter.
 
 `PropertyCopier<T>` calls `T Copy() const` if the type provides it. Otherwise it uses the C++ copy constructor.
-For example, copying a `Material` keeps the reference to the same material, while copying an `InstanceBuffer` creates a separate buffer with the same contents.
+For example, `Material` only holds the ID of a material and has no `Copy()` method, so the copy constructor copies the ID and both renderers share the same material.
+`InstanceBuffer` provides `Copy()`, so the copied renderer gets a separate buffer with the same contents.
 
 When copying a `std::vector<T>` or `std::array<T, N>`, the registry calls `PropertyCopier<T>::Copy()` for each element.
 For `std::optional<T>`, it calls `PropertyCopier<T>::Copy()` only if the optional contains a value.
 An empty optional stays empty.
 
+Entity and component handles are a special case.
+If a handle points to an entity or component that is copied in the same operation, the copied handle points to its new counterpart. Otherwise it keeps pointing to the original.
+See [copying entities](entity.md#copying-entities) for details.
+If your own type contains handles, give it a `T Copy(const CopyContext& context) const` method instead and pass each handle through `context.Remap(handle)`.
+
 Note that by default, copying a property registered with a getter and setter invokes both methods.
 As a result, copying also triggers any side effects of these methods.
-In case you do not want this, or you want to supply an alternative copy behaviour, add `CopyWith()` to the property.
+Keep in mind that the setter runs before the component is attached, so `GetEntity()` and `GetTransform()` return empty handles there.
+The same goes for a handle passed to the setter, so store it and only resolve it in `OnCreate()`.
+In case you do not want this, or you want to supply an alternative copy behaviour,
+add `CopyWith()` to the property and provide it with a custom copy funciton.
 
 - `CopyWith<&T::m_member>()` copies `m_member` directly without calling the getter or setter.
 - `CopyWith<&T::CopyMember>()` calls `void CopyMember(const T& source)` on the new component, passing the original component as `source`.
 
-Copied components go through the usual [lifecycle](#callbacks) when attached.
+Copied components go through the usual [lifecycle](#callbacks) once all copies are attached.
+The only difference is the order: every copy receives `OnCreate()` before any copy receives `OnActivate()`.
+In `OnCreate()` you can therefore already read the copied values of other components, but their own `OnCreate()` might not have run yet.
+If you depend on resources another component creates in its `OnCreate()`, use `OnActivate()` instead.
 C++ copy construction and assignment are deleted.
 
 ## Public native API
@@ -99,6 +111,7 @@ C++ copy construction and assignment are deleted.
 | `bool GetIsEnabled()`                               | Is the component enabled? |
 | `bool GetIsActive()`                                | Is the component enabled and its owning entity active? See [Active State](index.md#active-state). |
 | `ComponentId GetId()`                               | ID of the component instance. |
+| `ComponentHandle<Component> GetHandle()`            | Returns a handle to this component. |
 | `EntityHandle GetEntity()`                          | Handle to the owning entity. Safe to use in `OnCreate()`.|
 | `ComponentHandle<Transform>`<br>`GetTransform()`    | Handle to the owning entity's `Transform` component. Safe to use in `OnCreate()`.|
 | `ComponentHandle<T>`<br>`GetComponent<T>(uint32_t)` | Finds a component of type T on the same entity. The index defaults to 0 and follows the same attachment order as [`Entity::GetComponent<T>()`](entity.md#public-native-api). Returns an invalid handle if the index is out of range. Safe to use in `Start()`, but not in `OnCreate()`. |

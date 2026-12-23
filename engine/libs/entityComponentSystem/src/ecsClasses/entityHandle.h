@@ -1,5 +1,7 @@
 #pragma once
 #include "entityId.h"
+#include <cstddef>
+#include <functional>
 #include <stdint.h>
 
 
@@ -17,6 +19,7 @@ namespace emberEcs
 		// Friends:
 		friend class Component;
 		friend class Entity;
+		friend struct std::hash<EntityHandle>;
 
 	private: // Members:
 		EntityId m_entityId = 0;
@@ -39,3 +42,12 @@ namespace emberEcs
 		EntityHandle(EntityId entityId, uint64_t runtimeId);
 	};
 }
+
+
+
+// Hash support for unordered containers:
+template<>
+struct std::hash<emberEcs::EntityHandle>
+{
+	std::size_t operator()(const emberEcs::EntityHandle& handle) const;
+};

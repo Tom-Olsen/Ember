@@ -2,8 +2,8 @@
 #include "componentHandle.h"
 #include "componentId.h"
 #include "entityHandle.h"
-#include <stdint.h>
 #include <memory>
+#include <stdint.h>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -28,6 +28,7 @@ namespace emberEcs
 	class Camera;
 	class Component;
 	class ComponentRegistry;
+	class CopyOperation;
 	class Entity;
 	class Transform;
 
@@ -38,6 +39,7 @@ namespace emberEcs
 		// Friends:
 		friend class Component;
 		friend class ComponentRegistry;
+		friend class CopyOperation;
 		friend class Entity;
 		friend class EntityHandle;
 		friend class emberApplication::Application;
@@ -62,7 +64,7 @@ namespace emberEcs
 		static emberMath::Bounds GetActiveBounds();
 
 		// Entity management:
-		static EntityHandle CreateEntity(const std::string& name, const Transform* pSourceTransform = nullptr, bool isEnabled = true, Entity* pParent = nullptr);
+		static EntityHandle CreateEntity(const std::string& name, bool isEnabled = true, Entity* pParent = nullptr);
 		static EntityHandle FindEntity(EntityId entityId);
 		static std::vector<EntityHandle> FindEntities(const std::string& name);
 		static std::vector<EntityHandle> GetEntities();
@@ -87,6 +89,8 @@ namespace emberEcs
 		static void OnDestroy();
 
 		// Registry:
+		static std::unique_ptr<Entity> ConstructEntity(const std::string& name, Transform& transform, bool isEnabled);
+		static void AttachEntity(std::unique_ptr<Entity> pEntity, Entity* pParent);
 		static Entity* ResolveEntity(EntityId entityId, uint64_t runtimeId);
 		static void QueueEntityDestruction(Entity& entity);
 		static void QueueSubtreeDestruction(Entity& root);

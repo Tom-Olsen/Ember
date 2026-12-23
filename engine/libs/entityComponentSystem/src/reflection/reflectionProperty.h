@@ -1,4 +1,5 @@
 #pragma once
+#include "copyContext.h"
 #include "properties.h"
 #include "propertyMetadata.h"
 #include <entt/meta/meta.hpp>
@@ -26,6 +27,6 @@ namespace emberEcs
         // Invokes the registered getter/setter:
         entt::meta_any Getter(entt::meta_handle instance) const;
         bool Setter(entt::meta_handle instance, entt::meta_any value) const;
-		bool Copy(const entt::meta_any& source, entt::meta_any& destination) const;
+		bool Copy(const entt::meta_any& source, entt::meta_any& destination, const CopyContext& context) const;
     };
 }

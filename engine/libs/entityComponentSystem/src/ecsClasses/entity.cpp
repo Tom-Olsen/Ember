@@ -1,10 +1,10 @@
 #include "entity.h"
 #include "component.h"
 #include "componentRegistry.h"
+#include "copyOperation.h"
 #include "transform.h"
 #include "world.h"
 #include <algorithm>
-#include <stddef.h>
 #include <utility>
 
 
@@ -174,80 +174,27 @@ namespace emberEcs
 
 
 	// Entity management:
-	EntityHandle Entity::Copy(Entity* pNewParent, std::string newName) const
+	EntityHandle Entity::Copy(Entity* pNewParent) const
 	{
-		if (m_isDestructionQueued)
-			return {};
-
-		// Helper struct:
-		struct SubtreeEntry
-		{
-			size_t parentIndex;
-			EntityHandle source;
-			EntityHandle copy;
-		};
-
-		// Record the hierarchy before component callbacks can change it:
-		std::vector<SubtreeEntry> subtree{{0, GetHandle(), {}}};
-		for (size_t i = 0; i < subtree.size(); i++)
-		{
-			for (const Entity* pChild : subtree[i].source->m_children)
-				subtree.push_back({i, pChild->GetHandle(), {}});
-		}
-
-		// Copy each entity after its parent, keeping the recorded child order:
-		subtree.front().copy = CopyWithoutChildren(pNewParent, std::move(newName));
-		for (size_t i = 1; i < subtree.size(); i++)
-		{
-			SubtreeEntry& entry = subtree[i];
-			const Entity* pSource = entry.source.Get();
-			Entity* pParent = subtree[entry.parentIndex].copy.Get();
-			if (pSource == nullptr || pParent == nullptr)
-				break;
-
-			entry.copy = pSource->CopyWithoutChildren(pParent, {});
-			if (!entry.copy.IsValid())
-				break;
-		}
-		if (std::ranges::all_of(subtree, [](const SubtreeEntry& entry) { return entry.copy.IsValid(); }))
-			return subtree.front().copy;
-
-		// Clean up partial copies, including any moved by component callbacks:
-		for (auto it = subtree.rbegin(); it != subtree.rend(); it++)
-		{
-			if (Entity* pCopy = it->copy.Get())
-				pCopy->Destroy();
-		}
-		return {};
+		return Copy(pNewParent, nullptr);
 	}
-	EntityHandle Entity::CopyWithoutChildren(Entity* pNewParent, std::string newName) const
+	EntityHandle Entity::Copy(Entity* pNewParent, CopyContext* pCopyContext) const
 	{
-		if (m_isDestructionQueued)
-			return {};
-
-		// Create new entity with the same local transform and enabled state:
-		const std::vector<ComponentId> componentIds = m_componentIds;
-		const ComponentId transformId = m_transform.GetId();
-		const EntityHandle copy = World::CreateEntity(newName.empty() ? m_name : newName, &m_transform, m_isEnabled, pNewParent);
-		if (!copy.IsValid())
-			return {};
-
-		ComponentRegistry& registry = World::s_componentRegistry;
-		for (ComponentId componentId : componentIds)
-		{
-			// Skip transform, already added on entity creation:
-			if (componentId == transformId)
-				continue;
-
-			// Copy the component. Constructors and callbacks can remove a source component or destroy the new entity:
-			if (!registry.CopyComponent(copy, componentId))
-			{
-				if (Entity* pCopy = copy.Get())
-					pCopy->Destroy();
-				return {};
-			}
-		}
-		return copy.IsValid() ? copy : EntityHandle();
+		CopyOperation copy;
+		copy.AddRoot(*this, pNewParent, true);
+		const std::vector<EntityHandle> roots = copy.Execute(pCopyContext);
+		return !roots.empty() && roots.front().IsValid() ? roots.front() : EntityHandle();
+	}
+	EntityHandle Entity::CopyWithoutChildren(Entity* pNewParent) const
+	{
+		return CopyWithoutChildren(pNewParent, nullptr);
+	}
+	EntityHandle Entity::CopyWithoutChildren(Entity* pNewParent, CopyContext* pCopyContext) const
+	{
+		CopyOperation copy;
+		copy.AddRoot(*this, pNewParent, false);
+		const std::vector<EntityHandle> roots = copy.Execute(pCopyContext);
+		return !roots.empty() && roots.front().IsValid() ? roots.front() : EntityHandle();
 	}
 	void Entity::Destroy()
 	{

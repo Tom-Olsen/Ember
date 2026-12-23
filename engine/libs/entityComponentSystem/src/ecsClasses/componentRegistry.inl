@@ -2,6 +2,7 @@
 #include "componentRegistry.h"
 #include "component.h"
 #include "reflection.h"
+#include <entt/core/type_info.hpp>
 #include <entt/entity/registry.hpp>
 #include <entt/meta/meta.hpp>
 #include <optional>
@@ -32,7 +33,8 @@ namespace emberEcs
 		ComponentSlot<T>& slot = pool.emplace(componentKey);	// reserve a slot.
 		T& component = slot.component.emplace();				// construct new component.
 		RegisterReflection(component);							// register component reflection.
-		return {componentKey, &component, &Erase<T>, &GetComponentAsMeta<T>, &ConstructCopy<T>};
+		AssignIdentity(component, entt::type_name<T>());
+		return {componentKey, &component, &Erase<T>, &GetComponentAsMeta<T>, &ComponentRegistry::Construct<T>};
 	}
 
 
@@ -51,19 +53,6 @@ namespace emberEcs
 	inline entt::meta_any ComponentRegistry::GetComponentAsMeta(Component& component)
 	{
 		return entt::forward_as_meta(dynamic_cast<T&>(component));
-	}
-	template<typename T>
-	inline ComponentRegistry::ComponentEntry ComponentRegistry::ConstructCopy(ComponentRegistry& registry, const Component& source)
-	{
-		const T& typedSource = dynamic_cast<const T&>(source);
-		const ComponentEntry copy = registry.Construct<T>();
-		entt::meta_any destination = GetComponentAsMeta<T>(*copy.pComponent);
-		if (!CopySerializableProperties(entt::forward_as_meta(typedSource), destination))
-		{
-			registry.DestroyComponent(copy);
-			return {};
-		}
-		return copy;
 	}
 
 

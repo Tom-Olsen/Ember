@@ -62,11 +62,11 @@ namespace emberEcs
 
 		// Copying:
 		template<auto Member>
-		static bool CopyMember(const entt::meta_any& source, entt::meta_any& destination);
+		static bool CopyMember(const entt::meta_any& source, entt::meta_any& destination, const CopyContext& context);
 		template<auto Getter, auto Setter>
-		static bool CopyProperty(const entt::meta_any& source, entt::meta_any& destination);
+		static bool CopyProperty(const entt::meta_any& source, entt::meta_any& destination, const CopyContext& context);
 		template<auto Method>
-		static bool InvokeCopyMethod(const entt::meta_any& source, entt::meta_any& destination);
+		static bool InvokeCopyMethod(const entt::meta_any& source, entt::meta_any& destination, const CopyContext& context);
 	};
 }
 #include "reflectionBuilder.inl"

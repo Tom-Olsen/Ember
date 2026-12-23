@@ -5,6 +5,7 @@
 #include "component.inl"
 #include "componentHandle.h"
 #include "componentId.h"
+#include "copyContext.h"
 #include "entity.h"
 #include "entity.inl"
 #include "entityHandle.h"

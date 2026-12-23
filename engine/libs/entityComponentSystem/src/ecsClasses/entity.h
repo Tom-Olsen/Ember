@@ -2,8 +2,8 @@
 #include "componentHandle.h"
 #include "entityHandle.h"
 #include "entityId.h"
-#include <stdint.h>
 #include <memory>
+#include <stdint.h>
 #include <string>
 #include <vector>
 
@@ -13,6 +13,7 @@ namespace emberEcs
 {
 	// Forward declarations:
 	class ComponentRegistry;
+	class CopyContext;
 	class Transform;
 	class World;
 
@@ -68,8 +69,10 @@ namespace emberEcs
 		void DetachChild(EntityHandle child);
 
 		// Entity management:
-		EntityHandle Copy(Entity* pNewParent = nullptr, std::string newName = {}) const;
-		EntityHandle CopyWithoutChildren(Entity* pNewParent = nullptr, std::string newName = {}) const;
+		EntityHandle Copy(Entity* pNewParent = nullptr) const;
+		EntityHandle Copy(Entity* pNewParent, CopyContext* pCopyContext) const;
+		EntityHandle CopyWithoutChildren(Entity* pNewParent = nullptr) const;
+		EntityHandle CopyWithoutChildren(Entity* pNewParent, CopyContext* pCopyContext) const;
 		void Destroy();
 		void DestroyAndReparentChildren();
 

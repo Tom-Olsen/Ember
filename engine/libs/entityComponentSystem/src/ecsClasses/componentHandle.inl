@@ -48,3 +48,13 @@ namespace emberEcs
 		return m_runtimeId == 0 ? nullptr : ComponentRegistry::Resolve(m_componentId, m_runtimeId);
 	}
 }
+
+
+
+// Hash support for unordered containers:
+template<typename T>
+inline std::size_t std::hash<emberEcs::ComponentHandle<T>>::operator()(const emberEcs::ComponentHandle<T>& handle) const
+{
+	// Runtime IDs are unique across all components.
+	return std::hash<uint64_t>{}(handle.m_runtimeId);
+}

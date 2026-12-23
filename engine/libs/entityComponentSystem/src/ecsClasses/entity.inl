@@ -5,7 +5,6 @@
 #include "entityHandle.h"
 #include "transform.h"
 #include "world.h"
-#include <entt/core/type_info.hpp>
 #include <type_traits>
 #include <typeinfo>
 
@@ -70,7 +69,7 @@ namespace emberEcs
 			const ComponentRegistry::ComponentEntry componentEntry = World::s_componentRegistry.Construct<T>();
 
 			// Attach only if the owner is still live after construction.
-			Component* pComponent = World::s_componentRegistry.AttachComponent(owner, componentEntry, entt::type_name<T>());
+			Component* pComponent = World::s_componentRegistry.AttachComponent(owner, componentEntry);
 			if (pComponent == nullptr)
 				return {};
 

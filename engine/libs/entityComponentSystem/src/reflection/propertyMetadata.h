@@ -8,6 +8,11 @@
 
 namespace emberEcs
 {
+	// Forward declarations:
+	class CopyContext;
+
+
+
 	struct PropertyMetadata
 	{
 	    std::string name;
@@ -19,6 +24,6 @@ namespace emberEcs
 
 		// Optional properties:
 	    std::optional<RangeProperty> range{};
-		bool (*pCopy)(const entt::meta_any& source, entt::meta_any& destination) = nullptr;
+		bool (*pCopy)(const entt::meta_any& source, entt::meta_any& destination, const CopyContext& context) = nullptr;
 	};
 }

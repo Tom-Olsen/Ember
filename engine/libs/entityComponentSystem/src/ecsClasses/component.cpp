@@ -30,7 +30,7 @@ namespace emberEcs
 
 		// Only enable/disable component, active/deactive changes in UpdateComponentActiveState:
 		m_isEnabled = isEnabled;
-		if (m_isCreated)
+		if (m_initializationState == InitializationState::initialized)
 		{
 			ComponentRegistry& registry = World::s_componentRegistry;
 			registry.UpdateComponentActiveState(*this);
@@ -44,6 +44,10 @@ namespace emberEcs
 	ComponentId Component::GetId() const
 	{
 		return m_componentId;
+	}
+	ComponentHandle<Component> Component::GetHandle() const
+	{
+		return ComponentHandle<Component>(m_componentId, m_runtimeId);
 	}
 	const std::string& Component::GetName() const
 	{

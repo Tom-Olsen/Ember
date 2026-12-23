@@ -36,8 +36,8 @@ Each component exposes these virtual callback methods, which get called on their
 
 | Callback {: .nowrap-first-column } | Explanation |
 | --- | --- |
-| `OnCreate()`  | Invoked immediately after the component is attached to an entity, even if `GetIsActive() == false`, serving as an initialization hook; here, access to the owning entity and its transform is valid, while access to other components is not safe. |
-| `OnActivate()` | Invoked immediately when `GetIsActive()` toggles from `false` to `true`. If the component becomes active during an update phase, it becomes eligible to participate in the next phase. |
+| `OnCreate()`  | Runs after attachment, including on disabled components. Entity and transform are available. When [copying entities](component.md#copying-components), all copied components are attached before the first `OnCreate()`. |
+| `OnActivate()` | Runs when an initialized component becomes active. During copying, activation waits for all copies to finish `OnCreate()`. If the component becomes active during an update phase, it becomes eligible to participate in the next phase. |
 | `OnDeactivate()` | Invoked immediately when `GetIsActive()` toggles from `true` to `false`. An update callback that is already running finishes. Destroying an active entity or component triggers deactivation before teardown. |
 | `Start()` | Scheduled with the component’s first `OnActivate()`. The world invokes it once before the first [update callback](#update-callbacks) the component is eligible to join. A component that never becomes active skips `Start()` and receives `OnDestroy()` at teardown. `Start()` serves as a second initialization hook with access to other components. |
 
@@ -75,7 +75,7 @@ This ensures consistent behaviour around resource lifetime and prevents objects 
 
 | Callback {: .nowrap-first-column } | Explanation |
 | --- | --- |
-| `OnDestroy()`   | Components queued for destruction earlier in the frame do not receive their remaining update callbacks. Removal hides the component from lookup immediately, while an already-running callback can finish before teardown. <br> Component removal, entity destruction, and `World::Clear()` during application shutdown all use the same cleanup path. The ECS calls `OnDestroy()` exactly once per affected component, immediately before its C++ destructor, even if it was never active. Repeated destruction requests are ignored. |
+| `OnDestroy()`   | Components queued for destruction earlier in the frame do not receive their remaining update callbacks. Removal hides the component from lookup immediately, while an already-running callback can finish before teardown. <br> Component removal, entity destruction, and `World::Clear()` during application shutdown all use the same cleanup path. Each component that received `OnCreate()` gets one `OnDestroy()` before its C++ destructor, even if it was never active. A copy removed before its `OnCreate()` runs only its C++ destructor. Repeated destruction requests are ignored. |
 
 
 ## Examples
@@ -92,7 +92,7 @@ Here are some examples of how a component's callbacks might be triggered (pseudo
 
 A component is attached to an enabled entity and destroyed mid-frame.
 ```text
-EntityHandle entity = World::CreateEntity("Guard", nullptr, true)
+EntityHandle entity = World::CreateEntity("Guard", true)
 ComponentHandle<T> comp = entity->AddComponent<T>()
 	OnCreate()
 	OnActivate()
@@ -109,7 +109,7 @@ Frame ends
 
 An entity is created in a disabled state and enabled mid-frame.
 ```text
-EntityHandle entity = World::CreateEntity("Guard", nullptr, false)
+EntityHandle entity = World::CreateEntity("Guard", false)
 ComponentHandle<T> comp = entity->AddComponent<T>()
 	OnCreate()
 A component on another entity calls entity->SetIsEnabled(true) during EarlyUpdate()
@@ -123,7 +123,7 @@ A component on another entity calls entity->SetIsEnabled(true) during EarlyUpdat
 A component disables its entity in its own `Update()` callback.
 `OnDeactivate()` can change state that `Update()` still relies on:
 ```text
-EntityHandle entity = World::CreateEntity("Guard", nullptr, true)
+EntityHandle entity = World::CreateEntity("Guard", true)
 ComponentHandle<T> comp = entity->AddComponent<T>()
 	OnCreate()
 	OnActivate()

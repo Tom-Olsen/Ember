@@ -7,7 +7,6 @@
 #include "meshRenderer.h"
 #include "renderer.h"
 #include "transform.h"
-#include <entt/core/type_info.hpp>
 #include <stddef.h>
 #include <utility>
 
@@ -54,35 +53,21 @@ namespace emberEcs
 
 
 	// Entity management:
-	EntityHandle World::CreateEntity(const std::string& name, const Transform* pSourceTransform, bool isEnabled, Entity* pParent)
+	EntityHandle World::CreateEntity(const std::string& name, bool isEnabled, Entity* pParent)
 	{
 		if (!s_isInitialized || (pParent != nullptr && pParent->m_isDestructionQueued))
 			return {};
 
-		// Get and update entity/runtime Id:
-		const EntityId entityId = s_nextEntityId++;
-		const uint64_t runtimeId = s_nextRuntimeId++;
-
-		// Create component with transform:
-		const ComponentRegistry::ComponentEntry transform = pSourceTransform != nullptr
-			? ComponentRegistry::ConstructCopy<Transform>(s_componentRegistry, *pSourceTransform)
-			: s_componentRegistry.Construct<Transform>();
-		if (transform.pComponent == nullptr)
-			return {};
-		std::unique_ptr<Entity> pEntity(new Entity(entityId, runtimeId, name, *static_cast<Transform*>(transform.pComponent), isEnabled));
+		// Create entity with transform component:
+		const ComponentRegistry::ComponentEntry transform = s_componentRegistry.Construct<Transform>();
+		std::unique_ptr<Entity> pEntity = ConstructEntity(name, *static_cast<Transform*>(transform.pComponent), isEnabled);
 		const EntityHandle handle = pEntity->GetHandle();
 
-		// Add entity and component to registry:
-		auto it = s_entities.emplace(entityId, std::move(pEntity)).first;
-		Entity& entity = *it->second;
-		s_componentRegistry.AttachComponent(entity, transform, entt::type_name<Transform>());
+		// Attach transform to entity and entity to world and parent (if any):
+		s_componentRegistry.AttachComponent(*pEntity, transform);
+		AttachEntity(std::move(pEntity), pParent);
 
-		// Attach to the parent in local space before running lifecycle callbacks:
-		if (pParent != nullptr)
-		{
-			pParent->m_children.push_back(&entity);
-			entity.m_pParent = pParent;
-		}
+		// Iniitilize transform (OnCreate + OnActivate if active):
 		s_componentRegistry.InitializeComponent(*transform.pComponent);
 		return handle;
 	}
@@ -205,6 +190,21 @@ namespace emberEcs
 
 
 	// Registry:
+	std::unique_ptr<Entity> World::ConstructEntity(const std::string& name, Transform& transform, bool isEnabled)
+	{
+		return std::unique_ptr<Entity>(new Entity(s_nextEntityId++, s_nextRuntimeId++, name, transform, isEnabled));
+	}
+	void World::AttachEntity(std::unique_ptr<Entity> pEntity, Entity* pParent)
+	{
+		// Keep the authored local transform when attaching to the parent:
+		if (pParent != nullptr)
+		{
+			pParent->m_children.push_back(pEntity.get());
+			pEntity->m_pParent = pParent;
+		}
+		const EntityId id = pEntity->GetId();
+		s_entities.emplace(id, std::move(pEntity));
+	}
 	Entity* World::ResolveEntity(EntityId entityId, uint64_t runtimeId)
 	{
 		// Normal access:

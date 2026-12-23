@@ -218,7 +218,7 @@ namespace emberEcs
 	// Copying:
 	template<typename T>
 	template<auto Member>
-	inline bool ReflectionBuilder<T>::CopyMember(const entt::meta_any& source, entt::meta_any& destination)
+	inline bool ReflectionBuilder<T>::CopyMember(const entt::meta_any& source, entt::meta_any& destination, const CopyContext& context)
 	{
 		// Retrieve typed component pointers from the type-erased meta_any wrappers:
 		const T* pSource = source.try_cast<T>();
@@ -228,12 +228,12 @@ namespace emberEcs
 
 		// Copy member variable directly:
 		using Value = std::remove_cvref_t<decltype(pSource->*Member)>;
-		pDestination->*Member = PropertyCopier<Value>::Copy(pSource->*Member);
+		pDestination->*Member = PropertyCopier<Value>::Copy(pSource->*Member, context);
 		return true;
 	}
 	template<typename T>
 	template<auto Getter, auto Setter>
-	inline bool ReflectionBuilder<T>::CopyProperty(const entt::meta_any& source, entt::meta_any& destination)
+	inline bool ReflectionBuilder<T>::CopyProperty(const entt::meta_any& source, entt::meta_any& destination, const CopyContext& context)
 	{
 		// Retrieve typed component pointers from the type-erased meta_any wrappers:
 		const T* pSource = source.try_cast<T>();
@@ -244,12 +244,12 @@ namespace emberEcs
 		// Copy property via getter and setter:
 		using Value = std::remove_cvref_t<std::invoke_result_t<decltype(Getter), const T&>>;
 		const Value& value = std::invoke(Getter, *pSource);
-		std::invoke(Setter, *pDestination, PropertyCopier<Value>::Copy(value));
+		std::invoke(Setter, *pDestination, PropertyCopier<Value>::Copy(value, context));
 		return true;
 	}
 	template<typename T>
 	template<auto Method>
-	inline bool ReflectionBuilder<T>::InvokeCopyMethod(const entt::meta_any& source, entt::meta_any& destination)
+	inline bool ReflectionBuilder<T>::InvokeCopyMethod(const entt::meta_any& source, entt::meta_any& destination, const CopyContext& context)
 	{
 		// Retrieve typed component pointers from the type-erased meta_any wrappers:
 		const T* pSource = source.try_cast<T>();
@@ -258,7 +258,10 @@ namespace emberEcs
 			return false;
 
 		// Invoke custom copy method registered via CopyWith():
-		(pDestination->*Method)(*pSource);
+		if constexpr (std::is_invocable_v<decltype(Method), T&, const T&, const CopyContext&>)
+			(pDestination->*Method)(*pSource, context);
+		else
+			(pDestination->*Method)(*pSource);
 		return true;
 	}
 }

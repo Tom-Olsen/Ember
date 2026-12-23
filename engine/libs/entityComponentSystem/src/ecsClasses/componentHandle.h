@@ -1,5 +1,7 @@
 #pragma once
 #include "componentId.h"
+#include <cstddef>
+#include <functional>
 #include <stdint.h>
 
 
@@ -16,6 +18,7 @@ namespace emberEcs
 {
 	// Forward declarations:
 	class Component;
+	class CopyContext;
 	class Entity;
 
 
@@ -25,7 +28,9 @@ namespace emberEcs
 	{
 		// Friends:
 		friend class Component;
+		friend class CopyContext;
 		friend class Entity;
+		friend struct std::hash<ComponentHandle>;
 
 	private: // Members:
 		ComponentId m_componentId = 0;
@@ -52,4 +57,13 @@ namespace emberEcs
 		Component* Resolve() const;
 	};
 }
+
+
+
+// Hash support for unordered containers:
+template<typename T>
+struct std::hash<emberEcs::ComponentHandle<T>>
+{
+	std::size_t operator()(const emberEcs::ComponentHandle<T>& handle) const;
+};
 #include "componentHandle.inl"

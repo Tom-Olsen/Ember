@@ -1,6 +1,7 @@
 #pragma once
 #include "componentHandle.h"
 #include "entityHandle.h"
+#include <stdint.h>
 #include <string>
 #include <string_view>
 
@@ -21,12 +22,20 @@ namespace emberEcs
 		friend class Entity;
 		friend class Transform;
 
+	private: // Enums:
+		enum class InitializationState : uint8_t
+		{
+			pendingCreation,
+			pendingActivation,
+			initialized
+		};
+
 	private: // Members:
 		ComponentId m_componentId;
 		uint64_t m_runtimeId;
-		std::string m_name;			// automatically set when attaching a component to an entity.
+		std::string m_name;			// class name, set automatically by the engine via type reflection. Not user editable.
 		bool m_isEnabled;
-		bool m_isCreated = false;
+		InitializationState m_initializationState = InitializationState::pendingCreation;
 		bool m_isActive = false;
 		bool m_hasStarted = false;
 		bool m_removalQueued;
@@ -51,6 +60,7 @@ namespace emberEcs
 
 		// Getters:
 		ComponentId GetId() const;
+		ComponentHandle<Component> GetHandle() const;
 		const std::string& GetName() const;
 		std::string_view GetClassName() const;
 		bool GetIsEnabled() const;

@@ -68,29 +68,13 @@ namespace emberEcs
 
 
 	// Ownership:
-	bool ComponentRegistry::CopyComponent(EntityHandle owner, ComponentId componentId)
+	void ComponentRegistry::AssignIdentity(Component& component, std::string_view name)
 	{
-		// Validate src component:
-		const auto it = m_components.find(componentId);
-		if (it == m_components.end() || !owner.IsValid())
-			return false;
-
-		// Create component copy:
-		const ComponentEntry& source = it->second;
-		const std::string name = source.pComponent->GetName();
-		const ComponentEntry copy = source.pConstructCopy(*this, *source.pComponent);
-		if (copy.pComponent == nullptr)
-			return false;
-
-		// Attach copied component to new entity:
-		Component* pComponent = AttachComponent(owner, copy, name);
-		if (pComponent == nullptr)
-			return false;
-
-		InitializeComponent(*pComponent);
-		return true;
+		component.m_name = name;
+		component.m_componentId = World::s_nextComponentId++;
+		component.m_runtimeId = World::s_nextComponentRuntimeId++;
 	}
-	bool ComponentRegistry::CopySerializableProperties(const entt::meta_any& source, entt::meta_any& destination)
+	bool ComponentRegistry::CopySerializableProperties(const entt::meta_any& source, entt::meta_any& destination, const CopyContext& context)
 	{
 		const ReflectionType type = Reflection::GetType(source.type().info());
 		if (!type.IsValid())
@@ -106,7 +90,7 @@ namespace emberEcs
 			if (pMetadata == nullptr || !pMetadata->serializable)
 				continue;
 
-			if (!property.Copy(source, destination))
+			if (!property.Copy(source, destination, context))
 			{
 				LOG_ERROR("Cannot copy serializable property '{}.{}'.", type.GetName(), pMetadata->name);
 				return false;
@@ -114,7 +98,7 @@ namespace emberEcs
 		}
 		return true;
 	}
-	Component* ComponentRegistry::AttachComponent(EntityHandle owner, const ComponentEntry& componentEntry, std::string_view name)
+	Component* ComponentRegistry::AttachComponent(EntityHandle owner, const ComponentEntry& componentEntry)
 	{
 		// Validate that owning entity is still valid:
 		Entity* pEntity = owner.Get();
@@ -125,16 +109,13 @@ namespace emberEcs
 		}
 
 		// Attach component to entity:
-		AttachComponent(*pEntity, componentEntry, name);
+		AttachComponent(*pEntity, componentEntry);
 		return componentEntry.pComponent;
 	}
-	void ComponentRegistry::AttachComponent(Entity& entity, const ComponentEntry& componentEntry, std::string_view name)
+	void ComponentRegistry::AttachComponent(Entity& entity, const ComponentEntry& componentEntry)
 	{
 		// Set up component:
 		Component& component = *componentEntry.pComponent;
-		component.m_name = name;
-		component.m_componentId = World::s_nextComponentId++;
-		component.m_runtimeId = World::s_nextComponentRuntimeId++;
 		component.m_pEntity = &entity;
 
 		// Add the component to the Entity and keep track of it in the ComponentRegistry:
@@ -197,18 +178,22 @@ namespace emberEcs
 			Component& component = *entry.pComponent;
 			Entity& entity = *component.m_pEntity;
 
-			// Update destruction context so entity and transform resolve during OnDestroy():
-			m_destructionContext = {&component, &entity, World::s_nextRuntimeId++, World::s_nextComponentRuntimeId++};
-			try
+			// Only components that received OnCreate() get OnDestroy(). A component removed before its OnCreate() ran is destroyed silently.
+			if (component.m_initializationState != Component::InitializationState::pendingCreation)
 			{
-				component.OnDestroy();
+				// Update destruction context so entity and transform resolve during OnDestroy():
+				m_destructionContext = {&component, &entity, World::s_nextRuntimeId++, World::s_nextComponentRuntimeId++};
+				try
+				{
+					component.OnDestroy();
+				}
+				catch (...)
+				{
+					emberLogger::Logger::TerminateWithCurrentException("Component::OnDestroy");
+				}
+				// Clear destruction context so entity and transform stop resolving:
+				m_destructionContext = {};
 			}
-			catch (...)
-			{
-				emberLogger::Logger::TerminateWithCurrentException("Component::OnDestroy");
-			}
-			// Clear destruction context so entity and transform stop resolving:
-			m_destructionContext = {};
 
 			// Transform component is required on every entity.
 			// So if a transform component gets deleted, delete the entity with it:
@@ -229,15 +214,28 @@ namespace emberEcs
 	// Callbacks:
 	void ComponentRegistry::InitializeComponent(Component& component)
 	{
+		BeginInitialization(component);
+		CompleteInitialization(component);
+	}
+	void ComponentRegistry::BeginInitialization(Component& component)
+	{
+		if (component.m_removalQueued)
+			return;
 		component.OnCreate();
-		component.m_isCreated = true;
+		component.m_initializationState = Component::InitializationState::pendingActivation;
+	}
+	void ComponentRegistry::CompleteInitialization(Component& component)
+	{
+		if (component.m_removalQueued)
+			return;
+		component.m_initializationState = Component::InitializationState::initialized;
 		UpdateComponentActiveState(component);
 		DispatchActivationChanges();
 	}
 	void ComponentRegistry::UpdateComponentActiveState(Component& component)
 	{
-		// Skip if component not created yet.
-		if (!component.m_isCreated)
+		// Only initialized components can update active state:
+		if (component.m_initializationState != Component::InitializationState::initialized)
 			return;
 
 		// Active state did not change:

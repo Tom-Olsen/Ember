@@ -1,11 +1,11 @@
 #pragma once
 #include "componentId.h"
 #include "entityId.h"
+#include <deque>
 #include <entt/entity/fwd.hpp>
 #include <entt/meta/fwd.hpp>
-#include <stdint.h>
-#include <deque>
 #include <memory>
+#include <stdint.h>
 #include <string_view>
 #include <unordered_map>
 #include <unordered_set>
@@ -18,6 +18,8 @@ namespace emberEcs
 	// Forward declarations:
 	class Component;
 	template<typename T> class ComponentHandle;
+	class CopyContext;
+	class CopyOperation;
 	class Entity;
 	class EntityHandle;
 	class World;
@@ -29,6 +31,7 @@ namespace emberEcs
 		// Friends:
 		template<typename T> friend class ComponentHandle;
 		friend class Component;
+		friend class CopyOperation;
 		friend class Entity;
 		friend class World;
 
@@ -45,7 +48,7 @@ namespace emberEcs
 			// These function pointers allow to call T specialized functions on the stored Component instances: 
 			void (*pErase)(entt::registry&, entt::entity);							// stores Erase<T> as an untyped function pointer, which makes the destruction path independent of T.
 			entt::meta_any (*pGetComponentAsMeta)(Component&);						// stores &GetComponentAsMeta<T>, which allows to construct entt::meta_any wrapper around component type T, without knowing the type info.
-			ComponentEntry (*pConstructCopy)(ComponentRegistry&, const Component&);	// constructs a copy of T before attachment and initialization.
+			ComponentEntry (ComponentRegistry::*pConstruct)();						// default-constructs a fresh instance of the same type.
 		};
 
 		// For tracking which components changed activation state:
@@ -102,10 +105,10 @@ namespace emberEcs
 		// Ownership:
 		template<typename T>
 		ComponentEntry Construct();
-		bool CopyComponent(EntityHandle owner, ComponentId componentId);
-		static bool CopySerializableProperties(const entt::meta_any& source, entt::meta_any& destination);
-		Component* AttachComponent(EntityHandle owner, const ComponentEntry& componentEntry, std::string_view name);
-		void AttachComponent(Entity& entity, const ComponentEntry& componentEntry, std::string_view name);
+		void AssignIdentity(Component& component, std::string_view name);
+		static bool CopySerializableProperties(const entt::meta_any& source, entt::meta_any& destination, const CopyContext& context);
+		Component* AttachComponent(EntityHandle owner, const ComponentEntry& componentEntry);
+		void AttachComponent(Entity& entity, const ComponentEntry& componentEntry);
 		void RemoveComponent(Entity& entity, ComponentId componentId);
 		void RemoveAllComponents(Entity& entity);
 		void RemoveComponentAt(std::vector<ComponentId>& componentIds, std::vector<ComponentId>::iterator it);
@@ -118,11 +121,11 @@ namespace emberEcs
 		static void Erase(entt::registry& registry, entt::entity componentKey);
 		template<typename T>
 		static entt::meta_any GetComponentAsMeta(Component& component);
-		template<typename T>
-		static ComponentEntry ConstructCopy(ComponentRegistry& registry, const Component& source);
 
 		// Callbacks:
 		void InitializeComponent(Component& component);
+		void BeginInitialization(Component& component);
+		void CompleteInitialization(Component& component);
 		void UpdateComponentActiveState(Component& component);			// called by component on active state change.
 		void UpdateSubtreeComponentActiveStates(const Entity& entity);	// called by entity on active state change.
 
