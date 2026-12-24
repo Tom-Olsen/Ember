@@ -6,6 +6,7 @@
 #include <limits>
 #include <optional>
 #include <stdexcept>
+#include <utility>
 
 
 
@@ -35,21 +36,17 @@ namespace emberCore
 
 
 	// Movable:
-	Mesh::Mesh(Mesh&& other) noexcept = default;
+	Mesh::Mesh(Mesh&& other) noexcept
+		: m_submeshes(), m_pIMesh(std::move(other.m_pIMesh))
+	{
+		Move(std::move(other));
+	}
 	Mesh& Mesh::operator=(Mesh&& other)
 	{
 		if (this == &other)
 			return *this;
 
-		m_name = std::move(other.m_name);
-		m_positions = std::move(other.m_positions);
-		m_normals = std::move(other.m_normals);
-		m_tangents = std::move(other.m_tangents);
-		m_colors = std::move(other.m_colors);
-		m_uvs = std::move(other.m_uvs);
-		m_triangles = std::move(other.m_triangles);
-		m_submeshes = std::move(other.m_submeshes);
-		m_bounds = other.m_bounds;
+		Move(std::move(other));
 
 		// Preserve backend mesh identity for already queued draw calls.
 		if (m_pIMesh)
@@ -202,6 +199,10 @@ namespace emberCore
 
 
 	// Getters:
+	MeshHandle Mesh::GetHandle() &
+	{
+		return m_lifetime.GetHandle(*this);
+	}
 	const std::string& Mesh::GetName() const
 	{
 		return m_name;
@@ -518,6 +519,23 @@ namespace emberCore
 
 
 	// Private Methods:
+	// Movable:
+	void Mesh::Move(Mesh&& other) noexcept
+	{
+		m_name = std::move(other.m_name);
+		m_positions = std::move(other.m_positions);
+		m_normals = std::move(other.m_normals);
+		m_tangents = std::move(other.m_tangents);
+		m_colors = std::move(other.m_colors);
+		m_uvs = std::move(other.m_uvs);
+		m_triangles = std::move(other.m_triangles);
+		m_submeshes = std::move(other.m_submeshes);
+		m_bounds = other.m_bounds;
+		m_lifetime.TransferFrom(other.m_lifetime, *this);
+	}
+
+
+
 	// Backend access:
 	emberBackendInterface::IMesh* const Mesh::GetInterfaceHandle() const
 	{

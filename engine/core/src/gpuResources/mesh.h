@@ -3,6 +3,8 @@
 #include "commonSubmesh.h"
 #include "emberCoreExport.h"
 #include "emberMath.h"
+#include "resourceHandle.h"
+#include "resourceRegistry.h"
 #include <functional>
 #include <memory>
 #include <span>
@@ -11,7 +13,7 @@
 
 
 
-// Forward decleration:
+// Forward declarations:
 namespace emberBackendInterface
 {
 	class IMesh;
@@ -30,10 +32,19 @@ namespace emberBackendInterface
 
 namespace emberCore
 {
+	// Forward declarations:
+	class Mesh;
+	using MeshHandle = ResourceHandle<Mesh>;
+
+
+
 	class EMBER_CORE_API Mesh
 	{
 		// Friends:
 		friend class Renderer;
+
+	public: // Types:
+		using ResourceFamily = Mesh;
 
 	private: // Members:
 		std::string m_name;
@@ -46,6 +57,7 @@ namespace emberCore
 		std::vector<emberCommon::Submesh> m_submeshes = { emberCommon::Submesh() };
         Bounds m_bounds;
 		std::unique_ptr<emberBackendInterface::IMesh> m_pIMesh;
+		ResourceRegistry<Mesh>::Lifetime m_lifetime;
 
 	public: // Methods:
 		// Constructors/Destructor:
@@ -88,6 +100,7 @@ namespace emberCore
 		void ModifyUVs(const std::function<void(std::span<Float4>)>& modifier);
 
 		// Getters:
+		MeshHandle GetHandle() &;
 		const std::string& GetName() const;
 		bool IsEmpty() const;
 		uint32_t GetVertexCount() const;
@@ -137,6 +150,9 @@ namespace emberCore
 		static Mesh Merge(const std::vector<Mesh>& meshes, const std::string& name = "", bool mergeSubmeshes = false);
 
 	private: // Methods:
+		// Movable:
+		void Move(Mesh&& other) noexcept;
+
 		// Backend access:
 		emberBackendInterface::IMesh* const GetInterfaceHandle() const;
 		// Validation:
