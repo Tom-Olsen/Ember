@@ -12,6 +12,7 @@
 - Use postfix increment (`it++`) whenever it has the same behavior as prefix increment (`++it`).
 - Use `pName` for raw and smart pointers, including weak, shared, and unique pointers. Keep member prefixes where applicable as in `m_pName` and `s_pName`.
 - Use fixed-width integer types such as `uint32_t` and `uint64_t` without the `std::` qualifier.
+- Omit `const` when declaring basic types by value, including `bool`, `int`, `float`, `uint32_t` and `size_t`. For example, write `size_t submeshCount = mesh.GetSubmeshCount();`
 - Use `// Forward declarations:` above forward declaration groups and `// Friends:` above friend declarations.
 - In .cpp files, mark method definition groups with `// Public Methods:` and `// Private Methods:` when those sections have definitions.
 - In header files have minimal includes and use forward decleration where possible. An exception to this rule is the #include <vulkan/vulkan.h> in vulkan backend header files.
@@ -32,7 +33,8 @@
 - No try catch blocks to guard every little functions possible crash. Throws will simply propagate to the application layer and crash the app.
 
 ## Architecture
-- For each class/struct use a .h and .cpp file. Only exceptions are helper structs within other classes/structs which can be defined in the same file as the class/struct they are helping.
+- For each class/struct use a .h and .cpp file. Nested helper structs can be defined in the same file as the class/struct they are helping.
+- Small template classes may be header-only. Use a separate .inl file for larger template implementations that need to be visible to callers.
 - no free namespace helper functions in .cpp files. Such helpers should be proper private methods.
 
 ## Communication
@@ -59,7 +61,6 @@
 - `projects/defaultProject/`: Main example/editor executable; custom components are in `src/components/` and scenes in `src/scenes/`.
 - `projects/fluidDynamics/`: SPH fluid project. CPU/GPU 2D implementations are in `src/2d/`, 3D GPU code in `src/3d/`, spatial hash grids in `src/utility/`, project shaders in `shaders/`, research notes in `docs/`, and tests in `unitTests/`.
 - `projects/unitTests/`: Project-level GPU sort and compute shader tests using the game application stack.
-- `projects/plotting/`: Small plotting/graphics experiment; much of its CMake setup is currently disabled.
 - `unitTests/`: Top-level test aggregation CMake plus `runAllTests.sh` and `runAllTests.bat`.
 - `brand/`: Project-wide visual identity assets. `brand/ember-logo.svg` is the shared logo source used by the website and other project materials.
 - `website/`: Project website source, including Home, Showcase, Documentation, and shared assets.

@@ -8,7 +8,7 @@ namespace emberEngine
 	class MeshTester : public emberEcs::Component
 	{
 	private: // Members:
-		std::vector<emberCore::Mesh*> m_meshes;
+		std::vector<emberCore::MeshHandle> m_meshes;
 		emberEcs::ComponentHandle<emberEcs::MeshRenderer> m_meshRenderer;
 		size_t m_index = 0;
 
@@ -21,7 +21,7 @@ namespace emberEngine
 		void RegisterReflection() override;
 
 		// Setters:
-		void AddMesh(emberCore::Mesh* pMesh);
+		void AddMesh(emberCore::MeshHandle mesh);
 
 		// Overrides:
 		void Start() override;

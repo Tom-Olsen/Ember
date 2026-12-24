@@ -283,23 +283,23 @@ inline void DefaultScene()
 		pMeshRenderer->SetMaterial(meshTesterMaterial);
 
 		MeshTester* pMeshTester = entity.AddComponent<MeshTester>().Get();
-		pMeshTester->AddMesh(&MeshManager::GetMesh("cube"));
-		pMeshTester->AddMesh(&MeshManager::GetMesh("quad"));
-		pMeshTester->AddMesh(&MeshManager::GetMesh("halfCube"));
-		pMeshTester->AddMesh(&MeshManager::GetMesh("cubeSphere"));
-		pMeshTester->AddMesh(&MeshManager::GetMesh("halfCubeSphere"));
-		pMeshTester->AddMesh(&MeshManager::GetMesh("capsule"));
-		pMeshTester->AddMesh(&MeshManager::GetMesh("disk"));
-		pMeshTester->AddMesh(&MeshManager::GetMesh("arcFlatUv"));
-		pMeshTester->AddMesh(&MeshManager::GetMesh("arcCurvedUv"));
-		pMeshTester->AddMesh(&MeshManager::GetMesh("coneSmooth"));
-		pMeshTester->AddMesh(&MeshManager::GetMesh("coneFlat"));
-		pMeshTester->AddMesh(&MeshManager::GetMesh("zylinderSmooth"));
-		pMeshTester->AddMesh(&MeshManager::GetMesh("zylinderFlat"));
-		pMeshTester->AddMesh(&MeshManager::GetMesh("arrowSmooth"));
-		pMeshTester->AddMesh(&MeshManager::GetMesh("arrowFlat"));
-		pMeshTester->AddMesh(&MeshManager::GetMesh("threeLeg"));
-		pMeshTester->AddMesh(&MeshManager::GetMesh("fourLeg"));
+		pMeshTester->AddMesh(MeshManager::GetMesh("cube"));
+		pMeshTester->AddMesh(MeshManager::GetMesh("quad"));
+		pMeshTester->AddMesh(MeshManager::GetMesh("halfCube"));
+		pMeshTester->AddMesh(MeshManager::GetMesh("cubeSphere"));
+		pMeshTester->AddMesh(MeshManager::GetMesh("halfCubeSphere"));
+		pMeshTester->AddMesh(MeshManager::GetMesh("capsule"));
+		pMeshTester->AddMesh(MeshManager::GetMesh("disk"));
+		pMeshTester->AddMesh(MeshManager::GetMesh("arcFlatUv"));
+		pMeshTester->AddMesh(MeshManager::GetMesh("arcCurvedUv"));
+		pMeshTester->AddMesh(MeshManager::GetMesh("coneSmooth"));
+		pMeshTester->AddMesh(MeshManager::GetMesh("coneFlat"));
+		pMeshTester->AddMesh(MeshManager::GetMesh("zylinderSmooth"));
+		pMeshTester->AddMesh(MeshManager::GetMesh("zylinderFlat"));
+		pMeshTester->AddMesh(MeshManager::GetMesh("arrowSmooth"));
+		pMeshTester->AddMesh(MeshManager::GetMesh("arrowFlat"));
+		pMeshTester->AddMesh(MeshManager::GetMesh("threeLeg"));
+		pMeshTester->AddMesh(MeshManager::GetMesh("fourLeg"));
 	}
 	EntityHandle zylinderEntity;
 	{// Zylinder:

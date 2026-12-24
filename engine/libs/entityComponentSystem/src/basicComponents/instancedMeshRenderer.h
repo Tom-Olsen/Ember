@@ -4,15 +4,8 @@
 #include "commonCullMode.h"
 #include "instanceBuffer.h"
 #include "material.h"
+#include "mesh.h"
 #include <cstdint>
-
-
-
-// Forward declarations:
-namespace emberCore
-{
-	class Mesh;
-}
 
 
 
@@ -24,7 +17,7 @@ namespace emberEcs
 		bool m_castShadows;
 		bool m_receiveShadows;
 		emberCommon::CullMode m_cullMode;
-		emberCore::Mesh* m_pMesh;
+		emberCore::MeshHandle m_mesh;
 		emberCore::Material m_material;
 		emberCore::InstanceBuffer m_instanceBuffer;
 		emberCore::CallProperties m_callProperties;
@@ -42,7 +35,7 @@ namespace emberEcs
 		void SetCastShadows(bool castShadows);
 		void SetReceiveShadows(bool receiveShadows);
 		void SetCullMode(emberCommon::CullMode cullMode);
-		void SetMesh(emberCore::Mesh& mesh);
+		void SetMesh(emberCore::MeshHandle mesh);
 		void SetMaterial(const emberCore::Material& material);
 
 		// Getters:
@@ -50,7 +43,7 @@ namespace emberEcs
 		bool GetCastShadows() const;
 		bool GetReceiveShadows() const;
 		emberCommon::CullMode GetCullMode() const;
-		emberCore::Mesh& GetMesh();
+		emberCore::MeshHandle GetMesh() const;
 		emberCore::Material& GetMaterial();
 		emberCore::InstanceBuffer& GetInstanceBuffer();
 		emberCore::CallProperties& GetCallProperties();
@@ -58,8 +51,5 @@ namespace emberEcs
 		// Overrides:
 		void OnCreate() override;
 		void Update() override;
-
-	private: // Methods:
-		const emberCore::Mesh* GetMeshPointer() const;
 	};
 }

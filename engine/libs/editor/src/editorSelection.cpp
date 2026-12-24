@@ -65,11 +65,14 @@ namespace emberEditor
 			{
 				// MeshRenderer invalid for raycasting:
 				emberEcs::MeshRenderer* pMeshRenderer = renderer.Get();
-				if (!pMeshRenderer->GetIsActive() || !pMeshRenderer->GetRaycastEnabled() || !pMeshRenderer->HasMesh())
+				if (!pMeshRenderer->GetIsActive() || !pMeshRenderer->GetRaycastEnabled())
+					continue;
+				const emberCore::Mesh* pMesh = pMeshRenderer->GetMesh().Get();
+				if (pMesh == nullptr)
 					continue;
 
 				// MeshRenderer miss:
-				RayMeshHit hit = pMeshRenderer->GetMesh().IntersectRay(localRay);
+				RayMeshHit hit = pMesh->IntersectRay(localRay);
 				if (!hit.GetHit())
 					continue;
 

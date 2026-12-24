@@ -37,9 +37,9 @@ namespace emberEngine
 
 
 	// Setters:
-	void MeshTester::AddMesh(Mesh* pMesh)
+	void MeshTester::AddMesh(MeshHandle mesh)
 	{
-		m_meshes.push_back(pMesh);
+		m_meshes.push_back(mesh);
 	}
 
 
@@ -50,7 +50,7 @@ namespace emberEngine
 		m_meshRenderer = GetComponent<MeshRenderer>();
 		MeshRenderer* pMeshRenderer = m_meshRenderer.Get();
 		if (pMeshRenderer != nullptr && !m_meshes.empty())
-			pMeshRenderer->SetMesh(*m_meshes[m_index]);
+			pMeshRenderer->SetMesh(m_meshes[m_index]);
 	}
 	void MeshTester::Update()
 	{
@@ -61,12 +61,12 @@ namespace emberEngine
 		if (EventSystem::KeyDown(Input::Key::Plus))
 		{
 			m_index = (m_index + 1) % m_meshes.size();
-			pMeshRenderer->SetMesh(*m_meshes[m_index]);
+			pMeshRenderer->SetMesh(m_meshes[m_index]);
 		}
 		if (EventSystem::KeyDown(Input::Key::Minus))
 		{
 			m_index = (m_index + m_meshes.size() - 1) % m_meshes.size();
-			pMeshRenderer->SetMesh(*m_meshes[m_index]);
+			pMeshRenderer->SetMesh(m_meshes[m_index]);
 		}
 	}
 }

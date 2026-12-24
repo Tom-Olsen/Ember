@@ -8,8 +8,8 @@ namespace emberEngine
 	class DrawMeshData : public emberEcs::Component
 	{
 	private: // Members:
-		emberCore::Mesh* m_pSphereMesh;
-		emberCore::Mesh* m_pArrowMesh;
+		emberCore::MeshHandle m_sphereMesh;
+		emberCore::MeshHandle m_arrowMesh;
 		emberCore::Material m_material;
 		emberEcs::ComponentHandle<emberEcs::MeshRenderer> m_meshRenderer;
 		emberCore::CallProperties m_callProperties[3];

@@ -205,9 +205,9 @@ namespace emberEditor
 				return entt::meta_any{edited};
 			}
 		}
-		else if (const emberCore::Mesh* const* pMeshValue = value.try_cast<const emberCore::Mesh*>())
+		else if (const emberCore::MeshHandle* pMeshHandle = value.try_cast<emberCore::MeshHandle>())
 		{
-			const emberCore::Mesh* pMesh = *pMeshValue;
+			const emberCore::Mesh* pMesh = pMeshHandle->Get();
 			Gui::TextSelectable(metadata.name, pMesh != nullptr ? pMesh->GetName() : "None");
 		}
 		else if (const emberCore::Material* pMaterial = value.try_cast<emberCore::Material>())

@@ -1,7 +1,7 @@
 #pragma once
+#include "component.h"
 #include "callProperties.h"
 #include "commonCullMode.h"
-#include "component.h"
 #include "emberMath.h"
 #include "material.h"
 #include "mesh.h"
@@ -29,7 +29,7 @@ namespace emberEcs
         bool m_drawLocalBounds;
         bool m_drawWorldBounds;
 
-		emberCore::Mesh* m_pMesh;
+		emberCore::MeshHandle m_mesh;
 		mutable std::vector<SubmeshProperties> m_submeshProperties;
         
 		bool m_raycastEnabled;
@@ -46,7 +46,7 @@ namespace emberEcs
 		void SetCastShadows(bool castShadows);
 		void SetReceiveShadows(bool receiveShadows);
 		void SetCullMode(emberCommon::CullMode cullMode);
-		void SetMesh(emberCore::Mesh& mesh);
+		void SetMesh(emberCore::MeshHandle mesh);
 		void SetMaterial(const emberCore::Material& material, uint32_t submeshIndex = 0);
 		void SetMaterials(const std::vector<emberCore::Material>& materials);
 		void SetRaycastEnabled(bool raycastEnabled);
@@ -58,7 +58,7 @@ namespace emberEcs
 		bool GetCastShadows() const;
 		bool GetReceiveShadows() const;
 		emberCommon::CullMode GetCullMode() const;
-		emberCore::Mesh& GetMesh();
+		emberCore::MeshHandle GetMesh() const;
 		emberCore::Material GetMaterial(uint32_t submeshIndex = 0) const;
 		std::vector<emberCore::Material> GetMaterials() const;
 		emberCore::CallProperties& GetCallProperties(uint32_t submeshIndex = 0);
@@ -69,10 +69,8 @@ namespace emberEcs
 		void Update() override;
 
 	private: // Methods:
-		const emberCore::Mesh* GetMeshPointer() const;
-
 		// Submesh properties:
-		void SyncSubmeshProperties() const;
+		void SyncSubmeshProperties(const emberCore::Mesh* pMesh) const;
 		void AssignMaterial(uint32_t submeshIndex, const emberCore::Material& material);
 	};
 }

@@ -16,7 +16,6 @@ namespace emberEcs
 		m_castShadows = true;
 		m_receiveShadows = true;
 		m_cullMode = emberCommon::CullMode::materialDefault;
-		m_pMesh = nullptr;
 	}
 	InstancedMeshRenderer::~InstancedMeshRenderer()
 	{
@@ -39,8 +38,8 @@ namespace emberEcs
 			.Property<&InstancedMeshRenderer::GetCastShadows, &InstancedMeshRenderer::SetCastShadows>("castShadows").Serializable().Inspectable()
 			.Property<&InstancedMeshRenderer::GetReceiveShadows, &InstancedMeshRenderer::SetReceiveShadows>("receiveShadows").Serializable().Inspectable()
 			.Property<&InstancedMeshRenderer::GetCullMode, &InstancedMeshRenderer::SetCullMode>("cullMode").Serializable().Inspectable()
-			.Property<&InstancedMeshRenderer::GetMeshPointer>("mesh")
-				.Serializable().CopyWith<&InstancedMeshRenderer::m_pMesh>().Inspectable()
+			.Property<&InstancedMeshRenderer::GetMesh>("mesh")
+				.Serializable().CopyWith<&InstancedMeshRenderer::m_mesh>().Inspectable()
 			.Property<&InstancedMeshRenderer::GetMaterial, &InstancedMeshRenderer::SetMaterial>("material")
 				.Serializable().CopyWith<&InstancedMeshRenderer::m_material>().Inspectable().ReadOnly()
 			.Property<&InstancedMeshRenderer::m_callProperties>("callProperties").Serializable();
@@ -76,9 +75,9 @@ namespace emberEcs
 	{
 		m_cullMode = cullMode;
 	}
-	void InstancedMeshRenderer::SetMesh(Mesh& mesh)
+	void InstancedMeshRenderer::SetMesh(MeshHandle mesh)
 	{
-		m_pMesh = &mesh;
+		m_mesh = mesh;
 	}
 	void InstancedMeshRenderer::SetMaterial(const Material& material)
 	{
@@ -108,9 +107,9 @@ namespace emberEcs
 	{
 		return m_cullMode;
 	}
-	Mesh& InstancedMeshRenderer::GetMesh()
+	MeshHandle InstancedMeshRenderer::GetMesh() const
 	{
-		return *m_pMesh;
+		return m_mesh;
 	}
 	Material& InstancedMeshRenderer::GetMaterial()
 	{
@@ -135,19 +134,12 @@ namespace emberEcs
 	}
 	void InstancedMeshRenderer::Update()
 	{
-		if (!m_pMesh)
+		const Mesh* pMesh = m_mesh.Get();
+		if (pMesh == nullptr)
 			return;
 
 		Float4x4 localToWorldMatrix = GetTransform()->GetLocalToWorldMatrix();
-		DrawData drawData(localToWorldMatrix, *m_pMesh, m_material, GetInstanceCount(), &m_instanceBuffer, m_receiveShadows, m_castShadows, m_cullMode);
+		DrawData drawData(localToWorldMatrix, *pMesh, m_material, GetInstanceCount(), &m_instanceBuffer, m_receiveShadows, m_castShadows, m_cullMode);
 		Renderer::DrawMesh(drawData, m_callProperties);
-	}
-
-
-
-	// Private Methods:
-	const Mesh* InstancedMeshRenderer::GetMeshPointer() const
-	{
-		return m_pMesh;
 	}
 }
