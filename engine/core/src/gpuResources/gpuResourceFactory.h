@@ -89,6 +89,7 @@ namespace emberCore
 		static void RetireComputeShader(emberBackendInterface::IComputeShader* pComputeShader);
 		static void RetireMaterial(emberBackendInterface::IMaterial* pMaterial);
 		static void RetireMaterialShader(emberBackendInterface::IMaterialShader* pMaterialShader);
+		static void RetireMesh(emberBackendInterface::IMesh* pIMesh);
 		static void RetireTexture(emberBackendInterface::ITexture* pITexture);
 
 		// Delete all constructors:

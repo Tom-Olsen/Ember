@@ -289,6 +289,17 @@ namespace vulkanRendererBackend
 			delete pVulkanMaterialShader;
 		});
 	}
+	void GpuResourceFactory::RetireMesh(emberBackendInterface::IMesh* pIMesh)
+	{
+		if (pIMesh == nullptr)
+			return;
+
+		// Draw calls of the current frame may still reference the mesh, so its queued buffer update must stay active too.
+		GarbageCollector::RecordFrameGarbage([pIMesh]()
+		{
+			delete pIMesh;
+		});
+	}
 	void GpuResourceFactory::RetireTexture(emberBackendInterface::ITexture* pITexture)
 	{
 		if (pITexture == nullptr)

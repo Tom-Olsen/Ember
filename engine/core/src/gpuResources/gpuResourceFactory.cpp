@@ -92,6 +92,10 @@ namespace emberCore
 	{
 		s_pIGpuResourceFactory->RetireMaterialShader(pMaterialShader);
 	}
+	void GpuResourceFactory::RetireMesh(emberBackendInterface::IMesh* pIMesh)
+	{
+		s_pIGpuResourceFactory->RetireMesh(pIMesh);
+	}
 	void GpuResourceFactory::RetireTexture(emberBackendInterface::ITexture* pITexture)
 	{
 		s_pIGpuResourceFactory->RetireTexture(pITexture);

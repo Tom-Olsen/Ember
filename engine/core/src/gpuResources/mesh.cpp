@@ -31,7 +31,9 @@ namespace emberCore
 	}
 	MeshResource::~MeshResource()
 	{
-		
+		// Queued draw calls may still reference the backend mesh:
+		if (m_pIMesh)
+			GpuResourceFactory::RetireMesh(m_pIMesh.release());
 	}
 
 
