@@ -72,7 +72,7 @@ namespace emberCore
 		{
 			s_localBitonicSortComputeShader = AssetManager::GetComputeShader("localBitonicSortUint");
 			s_bigFlipComputeShader = AssetManager::GetComputeShader("bigFlipUint");
-			s_bigDisperseComputeShader = AssetManager::GetComputeShader("bigDisperseInt");
+			s_bigDisperseComputeShader = AssetManager::GetComputeShader("bigDisperseUint");
 			s_localDisperseComputeShader = AssetManager::GetComputeShader("localDisperseUint");
 
 			s_localBitonicSortPermutationComputeShader = AssetManager::GetComputeShader("localBitonicSortPermutationUint");
