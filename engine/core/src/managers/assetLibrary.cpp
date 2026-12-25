@@ -307,7 +307,7 @@ namespace emberCore
 		// Update lookup and resource name together:
 		m_meshNames.emplace(name, mesh.m_assetId);
 		m_meshNames.erase(mesh.m_name);
-		mesh.m_name = name;
+		mesh.ApplyName(name);
 	}
 
 

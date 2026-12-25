@@ -37,7 +37,8 @@ namespace vulkanRendererBackend
 
 	// Movable:
 	Mesh::Mesh(Mesh&& other) noexcept
-		: m_vkIndexType(other.m_vkIndexType)
+		: m_debugName(std::move(other.m_debugName))
+		, m_vkIndexType(other.m_vkIndexType)
 		, m_vertexMemoryLayout(other.m_vertexMemoryLayout)
 		, m_pVertexStagingBuffer(std::move(other.m_pVertexStagingBuffer))
 		, m_pIndexStagingBuffer(std::move(other.m_pIndexStagingBuffer))
@@ -57,6 +58,7 @@ namespace vulkanRendererBackend
 	{
 		if (this != &other)
 		{
+			m_debugName = std::move(other.m_debugName);
 			m_vkIndexType = other.m_vkIndexType;
 			m_vertexMemoryLayout = other.m_vertexMemoryLayout;
 			m_pVertexStagingBuffer = std::move(other.m_pVertexStagingBuffer);
@@ -88,6 +90,14 @@ namespace vulkanRendererBackend
 	//		m_pIndexBuffers.resize(bufferCount);
 	//	}
 	//}
+	void Mesh::SetDebugName(const std::string& name)
+	{
+		if (m_debugName == name)
+			return;
+		m_debugName = name;
+		for (uint32_t frameIndex = 0; frameIndex < m_pVertexBuffers.size(); frameIndex++)
+			UpdateBufferDebugNames(frameIndex);
+	}
 
 
 
@@ -274,17 +284,18 @@ namespace vulkanRendererBackend
 		if (m_pVertexBuffers[frameIndex] == nullptr || m_pVertexBuffers[frameIndex]->GetCount() != vertexCount)
 		{
 			m_pVertexBuffers[frameIndex] = std::make_unique<VertexBuffer>(vertexCount, sizeof(Vertex));
-			m_pVertexBuffers[frameIndex]->SetDebugName("MeshVertexBuffer_Frame" + std::to_string(frameIndex));
 			reallocationTriggered = true;
 		}
 		if (m_pIndexBuffers[frameIndex] == nullptr || m_pIndexBuffers[frameIndex]->GetCount() != indexCount || m_pIndexBuffers[frameIndex]->GetElementSize() != elemetSize)
 		{
 			m_pIndexBuffers[frameIndex] = std::make_unique<IndexBuffer>(indexCount, elemetSize);
-			m_pIndexBuffers[frameIndex]->SetDebugName("MeshIndexBuffer_Frame" + std::to_string(frameIndex));
 			reallocationTriggered = true;
 		}
 		if (reallocationTriggered)
+		{
 			UpdateBufferCache(frameIndex, vertexCount);
+			UpdateBufferDebugNames(frameIndex);
+		}
 
 		m_pVertexStagingBuffer->UploadToBuffer(vkCommandBuffer, static_cast<Buffer*>(m_pVertexBuffers[frameIndex].get()));
 		m_pIndexStagingBuffer->UploadToBuffer(vkCommandBuffer, static_cast<Buffer*>(m_pIndexBuffers[frameIndex].get()));
@@ -327,6 +338,15 @@ namespace vulkanRendererBackend
 			buffers.push_back(vkBuffer); offsets.push_back(offset);
 			//offset += vertexCount * sizeof(Float4); // for future data.
 		}
+	}
+	void Mesh::UpdateBufferDebugNames(uint32_t frameIndex)
+	{
+		// Buffers are created on their first recorded update:
+		std::string frameSuffix = "_Frame" + std::to_string(frameIndex);
+		if (m_pVertexBuffers[frameIndex])
+			m_pVertexBuffers[frameIndex]->SetDebugName(m_debugName + "_VertexBuffer" + frameSuffix);
+		if (m_pIndexBuffers[frameIndex])
+			m_pIndexBuffers[frameIndex]->SetDebugName(m_debugName + "_IndexBuffer" + frameSuffix);
 	}
 	template<typename T>
 	void Mesh::WriteArrayToVertexStagingBuffer(const T* pSrc, size_t count, size_t offset, const T& defaultValue)

@@ -5,6 +5,7 @@
 #include "iMesh.h"
 #include "vulkanRendererExport.h"
 #include <memory>
+#include <string>
 #include <vector>
 #include <vulkan/vulkan.h>
 
@@ -43,6 +44,7 @@ namespace vulkanRendererBackend
         };
 
 	private: // Members:
+		std::string m_debugName = "Mesh";
 		VkIndexType m_vkIndexType = VK_INDEX_TYPE_UINT16;
 		emberCommon::VertexMemoryLayout m_vertexMemoryLayout = emberCommon::VertexMemoryLayout::interleaved;
 		std::unique_ptr<StagingBuffer> m_pVertexStagingBuffer;
@@ -71,6 +73,7 @@ namespace vulkanRendererBackend
 
 		// Setters:
 		//void SetMeshType(MeshType type) override;
+		void SetDebugName(const std::string& name) override;
 
 		// Getters:
 		//MeshType GetMeshType() const override;
@@ -100,6 +103,7 @@ namespace vulkanRendererBackend
 	private:
 		void QueueUpdateIfReady();
 		void UpdateBufferCache(uint32_t frameIndex, uint32_t vertexCount);
+		void UpdateBufferDebugNames(uint32_t frameIndex);
 		template<typename T>
 		void WriteArrayToVertexStagingBuffer(const T* pSrc, size_t count, size_t offset, const T& defaultValue);
 	};

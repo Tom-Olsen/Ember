@@ -161,12 +161,18 @@ namespace emberCore
 
 		// Backend access:
 		emberBackendInterface::IMesh* const GetInterfaceHandle() const;
+		
+		// Naming:
+		void ApplyName(const std::string& name);
+		
 		// Validation:
 		static void ValidateGeometry(const emberCommon::MeshGeometry& geometry);
 		static void ValidateAttributeCount(size_t attributeCount, size_t vertexCount, const std::string& attributeName);
+		
 		// GPU upload/Bounds:
 		void RegisterUpdate();
 		void UpdateBounds();
+		
 		// Mesh modifiers:
 		void ApplyTranslate(const Float3& translation);
 		void ApplyRotate(const Float3x3& rotation);

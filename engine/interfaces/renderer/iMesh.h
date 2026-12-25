@@ -2,6 +2,7 @@
 #include "commonVertexMemoryLayout.h"
 #include "commonSubmesh.h"
 #include "emberMath.h"
+#include <string>
 #include <vector>
 
 
@@ -16,6 +17,7 @@ namespace emberBackendInterface
 
 		// Setters:
 		//virtual void SetMeshType(MeshType type);
+		virtual void SetDebugName(const std::string& name) = 0;
 
 		// Getters:
 		//virtual MeshType GetMeshType() const;

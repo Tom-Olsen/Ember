@@ -56,6 +56,7 @@ namespace emberCore
 			RegisterUpdate();
 		else
 			m_pIMesh = std::move(other.m_pIMesh);
+		ApplyName(m_name);
 
 		return *this;
 	}
@@ -68,7 +69,7 @@ namespace emberCore
 		if (m_pAssetLibrary != nullptr)
 			m_pAssetLibrary->RenameMesh(*this, name);
 		else
-			m_name = name;
+			ApplyName(name);
 	}
 
 
@@ -553,6 +554,19 @@ namespace emberCore
 	{
 		return m_pIMesh.get();
 	}
+
+
+
+	// Naming:
+	void MeshResource::ApplyName(const std::string& name)
+	{
+		m_name = name;
+		if (m_pIMesh)
+			m_pIMesh->SetDebugName(name.empty() ? "Mesh" : name);
+	}
+
+
+
 	// Validation:
 	void MeshResource::ValidateGeometry(const emberCommon::MeshGeometry& geometry)
 	{
@@ -599,6 +613,9 @@ namespace emberCore
 		if (attributeCount != 0 && attributeCount != vertexCount)
 			throw std::invalid_argument("Mesh " + attributeName + " count must be 0 or match the vertex count.");
 	}
+
+
+
 	// GPU upload/Bounds:
 	void MeshResource::RegisterUpdate()
 	{
@@ -607,7 +624,10 @@ namespace emberCore
 
 		// Create the backend mesh on the first upload. Queued draws may still reference it if the geometry is cleared.
 		if (!m_pIMesh)
+		{
 			m_pIMesh.reset(GpuResourceFactory::CreateMesh());
+			ApplyName(m_name);
+		}
 
 		std::vector<Float3>* pNormals = m_normals.empty() ? nullptr : &m_normals;
 		std::vector<Float3>* pTangents = m_tangents.empty() ? nullptr : &m_tangents;
@@ -636,6 +656,9 @@ namespace emberCore
 			}
 		}
 	}
+
+
+
 	// Mesh modifiers:
 	void MeshResource::ApplyTranslate(const Float3& translation)
 	{
