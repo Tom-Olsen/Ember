@@ -1,5 +1,5 @@
 {
-    "computeShaderName": "localBitonicSortFloat2",
+    "assetId": "80353585-4d72-4b15-8cf0-380783030bd3",
     "sourcePath": "../src/compute/bitonicSortFloat2/localBitonicSortFloat2.comp.hlsl",
     "binaryPath": "../bin/localBitonicSortFloat2.comp.spv",
     "accessRights":

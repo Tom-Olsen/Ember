@@ -1,5 +1,5 @@
 {
-    "computeShaderName": "outlineComposite",
+    "assetId": "63efbd1d-c119-4d68-b5a2-b0c78bfe7a4a",
     "sourcePath": "../src/compute/outlineComposite.comp.hlsl",
     "binaryPath": "../bin/outlineComposite.comp.spv",
     "accessRights":

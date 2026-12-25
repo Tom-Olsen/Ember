@@ -1,5 +1,5 @@
 {
-    "computeShaderName": "bigDispersePermutationFloat2",
+    "assetId": "758a926c-cf62-433a-bf2c-781e5736c1e2",
     "sourcePath": "../src/compute/bitonicSortFloat2/bigDispersePermutationFloat2.comp.hlsl",
     "binaryPath": "../bin/bigDispersePermutationFloat2.comp.spv",
     "accessRights":

@@ -209,7 +209,7 @@ TEST_F(TEST_ComputeShaders, AsyncSessionGrowthPreservesQueuedWork)
 {
 	constexpr uint32_t sessionCount = 33;
 	constexpr uint32_t elementCount = 257;
-	ComputeShader shader = ComputeShaderManager::TryGetComputeShader("initIndexBuffer");
+	ComputeShader shader = AssetManager::GetComputeShader("initIndexBuffer");
 	std::vector<BufferTypedResource<uint32_t>> buffers;
 	buffers.reserve(sessionCount);
 	for (uint32_t index = 0; index < sessionCount; index++)

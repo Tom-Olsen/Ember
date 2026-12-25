@@ -1,5 +1,5 @@
 {
-    "computeShaderName": "postProcessing",
+    "assetId": "77992e7b-8837-4f3e-8555-745e51e7c9a7",
     "sourcePath": "../src/compute/postProcessing.comp.hlsl",
     "binaryPath": "../bin/postProcessing.comp.spv",
     "accessRights":

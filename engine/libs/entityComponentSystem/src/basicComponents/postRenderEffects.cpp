@@ -1,7 +1,7 @@
 #include "postRenderEffects.h"
+#include "assetManager.h"
 #include "callProperties.h"
 #include "compute.h"
-#include "computeShaderManager.h"
 #include "reflection.h"
 #include "renderer.h"
 using namespace emberCore;
@@ -42,12 +42,12 @@ namespace emberEcs
 	{
 		// An explicitly empty list of effects must stay empty when copied.
 		if (!m_effects)
-			m_effects.emplace().push_back(ComputeShaderManager::TryGetComputeShader("postProcessing"));
+			m_effects.emplace().push_back(AssetManager::GetComputeShader("postProcessing"));
 	}
 	void PostRenderEffects::LateUpdate()
 	{
 		Uint3 threadCount = Uint3(emberCore::Renderer::GetRenderWidth(), emberCore::Renderer::GetRenderHeight(), 1);
-		for (ComputeShader& computeShader : *m_effects)
+		for (ComputeShader computeShader : *m_effects)
 			CallProperties callProperties = Compute::PostRender::DispatchPostProcessingShader(computeShader, threadCount);
 	}
 }

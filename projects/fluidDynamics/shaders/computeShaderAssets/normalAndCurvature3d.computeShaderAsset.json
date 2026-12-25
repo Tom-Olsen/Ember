@@ -1,5 +1,5 @@
 {
-    "computeShaderName": "normalAndCurvature3d",
+    "assetId": "8936f070-f99a-4256-afd7-f702f667266d",
     "sourcePath": "../src/normalAndCurvature3d.comp.hlsl",
     "binaryPath": "../bin/normalAndCurvature3d.comp.spv",
     "accessRights":

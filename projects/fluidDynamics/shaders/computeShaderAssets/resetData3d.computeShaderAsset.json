@@ -1,5 +1,5 @@
 {
-    "computeShaderName": "resetData3d",
+    "assetId": "25b2e0ac-ca6f-4ba0-84da-b3a283d32544",
     "sourcePath": "../src/resetData3d.comp.hlsl",
     "binaryPath": "../bin/resetData3d.comp.spv",
     "accessRights":

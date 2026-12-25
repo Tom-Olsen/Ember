@@ -1,5 +1,5 @@
 {
-    "computeShaderName": "bigFlipPermutationFloat",
+    "assetId": "cbd74b75-0f27-44e3-969b-eb6100a69343",
     "sourcePath": "../src/compute/bitonicSortFloat/bigFlipPermutationFloat.comp.hlsl",
     "binaryPath": "../bin/bigFlipPermutationFloat.comp.spv",
     "accessRights":

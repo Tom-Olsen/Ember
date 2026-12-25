@@ -1,5 +1,5 @@
 {
-    "computeShaderName": "resetRungeKutta3d",
+    "assetId": "a6a365f9-de32-4cf5-9f03-ae195016a44b",
     "sourcePath": "../src/resetRungeKutta3d.comp.hlsl",
     "binaryPath": "../bin/resetRungeKutta3d.comp.spv",
     "accessRights":

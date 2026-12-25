@@ -1,5 +1,5 @@
 {
-    "computeShaderName": "velocityVerletStep2_3d",
+    "assetId": "b1254739-e2c6-4c90-96f7-a2e48fcdd0a1",
     "sourcePath": "../src/velocityVerletStep2_3d.comp.hlsl",
     "binaryPath": "../bin/velocityVerletStep2_3d.comp.spv",
     "accessRights": {

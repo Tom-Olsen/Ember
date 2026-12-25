@@ -4,6 +4,7 @@
 #include "deferredMaterial.h"
 #include "forwardMaterial.h"
 #include "gizmoMaterial.h"
+#include "iComputeShader.h"
 #include "iMaterial.h"
 #include "shadowMaterial.h"
 #include "texture2d.h"
@@ -41,6 +42,12 @@ namespace emberCore
 		if (!s_isInitialized)
 			throw std::runtime_error("AssetManager::LoadMaterialAssets(...) failed. Asset manager is not initialized.");
 		s_activeLibrary.LoadMaterialAssets(directoryPath);
+	}
+	void AssetManager::LoadComputeShaderAssets(const std::filesystem::path& directoryPath)
+	{
+		if (!s_isInitialized)
+			throw std::runtime_error("AssetManager::LoadComputeShaderAssets(...) failed. Asset manager is not initialized.");
+		s_activeLibrary.LoadComputeShaderAssets(directoryPath);
 	}
 
 
@@ -147,6 +154,22 @@ namespace emberCore
 
 
 
+	// Compute shaders:
+	ComputeShader AssetManager::GetComputeShader(const std::string& name)
+	{
+		return s_activeLibrary.GetComputeShader(name);
+	}
+	ComputeShader AssetManager::GetComputeShader(const emberCommon::AssetId& id)
+	{
+		return s_activeLibrary.GetComputeShader(id);
+	}
+	void AssetManager::DeleteComputeShader(ComputeShader computeShader)
+	{
+		s_activeLibrary.DeleteComputeShader(computeShader);
+	}
+
+
+
 	// Debugging:
 	void AssetManager::Print()
 	{
@@ -165,12 +188,18 @@ namespace emberCore
 		s_activeLibrary.LoadDefaultMeshes();
 		s_activeLibrary.LoadDefaultTextures();
 		s_activeLibrary.LoadDefaultMaterials();
+		s_activeLibrary.LoadDefaultComputeShaders();
 
-		// The backend owns the materials of its internal render passes:
+		// The backend owns the materials and compute shaders of its internal passes:
 		DefaultGpuResources::InitializeBuiltInMaterials(
 			s_activeLibrary.ExtractBackendMaterial("outline"),
 			s_activeLibrary.ExtractBackendMaterial("pbrDeferredLighting"),
 			s_activeLibrary.ExtractBackendMaterial("present"));
+		DefaultGpuResources::InitializeBuiltInComputeShaders(
+			s_activeLibrary.ExtractBackendComputeShader("gammaCorrection"),
+			s_activeLibrary.ExtractBackendComputeShader("outlineComposite"),
+			s_activeLibrary.ExtractBackendComputeShader("outlineHorizontalMaskExpansion"),
+			s_activeLibrary.ExtractBackendComputeShader("outlineVerticalMaskExpansion"));
 		s_isInitialized = true;
 	}
 	void AssetManager::Clear()

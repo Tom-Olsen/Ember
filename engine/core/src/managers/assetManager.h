@@ -30,6 +30,7 @@ namespace emberCore
 		static void LoadMeshAssets(const std::filesystem::path& directoryPath);
 		static void LoadTextureAssets(const std::filesystem::path& directoryPath);
 		static void LoadMaterialAssets(const std::filesystem::path& directoryPath);
+		static void LoadComputeShaderAssets(const std::filesystem::path& directoryPath);
 
 		// Meshes:
 		static Mesh AddMesh(MeshResource&& mesh);
@@ -60,6 +61,11 @@ namespace emberCore
 		static GizmoMaterial GetErrorGizmoMaterial();
 		static ShadowMaterial GetDefaultShadowMaterial();
 		static void DeleteMaterial(Material material);
+
+		// Compute shaders:
+		static ComputeShader GetComputeShader(const std::string& name);
+		static ComputeShader GetComputeShader(const emberCommon::AssetId& id);
+		static void DeleteComputeShader(ComputeShader computeShader);
 
 		// Debugging:
 		static void Print();

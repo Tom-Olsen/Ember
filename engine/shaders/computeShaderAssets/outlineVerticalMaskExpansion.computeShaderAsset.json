@@ -1,5 +1,5 @@
 {
-    "computeShaderName": "outlineVerticalMaskExpansion",
+    "assetId": "2aa393b5-4e06-4115-bb81-f273ec458de7",
     "sourcePath": "../src/compute/outlineVerticalMaskExpansion.comp.hlsl",
     "binaryPath": "../bin/outlineVerticalMaskExpansion.comp.spv",
     "accessRights":

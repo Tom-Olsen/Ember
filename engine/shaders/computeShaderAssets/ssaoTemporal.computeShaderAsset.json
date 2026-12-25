@@ -1,5 +1,5 @@
 {
-    "computeShaderName": "ssaoTemporal",
+    "assetId": "6fbd313c-2f66-402e-a6e8-42bf6d034db6",
     "sourcePath": "../src/compute/ssaoTemporal.comp.hlsl",
     "binaryPath": "../bin/ssaoTemporal.comp.spv",
     "accessRights": {

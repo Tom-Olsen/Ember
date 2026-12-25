@@ -1,5 +1,5 @@
 {
-    "computeShaderName": "bigFlipFloat3",
+    "assetId": "8456b810-e77f-4b00-b294-cef5e203a0de",
     "sourcePath": "../src/compute/bitonicSortFloat3/bigFlipFloat3.comp.hlsl",
     "binaryPath": "../bin/bigFlipFloat3.comp.spv",
     "accessRights":

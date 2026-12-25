@@ -1,5 +1,5 @@
 {
-    "computeShaderName": "test",
+    "assetId": "81d1cd67-f431-461d-a1a8-9bd5a88b9e16",
     "sourcePath": "../src/compute/test.comp.hlsl",
     "binaryPath": "../bin/test.comp.spv",
     "accessRights":

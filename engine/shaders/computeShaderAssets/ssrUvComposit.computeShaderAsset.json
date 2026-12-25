@@ -1,5 +1,5 @@
 {
-    "computeShaderName": "ssrUvComposit",
+    "assetId": "35b064d7-f128-4c12-ae05-747ec7eed321",
     "sourcePath": "../src/compute/ssrUvComposit.comp.hlsl",
     "binaryPath": "../bin/ssrUvComposit.comp.spv",
     "accessRights":

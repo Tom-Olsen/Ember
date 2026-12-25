@@ -1,5 +1,5 @@
 {
-    "computeShaderName": "gammaCorrection",
+    "assetId": "e4f389df-ab15-47ec-89bf-af28860a5289",
     "sourcePath": "../src/compute/gammaCorrection.comp.hlsl",
     "binaryPath": "../bin/gammaCorrection.comp.spv",
     "accessRights":

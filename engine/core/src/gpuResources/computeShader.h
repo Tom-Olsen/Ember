@@ -1,13 +1,16 @@
 #pragma once
-#include "commonComputeShaderId.h"
+#include "commonAssetId.h"
 #include "emberCoreExport.h"
 #include "emberMath.h"
+#include "resourceHandle.h"
+#include "resourceRegistry.h"
 #include "shader.h"
+#include <memory>
 #include <string>
 
 
 
-// Forward decleration:
+// Forward declarations:
 namespace emberBackendInterface
 {
 	class IComputeShader;
@@ -18,46 +21,61 @@ namespace emberBackendInterface
 
 namespace emberCore
 {
-	// Forward decleration:
+	// Forward declarations:
+	class AssetLibrary;
 	class Compute;
-	class CallProperties;
+	class ComputeShaderResource;
+	using ComputeShader = ResourceHandle<ComputeShaderResource>;
 
 
 
-	class EMBER_CORE_API ComputeShader : public Shader
+	class EMBER_CORE_API ComputeShaderResource : public Shader
 	{
 		// Friends:
+		friend class AssetLibrary;
 		friend class Compute;
-		friend class CallProperties;
-		friend class ComputeShaderManager;
+
+	public: // Types:
+		using ResourceFamily = ComputeShaderResource;
 
 	private: // Members:
-		emberCommon::ComputeShaderId m_computeShaderId;
+		AssetLibrary* m_pAssetLibrary = nullptr;	// owning library or nullptr, stays with the library slot on move
+		emberCommon::AssetId m_assetId;				// assigned by the owning library, stays with the library slot on move
+		std::string m_name;
+		std::unique_ptr<emberBackendInterface::IComputeShader> m_pIComputeShader;
+		bool m_isMutable = true;
+		ResourceRegistry<ComputeShaderResource>::Lifetime m_lifetime;
 
 	public: // Methods:
 		// Constructor/Destructor:
-		ComputeShader(); // for invalid compute shaders only.
-		~ComputeShader();
+		ComputeShaderResource();
+		~ComputeShaderResource();
 
-		// Copyable:
-		ComputeShader(const ComputeShader&) = default;
-		ComputeShader& operator=(const ComputeShader&) = default;
+		// Non-copyable:
+		ComputeShaderResource(const ComputeShaderResource&) = delete;
+		ComputeShaderResource& operator=(const ComputeShaderResource&) = delete;
 
 		// Movable:
-		ComputeShader(ComputeShader&& other) noexcept = default;
-		ComputeShader& operator=(ComputeShader&& other) noexcept = default;
+		ComputeShaderResource(ComputeShaderResource&& other) noexcept;
+		ComputeShaderResource& operator=(ComputeShaderResource&& other) noexcept;
 
 		// Getters:
+		ComputeShader GetHandle() &;	// only callable by l-value compute shaders.
+		const emberCommon::AssetId& GetAssetId() const;	// invalid if the compute shader is not owned by an AssetLibrary
+		const std::string& GetName() const;
 		Uint3 GetBlockSize() const;
-		std::string GetName() const;
 		bool IsValid() const;
 
 		// Debugging:
 		void Print() const;
 
 	private: // Methods:
-		explicit ComputeShader(emberCommon::ComputeShaderId computeShaderId);
+		// Constructor:
+		ComputeShaderResource(const std::string& name, std::unique_ptr<emberBackendInterface::IComputeShader> pIComputeShader, bool isMutable);
+
+		// Backend access:
 		emberBackendInterface::IComputeShader* TryGetInterfaceHandle() const;
+		emberBackendInterface::IComputeShader* GetInterfaceHandle() const;
 		emberBackendInterface::IDescriptorSetBinding* TryGetShaderDescriptorSetBinding() const override;
 	};
 }

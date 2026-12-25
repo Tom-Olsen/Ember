@@ -1,5 +1,5 @@
 {
-    "computeShaderName": "bigDisperseUint",
+    "assetId": "a076df27-f6ef-48a4-a063-c3f52660e582",
     "sourcePath": "../src/compute/bitonicSortUint/bigDisperseUint.comp.hlsl",
     "binaryPath": "../bin/bigDisperseUint.comp.spv",
     "accessRights":

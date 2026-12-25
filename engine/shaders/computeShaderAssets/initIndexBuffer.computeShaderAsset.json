@@ -1,5 +1,5 @@
 {
-    "computeShaderName": "initIndexBuffer",
+    "assetId": "c5754b18-dd78-4e44-bce7-935a70e607e1",
     "sourcePath": "../src/compute/permutation/initIndexBuffer.comp.hlsl",
     "binaryPath": "../bin/initIndexBuffer.comp.spv",
     "accessRights":

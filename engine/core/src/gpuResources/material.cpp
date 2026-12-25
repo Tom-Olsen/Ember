@@ -83,7 +83,7 @@ namespace emberCore
 	// Movable: (protected to prevent slicing)
 	MaterialResource::MaterialResource(MaterialResource&& other) noexcept
 		: Shader(std::move(other))
-		, m_name(std::move(other.m_name))
+		, m_name(other.m_name)
 		, m_pIMaterial(std::move(other.m_pIMaterial))
 		, m_shadowMaterial(other.m_shadowMaterial)
 		, m_isMutable(other.m_isMutable)
@@ -101,7 +101,7 @@ namespace emberCore
 
 		Shader::operator=(std::move(other));
 		if (m_pAssetLibrary == nullptr)	// assets keep the name their library knows
-			m_name = std::move(other.m_name);
+			m_name = other.m_name;
 		m_pIMaterial = std::move(other.m_pIMaterial);
 		m_shadowMaterial = other.m_shadowMaterial;
 		m_isMutable = other.m_isMutable;

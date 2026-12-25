@@ -1,5 +1,5 @@
 {
-    "computeShaderName": "localDispersePermutationFloat3",
+    "assetId": "a3eeeff6-9ad0-43fb-aedc-8ca68d32aba7",
     "sourcePath": "../src/compute/bitonicSortFloat3/localDispersePermutationFloat3.comp.hlsl",
     "binaryPath": "../bin/localDispersePermutationFloat3.comp.spv",
     "accessRights":

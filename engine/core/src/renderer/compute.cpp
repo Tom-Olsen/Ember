@@ -53,9 +53,9 @@ namespace emberCore
 	}
 
 	// Workload dispatch:
-	CallProperties Compute::Async::DispatchComputeShader(uint32_t sessionID, ComputeShader& computeShader, Uint3 threadCount)
+	CallProperties Compute::Async::DispatchComputeShader(uint32_t sessionID, ComputeShader computeShader, Uint3 threadCount)
 	{
-		emberBackendInterface::IComputeShader* pIComputeShader = computeShader.TryGetInterfaceHandle();
+		emberBackendInterface::IComputeShader* pIComputeShader = ResolveComputeShader(computeShader);
 		emberBackendInterface::IDescriptorSetBinding* pIDescriptorSetBinding = s_pIAsync->GetActiveQueue(sessionID).DispatchComputeShader(pIComputeShader, threadCount);
 		CallProperties callProperties = CallProperties(pIDescriptorSetBinding);
 		return callProperties;
@@ -109,9 +109,9 @@ namespace emberCore
 	}
 
 	// Workload dispatch:
-	CallProperties Compute::PreRender::DispatchComputeShader(ComputeShader& computeShader, Uint3 threadCount)
+	CallProperties Compute::PreRender::DispatchComputeShader(ComputeShader computeShader, Uint3 threadCount)
 	{
-		emberBackendInterface::IComputeShader* pIComputeShader = computeShader.TryGetInterfaceHandle();
+		emberBackendInterface::IComputeShader* pIComputeShader = ResolveComputeShader(computeShader);
 		emberBackendInterface::IDescriptorSetBinding* pIComputeCallDescriptorSetBinding = s_pIPreRender->DispatchComputeShader(pIComputeShader, threadCount);
 		CallProperties callProperties = CallProperties(pIComputeCallDescriptorSetBinding);
 		return callProperties;
@@ -165,9 +165,9 @@ namespace emberCore
 	}
 
 	// Workload dispatch:
-	CallProperties Compute::PostOutline::DispatchComputeShader(ComputeShader& computeShader, Uint3 threadCount)
+	CallProperties Compute::PostOutline::DispatchComputeShader(ComputeShader computeShader, Uint3 threadCount)
 	{
-		emberBackendInterface::IComputeShader* pIComputeShader = computeShader.TryGetInterfaceHandle();
+		emberBackendInterface::IComputeShader* pIComputeShader = ResolveComputeShader(computeShader);
 		emberBackendInterface::IDescriptorSetBinding* pIComputeCallDescriptorSetBinding = s_pIPostOutline->DispatchComputeShader(pIComputeShader, threadCount);
 		CallProperties callProperties = CallProperties(pIComputeCallDescriptorSetBinding);
 		return callProperties;
@@ -221,9 +221,9 @@ namespace emberCore
 	}
 
 	// Workload dispatch:
-	CallProperties Compute::PostGeometry::DispatchComputeShader(ComputeShader& computeShader, Uint3 threadCount)
+	CallProperties Compute::PostGeometry::DispatchComputeShader(ComputeShader computeShader, Uint3 threadCount)
 	{
-		emberBackendInterface::IComputeShader* pIComputeShader = computeShader.TryGetInterfaceHandle();
+		emberBackendInterface::IComputeShader* pIComputeShader = ResolveComputeShader(computeShader);
 		emberBackendInterface::IDescriptorSetBinding* pIComputeCallDescriptorSetBinding = s_pIPostGeometry->DispatchComputeShader(pIComputeShader, threadCount);
 		CallProperties callProperties = CallProperties(pIComputeCallDescriptorSetBinding);
 		return callProperties;
@@ -277,9 +277,9 @@ namespace emberCore
 	}
 
 	// Workload dispatch:
-	CallProperties Compute::PostLighting::DispatchComputeShader(ComputeShader& computeShader, Uint3 threadCount)
+	CallProperties Compute::PostLighting::DispatchComputeShader(ComputeShader computeShader, Uint3 threadCount)
 	{
-		emberBackendInterface::IComputeShader* pIComputeShader = computeShader.TryGetInterfaceHandle();
+		emberBackendInterface::IComputeShader* pIComputeShader = ResolveComputeShader(computeShader);
 		emberBackendInterface::IDescriptorSetBinding* pIComputeCallDescriptorSetBinding = s_pIPostLighting->DispatchComputeShader(pIComputeShader, threadCount);
 		CallProperties callProperties = CallProperties(pIComputeCallDescriptorSetBinding);
 		return callProperties;
@@ -333,16 +333,16 @@ namespace emberCore
 	}
 
 	// Workload dispatch:
-	CallProperties Compute::PostRender::DispatchComputeShader(ComputeShader& computeShader, Uint3 threadCount)
+	CallProperties Compute::PostRender::DispatchComputeShader(ComputeShader computeShader, Uint3 threadCount)
 	{
-		emberBackendInterface::IComputeShader* pIComputeShader = computeShader.TryGetInterfaceHandle();
+		emberBackendInterface::IComputeShader* pIComputeShader = ResolveComputeShader(computeShader);
 		emberBackendInterface::IDescriptorSetBinding* pIComputeCallDescriptorSetBinding = s_pIPostRender->DispatchComputeShader(pIComputeShader, threadCount);
 		CallProperties callProperties = CallProperties(pIComputeCallDescriptorSetBinding);
 		return callProperties;
 	}
-	CallProperties Compute::PostRender::DispatchPostProcessingShader(ComputeShader& computeShader, Uint3 threadCount)
+	CallProperties Compute::PostRender::DispatchPostProcessingShader(ComputeShader computeShader, Uint3 threadCount)
 	{
-		emberBackendInterface::IComputeShader* pIComputeShader = computeShader.TryGetInterfaceHandle();
+		emberBackendInterface::IComputeShader* pIComputeShader = ResolveComputeShader(computeShader);
 		emberBackendInterface::IDescriptorSetBinding* pIComputeCallDescriptorSetBinding = s_pIPostRender->DispatchComputeShader(pIComputeShader, threadCount);
 		CallProperties callProperties = CallProperties(pIComputeCallDescriptorSetBinding);
 		return callProperties;
@@ -515,7 +515,7 @@ namespace emberCore
 	{
 		return s_isSessionActive ? s_activePhysicsSessionID : invalidPhysicsSessionID;
 	}
-	CallProperties Compute::Physics::DispatchComputeShader(ComputeShader& computeShader, Uint3 threadCount)
+	CallProperties Compute::Physics::DispatchComputeShader(ComputeShader computeShader, Uint3 threadCount)
 	{
 		if (!s_isSessionActive)
 		{
@@ -613,7 +613,7 @@ namespace emberCore
 
 
 	// Workload dispatch:
-	CallProperties Compute::DispatchComputeShader(ComputeType computeType, ComputeShader& computeShader, Uint3 threadCount, uint32_t sessionID)
+	CallProperties Compute::DispatchComputeShader(ComputeType computeType, ComputeShader computeShader, Uint3 threadCount, uint32_t sessionID)
 	{
 		switch (computeType)
 		{
@@ -870,5 +870,10 @@ namespace emberCore
 		if (pBuffer == nullptr)
 			throw std::runtime_error("Compute::ResolveBuffer(...) failed. Buffer is empty or expired.");
 		return pBuffer->GetInterfaceHandle();
+	}
+	emberBackendInterface::IComputeShader* Compute::ResolveComputeShader(ComputeShader computeShader)
+	{
+		const ComputeShaderResource* pComputeShader = computeShader.Get();
+		return pComputeShader != nullptr ? pComputeShader->TryGetInterfaceHandle() : nullptr;
 	}
 }

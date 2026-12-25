@@ -1,5 +1,5 @@
 {
-    "computeShaderName": "boundaryCollisions2d",
+    "assetId": "bd735014-aace-4367-b780-bbe20d8505dc",
     "sourcePath": "../src/boundaryCollisions2d.comp.hlsl",
     "binaryPath": "../bin/boundaryCollisions2d.comp.spv",
     "accessRights":

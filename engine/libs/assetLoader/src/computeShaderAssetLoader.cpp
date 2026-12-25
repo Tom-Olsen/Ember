@@ -17,7 +17,8 @@ namespace emberAssetLoader
 		nlohmann::json json = JsonUtility::LoadObject(path);
 		ValidateRootMembers(json, path);
 		ComputeShaderAsset computeShaderAsset;
-		computeShaderAsset.computeShaderName = JsonUtility::GetRequiredString(json, path, "computeShaderName");
+		computeShaderAsset.assetId = JsonUtility::GetRequiredAssetId(json, path, "assetId");
+		computeShaderAsset.computeShaderName = JsonUtility::GetAssetName(path, s_fileExtension);
 		computeShaderAsset.sourcePath = JsonUtility::ResolveFilePath(path, JsonUtility::GetRequiredString(json, path, "sourcePath"), "sourcePath");
 		computeShaderAsset.binaryPath = JsonUtility::ResolveFilePath(path, JsonUtility::GetRequiredString(json, path, "binaryPath"), "binaryPath");
 		computeShaderAsset.accessRights = JsonUtility::GetResourceAccessRights(json, path);
@@ -33,7 +34,7 @@ namespace emberAssetLoader
 		for (auto iterator = json.begin(); iterator != json.end(); iterator++)
 		{
 			const std::string& memberName = iterator.key();
-			if (memberName != "computeShaderName" && memberName != "sourcePath" && memberName != "binaryPath" && memberName != "accessRights")
+			if (memberName != "assetId" && memberName != "sourcePath" && memberName != "binaryPath" && memberName != "accessRights")
 				throw std::runtime_error("ComputeShaderAssetLoader::Load(...) failed for '" + path.string() + "'. Unknown member '" + memberName + "'.");
 		}
 	}

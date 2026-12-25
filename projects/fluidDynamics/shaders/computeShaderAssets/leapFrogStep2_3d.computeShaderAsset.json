@@ -1,5 +1,5 @@
 {
-    "computeShaderName": "leapFrogStep2_3d",
+    "assetId": "c85a4987-0e8e-4249-88ea-8afecfa3131b",
     "sourcePath": "../src/leapFrogStep2_3d.comp.hlsl",
     "binaryPath": "../bin/leapFrogStep2_3d.comp.spv",
     "accessRights": {

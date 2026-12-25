@@ -1,10 +1,13 @@
 #include "assetLibrary.h"
+#include "commonComputeShaderCreateInfo.h"
 #include "commonMaterialCreateInfo.h"
+#include "computeShaderAssetLoader.h"
 #include "deferredMaterial.h"
 #include "forwardMaterial.h"
 #include "gizmoMaterial.h"
 #include "gpuResourceFactory.h"
 #include "imageLoader.h"
+#include "iComputeShader.h"
 #include "iMaterial.h"
 #include "iTexture.h"
 #include "logger.h"
@@ -109,6 +112,10 @@ namespace emberCore
 		if (!m_errorMaterial.IsValid() || !m_errorGizmoMaterial.IsValid() || !m_defaultShadowMaterial.IsValid())
 			throw std::runtime_error("AssetLibrary::LoadDefaultMaterials() failed. Fallback materials 'error', 'errorGizmo' or 'defaultShadow' are missing or have the wrong material pass.");
 	}
+	void AssetLibrary::LoadDefaultComputeShaders()
+	{
+		LoadComputeShaderAssets(std::filesystem::path(ENGINE_SHADERS_DIR) / "computeShaderAssets");
+	}
 	void AssetLibrary::LoadMeshAssets(const std::filesystem::path& directoryPath)
 	{
 		// Error handling:
@@ -165,6 +172,25 @@ namespace emberCore
 		// Create materials: (AddMaterial rejects ids and names that already exist)
 		for (const std::filesystem::path& assetPath : assetPaths)
 			AddMaterialAsset(emberAssetLoader::MaterialAssetLoader::Load(assetPath));
+	}
+	void AssetLibrary::LoadComputeShaderAssets(const std::filesystem::path& directoryPath)
+	{
+		// Error handling:
+		if (!std::filesystem::is_directory(directoryPath))
+			throw std::runtime_error("AssetLibrary::LoadComputeShaderAssets(...) failed. Directory does not exist: " + directoryPath.string());
+
+		// Collect asset paths:
+		std::vector<std::filesystem::path> assetPaths;
+		for (const std::filesystem::directory_entry& directoryEntry : std::filesystem::directory_iterator(directoryPath))
+		{
+			if (directoryEntry.is_regular_file() && directoryEntry.path().filename().string().ends_with(emberAssetLoader::ComputeShaderAssetLoader::s_fileExtension))
+				assetPaths.push_back(directoryEntry.path());
+		}
+		std::sort(assetPaths.begin(), assetPaths.end());
+
+		// Create compute shaders: (AddComputeShader rejects ids and names that already exist)
+		for (const std::filesystem::path& assetPath : assetPaths)
+			AddComputeShaderAsset(emberAssetLoader::ComputeShaderAssetLoader::Load(assetPath));
 	}
 
 
@@ -368,6 +394,61 @@ namespace emberCore
 
 
 
+	// Compute shaders:
+	ComputeShader AssetLibrary::GetComputeShader(const std::string& name)
+	{
+		auto it = m_computeShaderNames.find(name);
+		if (it == m_computeShaderNames.end())
+		{
+			LOG_WARN("AssetLibrary::GetComputeShader(...) failed. Compute shader '{}' not found.", name);
+			return {};
+		}
+		return GetComputeShader(it->second);
+	}
+	ComputeShader AssetLibrary::GetComputeShader(const emberCommon::AssetId& id)
+	{
+		auto it = m_computeShaders.find(id);
+		if (it == m_computeShaders.end())
+		{
+			LOG_WARN("AssetLibrary::GetComputeShader(...) failed. Compute shader with asset id '{}' not found.", id.ToString());
+			return {};
+		}
+		if (!it->second.accessRights.isAccessible)
+		{
+			LOG_WARN("AssetLibrary::GetComputeShader(...) failed. Compute shader '{}' is not accessible.", it->second.computeShader.m_name);
+			return {};
+		}
+		return it->second.computeShader.GetHandle();
+	}
+	void AssetLibrary::DeleteComputeShader(ComputeShader computeShader)
+	{
+		if (!computeShader.IsValid())
+			return;
+		if (computeShader->m_pAssetLibrary != this)
+			throw std::runtime_error("AssetLibrary::DeleteComputeShader(...) failed. Compute shader is not owned by this library: " + computeShader->m_name);
+		auto it = m_computeShaders.find(computeShader->m_assetId);
+		if (!it->second.accessRights.isDeletable)
+		{
+			LOG_WARN("AssetLibrary::DeleteComputeShader(...) compute shader '{}' was not deleted. It is required until shutdown.", computeShader->m_name);
+			return;
+		}
+		m_computeShaderNames.erase(computeShader->m_name);
+		m_computeShaders.erase(it);
+	}
+	std::unique_ptr<emberBackendInterface::IComputeShader> AssetLibrary::ExtractBackendComputeShader(const std::string& name)
+	{
+		auto it = m_computeShaderNames.find(name);
+		if (it == m_computeShaderNames.end())
+			throw std::runtime_error("AssetLibrary::ExtractBackendComputeShader(...) failed. Compute shader not found: " + name);
+		auto computeShaderIt = m_computeShaders.find(it->second);
+		std::unique_ptr<emberBackendInterface::IComputeShader> pIComputeShader = std::move(computeShaderIt->second.computeShader.m_pIComputeShader);
+		m_computeShaders.erase(computeShaderIt);
+		m_computeShaderNames.erase(it);
+		return pIComputeShader;
+	}
+
+
+
 	// Cleanup:
 	void AssetLibrary::Clear()
 	{
@@ -380,6 +461,8 @@ namespace emberCore
 		m_defaultShadowMaterial = ShadowMaterial();
 		m_materialNames.clear();
 		m_materials.clear();
+		m_computeShaderNames.clear();
+		m_computeShaders.clear();
 	}
 
 
@@ -396,6 +479,9 @@ namespace emberCore
 		LOG_TRACE("Materials:");
 		for (const auto& [id, materialEntry] : m_materials)
 			LOG_TRACE("{} '{}'", id.ToString(), materialEntry.pMaterial->GetName());
+		LOG_TRACE("Compute shaders:");
+		for (const auto& [id, computeShaderEntry] : m_computeShaders)
+			LOG_TRACE("{} '{}'", id.ToString(), computeShaderEntry.computeShader.GetName());
 	}
 
 
@@ -622,6 +708,53 @@ namespace emberCore
 				AddMaterial(materialAsset.assetId, MaterialResource(name, std::move(pIMaterial), accessRights.isMutable), accessRights);
 				break;
 		}
+	}
+
+
+
+	// Compute shaders:
+	ComputeShader AssetLibrary::AddComputeShader(const emberCommon::AssetId& id, ComputeShaderResource&& computeShader, const emberCommon::ResourceAccessRights& accessRights)
+	{
+		// Error handling:
+		const std::string& name = computeShader.GetName();
+		if (!id.IsValid())
+			throw std::runtime_error("AssetLibrary::AddComputeShader(...) failed. Invalid asset id for compute shader '" + name + "'.");
+		if (m_computeShaders.contains(id))
+			throw std::runtime_error("AssetLibrary::AddComputeShader(...) failed. Asset id of compute shader '" + name + "' already exists: " + id.ToString());
+		if (name.empty())
+		{
+			LOG_WARN("AssetLibrary::AddComputeShader(...) compute shader was not added. Compute shaders in the asset library require a name.");
+			return {};
+		}
+		if (m_computeShaderNames.contains(name))
+		{
+			LOG_WARN("AssetLibrary::AddComputeShader(...) compute shader '{}' was not added. A compute shader with this name already exists.", name);
+			return {};
+		}
+
+		m_computeShaderNames.emplace(name, id);
+		ComputeShaderResource& ownedComputeShader = m_computeShaders.emplace(id, ComputeShaderEntry{ accessRights, std::move(computeShader) }).first->second.computeShader;
+		ownedComputeShader.m_pAssetLibrary = this;
+		ownedComputeShader.m_assetId = id;
+		return ownedComputeShader.GetHandle();
+	}
+	void AssetLibrary::AddComputeShaderAsset(const emberAssetLoader::ComputeShaderAsset& computeShaderAsset)
+	{
+		// Create backend compute shader:
+		const std::string& name = computeShaderAsset.computeShaderName;
+		emberCommon::ComputeShaderCreateInfo computeShaderCreateInfo
+		{
+			computeShaderAsset.binaryPath,
+			computeShaderAsset.features,
+			name
+		};
+		std::unique_ptr<emberBackendInterface::IComputeShader> pIComputeShader(GpuResourceFactory::CreateComputeShader(computeShaderCreateInfo));
+		if (pIComputeShader == nullptr)
+			throw std::runtime_error("AssetLibrary::AddComputeShaderAsset(...) failed. Gpu resource factory returned nullptr for: " + name);
+
+		// Create compute shader:
+		const emberCommon::ResourceAccessRights& accessRights = computeShaderAsset.accessRights;
+		AddComputeShader(computeShaderAsset.assetId, ComputeShaderResource(name, std::move(pIComputeShader), accessRights.isMutable), accessRights);
 	}
 
 

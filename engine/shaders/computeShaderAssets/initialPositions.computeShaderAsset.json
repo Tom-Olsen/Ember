@@ -1,5 +1,5 @@
 {
-    "computeShaderName": "initialPositions",
+    "assetId": "ca0ccbaf-ef98-4fb4-8d40-564992867505",
     "sourcePath": "../src/compute/initialPositions.comp.hlsl",
     "binaryPath": "../bin/initialPositions.comp.spv",
     "accessRights":

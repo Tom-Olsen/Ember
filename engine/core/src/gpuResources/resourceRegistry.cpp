@@ -1,5 +1,6 @@
 #include "resourceRegistry.h"
 #include "buffer.h"
+#include "computeShader.h"
 #include "emberMath.h"
 #include "material.h"
 #include "mesh.h"
@@ -121,6 +122,7 @@ namespace emberCore
 
 	// Explicit template instantiations:
 	template class ResourceRegistry<BufferResource>;
+	template class ResourceRegistry<ComputeShaderResource>;
 	template class ResourceRegistry<MaterialResource>;
 	template class ResourceRegistry<MeshResource>;
 	template class ResourceRegistry<TextureResource>;

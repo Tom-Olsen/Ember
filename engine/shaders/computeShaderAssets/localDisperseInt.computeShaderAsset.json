@@ -1,5 +1,5 @@
 {
-    "computeShaderName": "localDisperseInt",
+    "assetId": "64c32a00-71dd-42a3-abba-8e80a1a11572",
     "sourcePath": "../src/compute/bitonicSortInt/localDisperseInt.comp.hlsl",
     "binaryPath": "../bin/localDisperseInt.comp.spv",
     "accessRights":

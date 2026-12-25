@@ -49,7 +49,6 @@
 
 // Managers:
 #include "assetManager.h"
-#include "computeShaderManager.h"
 
 // Other:
 #include "gpuSort.h"

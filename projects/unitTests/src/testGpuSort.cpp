@@ -90,7 +90,7 @@ TEST_F(TEST_GpuSort, LocalBitonicSort)
 	buffer.Upload(uploadData.data(), count * sizeof(int));
 
 	// Prepare compute shader:
-	ComputeShader sortCS = ComputeShaderManager::TryGetComputeShader("localBitonicSortInt");
+	ComputeShader sortCS = AssetManager::GetComputeShader("localBitonicSortInt");
 	Uint3 threadCount(count / 2, 1, 1);
 	uint32_t sessionID = Compute::Async::CreateComputeSession();
 	CallProperties callProperties = Compute::Async::DispatchComputeShader(sessionID, sortCS, threadCount);

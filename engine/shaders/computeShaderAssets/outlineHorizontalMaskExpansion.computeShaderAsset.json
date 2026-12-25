@@ -1,5 +1,5 @@
 {
-    "computeShaderName": "outlineHorizontalMaskExpansion",
+    "assetId": "32eda97e-1849-41eb-bbf5-a57c107a3342",
     "sourcePath": "../src/compute/outlineHorizontalMaskExpansion.comp.hlsl",
     "binaryPath": "../bin/outlineHorizontalMaskExpansion.comp.spv",
     "accessRights":

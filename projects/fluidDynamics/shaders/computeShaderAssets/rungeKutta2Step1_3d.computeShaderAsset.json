@@ -1,5 +1,5 @@
 {
-    "computeShaderName": "rungeKutta2Step1_3d",
+    "assetId": "863e281f-f7c9-4dd5-9ddc-40a7addc91ca",
     "sourcePath": "../src/rungeKutta2Step1_3d.comp.hlsl",
     "binaryPath": "../bin/rungeKutta2Step1_3d.comp.spv",
     "accessRights":

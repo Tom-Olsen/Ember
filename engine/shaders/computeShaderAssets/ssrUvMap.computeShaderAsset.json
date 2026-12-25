@@ -1,5 +1,5 @@
 {
-    "computeShaderName": "ssrUvMap",
+    "assetId": "902e464d-37fd-403b-bc46-a2a7d3bf7fcd",
     "sourcePath": "../src/compute/ssrUvMap.comp.hlsl",
     "binaryPath": "../bin/ssrUvMap.comp.spv",
     "accessRights":

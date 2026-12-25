@@ -1,5 +1,5 @@
 {
-    "computeShaderName": "invertPermutation",
+    "assetId": "9e34099c-4302-4d96-b3de-062c0acb52e4",
     "sourcePath": "../src/compute/permutation/invertPermutation.comp.hlsl",
     "binaryPath": "../bin/invertPermutation.comp.spv",
     "accessRights":

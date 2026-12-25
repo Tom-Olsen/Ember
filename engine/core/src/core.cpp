@@ -1,7 +1,6 @@
 #include "core.h"
 #include "assetManager.h"
 #include "compute.h"
-#include "computeShaderManager.h"
 #include "defaultGpuResources.h"
 #include "editor.h"
 #include "emberMath.h"
@@ -62,7 +61,6 @@ namespace emberCore
 		DefaultGpuResources::Init(GpuBackend::GetDefaultGpuResourcesInterface());
 		Renderer::Init(pIRenderer);
 		MaterialShaderManager::Init();
-		ComputeShaderManager::Init();
 		Compute::Init(pICompute);
 		Gui::Init(pIGui);
 	}
@@ -88,7 +86,6 @@ namespace emberCore
 	{
 		Gui::Clear();
 		Compute::Clear();
-		ComputeShaderManager::Clear();
 		MaterialShaderManager::Clear();
 		GpuResourceFactory::Clear();
 		Renderer::Clear();

@@ -1,4 +1,5 @@
 #pragma once
+#include "commonAssetId.h"
 #include "commonComputeShaderFeatures.h"
 #include "commonResourceAccessRights.h"
 #include <filesystem>
@@ -11,7 +12,8 @@ namespace emberAssetLoader
 	struct ComputeShaderAsset
 	{
 		// Members:
-		std::string computeShaderName;
+		emberCommon::AssetId assetId;
+		std::string computeShaderName;	// file name without the .computeShaderAsset.json extension
 		std::filesystem::path sourcePath;
 		std::filesystem::path binaryPath;
 		emberCommon::ComputeShaderFeatures features;

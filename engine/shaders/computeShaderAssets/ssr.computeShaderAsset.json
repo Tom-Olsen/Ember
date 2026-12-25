@@ -1,5 +1,5 @@
 {
-    "computeShaderName": "ssr",
+    "assetId": "68f23e7b-7d53-4079-9526-0e16dc33d745",
     "sourcePath": "../src/compute/ssr.comp.hlsl",
     "binaryPath": "../bin/ssr.comp.spv",
     "accessRights":

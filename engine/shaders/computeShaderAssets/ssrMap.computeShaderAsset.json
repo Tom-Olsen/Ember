@@ -1,5 +1,5 @@
 {
-    "computeShaderName": "ssrMap",
+    "assetId": "5b5f3e2b-bd47-45a7-9e5b-25f60fc0bc96",
     "sourcePath": "../src/compute/ssrMap.comp.hlsl",
     "binaryPath": "../bin/ssrMap.comp.spv",
     "accessRights":

@@ -67,97 +67,97 @@ namespace fluidDynamics
 	void SphFluid2dGpuSolver::ComputeShaders::Init()
 	{
 		// Retrieve compute shaders:
-		resetDataComputeShader = ComputeShaderManager::TryGetComputeShader("resetData2d");
-		resetRungeKuttaComputeShader = ComputeShaderManager::TryGetComputeShader("resetRungeKutta2d");
-		cellKeysComputeShader = ComputeShaderManager::TryGetComputeShader("cellKeys2d");
-		startIndicesResetComputeShader = ComputeShaderManager::TryGetComputeShader("startIndicesReset2d");
-		startIndicesComputeShader = ComputeShaderManager::TryGetComputeShader("startIndices2d");
-		densityComputeShader = ComputeShaderManager::TryGetComputeShader("density2d");
-		normalAndCurvatureComputeShader = ComputeShaderManager::TryGetComputeShader("normalAndCurvature2d");
-		forceDensityComputeShader = ComputeShaderManager::TryGetComputeShader("forceDensity2d");
-		rungeKutta2Step1ComputeShader = ComputeShaderManager::TryGetComputeShader("rungeKutta2Step1_2d");
-		rungeKutta2Step2ComputeShader = ComputeShaderManager::TryGetComputeShader("rungeKutta2Step2_2d");
-		boundaryCollisionsComputeShader = ComputeShaderManager::TryGetComputeShader("boundaryCollisions2d");
+		resetDataComputeShader = AssetManager::GetComputeShader("resetData2d");
+		resetRungeKuttaComputeShader = AssetManager::GetComputeShader("resetRungeKutta2d");
+		cellKeysComputeShader = AssetManager::GetComputeShader("cellKeys2d");
+		startIndicesResetComputeShader = AssetManager::GetComputeShader("startIndicesReset2d");
+		startIndicesComputeShader = AssetManager::GetComputeShader("startIndices2d");
+		densityComputeShader = AssetManager::GetComputeShader("density2d");
+		normalAndCurvatureComputeShader = AssetManager::GetComputeShader("normalAndCurvature2d");
+		forceDensityComputeShader = AssetManager::GetComputeShader("forceDensity2d");
+		rungeKutta2Step1ComputeShader = AssetManager::GetComputeShader("rungeKutta2Step1_2d");
+		rungeKutta2Step2ComputeShader = AssetManager::GetComputeShader("rungeKutta2Step2_2d");
+		boundaryCollisionsComputeShader = AssetManager::GetComputeShader("boundaryCollisions2d");
 	}
 	void SphFluid2dGpuSolver::ComputeShaders::SetUseHashGridOptimization(bool useHashGridOptimization)
 	{
-		densityComputeShader.SetValue("Values", "useHashGridOptimization", (int)useHashGridOptimization);
-		normalAndCurvatureComputeShader.SetValue("Values", "useHashGridOptimization", (int)useHashGridOptimization);
-		forceDensityComputeShader.SetValue("Values", "useHashGridOptimization", (int)useHashGridOptimization);
+		densityComputeShader->SetValue("Values", "useHashGridOptimization", (int)useHashGridOptimization);
+		normalAndCurvatureComputeShader->SetValue("Values", "useHashGridOptimization", (int)useHashGridOptimization);
+		forceDensityComputeShader->SetValue("Values", "useHashGridOptimization", (int)useHashGridOptimization);
 	}
 	void SphFluid2dGpuSolver::ComputeShaders::SetEffectRadius(float effectRadius)
 	{
-		cellKeysComputeShader.SetValue("Values", "effectRadius", effectRadius);
-		densityComputeShader.SetValue("Values", "effectRadius", effectRadius);
-		normalAndCurvatureComputeShader.SetValue("Values", "effectRadius", effectRadius);
-		forceDensityComputeShader.SetValue("Values", "effectRadius", effectRadius);
+		cellKeysComputeShader->SetValue("Values", "effectRadius", effectRadius);
+		densityComputeShader->SetValue("Values", "effectRadius", effectRadius);
+		normalAndCurvatureComputeShader->SetValue("Values", "effectRadius", effectRadius);
+		forceDensityComputeShader->SetValue("Values", "effectRadius", effectRadius);
 	}
 	void SphFluid2dGpuSolver::ComputeShaders::SetHashGridSize(int hashGridSize)
 	{
-		cellKeysComputeShader.SetValue("Values", "hashGridSize", hashGridSize);
-		densityComputeShader.SetValue("Values", "hashGridSize", hashGridSize);
-		normalAndCurvatureComputeShader.SetValue("Values", "hashGridSize", hashGridSize);
-		forceDensityComputeShader.SetValue("Values", "hashGridSize", hashGridSize);
+		cellKeysComputeShader->SetValue("Values", "hashGridSize", hashGridSize);
+		densityComputeShader->SetValue("Values", "hashGridSize", hashGridSize);
+		normalAndCurvatureComputeShader->SetValue("Values", "hashGridSize", hashGridSize);
+		forceDensityComputeShader->SetValue("Values", "hashGridSize", hashGridSize);
 	}
 	void SphFluid2dGpuSolver::ComputeShaders::SetMass(float mass)
 	{
-		densityComputeShader.SetValue("Values", "mass", mass);
-		normalAndCurvatureComputeShader.SetValue("Values", "mass", mass);
-		forceDensityComputeShader.SetValue("Values", "mass", mass);
+		densityComputeShader->SetValue("Values", "mass", mass);
+		normalAndCurvatureComputeShader->SetValue("Values", "mass", mass);
+		forceDensityComputeShader->SetValue("Values", "mass", mass);
 	}
 	void SphFluid2dGpuSolver::ComputeShaders::SetViscosity(float viscosity)
 	{
-		forceDensityComputeShader.SetValue("Values", "viscosity", viscosity);
+		forceDensityComputeShader->SetValue("Values", "viscosity", viscosity);
 	}
 	void SphFluid2dGpuSolver::ComputeShaders::SetSurfaceTension(float surfaceTension)
 	{
-		forceDensityComputeShader.SetValue("Values", "surfaceTension", surfaceTension);
+		forceDensityComputeShader->SetValue("Values", "surfaceTension", surfaceTension);
 	}
 	void SphFluid2dGpuSolver::ComputeShaders::SetCollisionDampening(float collisionDampening)
 	{
-		boundaryCollisionsComputeShader.SetValue("Values", "collisionDampening", collisionDampening);
+		boundaryCollisionsComputeShader->SetValue("Values", "collisionDampening", collisionDampening);
 	}
 	void SphFluid2dGpuSolver::ComputeShaders::SetTargetDensity(float targetDensity)
 	{
-		forceDensityComputeShader.SetValue("Values", "targetDensity", targetDensity);
+		forceDensityComputeShader->SetValue("Values", "targetDensity", targetDensity);
 	}
 	void SphFluid2dGpuSolver::ComputeShaders::SetPressureMultiplier(float pressureMultiplier)
 	{
-		forceDensityComputeShader.SetValue("Values", "pressureMultiplier", pressureMultiplier);
+		forceDensityComputeShader->SetValue("Values", "pressureMultiplier", pressureMultiplier);
 	}
 	void SphFluid2dGpuSolver::ComputeShaders::SetNearPressureRatio(float nearPressureRatio)
 	{
-		forceDensityComputeShader.SetValue("Values", "nearPressureRatio", nearPressureRatio);
+		forceDensityComputeShader->SetValue("Values", "nearPressureRatio", nearPressureRatio);
 	}
 	void SphFluid2dGpuSolver::ComputeShaders::SetGravity(float gravity)
 	{
-		forceDensityComputeShader.SetValue("Values", "gravity", gravity);
+		forceDensityComputeShader->SetValue("Values", "gravity", gravity);
 	}
 	void SphFluid2dGpuSolver::ComputeShaders::SetMaxVelocity(float maxVelocity)
 	{
-		rungeKutta2Step1ComputeShader.SetValue("ShaderValues", "maxVelocity", maxVelocity);
-		rungeKutta2Step2ComputeShader.SetValue("ShaderValues", "maxVelocity", maxVelocity);
+		rungeKutta2Step1ComputeShader->SetValue("ShaderValues", "maxVelocity", maxVelocity);
+		rungeKutta2Step2ComputeShader->SetValue("ShaderValues", "maxVelocity", maxVelocity);
 	}
 	void SphFluid2dGpuSolver::ComputeShaders::SetFluidBounds(const Bounds& bounds)
 	{
-		boundaryCollisionsComputeShader.SetValue("Values", "boundsMin", bounds.GetMin());
-		boundaryCollisionsComputeShader.SetValue("Values", "boundsMax", bounds.GetMax());
+		boundaryCollisionsComputeShader->SetValue("Values", "boundsMin", bounds.GetMin());
+		boundaryCollisionsComputeShader->SetValue("Values", "boundsMax", bounds.GetMax());
 	}
 	void SphFluid2dGpuSolver::ComputeShaders::SetAttractorRadius(float attractorRadius)
 	{
-		forceDensityComputeShader.SetValue("Values", "attractorRadius", attractorRadius);
+		forceDensityComputeShader->SetValue("Values", "attractorRadius", attractorRadius);
 	}
 	void SphFluid2dGpuSolver::ComputeShaders::SetAttractorStrength(float attractorStrength)
 	{
-		forceDensityComputeShader.SetValue("Values", "attractorStrength", attractorStrength);
+		forceDensityComputeShader->SetValue("Values", "attractorStrength", attractorStrength);
 	}
 	void SphFluid2dGpuSolver::ComputeShaders::SetAttractorState(int attractorState)
 	{
-		forceDensityComputeShader.SetValue("Values", "attractorState", attractorState);
+		forceDensityComputeShader->SetValue("Values", "attractorState", attractorState);
 	}
 	void SphFluid2dGpuSolver::ComputeShaders::SetAttractorPoint(const Float2& attractorPoint)
 	{
-		forceDensityComputeShader.SetValue("Values", "attractorPoint", attractorPoint);
+		forceDensityComputeShader->SetValue("Values", "attractorPoint", attractorPoint);
 	}
 
 

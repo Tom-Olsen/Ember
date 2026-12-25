@@ -1,5 +1,5 @@
 {
-    "computeShaderName": "localDisperseFloat2",
+    "assetId": "7b5ccde2-42c2-4469-ad18-56920de357c2",
     "sourcePath": "../src/compute/bitonicSortFloat2/localDisperseFloat2.comp.hlsl",
     "binaryPath": "../bin/localDisperseFloat2.comp.spv",
     "accessRights":

@@ -1,5 +1,5 @@
 {
-    "computeShaderName": "ssaoUpsampleBlur",
+    "assetId": "6f54e97d-bb7f-4402-88d2-b4deecded277",
     "sourcePath": "../src/compute/ssaoUpsampleBlur.comp.hlsl",
     "binaryPath": "../bin/ssaoUpsampleBlur.comp.spv",
     "accessRights": {

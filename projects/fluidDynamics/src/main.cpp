@@ -252,7 +252,7 @@ int main()
 		// Load project shader assets:
 		const std::filesystem::path shadersDirectory = std::filesystem::path(PROJECT_SHADERS_DIR).make_preferred();
 		AssetManager::LoadMaterialAssets(shadersDirectory / "materialAssets");
-		ComputeShaderManager::LoadComputeShaderAssets(shadersDirectory / "computeShaderAssets");
+		AssetManager::LoadComputeShaderAssets(shadersDirectory / "computeShaderAssets");
 
 		// Configure shared fluid materials once:
 		ForwardMaterial particleMaterial = AssetManager::GetMaterial<ForwardMaterial>("particle3d");

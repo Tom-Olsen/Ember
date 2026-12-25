@@ -13,7 +13,6 @@
 namespace emberCore
 {
 	// Forward decleration:
-	class ComputeShader;
 	class Renderer;
 	class CallProperties;
 
@@ -54,7 +53,7 @@ namespace emberCore
 			static void WaitForFinish(uint32_t sessionID);
 
 			// Workload dispatch:
-			static CallProperties DispatchComputeShader(uint32_t sessionID, ComputeShader& computeShader, Uint3 threadCount);
+			static CallProperties DispatchComputeShader(uint32_t sessionID, ComputeShader computeShader, Uint3 threadCount);
 			static void DispatchBufferCopy(uint32_t sessionID, Buffer source, Buffer destination, uint64_t size, uint64_t sourceOffset = 0, uint64_t destinationOffset = 0);
 			static void DispatchBufferBarrier(uint32_t sessionID, Buffer buffer, emberCommon::PipelineStage sourceStages, emberCommon::ComputeBarrierFlag sourceAccess, emberCommon::PipelineStage destinationStages, emberCommon::ComputeBarrierFlag destinationAccess, uint64_t offset = 0, uint64_t size = UINT64_MAX);
 			static void DispatchBarrier(uint32_t sessionID, emberCommon::ComputeBarrierFlag srcBarrierFlags, emberCommon::ComputeBarrierFlag dstBarrierFlags);
@@ -87,7 +86,7 @@ namespace emberCore
 			static void Clear();
 
 			// Workload dispatch:
-			static CallProperties DispatchComputeShader(ComputeShader& computeShader, Uint3 threadCount);
+			static CallProperties DispatchComputeShader(ComputeShader computeShader, Uint3 threadCount);
 			static void DispatchBufferCopy(Buffer source, Buffer destination, uint64_t size, uint64_t sourceOffset = 0, uint64_t destinationOffset = 0);
 			static void DispatchBufferBarrier(Buffer buffer, emberCommon::PipelineStage sourceStages, emberCommon::ComputeBarrierFlag sourceAccess, emberCommon::PipelineStage destinationStages, emberCommon::ComputeBarrierFlag destinationAccess, uint64_t offset = 0, uint64_t size = UINT64_MAX);
 			static void DispatchBarrier(emberCommon::ComputeBarrierFlag srcBarrierFlags, emberCommon::ComputeBarrierFlag dstBarrierFlags);
@@ -120,7 +119,7 @@ namespace emberCore
 			static void Clear();
 
 			// Workload dispatch:
-			static CallProperties DispatchComputeShader(ComputeShader& computeShader, Uint3 threadCount);
+			static CallProperties DispatchComputeShader(ComputeShader computeShader, Uint3 threadCount);
 			static void DispatchBufferCopy(Buffer source, Buffer destination, uint64_t size, uint64_t sourceOffset = 0, uint64_t destinationOffset = 0);
 			static void DispatchBufferBarrier(Buffer buffer, emberCommon::PipelineStage sourceStages, emberCommon::ComputeBarrierFlag sourceAccess, emberCommon::PipelineStage destinationStages, emberCommon::ComputeBarrierFlag destinationAccess, uint64_t offset = 0, uint64_t size = UINT64_MAX);
 			static void DispatchBarrier(emberCommon::ComputeBarrierFlag srcBarrierFlags, emberCommon::ComputeBarrierFlag dstBarrierFlags);
@@ -153,7 +152,7 @@ namespace emberCore
 			static void Clear();
 
 			// Workload dispatch:
-			static CallProperties DispatchComputeShader(ComputeShader& computeShader, Uint3 threadCount);
+			static CallProperties DispatchComputeShader(ComputeShader computeShader, Uint3 threadCount);
 			static void DispatchBufferCopy(Buffer source, Buffer destination, uint64_t size, uint64_t sourceOffset = 0, uint64_t destinationOffset = 0);
 			static void DispatchBufferBarrier(Buffer buffer, emberCommon::PipelineStage sourceStages, emberCommon::ComputeBarrierFlag sourceAccess, emberCommon::PipelineStage destinationStages, emberCommon::ComputeBarrierFlag destinationAccess, uint64_t offset = 0, uint64_t size = UINT64_MAX);
 			static void DispatchBarrier(emberCommon::ComputeBarrierFlag srcBarrierFlags, emberCommon::ComputeBarrierFlag dstBarrierFlags);
@@ -186,7 +185,7 @@ namespace emberCore
 			static void Clear();
 
 			// Workload dispatch:
-			static CallProperties DispatchComputeShader(ComputeShader& computeShader, Uint3 threadCount);
+			static CallProperties DispatchComputeShader(ComputeShader computeShader, Uint3 threadCount);
 			static void DispatchBufferCopy(Buffer source, Buffer destination, uint64_t size, uint64_t sourceOffset = 0, uint64_t destinationOffset = 0);
 			static void DispatchBufferBarrier(Buffer buffer, emberCommon::PipelineStage sourceStages, emberCommon::ComputeBarrierFlag sourceAccess, emberCommon::PipelineStage destinationStages, emberCommon::ComputeBarrierFlag destinationAccess, uint64_t offset = 0, uint64_t size = UINT64_MAX);
 			static void DispatchBarrier(emberCommon::ComputeBarrierFlag srcBarrierFlags, emberCommon::ComputeBarrierFlag dstBarrierFlags);
@@ -221,8 +220,8 @@ namespace emberCore
 			static void Clear();
 
 			// Workload dispatch:
-			static CallProperties DispatchComputeShader(ComputeShader& computeShader, Uint3 threadCount);
-			static CallProperties DispatchPostProcessingShader(ComputeShader& computeShader, Uint3 threadCount);
+			static CallProperties DispatchComputeShader(ComputeShader computeShader, Uint3 threadCount);
+			static CallProperties DispatchPostProcessingShader(ComputeShader computeShader, Uint3 threadCount);
 			static void DispatchBufferCopy(Buffer source, Buffer destination, uint64_t size, uint64_t sourceOffset = 0, uint64_t destinationOffset = 0);
 			static void DispatchBufferBarrier(Buffer buffer, emberCommon::PipelineStage sourceStages, emberCommon::ComputeBarrierFlag sourceAccess, emberCommon::PipelineStage destinationStages, emberCommon::ComputeBarrierFlag destinationAccess, uint64_t offset = 0, uint64_t size = UINT64_MAX);
 			static void DispatchBarrier(emberCommon::ComputeBarrierFlag srcBarrierFlags, emberCommon::ComputeBarrierFlag dstBarrierFlags);
@@ -279,7 +278,7 @@ namespace emberCore
 			static void BeginSession();
 			static void EndSession();
 			static uint64_t GetActiveSessionID();
-			static CallProperties DispatchComputeShader(ComputeShader& computeShader, Uint3 threadCount);
+			static CallProperties DispatchComputeShader(ComputeShader computeShader, Uint3 threadCount);
 			static void DispatchBufferCopy(Buffer source, Buffer destination, uint64_t size, uint64_t sourceOffset = 0, uint64_t destinationOffset = 0);
 			static void DispatchBufferBarrier(Buffer buffer, emberCommon::PipelineStage sourceStages, emberCommon::ComputeBarrierFlag sourceAccess, emberCommon::PipelineStage destinationStages, emberCommon::ComputeBarrierFlag destinationAccess, uint64_t offset = 0, uint64_t size = UINT64_MAX);
 			static void DispatchBarrier(emberCommon::ComputeBarrierFlag srcBarrierFlags, emberCommon::ComputeBarrierFlag dstBarrierFlags);
@@ -311,7 +310,7 @@ namespace emberCore
 		static void Clear();
 
 		// Workload dispatch (delegates to given computeType):
-		static CallProperties DispatchComputeShader(ComputeType computeType, ComputeShader& computeShader, Uint3 threadCount, uint32_t sessionID = -1);
+		static CallProperties DispatchComputeShader(ComputeType computeType, ComputeShader computeShader, Uint3 threadCount, uint32_t sessionID = -1);
 		static void DispatchBufferCopy(ComputeType computeType, Buffer source, Buffer destination, uint64_t size, uint64_t sourceOffset = 0, uint64_t destinationOffset = 0, uint32_t sessionID = -1);
 		static void DispatchBufferBarrier(ComputeType computeType, Buffer buffer, emberCommon::PipelineStage sourceStages, emberCommon::ComputeBarrierFlag sourceAccess, emberCommon::PipelineStage destinationStages, emberCommon::ComputeBarrierFlag destinationAccess, uint64_t offset = 0, uint64_t size = UINT64_MAX, uint32_t sessionID = -1);
 		static void DispatchBarrier(ComputeType computeType, emberCommon::ComputeBarrierFlag srcBarrierFlags, emberCommon::ComputeBarrierFlag dstBarrierFlags, uint32_t sessionID = -1);
@@ -324,6 +323,7 @@ namespace emberCore
 	private: // Methods
 		// Backend access:
 		static emberBackendInterface::IBuffer* ResolveBuffer(Buffer buffer);	// never returns nullptr
+		static emberBackendInterface::IComputeShader* ResolveComputeShader(ComputeShader computeShader);	// returns nullptr if the handle is empty or expired. The queue then logs an error and skips the dispatch.
 
 		// Delete all constructors:
 		Compute() = delete;

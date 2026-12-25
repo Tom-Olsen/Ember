@@ -1,5 +1,5 @@
 {
-    "computeShaderName": "water",
+    "assetId": "41f3d4c5-e29d-4512-b8f7-e1abaed850c0",
     "sourcePath": "../src/water.comp.hlsl",
     "binaryPath": "../bin/water.comp.spv",
     "accessRights":

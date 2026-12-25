@@ -1,5 +1,5 @@
 {
-    "computeShaderName": "density2d",
+    "assetId": "ae23ec58-c803-4260-ba18-0ba1826896f1",
     "sourcePath": "../src/density2d.comp.hlsl",
     "binaryPath": "../bin/density2d.comp.spv",
     "accessRights":

@@ -1,5 +1,5 @@
 {
-    "computeShaderName": "opticalDepthTexture3d",
+    "assetId": "4e669dd3-40ad-4f9d-8e6d-30c260bc5fc2",
     "sourcePath": "../src/opticalDepthTexture3d.comp.hlsl",
     "binaryPath": "../bin/opticalDepthTexture3d.comp.spv",
     "accessRights":

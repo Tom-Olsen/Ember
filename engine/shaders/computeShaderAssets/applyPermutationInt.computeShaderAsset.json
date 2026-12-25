@@ -1,5 +1,5 @@
 {
-    "computeShaderName": "applyPermutationInt",
+    "assetId": "95bdcf16-a5eb-4645-ac13-bb2e816a1ea6",
     "sourcePath": "../src/compute/permutation/applyPermutationInt.comp.hlsl",
     "binaryPath": "../bin/applyPermutationInt.comp.spv",
     "accessRights":

@@ -33,7 +33,7 @@ namespace emberCore
 	class AssetLibrary;
 	class BufferResource;
 	class CallProperties;
-	class ComputeShaderManager;
+	class ComputeShaderResource;
 	class Core;
 	class InstanceBufferResource;
 	class MaterialResource;
@@ -53,7 +53,7 @@ namespace emberCore
 		friend class AssetLibrary;
 		friend class BufferResource;
 		friend class CallProperties;
-		friend class ComputeShaderManager;
+		friend class ComputeShaderResource;
 		friend class Core;
 		friend class InstanceBufferResource;
 		friend class MaterialResource;

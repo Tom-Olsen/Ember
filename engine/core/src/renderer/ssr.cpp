@@ -1,7 +1,7 @@
 #include "ssr.h"
+#include "assetManager.h"
 #include "callProperties.h"
 #include "compute.h"
-#include "computeShaderManager.h"
 #include "renderer.h"
 #include <algorithm>
 #include <utility>
@@ -14,11 +14,11 @@ namespace emberCore
 	// Constructor/Destructor:
 	Ssr::Ssr()
 	{
-		m_ssrComputeShader = ComputeShaderManager::TryGetComputeShader("ssr");
-		m_ssrReflectionMapComputeShader = ComputeShaderManager::TryGetComputeShader("ssrMap");
-		m_ssrCompositComputeShader = ComputeShaderManager::TryGetComputeShader("ssrComposit");
-		m_ssrReflectionUvMapComputeShader = ComputeShaderManager::TryGetComputeShader("ssrUvMap");
-		m_ssrUvCompositComputeShader = ComputeShaderManager::TryGetComputeShader("ssrUvComposit");
+		m_ssrComputeShader = AssetManager::GetComputeShader("ssr");
+		m_ssrReflectionMapComputeShader = AssetManager::GetComputeShader("ssrMap");
+		m_ssrCompositComputeShader = AssetManager::GetComputeShader("ssrComposit");
+		m_ssrReflectionUvMapComputeShader = AssetManager::GetComputeShader("ssrUvMap");
+		m_ssrUvCompositComputeShader = AssetManager::GetComputeShader("ssrUvComposit");
 	}
 	Ssr::~Ssr() = default;
 

@@ -1,5 +1,5 @@
 {
-    "computeShaderName": "bigFlipUint",
+    "assetId": "3a13c788-9319-4465-acea-5d2adb73ee28",
     "sourcePath": "../src/compute/bitonicSortUint/bigFlipUint.comp.hlsl",
     "binaryPath": "../bin/bigFlipUint.comp.spv",
     "accessRights":

@@ -1,6 +1,7 @@
 #pragma once
 #include "commonAssetId.h"
 #include "commonResourceAccessRights.h"
+#include "computeShader.h"
 #include "mesh.h"
 #include "resourceHandleFwd.h"
 #include <filesystem>
@@ -13,12 +14,14 @@
 // Forward declarations:
 namespace emberAssetLoader
 {
+	struct ComputeShaderAsset;
 	struct MaterialAsset;
 	struct MeshAsset;
 	struct TextureAsset;
 }
 namespace emberBackendInterface
 {
+	class IComputeShader;
 	class IMaterial;
 }
 
@@ -40,6 +43,11 @@ namespace emberCore
 			emberCommon::ResourceAccessRights accessRights;
 			std::unique_ptr<MaterialResource> pMaterial;
 		};
+		struct ComputeShaderEntry
+		{
+			emberCommon::ResourceAccessRights accessRights;
+			ComputeShaderResource computeShader;
+		};
 
 	private: // Members:
 		std::unordered_map<emberCommon::AssetId, MeshResource> m_meshes;
@@ -51,6 +59,8 @@ namespace emberCore
 		Material m_errorMaterial;
 		GizmoMaterial m_errorGizmoMaterial;
 		ShadowMaterial m_defaultShadowMaterial;
+		std::unordered_map<emberCommon::AssetId, ComputeShaderEntry> m_computeShaders;
+		std::unordered_map<std::string, emberCommon::AssetId> m_computeShaderNames;
 
 	public: // Methods:
 		// Constructor/Destructor:
@@ -69,9 +79,11 @@ namespace emberCore
 		void LoadDefaultMeshes();
 		void LoadDefaultTextures();
 		void LoadDefaultMaterials();
+		void LoadDefaultComputeShaders();
 		void LoadMeshAssets(const std::filesystem::path& directoryPath);
 		void LoadTextureAssets(const std::filesystem::path& directoryPath);
 		void LoadMaterialAssets(const std::filesystem::path& directoryPath);
+		void LoadComputeShaderAssets(const std::filesystem::path& directoryPath);
 
 		// Meshes:
 		Mesh AddMesh(MeshResource&& mesh);	// the library takes ownership. Returns an empty handle if the mesh has no name or the name is taken.
@@ -104,6 +116,12 @@ namespace emberCore
 		void DeleteMaterial(Material material);	// materials that are not deletable are kept.
 		std::unique_ptr<emberBackendInterface::IMaterial> ExtractBackendMaterial(const std::string& name);	// removes a material from the library and returns its backend material. Used for materials that the backend owns, e.g. "present".
 
+		// Compute shaders:
+		ComputeShader GetComputeShader(const std::string& name);
+		ComputeShader GetComputeShader(const emberCommon::AssetId& id);
+		void DeleteComputeShader(ComputeShader computeShader);	// compute shaders that are not deletable are kept.
+		std::unique_ptr<emberBackendInterface::IComputeShader> ExtractBackendComputeShader(const std::string& name);	// removes a compute shader from the library and returns its backend compute shader. Used for compute shaders that the backend owns, e.g. "gammaCorrection".
+
 		// Cleanup:
 		void Clear();
 
@@ -126,5 +144,9 @@ namespace emberCore
 		template<typename Resource>
 		ResourceHandle<Resource> AddMaterial(const emberCommon::AssetId& id, Resource&& material, const emberCommon::ResourceAccessRights& accessRights);
 		void AddMaterialAsset(const emberAssetLoader::MaterialAsset& materialAsset);
+
+		// Compute shaders:
+		ComputeShader AddComputeShader(const emberCommon::AssetId& id, ComputeShaderResource&& computeShader, const emberCommon::ResourceAccessRights& accessRights);
+		void AddComputeShaderAsset(const emberAssetLoader::ComputeShaderAsset& computeShaderAsset);
 	};
 }

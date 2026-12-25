@@ -11,6 +11,9 @@ namespace emberAssetLoader
 {
 	class ComputeShaderAssetLoader
 	{
+	public: // Members:
+		static constexpr std::string_view s_fileExtension = ".computeShaderAsset.json";
+
 	public: // Methods:
 		static ComputeShaderAsset Load(const std::filesystem::path& path);
 

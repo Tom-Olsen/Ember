@@ -1,5 +1,5 @@
 {
-    "computeShaderName": "ssaoKernelSampled",
+    "assetId": "031f851e-64cc-44f1-902b-90a6b857f0c3",
     "sourcePath": "../src/compute/ssaoKernelSampled.comp.hlsl",
     "binaryPath": "../bin/ssaoKernelSampled.comp.spv",
     "accessRights":

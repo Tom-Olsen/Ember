@@ -1,5 +1,5 @@
 {
-    "computeShaderName": "updatePositions",
+    "assetId": "c0076d52-024b-4499-9a1a-57346995b602",
     "sourcePath": "../src/compute/updatePositions.comp.hlsl",
     "binaryPath": "../bin/updatePositions.comp.spv",
     "accessRights":

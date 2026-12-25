@@ -1,6 +1,6 @@
 #include "gpuSort.h"
+#include "assetManager.h"
 #include "callProperties.h"
-#include "computeShaderManager.h"
 
 
 
@@ -48,17 +48,17 @@ namespace emberCore
 
 		if constexpr (std::is_same_v<T, int>)
 		{
-			s_localBitonicSortComputeShader = ComputeShaderManager::TryGetComputeShader("localBitonicSortInt");
-			s_bigFlipComputeShader = ComputeShaderManager::TryGetComputeShader("bigFlipInt");
-			s_bigDisperseComputeShader = ComputeShaderManager::TryGetComputeShader("bigDisperseInt");
-			s_localDisperseComputeShader = ComputeShaderManager::TryGetComputeShader("localDisperseInt");
+			s_localBitonicSortComputeShader = AssetManager::GetComputeShader("localBitonicSortInt");
+			s_bigFlipComputeShader = AssetManager::GetComputeShader("bigFlipInt");
+			s_bigDisperseComputeShader = AssetManager::GetComputeShader("bigDisperseInt");
+			s_localDisperseComputeShader = AssetManager::GetComputeShader("localDisperseInt");
 
-			s_localBitonicSortPermutationComputeShader = ComputeShaderManager::TryGetComputeShader("localBitonicSortPermutationInt");
-			s_bigFlipPermutationComputeShader = ComputeShaderManager::TryGetComputeShader("bigFlipPermutationInt");
-			s_bigDispersePermutationComputeShader = ComputeShaderManager::TryGetComputeShader("bigDispersePermutationInt");
-			s_localDispersePermutationComputeShader = ComputeShaderManager::TryGetComputeShader("localDispersePermutationInt");
+			s_localBitonicSortPermutationComputeShader = AssetManager::GetComputeShader("localBitonicSortPermutationInt");
+			s_bigFlipPermutationComputeShader = AssetManager::GetComputeShader("bigFlipPermutationInt");
+			s_bigDispersePermutationComputeShader = AssetManager::GetComputeShader("bigDispersePermutationInt");
+			s_localDispersePermutationComputeShader = AssetManager::GetComputeShader("localDispersePermutationInt");
 
-			s_applyPermutationComputeShader = ComputeShaderManager::TryGetComputeShader("applyPermutationInt");
+			s_applyPermutationComputeShader = AssetManager::GetComputeShader("applyPermutationInt");
 		}
 		if constexpr (std::is_same_v<T, Int2>)
 		{
@@ -70,17 +70,17 @@ namespace emberCore
 		}
 		if constexpr (std::is_same_v<T, uint32_t>)
 		{
-			s_localBitonicSortComputeShader = ComputeShaderManager::TryGetComputeShader("localBitonicSortUint");
-			s_bigFlipComputeShader = ComputeShaderManager::TryGetComputeShader("bigFlipUint");
-			s_bigDisperseComputeShader = ComputeShaderManager::TryGetComputeShader("bigDisperseInt");
-			s_localDisperseComputeShader = ComputeShaderManager::TryGetComputeShader("localDisperseUint");
+			s_localBitonicSortComputeShader = AssetManager::GetComputeShader("localBitonicSortUint");
+			s_bigFlipComputeShader = AssetManager::GetComputeShader("bigFlipUint");
+			s_bigDisperseComputeShader = AssetManager::GetComputeShader("bigDisperseInt");
+			s_localDisperseComputeShader = AssetManager::GetComputeShader("localDisperseUint");
 
-			s_localBitonicSortPermutationComputeShader = ComputeShaderManager::TryGetComputeShader("localBitonicSortPermutationUint");
-			s_bigFlipPermutationComputeShader = ComputeShaderManager::TryGetComputeShader("bigFlipPermutationUint");
-			s_bigDispersePermutationComputeShader = ComputeShaderManager::TryGetComputeShader("bigDispersePermutationUint");
-			s_localDispersePermutationComputeShader = ComputeShaderManager::TryGetComputeShader("localDispersePermutationUint");
+			s_localBitonicSortPermutationComputeShader = AssetManager::GetComputeShader("localBitonicSortPermutationUint");
+			s_bigFlipPermutationComputeShader = AssetManager::GetComputeShader("bigFlipPermutationUint");
+			s_bigDispersePermutationComputeShader = AssetManager::GetComputeShader("bigDispersePermutationUint");
+			s_localDispersePermutationComputeShader = AssetManager::GetComputeShader("localDispersePermutationUint");
 
-			s_applyPermutationComputeShader = ComputeShaderManager::TryGetComputeShader("applyPermutationUint");
+			s_applyPermutationComputeShader = AssetManager::GetComputeShader("applyPermutationUint");
 		}
 		if constexpr (std::is_same_v<T, Uint2>)
 		{
@@ -92,53 +92,53 @@ namespace emberCore
 		}
 		if constexpr (std::is_same_v<T, float>)
 		{
-			s_localBitonicSortComputeShader = ComputeShaderManager::TryGetComputeShader("localBitonicSortFloat");
-			s_bigFlipComputeShader = ComputeShaderManager::TryGetComputeShader("bigFlipFloat");
-			s_bigDisperseComputeShader = ComputeShaderManager::TryGetComputeShader("bigDisperseFloat");
-			s_localDisperseComputeShader = ComputeShaderManager::TryGetComputeShader("localDisperseFloat");
+			s_localBitonicSortComputeShader = AssetManager::GetComputeShader("localBitonicSortFloat");
+			s_bigFlipComputeShader = AssetManager::GetComputeShader("bigFlipFloat");
+			s_bigDisperseComputeShader = AssetManager::GetComputeShader("bigDisperseFloat");
+			s_localDisperseComputeShader = AssetManager::GetComputeShader("localDisperseFloat");
 
-			s_localBitonicSortPermutationComputeShader = ComputeShaderManager::TryGetComputeShader("localBitonicSortPermutationFloat");
-			s_bigFlipPermutationComputeShader = ComputeShaderManager::TryGetComputeShader("bigFlipPermutationFloat");
-			s_bigDispersePermutationComputeShader = ComputeShaderManager::TryGetComputeShader("bigDispersePermutationFloat");
-			s_localDispersePermutationComputeShader = ComputeShaderManager::TryGetComputeShader("localDispersePermutationFloat");
+			s_localBitonicSortPermutationComputeShader = AssetManager::GetComputeShader("localBitonicSortPermutationFloat");
+			s_bigFlipPermutationComputeShader = AssetManager::GetComputeShader("bigFlipPermutationFloat");
+			s_bigDispersePermutationComputeShader = AssetManager::GetComputeShader("bigDispersePermutationFloat");
+			s_localDispersePermutationComputeShader = AssetManager::GetComputeShader("localDispersePermutationFloat");
 
-			s_applyPermutationComputeShader = ComputeShaderManager::TryGetComputeShader("applyPermutationFloat");
+			s_applyPermutationComputeShader = AssetManager::GetComputeShader("applyPermutationFloat");
 		}
 		if constexpr (std::is_same_v<T, Float2>)
 		{
-			s_localBitonicSortComputeShader = ComputeShaderManager::TryGetComputeShader("localBitonicSortFloat2");
-			s_bigFlipComputeShader = ComputeShaderManager::TryGetComputeShader("bigFlipFloat2");
-			s_bigDisperseComputeShader = ComputeShaderManager::TryGetComputeShader("bigDisperseFloat2");
-			s_localDisperseComputeShader = ComputeShaderManager::TryGetComputeShader("localDisperseFloat2");
+			s_localBitonicSortComputeShader = AssetManager::GetComputeShader("localBitonicSortFloat2");
+			s_bigFlipComputeShader = AssetManager::GetComputeShader("bigFlipFloat2");
+			s_bigDisperseComputeShader = AssetManager::GetComputeShader("bigDisperseFloat2");
+			s_localDisperseComputeShader = AssetManager::GetComputeShader("localDisperseFloat2");
 
-			s_localBitonicSortPermutationComputeShader = ComputeShaderManager::TryGetComputeShader("localBitonicSortPermutationFloat2");
-			s_bigFlipPermutationComputeShader = ComputeShaderManager::TryGetComputeShader("bigFlipPermutationFloat2");
-			s_bigDispersePermutationComputeShader = ComputeShaderManager::TryGetComputeShader("bigDispersePermutationFloat2");
-			s_localDispersePermutationComputeShader = ComputeShaderManager::TryGetComputeShader("localDispersePermutationFloat2");
+			s_localBitonicSortPermutationComputeShader = AssetManager::GetComputeShader("localBitonicSortPermutationFloat2");
+			s_bigFlipPermutationComputeShader = AssetManager::GetComputeShader("bigFlipPermutationFloat2");
+			s_bigDispersePermutationComputeShader = AssetManager::GetComputeShader("bigDispersePermutationFloat2");
+			s_localDispersePermutationComputeShader = AssetManager::GetComputeShader("localDispersePermutationFloat2");
 
-			s_applyPermutationComputeShader = ComputeShaderManager::TryGetComputeShader("applyPermutationFloat2");
+			s_applyPermutationComputeShader = AssetManager::GetComputeShader("applyPermutationFloat2");
 		}
 		if constexpr (std::is_same_v<T, Float3>)
 		{
-			s_localBitonicSortComputeShader = ComputeShaderManager::TryGetComputeShader("localBitonicSortFloat3");
-			s_bigFlipComputeShader = ComputeShaderManager::TryGetComputeShader("bigFlipFloat3");
-			s_bigDisperseComputeShader = ComputeShaderManager::TryGetComputeShader("bigDisperseFloat3");
-			s_localDisperseComputeShader = ComputeShaderManager::TryGetComputeShader("localDisperseFloat3");
+			s_localBitonicSortComputeShader = AssetManager::GetComputeShader("localBitonicSortFloat3");
+			s_bigFlipComputeShader = AssetManager::GetComputeShader("bigFlipFloat3");
+			s_bigDisperseComputeShader = AssetManager::GetComputeShader("bigDisperseFloat3");
+			s_localDisperseComputeShader = AssetManager::GetComputeShader("localDisperseFloat3");
 
-			s_localBitonicSortPermutationComputeShader = ComputeShaderManager::TryGetComputeShader("localBitonicSortPermutationFloat3");
-			s_bigFlipPermutationComputeShader = ComputeShaderManager::TryGetComputeShader("bigFlipPermutationFloat3");
-			s_bigDispersePermutationComputeShader = ComputeShaderManager::TryGetComputeShader("bigDispersePermutationFloat3");
-			s_localDispersePermutationComputeShader = ComputeShaderManager::TryGetComputeShader("localDispersePermutationFloat3");
+			s_localBitonicSortPermutationComputeShader = AssetManager::GetComputeShader("localBitonicSortPermutationFloat3");
+			s_bigFlipPermutationComputeShader = AssetManager::GetComputeShader("bigFlipPermutationFloat3");
+			s_bigDispersePermutationComputeShader = AssetManager::GetComputeShader("bigDispersePermutationFloat3");
+			s_localDispersePermutationComputeShader = AssetManager::GetComputeShader("localDispersePermutationFloat3");
 
-			s_applyPermutationComputeShader = ComputeShaderManager::TryGetComputeShader("applyPermutationFloat3");
+			s_applyPermutationComputeShader = AssetManager::GetComputeShader("applyPermutationFloat3");
 		}
 		if constexpr (std::is_same_v<T, Float4>)
 		{
 			throw std::runtime_error("GpuSort<Float4>::Init: shaders for Float4 not implemented yet.");
 		}
 
-		s_initIndexBufferComputeShader = ComputeShaderManager::TryGetComputeShader("initIndexBuffer");
-		s_invertPermutationComputeShader = ComputeShaderManager::TryGetComputeShader("invertPermutation");
+		s_initIndexBufferComputeShader = AssetManager::GetComputeShader("initIndexBuffer");
+		s_invertPermutationComputeShader = AssetManager::GetComputeShader("invertPermutation");
 	}
 	template <typename T>
 	void GpuSort<T>::Clear()
@@ -177,7 +177,7 @@ namespace emberCore
 			return;
 
 		// Gpu buffer access setup:
-		int blockSize = 2 * s_localBitonicSortComputeShader.GetBlockSize().x;
+		int blockSize = 2 * s_localBitonicSortComputeShader->GetBlockSize().x;
 		int bufferSize = static_cast<int>(buffer->GetCount());   // total number of elements for sorting (entire buffer).
 		int height = math::NextPowerOfTwo((uint32_t)bufferSize);	// height of biggest flip.
 		Uint3 threadCountLocal = Uint3(bufferSize / 2, 1, 1);		// local bitonicSort/dispere only ever need to check entries up to buffer size.
@@ -231,7 +231,7 @@ namespace emberCore
 			throw std::runtime_error("GpuSort::SortPermutation: shaders for this type not implemented yet.");
 
 		// Gpu buffer access setup:
-		int blockSize = 2 * s_localBitonicSortPermutationComputeShader.GetBlockSize().x;
+		int blockSize = 2 * s_localBitonicSortPermutationComputeShader->GetBlockSize().x;
 		int bufferSize = static_cast<int>(buffer->GetCount());	// total number of elements for sorting (entire buffer).
 		int height = math::NextPowerOfTwo((uint32_t)bufferSize);	// height of biggest flip.
 		Uint3 threadCountLocal = Uint3(bufferSize / 2, 1, 1);		// local bitonicSort/dispere only ever need to check entries up to buffer size.

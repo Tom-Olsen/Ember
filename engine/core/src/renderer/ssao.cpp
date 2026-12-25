@@ -1,7 +1,7 @@
 #include "ssao.h"
+#include "assetManager.h"
 #include "callProperties.h"
 #include "compute.h"
-#include "computeShaderManager.h"
 #include "emberMath.h"
 #include "renderer.h"
 #include "ssaoConstants.h"
@@ -16,10 +16,10 @@ namespace emberCore
 	// Constructor/Destructor:
 	Ssao::Ssao()
 	{
-		m_ssaoKernelSampledComputeShader = ComputeShaderManager::TryGetComputeShader("ssaoKernelSampled");
-		m_ssaoBitmaskSampledComputeShader = ComputeShaderManager::TryGetComputeShader("ssaoBitmaskSampled");
-		m_ssaoTemporalComputeShader = ComputeShaderManager::TryGetComputeShader("ssaoTemporal");
-		m_ssaoUpsampleBlurComputeShader = ComputeShaderManager::TryGetComputeShader("ssaoUpsampleBlur");
+		m_ssaoKernelSampledComputeShader = AssetManager::GetComputeShader("ssaoKernelSampled");
+		m_ssaoBitmaskSampledComputeShader = AssetManager::GetComputeShader("ssaoBitmaskSampled");
+		m_ssaoTemporalComputeShader = AssetManager::GetComputeShader("ssaoTemporal");
+		m_ssaoUpsampleBlurComputeShader = AssetManager::GetComputeShader("ssaoUpsampleBlur");
 		UpdateTextures();
 		UpdateSamplingKernel();
 	}
@@ -49,7 +49,7 @@ namespace emberCore
 
 		// Queue SSAO:
 		{
-			ComputeShader& ssaoComputeShader = m_ssaoMode == SsaoMode::bitmaskSampled ? m_ssaoBitmaskSampledComputeShader : m_ssaoKernelSampledComputeShader;
+			ComputeShader ssaoComputeShader = m_ssaoMode == SsaoMode::bitmaskSampled ? m_ssaoBitmaskSampledComputeShader : m_ssaoKernelSampledComputeShader;
 			CallProperties callProperties = Compute::PostGeometry::DispatchComputeShader(ssaoComputeShader, Uint3(m_aoWidth, m_aoHeight, 1));
 			callProperties.SetTexture("ambientOcclusionMap", m_ssaoTexture);
 		}
@@ -318,26 +318,26 @@ namespace emberCore
 			Radians angle = Radians(math::goldenAngle * float(i));
 			float diskRadius = math::Sqrt(directionFraction);
 			Float3 direction(diskRadius * math::Cos(angle), diskRadius * math::Sin(angle), math::Sqrt(1.0f - directionFraction));
-			m_ssaoKernelSampledComputeShader.SetValue("SamplingKernel", "sampleDirections", uint32_t(i), direction);
+			m_ssaoKernelSampledComputeShader->SetValue("SamplingKernel", "sampleDirections", uint32_t(i), direction);
 		}
 	}
 	void Ssao::SetSamplingParameters()
 	{
 		if (m_ssaoMode == SsaoMode::kernelSampled)
 		{
-			m_ssaoKernelSampledComputeShader.SetValue("SsaoSamplingParameters", "sampleCount", m_sampleCount);
-			m_ssaoKernelSampledComputeShader.SetValue("SsaoSamplingParameters", "sampleRadius", m_sampleRadius);
-			m_ssaoKernelSampledComputeShader.SetValue("SsaoSamplingParameters", "sampleBias", m_sampleBias);
-			m_ssaoKernelSampledComputeShader.SetValue("SsaoSamplingParameters", "rngSeed", int(m_rngSeed));
+			m_ssaoKernelSampledComputeShader->SetValue("SsaoSamplingParameters", "sampleCount", m_sampleCount);
+			m_ssaoKernelSampledComputeShader->SetValue("SsaoSamplingParameters", "sampleRadius", m_sampleRadius);
+			m_ssaoKernelSampledComputeShader->SetValue("SsaoSamplingParameters", "sampleBias", m_sampleBias);
+			m_ssaoKernelSampledComputeShader->SetValue("SsaoSamplingParameters", "rngSeed", int(m_rngSeed));
 		}
 		else if (m_ssaoMode == SsaoMode::bitmaskSampled)
 		{
-			m_ssaoBitmaskSampledComputeShader.SetValue("SsaoSamplingParameters", "sliceCount", m_sliceCount);
-			m_ssaoBitmaskSampledComputeShader.SetValue("SsaoSamplingParameters", "samplesPerSide", m_samplesPerSide);
-			m_ssaoBitmaskSampledComputeShader.SetValue("SsaoSamplingParameters", "sampleRadius", m_sampleRadius);
-			m_ssaoBitmaskSampledComputeShader.SetValue("SsaoSamplingParameters", "sampleBias", m_sampleBias);
-			m_ssaoBitmaskSampledComputeShader.SetValue("SsaoSamplingParameters", "sampleThickness", m_sampleThickness);
-			m_ssaoBitmaskSampledComputeShader.SetValue("SsaoSamplingParameters", "rngSeed", int(m_rngSeed));
+			m_ssaoBitmaskSampledComputeShader->SetValue("SsaoSamplingParameters", "sliceCount", m_sliceCount);
+			m_ssaoBitmaskSampledComputeShader->SetValue("SsaoSamplingParameters", "samplesPerSide", m_samplesPerSide);
+			m_ssaoBitmaskSampledComputeShader->SetValue("SsaoSamplingParameters", "sampleRadius", m_sampleRadius);
+			m_ssaoBitmaskSampledComputeShader->SetValue("SsaoSamplingParameters", "sampleBias", m_sampleBias);
+			m_ssaoBitmaskSampledComputeShader->SetValue("SsaoSamplingParameters", "sampleThickness", m_sampleThickness);
+			m_ssaoBitmaskSampledComputeShader->SetValue("SsaoSamplingParameters", "rngSeed", int(m_rngSeed));
 		}
 	}
 }

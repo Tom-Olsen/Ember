@@ -1,5 +1,5 @@
 {
-    "computeShaderName": "forceDensity2d",
+    "assetId": "40dc2e70-c1a8-4d94-8e79-107bcb427dcf",
     "sourcePath": "../src/forceDensity2d.comp.hlsl",
     "binaryPath": "../bin/forceDensity2d.comp.spv",
     "accessRights":

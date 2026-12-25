@@ -1,5 +1,5 @@
 {
-    "computeShaderName": "applyPermutationFloat4",
+    "assetId": "e7ef52e1-03bb-41d4-9765-64a4ec6565dc",
     "sourcePath": "../src/compute/permutation/applyPermutationFloat4.comp.hlsl",
     "binaryPath": "../bin/applyPermutationFloat4.comp.spv",
     "accessRights":

@@ -1,5 +1,5 @@
 {
-    "computeShaderName": "localDispersePermutationUint",
+    "assetId": "b7465760-7f35-459c-85ea-526abfc70102",
     "sourcePath": "../src/compute/bitonicSortUint/localDispersePermutationUint.comp.hlsl",
     "binaryPath": "../bin/localDispersePermutationUint.comp.spv",
     "accessRights":

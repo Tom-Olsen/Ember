@@ -1,5 +1,5 @@
 {
-    "computeShaderName": "cellKeys2d",
+    "assetId": "365dbb2e-1dd6-4d19-abf2-67c9e32e2d84",
     "sourcePath": "../src/cellKeys2d.comp.hlsl",
     "binaryPath": "../bin/cellKeys2d.comp.spv",
     "accessRights":

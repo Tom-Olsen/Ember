@@ -1,5 +1,5 @@
 {
-    "computeShaderName": "startIndices2d",
+    "assetId": "5c8c17e6-7767-457d-8d6c-c39693191d7f",
     "sourcePath": "../src/startIndices2d.comp.hlsl",
     "binaryPath": "../bin/startIndices2d.comp.spv",
     "accessRights":

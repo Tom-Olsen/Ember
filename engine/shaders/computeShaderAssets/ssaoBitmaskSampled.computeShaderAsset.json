@@ -1,5 +1,5 @@
 {
-    "computeShaderName": "ssaoBitmaskSampled",
+    "assetId": "7b06efea-9a00-4208-bb8a-f3c3eb5ec2c4",
     "sourcePath": "../src/compute/ssaoBitmaskSampled.comp.hlsl",
     "binaryPath": "../bin/ssaoBitmaskSampled.comp.spv",
     "accessRights":

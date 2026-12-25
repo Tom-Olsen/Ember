@@ -18,7 +18,6 @@ namespace emberCore
 {
 	// Forward declarations:
 	class AssetManager;
-	class ComputeShaderManager;
 	class Core;
 
 
@@ -27,7 +26,6 @@ namespace emberCore
 	{
 		// Friends:
 		friend class AssetManager;
-		friend class ComputeShaderManager;
 		friend class Core;
 
 	private: // Members:
