@@ -134,12 +134,8 @@ namespace emberEcs
 	}
 	void InstancedMeshRenderer::Update()
 	{
-		const MeshResource* pMesh = m_mesh.Get();
-		if (pMesh == nullptr)
-			return;
-
 		Float4x4 localToWorldMatrix = GetTransform()->GetLocalToWorldMatrix();
-		DrawData drawData(localToWorldMatrix, *pMesh, m_material, GetInstanceCount(), &m_instanceBuffer, m_receiveShadows, m_castShadows, m_cullMode);
+		DrawData drawData(localToWorldMatrix, m_mesh, m_material, GetInstanceCount(), &m_instanceBuffer, m_receiveShadows, m_castShadows, m_cullMode);
 		Renderer::DrawMesh(drawData, m_callProperties);
 	}
 }

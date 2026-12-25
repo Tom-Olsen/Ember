@@ -90,18 +90,18 @@ namespace emberEcs
 		if (!m_mesh.IsValid())
 			m_submeshProperties.clear();
 		m_mesh = mesh;
-		SyncSubmeshProperties(m_mesh.Get());
+		SyncSubmeshProperties();
 	}
 	void MeshRenderer::SetMaterial(const Material& material, uint32_t submeshIndex)
 	{
-		SyncSubmeshProperties(m_mesh.Get());
+		SyncSubmeshProperties();
 		if (submeshIndex >= m_submeshProperties.size())
 			return;
 		AssignMaterial(submeshIndex, material);
 	}
 	void MeshRenderer::SetMaterials(const std::vector<Material>& materials)
 	{
-		SyncSubmeshProperties(m_mesh.Get());
+		SyncSubmeshProperties();
 		if (m_submeshProperties.empty())
 			return;
 		Material errorMaterial = MaterialManager::TryGetMaterial("errorMaterial");
@@ -156,14 +156,14 @@ namespace emberEcs
 	}
 	Material MeshRenderer::GetMaterial(uint32_t submeshIndex) const
 	{
-		SyncSubmeshProperties(m_mesh.Get());
+		SyncSubmeshProperties();
 		if (submeshIndex >= m_submeshProperties.size())
 			return MaterialManager::TryGetMaterial("errorMaterial");
 		return m_submeshProperties[submeshIndex].material;
 	}
 	std::vector<Material> MeshRenderer::GetMaterials() const
 	{
-		SyncSubmeshProperties(m_mesh.Get());
+		SyncSubmeshProperties();
 		std::vector<Material> materials;
 		materials.reserve(m_submeshProperties.size());
 		for (const SubmeshProperties& submeshProperties : m_submeshProperties)
@@ -172,7 +172,7 @@ namespace emberEcs
 	}
 	CallProperties& MeshRenderer::GetCallProperties(uint32_t submeshIndex)
 	{
-		SyncSubmeshProperties(m_mesh.Get());
+		SyncSubmeshProperties();
 		return m_submeshProperties.at(submeshIndex).callProperties;
 	}
 	bool MeshRenderer::GetRaycastEnabled() const
@@ -185,25 +185,24 @@ namespace emberEcs
 	// Overrides:
 	void MeshRenderer::OnCreate()
 	{
-		SyncSubmeshProperties(m_mesh.Get());
+		SyncSubmeshProperties();
 	}
 	void MeshRenderer::Update()
 	{
 		// The mesh may have expired or changed its submesh count since SetMesh().
-		const MeshResource* pMesh = m_mesh.Get();
-		SyncSubmeshProperties(pMesh);
-		if (pMesh == nullptr)
+		SyncSubmeshProperties();
+		if (m_submeshProperties.empty())
 			return;
 
 		Float4x4 localToWorldMatrix = GetTransform()->GetLocalToWorldMatrix();
 		for (uint32_t submeshIndex = 0; submeshIndex < m_submeshProperties.size(); submeshIndex++)
 		{
 			SubmeshProperties& submeshProperties = m_submeshProperties[submeshIndex];
-			DrawData drawData(localToWorldMatrix, *pMesh, submeshProperties.material, m_receiveShadows, m_castShadows, m_cullMode);
+			DrawData drawData(localToWorldMatrix, m_mesh, submeshProperties.material, m_receiveShadows, m_castShadows, m_cullMode);
 			Renderer::DrawSubmesh(drawData, submeshIndex, submeshProperties.callProperties);
 		}
 		if (m_drawLocalBounds)
-			Gizmo::DrawBounds(localToWorldMatrix, pMesh->GetBounds());
+			Gizmo::DrawBounds(localToWorldMatrix, GetLocalBounds());
 		if (m_drawWorldBounds)
 			Gizmo::DrawBounds(Float4x4::identity, GetWorldBounds());
 	}
@@ -212,9 +211,10 @@ namespace emberEcs
 
 	// Private Methods:
 	// Submesh properties:
-	void MeshRenderer::SyncSubmeshProperties(const MeshResource* pMesh) const
+	void MeshRenderer::SyncSubmeshProperties() const
 	{
 		// Slot count follows the submesh count of the mesh. New slots use the error material until a material is assigned:
+		const MeshResource* pMesh = m_mesh.Get();
 		size_t submeshCount = pMesh != nullptr ? pMesh->GetSubmeshCount() : 0;
 		size_t oldCount = m_submeshProperties.size();
 		if (submeshCount == oldCount)

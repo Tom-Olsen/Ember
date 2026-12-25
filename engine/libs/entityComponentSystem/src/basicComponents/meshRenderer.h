@@ -70,7 +70,7 @@ namespace emberEcs
 
 	private: // Methods:
 		// Submesh properties:
-		void SyncSubmeshProperties(const emberCore::MeshResource* pMesh) const;
+		void SyncSubmeshProperties() const;
 		void AssignMaterial(uint32_t submeshIndex, const emberCore::Material& material);
 	};
 }

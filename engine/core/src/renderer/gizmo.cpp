@@ -31,11 +31,7 @@ namespace emberCore
 	// Public Methods:
 	void Gizmo::DrawMesh(Mesh mesh, const Float4x4& localToWorldMatrix)
 	{
-		const MeshResource* pMesh = mesh.Get();
-		if (pMesh == nullptr)
-			return;
-
-		DrawData drawData(localToWorldMatrix, *pMesh, s_material, false, false, s_cullMode);
+		DrawData drawData(localToWorldMatrix, mesh, s_material, false, false, s_cullMode);
 		CallProperties callProperties = Renderer::DrawGizmo(drawData);
 		callProperties.SetValue("SurfaceProperties", "surface_diffuseColor", s_color);
 		callProperties.SetValue("SurfaceProperties", "surface_isLit", s_isLit);

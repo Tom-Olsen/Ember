@@ -53,9 +53,7 @@ namespace emberEngine
 			return;
 
 		const MeshResource* pMesh = pMeshRenderer->GetMesh().Get();
-		const MeshResource* pSphereMesh = m_sphereMesh.Get();
-		const MeshResource* pArrowMesh = m_arrowMesh.Get();
-		if (pMesh == nullptr || pSphereMesh == nullptr || pArrowMesh == nullptr)
+		if (pMesh == nullptr)
 			return;
 		if (pMesh->GetNormals().size() != pMesh->GetVertexCount() || pMesh->GetTangents().size() != pMesh->GetVertexCount())
 			return;
@@ -80,15 +78,15 @@ namespace emberEngine
 			Float3 worldTangent = Float3(normalMatrix * Float4(localTangent, 0.0f));
 
 			// Draw calls:
-			DrawData sphereDrawData(Float4x4::TRS(worldPosition, Float3x3::identity, Float3(0.1f)), *pSphereMesh, m_material, receiveShadows, castShadows);
+			DrawData sphereDrawData(Float4x4::TRS(worldPosition, Float3x3::identity, Float3(0.1f)), m_sphereMesh, m_material, receiveShadows, castShadows);
 			m_callProperties[0] = Renderer::DrawMesh(sphereDrawData);
 			m_callProperties[0].SetValue("SurfaceProperties", "surface_diffuseColor", Float4(0.66f, 0.33f, 0.0f, 1.0f));
 
-			DrawData normalDrawData(Float4x4::TRS(worldPosition, Float3x3::RotateFromTo(Float3::forward, worldNormal), Float3(0.1f)), *pArrowMesh, m_material, receiveShadows, castShadows);
+			DrawData normalDrawData(Float4x4::TRS(worldPosition, Float3x3::RotateFromTo(Float3::forward, worldNormal), Float3(0.1f)), m_arrowMesh, m_material, receiveShadows, castShadows);
 			m_callProperties[1] = Renderer::DrawMesh(normalDrawData);
 			m_callProperties[1].SetValue("SurfaceProperties", "surface_diffuseColor", Float4(0.0f, 0.0f, 1.0f, 1.0f));
 
-			DrawData tangentDrawData(Float4x4::TRS(worldPosition, Float3x3::RotateFromTo(Float3::forward, worldTangent), Float3(0.1f)), *pArrowMesh, m_material, receiveShadows, castShadows);
+			DrawData tangentDrawData(Float4x4::TRS(worldPosition, Float3x3::RotateFromTo(Float3::forward, worldTangent), Float3(0.1f)), m_arrowMesh, m_material, receiveShadows, castShadows);
 			m_callProperties[2] = Renderer::DrawMesh(tangentDrawData);
 			m_callProperties[2].SetValue("SurfaceProperties", "surface_diffuseColor", Float4(1.0f, 0.0f, 0.0f, 1.0f));
 		}

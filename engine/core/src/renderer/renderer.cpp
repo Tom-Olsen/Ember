@@ -90,23 +90,15 @@ namespace emberCore
 
 
 	// Draw calls:
-    void Renderer::DrawOutline(const Float4x4& localToWorldMatrix, const MeshResource& mesh)
-    {
-		if (mesh.IsEmpty())
-			return;
-		emberBackendInterface::IMesh* pIMesh = mesh.GetInterfaceHandle();
-
-		// Missing mesh:
+	void Renderer::DrawOutline(const Float4x4& localToWorldMatrix, Mesh mesh)
+	{
+		emberBackendInterface::IMesh* pIMesh = ResolveMesh(mesh);
 		if (pIMesh == nullptr)
-		{
-			LOG_WARN("Renderer::DrawOutline(...) received an invalid or moved-from mesh.");
 			return;
-		}
 
-		// Valid draw call:
 		CallProperties callProperties(s_pIRenderer->DrawOutline(pIMesh, 0));
 		SetModelData(localToWorldMatrix, callProperties);
-    }
+	}
 	CallProperties Renderer::DrawMesh(const DrawData& drawData)
 	{
 		return DrawSubmesh(drawData, emberCommon::Submesh::entireMesh);
@@ -117,19 +109,13 @@ namespace emberCore
 	}
 	CallProperties Renderer::DrawSubmesh(const DrawData& drawData, uint32_t submeshIndex)
 	{
-		ValidateDrawData(drawData);
-		if (IsDrawEmpty(drawData.mesh, submeshIndex))
+		emberBackendInterface::IMesh* pIMesh = ResolveMesh(drawData.mesh, submeshIndex);
+		if (pIMesh == nullptr)
 			return CallProperties::SkippedDraw();
+
+		ValidateDrawData(drawData);
 		emberBackendInterface::IMaterial* pIMaterial = ResolveSurfaceMaterial(drawData.material);
 		emberCommon::CullMode cullMode = ResolveCullMode(drawData, pIMaterial);
-		emberBackendInterface::IMesh* pIMesh = drawData.mesh.GetInterfaceHandle();
-
-		// Missing mesh:
-		if (pIMesh == nullptr)
-		{
-			LOG_WARN("Renderer::DrawMesh(...) received an invalid or moved-from mesh.");
-			return CallProperties::SkippedDraw();
-		}
 
 		// Error material fallback:
 		bool receiveShadows = drawData.receiveShadows;
@@ -143,24 +129,18 @@ namespace emberCore
 		SetModelData(drawData.localToWorldMatrix, callProperties);
 		SetInstanceBuffer(drawData, callProperties);
 		if (castShadows)
-			callProperties.SetShadowProperties(DrawMeshShadow(drawData, submeshIndex));
+			callProperties.SetShadowProperties(DrawMeshShadow(drawData, pIMesh, submeshIndex));
 		return callProperties;
 	}
 	void Renderer::DrawSubmesh(const DrawData& drawData, uint32_t submeshIndex, CallProperties& callProperties)
 	{
-		ValidateDrawData(drawData);
-		if (IsDrawEmpty(drawData.mesh, submeshIndex))
+		emberBackendInterface::IMesh* pIMesh = ResolveMesh(drawData.mesh, submeshIndex);
+		if (pIMesh == nullptr)
 			return;
+
+		ValidateDrawData(drawData);
 		emberBackendInterface::IMaterial* pIMaterial = ResolveSurfaceMaterial(drawData.material);
 		emberCommon::CullMode cullMode = ResolveCullMode(drawData, pIMaterial);
-		emberBackendInterface::IMesh* pIMesh = drawData.mesh.GetInterfaceHandle();
-
-		// Missing mesh:
-		if (pIMesh == nullptr)
-		{
-			LOG_WARN("Renderer::DrawMesh(...) received an invalid or moved-from mesh.");
-			return;
-		}
 
 		// Error material fallback:
 		if (pIMaterial == MaterialManager::s_pIErrorMaterial)
@@ -180,7 +160,7 @@ namespace emberCore
 			SetModelData(drawData.localToWorldMatrix, fallbackCallProperties);
 			SetInstanceBuffer(drawData, fallbackCallProperties);
 			if (drawData.castShadows)
-				fallbackCallProperties.SetShadowProperties(DrawMeshShadow(drawData, submeshIndex));
+				fallbackCallProperties.SetShadowProperties(DrawMeshShadow(drawData, pIMesh, submeshIndex));
 			return;
 		}
 
@@ -191,26 +171,20 @@ namespace emberCore
 		if (drawData.castShadows)
 		{
 			if (callProperties.HasShadowProperties())
-				DrawMeshShadow(drawData, callProperties.GetShadowProperties(), submeshIndex);
+				DrawMeshShadow(drawData, pIMesh, submeshIndex, callProperties.GetShadowProperties());
 			else
-				callProperties.SetShadowProperties(DrawMeshShadow(drawData, submeshIndex));
+				callProperties.SetShadowProperties(DrawMeshShadow(drawData, pIMesh, submeshIndex));
 		}
 	}
 	CallProperties Renderer::DrawGizmo(const DrawData& drawData)
 	{
-		ValidateDrawData(drawData);
-		if (drawData.mesh.IsEmpty())
+		emberBackendInterface::IMesh* pIMesh = ResolveMesh(drawData.mesh);
+		if (pIMesh == nullptr)
 			return CallProperties::SkippedDraw();
+
+		ValidateDrawData(drawData);
 		emberBackendInterface::IMaterial* pIMaterial = ResolveGizmoMaterial(drawData.material);
 		emberCommon::CullMode cullMode = ResolveCullMode(drawData, pIMaterial);
-		emberBackendInterface::IMesh* pIMesh = drawData.mesh.GetInterfaceHandle();
-
-		// Missing mesh:
-		if (pIMesh == nullptr)
-		{
-			LOG_WARN("Renderer::DrawGizmo(...) received an invalid or moved-from mesh.");
-			return CallProperties::SkippedDraw();
-		}
 
 		// Valid draw call:
 		emberBackendInterface::IDescriptorSetBinding* pICallDescriptorSetBinding = s_pIRenderer->DrawGizmo(drawData.localToWorldMatrix.GetTranslation(), pIMesh, pIMaterial, cullMode, drawData.instanceCount);
@@ -221,19 +195,13 @@ namespace emberCore
 	}
 	void Renderer::DrawGizmo(const DrawData& drawData, CallProperties& callProperties)
 	{
-		ValidateDrawData(drawData);
-		if (drawData.mesh.IsEmpty())
+		emberBackendInterface::IMesh* pIMesh = ResolveMesh(drawData.mesh);
+		if (pIMesh == nullptr)
 			return;
+
+		ValidateDrawData(drawData);
 		emberBackendInterface::IMaterial* pIMaterial = ResolveGizmoMaterial(drawData.material);
 		emberCommon::CullMode cullMode = ResolveCullMode(drawData, pIMaterial);
-		emberBackendInterface::IMesh* pIMesh = drawData.mesh.GetInterfaceHandle();
-
-		// Missing mesh:
-		if (pIMesh == nullptr)
-		{
-			LOG_WARN("Renderer::DrawGizmo(...) received an invalid or moved-from mesh.");
-			return;
-		}
 
 		// Error gizmo material fallback:
 		if (pIMaterial == MaterialManager::s_pIErrorGizmoMaterial)
@@ -395,7 +363,7 @@ namespace emberCore
 
 
 
-	// Private methods:
+	// Private Methods:
 	// Draw mesh helpers:
 	void Renderer::ValidateDrawData(const DrawData& drawData)
 	{
@@ -404,9 +372,18 @@ namespace emberCore
 		if (drawData.instanceCount > 0 && drawData.pInstanceBuffer != nullptr && drawData.instanceCount > drawData.pInstanceBuffer->GetCount())
 			LOG_WARN("Renderer received an instanceCount that exceeds the instance buffer element count.");
 	}
-	bool Renderer::IsDrawEmpty(const MeshResource& mesh, uint32_t submeshIndex)
+	emberBackendInterface::IMesh* Renderer::ResolveMesh(Mesh mesh, uint32_t submeshIndex)
 	{
-		return mesh.IsEmpty() || (submeshIndex != emberCommon::Submesh::entireMesh && mesh.GetSubmesh(submeshIndex).triangleCount == 0);
+		const MeshResource* pMesh = mesh.Get();
+		if (pMesh == nullptr || pMesh->IsEmpty())
+			return nullptr;
+		if (submeshIndex != emberCommon::Submesh::entireMesh && pMesh->GetSubmesh(submeshIndex).triangleCount == 0)
+			return nullptr;
+
+		emberBackendInterface::IMesh* pIMesh = pMesh->GetInterfaceHandle();
+		if (pIMesh == nullptr)
+			LOG_WARN("Renderer::ResolveMesh(...) received a non-empty mesh without a backend mesh.");
+		return pIMesh;
 	}
 	emberCommon::CullMode Renderer::ResolveCullMode(const DrawData& drawData, emberBackendInterface::IMaterial* pIMaterial)
 	{
@@ -462,7 +439,7 @@ namespace emberCore
 
 
 	// Shadow draws calls:
-	CallProperties Renderer::DrawMeshShadow(const DrawData& drawData, uint32_t submeshIndex)
+	CallProperties Renderer::DrawMeshShadow(const DrawData& drawData, emberBackendInterface::IMesh* pIMesh, uint32_t submeshIndex)
 	{
 		ShadowMaterial shadowMaterial = drawData.material.GetShadowMaterial();
 		emberBackendInterface::IMaterial* pIMaterial = shadowMaterial.TryGetInterfaceHandle();
@@ -470,14 +447,13 @@ namespace emberCore
 			return CallProperties::SkippedDraw();
 
 		// Valid draw call:
-		emberBackendInterface::IMesh* pIMesh = drawData.mesh.GetInterfaceHandle();
 		emberBackendInterface::IDescriptorSetBinding* pICallDescriptorSetBinding = s_pIRenderer->DrawMeshShadow(pIMesh, pIMaterial, drawData.instanceCount, submeshIndex);
 		CallProperties callProperties(pICallDescriptorSetBinding);
 		SetModelData(drawData.localToWorldMatrix, callProperties);
 		SetInstanceBuffer(drawData, callProperties);
 		return callProperties;
 	}
-	void Renderer::DrawMeshShadow(const DrawData& drawData, CallProperties& callProperties, uint32_t submeshIndex)
+	void Renderer::DrawMeshShadow(const DrawData& drawData, emberBackendInterface::IMesh* pIMesh, uint32_t submeshIndex, CallProperties& callProperties)
 	{
 		ShadowMaterial shadowMaterial = drawData.material.GetShadowMaterial();
 		emberBackendInterface::IMaterial* pIMaterial = shadowMaterial.TryGetInterfaceHandle();
@@ -489,14 +465,13 @@ namespace emberCore
 		if (pICallDescriptorSetBinding == nullptr)
 		{
 			LOG_WARN("Renderer::DrawMesh(...) received invalid shadow CallProperties. Drawing the shadow with default call properties.");
-			CallProperties fallbackCallProperties = DrawMeshShadow(drawData, submeshIndex);
+			CallProperties fallbackCallProperties = DrawMeshShadow(drawData, pIMesh, submeshIndex);
 			return;
 		}
 
 		// Valid draw call:
 		SetModelData(drawData.localToWorldMatrix, callProperties);
 		SetInstanceBuffer(drawData, callProperties);
-		emberBackendInterface::IMesh* pIMesh = drawData.mesh.GetInterfaceHandle();
 		s_pIRenderer->DrawMeshShadow(pIMesh, pIMaterial, pICallDescriptorSetBinding, drawData.instanceCount, submeshIndex);
 	}
 

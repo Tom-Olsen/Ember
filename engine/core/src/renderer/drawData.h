@@ -2,6 +2,7 @@
 #include "commonCullMode.h"
 #include "emberCoreExport.h"
 #include "emberMath.h"
+#include "mesh.h"
 #include <cstdint>
 
 
@@ -11,7 +12,6 @@ namespace emberCore
 	// Forward declarations:
 	class InstanceBuffer;
 	class Material;
-	class MeshResource;
 
 
 
@@ -20,7 +20,7 @@ namespace emberCore
 	public: // Members:
 		// Mandatory:
 		Float4x4 localToWorldMatrix;
-		const MeshResource& mesh;
+		Mesh mesh;
 		const Material& material;
 
 		// Optional:
@@ -32,9 +32,9 @@ namespace emberCore
 
 	public: // Methods:
 		// Constructors:
-		DrawData(const Float4x4& localToWorldMatrix, const MeshResource& mesh, const Material& material);
-		DrawData(const Float4x4& localToWorldMatrix, const MeshResource& mesh, const Material& material, bool receiveShadows, bool castShadows = true, emberCommon::CullMode cullMode = emberCommon::CullMode::materialDefault);
-		DrawData(const Float4x4& localToWorldMatrix, const MeshResource& mesh, const Material& material, uint32_t instanceCount, InstanceBuffer* pInstanceBuffer = nullptr);
-		DrawData(const Float4x4& localToWorldMatrix, const MeshResource& mesh, const Material& material, uint32_t instanceCount, InstanceBuffer* pInstanceBuffer, bool receiveShadows, bool castShadows = true, emberCommon::CullMode cullMode = emberCommon::CullMode::materialDefault);
+		DrawData(const Float4x4& localToWorldMatrix, Mesh mesh, const Material& material);
+		DrawData(const Float4x4& localToWorldMatrix, Mesh mesh, const Material& material, bool receiveShadows, bool castShadows = true, emberCommon::CullMode cullMode = emberCommon::CullMode::materialDefault);
+		DrawData(const Float4x4& localToWorldMatrix, Mesh mesh, const Material& material, uint32_t instanceCount, InstanceBuffer* pInstanceBuffer = nullptr);
+		DrawData(const Float4x4& localToWorldMatrix, Mesh mesh, const Material& material, uint32_t instanceCount, InstanceBuffer* pInstanceBuffer, bool receiveShadows, bool castShadows = true, emberCommon::CullMode cullMode = emberCommon::CullMode::materialDefault);
 	};
 }

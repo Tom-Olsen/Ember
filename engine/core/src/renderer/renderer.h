@@ -2,6 +2,7 @@
 #include "commonBufferUsage.h"
 #include "commonLighting.h"
 #include "commonRendererCreateInfo.h"
+#include "commonSubmesh.h"
 #include "commonTextureFormat.h"
 #include "commonTextureImageCountMode.h"
 #include "commonTextureUsage.h"
@@ -14,7 +15,7 @@
 
 
 
-// Forward decleration:
+// Forward declarations:
 namespace emberBackendInterface
 {
 	class IBuffer;
@@ -34,7 +35,6 @@ namespace emberCore
 	class Buffer;
 	class ComputeShaderManager;
 	class Material;
-	class MeshResource;
 	class CallProperties;
 
 	
@@ -72,7 +72,7 @@ namespace emberCore
 		static void AddPositionalLight(const Float3& position, float intensity, const Float3& color, emberCommon::ShadowType shadowType, float blendStart, float blendEnd, const Float4x4& worldToClipMatrix);
 
 		// Draw calls:
-		static void DrawOutline(const Float4x4& localToWorldMatrix, const MeshResource& mesh);
+		static void DrawOutline(const Float4x4& localToWorldMatrix, Mesh mesh);
 		static CallProperties DrawMesh(const DrawData& drawData);
 		static void DrawMesh(const DrawData& drawData, CallProperties& callProperties);
 		static CallProperties DrawSubmesh(const DrawData& drawData, uint32_t submeshIndex);
@@ -120,7 +120,7 @@ namespace emberCore
 	private: // Methods:
 		// Draw mesh helpers:
 		static void ValidateDrawData(const DrawData& drawData);
-		static bool IsDrawEmpty(const MeshResource& mesh, uint32_t submeshIndex);
+		static emberBackendInterface::IMesh* ResolveMesh(Mesh mesh, uint32_t submeshIndex = emberCommon::Submesh::entireMesh);
 		static emberCommon::CullMode ResolveCullMode(const DrawData& drawData, emberBackendInterface::IMaterial* pIMaterial);
 		
 		// Set default bindings:
@@ -128,8 +128,8 @@ namespace emberCore
 		static void SetInstanceBuffer(const DrawData& drawData, CallProperties& callProperties);
 
 		// Shadow draws calls:
-		static CallProperties DrawMeshShadow(const DrawData& drawData, uint32_t submeshIndex);
-		static void DrawMeshShadow(const DrawData& drawData, CallProperties& callProperties, uint32_t submeshIndex);
+		static CallProperties DrawMeshShadow(const DrawData& drawData, emberBackendInterface::IMesh* pIMesh, uint32_t submeshIndex);
+		static void DrawMeshShadow(const DrawData& drawData, emberBackendInterface::IMesh* pIMesh, uint32_t submeshIndex, CallProperties& callProperties);
 
 		// Material resolution:
 		static emberBackendInterface::IMaterial* ResolveSurfaceMaterial(const Material& material);
