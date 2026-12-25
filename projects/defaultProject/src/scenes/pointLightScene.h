@@ -58,7 +58,7 @@ inline void PointLightScene()
 		entity.GetTransform()->SetPosition(pos);
 
 		MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();
-		pMeshRenderer->SetMesh(MeshManager::GetMesh("cubeSphere"));
+		pMeshRenderer->SetMesh(AssetManager::GetMesh("cubeSphere"));
 		pMeshRenderer->SetMaterial(lightSourceMaterial);
 		pMeshRenderer->SetCastShadows(false);
 		pMeshRenderer->SetReceiveShadows(false);
@@ -80,7 +80,7 @@ inline void PointLightScene()
 		pTransform->SetScale(10.0f);
 
 		MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();
-		pMeshRenderer->SetMesh(MeshManager::GetMesh("unitCubeInverse"));
+		pMeshRenderer->SetMesh(AssetManager::GetMesh("unitCubeInverse"));
 		pMeshRenderer->SetMaterial(roomMaterial);
 	}
 	{// Frame:
@@ -90,7 +90,7 @@ inline void PointLightScene()
 		entity.GetTransform()->SetPosition(pos);
 
 		MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();
-		pMeshRenderer->SetMesh(MeshManager::GetMesh("frame"));
+		pMeshRenderer->SetMesh(AssetManager::GetMesh("frame"));
 		pMeshRenderer->SetMaterial(frameMaterial);
 
 		entity.AddComponent<SpinLocal>();

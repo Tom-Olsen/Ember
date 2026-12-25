@@ -49,7 +49,7 @@ inline void SingleQuadScene()
 		entity.GetTransform()->SetPosition(pos);
 
 		MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();
-		pMeshRenderer->SetMesh(MeshManager::GetMesh("fourLeg"));
+		pMeshRenderer->SetMesh(AssetManager::GetMesh("fourLeg"));
 		pMeshRenderer->SetMaterial(lightSourceMaterial);
 		pMeshRenderer->SetCastShadows(false);
 		pMeshRenderer->SetReceiveShadows(false);
@@ -74,7 +74,7 @@ inline void SingleQuadScene()
 		entity.GetTransform()->SetPosition(0.0f, 0.0f, 0.0f);
 
 		MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();
-		pMeshRenderer->SetMesh(MeshManager::GetMesh("quad"));
+		pMeshRenderer->SetMesh(AssetManager::GetMesh("quad"));
 		pMeshRenderer->SetMaterial(quatMaterial);
 
 		SpinLocal* pSpinLocal = entity.AddComponent<SpinLocal>().Get();

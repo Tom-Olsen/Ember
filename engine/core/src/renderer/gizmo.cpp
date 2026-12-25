@@ -1,8 +1,8 @@
 #include "gizmo.h"
+#include "assetManager.h"
 #include "callProperties.h"
 #include "material.h"
 #include "materialManager.h"
-#include "meshManager.h"
 #include "renderer.h"
 #include <cassert>
 
@@ -266,14 +266,14 @@ namespace emberCore
 	// Private Methods:
 	void Gizmo::Init()
 	{
-		s_quadMesh = MeshManager::GetMesh("quad");
-		s_cubeMesh = MeshManager::GetMesh("cube");
-		s_cubeSphereMesh = MeshManager::GetMesh("cubeSphere");
-		s_coneSmoothMesh = MeshManager::GetMesh("coneSmooth");
-		s_coneFlatMesh = MeshManager::GetMesh("coneFlat");
-		s_zylinderFlatMesh = MeshManager::GetMesh("zylinderFlat");
-		s_arrowFlatMesh = MeshManager::GetMesh("arrowFlat");
-		s_halfCubeSphereMesh = MeshManager::GetMesh("halfCubeSphere");
+		s_quadMesh = AssetManager::GetMesh("quad");
+		s_cubeMesh = AssetManager::GetMesh("cube");
+		s_cubeSphereMesh = AssetManager::GetMesh("cubeSphere");
+		s_coneSmoothMesh = AssetManager::GetMesh("coneSmooth");
+		s_coneFlatMesh = AssetManager::GetMesh("coneFlat");
+		s_zylinderFlatMesh = AssetManager::GetMesh("zylinderFlat");
+		s_arrowFlatMesh = AssetManager::GetMesh("arrowFlat");
+		s_halfCubeSphereMesh = AssetManager::GetMesh("halfCubeSphere");
 
 		s_material = MaterialManager::TryGetGizmoMaterial("gizmoMaterial");
 		s_opaqueMaterial = s_material;

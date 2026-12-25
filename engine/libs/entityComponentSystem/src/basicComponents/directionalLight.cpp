@@ -1,10 +1,10 @@
 ﻿#include "directionalLight.h"
+#include "assetManager.h"
 #include "camera.h"
 #include "gizmo.h"
 #include "logger.h"
 #include "material.h"
 #include "materialManager.h"
-#include "meshManager.h"
 #include "reflection.h"
 #include "renderer.h"
 #include "transform.h"
@@ -178,7 +178,7 @@ namespace emberEcs
 		// Visualization for debugging:
 		if (m_drawFrustum)
 		{
-			MeshResource& fourLeg = MeshManager::GetMesh("fourLeg");
+			Mesh fourLeg = AssetManager::GetMesh("fourLeg");
 			Float4 colors[s_maxShadowCascadeCount] = { Float4::red, Float4::green, Float4::blue, Float4::yellow };
 			for (int i = 0; i < (int)m_shadowCascadeCount; i++)
 			{

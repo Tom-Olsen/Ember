@@ -1,4 +1,5 @@
 #include "drawMeshData.h"
+#include "assetManager.h"
 #include "meshRenderer.h"
 #include "reflection.h"
 using namespace emberCore;
@@ -36,10 +37,8 @@ namespace emberEngine
 	// Overrides:
 	void DrawMeshData::OnCreate()
 	{
-		if (MeshResource* pSphereMesh = MeshManager::TryGetMesh("cubeSphere"))
-			m_sphereMesh = pSphereMesh->GetHandle();
-		if (MeshResource* pArrowMesh = MeshManager::TryGetMesh("arrowFlat"))
-			m_arrowMesh = pArrowMesh->GetHandle();
+		m_sphereMesh = AssetManager::GetMesh("cubeSphere");
+		m_arrowMesh = AssetManager::GetMesh("arrowFlat");
 		m_material = MaterialManager::TryGetMaterial("pbrDeferredGeometryMaterial");
 	}
 	void DrawMeshData::Start()

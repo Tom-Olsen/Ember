@@ -1,4 +1,5 @@
 #include "core.h"
+#include "assetManager.h"
 #include "bufferManager.h"
 #include "compute.h"
 #include "computeShaderManager.h"
@@ -16,7 +17,6 @@
 #include "iWindow.h"
 #include "materialManager.h"
 #include "materialShaderManager.h"
-#include "meshManager.h"
 #include "renderer.h"
 #include "textureManager.h"
 #include "window.h"
@@ -74,7 +74,7 @@ namespace emberCore
 	{
 		BufferManager::Init();
 		TextureManager::Init();
-		MeshManager::Init();
+		AssetManager::Init();
 		Gizmo::Init();
 	}
 	void Core::InitOther()
@@ -106,7 +106,7 @@ namespace emberCore
 	void Core::ClearManagers()
 	{
 		Gizmo::Clear();
-		MeshManager::Clear();
+		AssetManager::Clear();
 		TextureManager::Clear();
 		BufferManager::Clear();
 	}

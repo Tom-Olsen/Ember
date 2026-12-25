@@ -44,7 +44,7 @@ inline void ShadowCascadeScene()
 		Entity& entity = *World::CreateEntity("skybox").Get();
 
 		MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();
-		pMeshRenderer->SetMesh(MeshManager::GetMesh("cube"));
+		pMeshRenderer->SetMesh(AssetManager::GetMesh("cube"));
 		pMeshRenderer->SetMaterial(skyboxMaterial);
 		pMeshRenderer->SetCastShadows(false);
 		pMeshRenderer->SetReceiveShadows(false);
@@ -59,7 +59,7 @@ inline void ShadowCascadeScene()
 	//	pTransform->SetRotation(EulerDegrees(0.0f, 0.0f, 0.0f));
 	//
 	//	MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();
-	//	pMeshRenderer->SetMesh(MeshManager::GetMesh("threeLeg"));
+	//	pMeshRenderer->SetMesh(AssetManager::GetMesh("threeLeg"));
 	//	pMeshRenderer->SetMaterial(pbrMaterial));
 	//	pMeshRenderer->SetCastShadows(true);
 	//	pMeshRenderer->SetReceiveShadows(true);
@@ -83,7 +83,7 @@ inline void ShadowCascadeScene()
 		shadowCascadeCamera = camera;
 
 		MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();
-		pMeshRenderer->SetMesh(MeshManager::GetMesh("camera"));
+		pMeshRenderer->SetMesh(AssetManager::GetMesh("camera"));
 		pMeshRenderer->SetMaterial(pbrMaterial);
 		pMeshRenderer->SetCastShadows(false);
 		pMeshRenderer->SetReceiveShadows(false);
@@ -118,7 +118,7 @@ inline void ShadowCascadeScene()
 		pTransform->SetScale(100);
 
 		MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();
-		pMeshRenderer->SetMesh(MeshManager::GetMesh("quad"));
+		pMeshRenderer->SetMesh(AssetManager::GetMesh("quad"));
 		pMeshRenderer->SetMaterial(pbrMaterial);
 	}
 	{// Cube Array:
@@ -131,7 +131,7 @@ inline void ShadowCascadeScene()
 			entity.GetTransform()->SetPosition(pos);
 
 			MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();
-			pMeshRenderer->SetMesh(MeshManager::GetMesh("cube"));
+			pMeshRenderer->SetMesh(AssetManager::GetMesh("cube"));
 			pMeshRenderer->SetMaterial(cubeArrayMaterial);
 		}
 	}

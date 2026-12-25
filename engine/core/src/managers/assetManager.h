@@ -1,0 +1,51 @@
+#pragma once
+#include "emberCoreExport.h"
+#include "mesh.h"
+#include <filesystem>
+#include <string>
+
+
+
+namespace emberCore
+{
+	// Forward declarations:
+	class AssetLibrary;
+	class Core;
+
+
+
+	class EMBER_CORE_API AssetManager
+	{
+		// Friends:
+		friend class Core;
+
+	private: // Members:
+		static bool s_isInitialized;
+		static AssetLibrary s_activeLibrary;
+
+	public: // Methods:
+		// Asset loading:
+		static void LoadMeshAssets(const std::filesystem::path& directoryPath);
+
+		// Meshes:
+		static void AddMesh(MeshResource&& mesh);
+		static Mesh GetMesh(const std::string& name);
+		static void DeleteMesh(const std::string& name);
+
+		// Debugging:
+		static void Print();
+
+	private: // Methods:
+		// Initialization/Cleanup:
+		static void Init();
+		static void Clear();
+
+		// Delete all constructors:
+		AssetManager() = delete;
+		AssetManager(const AssetManager&) = delete;
+		AssetManager& operator=(const AssetManager&) = delete;
+		AssetManager(AssetManager&&) = delete;
+		AssetManager& operator=(AssetManager&&) = delete;
+		~AssetManager() = delete;
+	};
+}

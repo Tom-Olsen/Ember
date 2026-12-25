@@ -103,7 +103,7 @@ void Fluid3dScene()
 		entity.GetTransform()->SetRotation(EulerDegrees(90.0f, 0.0f, 0.0f));
 
 		MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();
-		pMeshRenderer->SetMesh(MeshManager::GetMesh("cube"));
+		pMeshRenderer->SetMesh(AssetManager::GetMesh("cube"));
 		pMeshRenderer->SetMaterial(skyboxMaterial);
 		pMeshRenderer->SetCastShadows(false);
 		pMeshRenderer->SetReceiveShadows(false);
@@ -116,7 +116,7 @@ void Fluid3dScene()
 		pTransform->SetScale(60.0f);
 
 		MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();
-		pMeshRenderer->SetMesh(MeshManager::GetMesh("quad"));
+		pMeshRenderer->SetMesh(AssetManager::GetMesh("quad"));
 		pMeshRenderer->SetMaterial(floorMaterial);
 	}
 	{// Cube:
@@ -127,7 +127,7 @@ void Fluid3dScene()
 		pTransform->SetScale(Float3(2.0f, 2.0f, 20.0f));
 
 		MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();
-		pMeshRenderer->SetMesh(MeshManager::GetMesh("cube"));
+		pMeshRenderer->SetMesh(AssetManager::GetMesh("cube"));
 		pMeshRenderer->SetMaterial(cubeMaterial);
 
 		//DrawMeshData* pDrawMeshData = entity.AddComponent<DrawMeshData>().Get();
@@ -140,7 +140,7 @@ void Fluid3dScene()
 		pTransform->SetRotation(EulerDegrees(0.0f, 0.0f, 30.0f));
 
 		MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();
-		pMeshRenderer->SetMesh(MeshManager::GetMesh("monkey"));
+		pMeshRenderer->SetMesh(AssetManager::GetMesh("monkey"));
 		pMeshRenderer->SetMaterial(susanneMaterial);
 	}
 	{ // Sph Fluid 3d Gpu:
@@ -193,7 +193,7 @@ void Fluid3dSceneBig()
 		entity.GetTransform()->SetRotation(EulerDegrees(90.0f, 0.0f, 0.0f));
 
 		MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();
-		pMeshRenderer->SetMesh(MeshManager::GetMesh("cube"));
+		pMeshRenderer->SetMesh(AssetManager::GetMesh("cube"));
 		pMeshRenderer->SetMaterial(skyboxMaterial);
 		pMeshRenderer->SetCastShadows(false);
 		pMeshRenderer->SetReceiveShadows(false);
@@ -206,7 +206,7 @@ void Fluid3dSceneBig()
 		pTransform->SetScale(Float3(140.0f, 100.0f, 1.0f));
 
 		MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();
-		pMeshRenderer->SetMesh(MeshManager::GetMesh("quad"));
+		pMeshRenderer->SetMesh(AssetManager::GetMesh("quad"));
 		pMeshRenderer->SetMaterial(floorMaterial);
 	}
 	{ // Sph Fluid 3d Gpu:
