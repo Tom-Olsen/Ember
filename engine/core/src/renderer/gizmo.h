@@ -2,6 +2,7 @@
 #include "commonCullMode.h"
 #include "emberCoreExport.h"
 #include "emberMath.h"
+#include "mesh.h"
 
 
 
@@ -9,9 +10,7 @@ namespace emberCore
 {
 	// Forward declarations:
 	class Core;
-	class Mesh;
 	class GizmoMaterial;
-	class CallProperties;
 
 
 
@@ -21,6 +20,14 @@ namespace emberCore
 		friend class Core;  // for Init()/Clear().
 
 	private: // Members:
+		static MeshHandle s_quadMesh;
+		static MeshHandle s_cubeMesh;
+		static MeshHandle s_cubeSphereMesh;
+		static MeshHandle s_coneSmoothMesh;
+		static MeshHandle s_coneFlatMesh;
+		static MeshHandle s_zylinderFlatMesh;
+		static MeshHandle s_arrowFlatMesh;
+		static MeshHandle s_halfCubeSphereMesh;
 		static GizmoMaterial s_material;
 		static GizmoMaterial s_opaqueMaterial;
 		static GizmoMaterial s_transparentMaterial;
@@ -28,12 +35,8 @@ namespace emberCore
 		static emberCommon::CullMode s_cullMode;
 		static Float4 s_color;
 
-	private: // Methods:
-		static void Init();
-		static void Clear();
-
 	public: // Methods:
-		static void DrawMesh(const Mesh& mesh, const Float4x4& localToWorldMatrix);
+		static void DrawMesh(MeshHandle mesh, const Float4x4& localToWorldMatrix = Float4x4::identity);
 		static void DrawQuad(const Float4x4& localToWorldMatrix);
 		static void DrawCube(const Float4x4& localToWorldMatrix);
 		static void DrawSphere(const Float4x4& localToWorldMatrix);
@@ -61,5 +64,9 @@ namespace emberCore
 		static bool GetIsLit();
 		static emberCommon::CullMode GetCullMode();
 		static Float4 GetColor();
+
+	private: // Methods:
+		static void Init();
+		static void Clear();
 	};
 }

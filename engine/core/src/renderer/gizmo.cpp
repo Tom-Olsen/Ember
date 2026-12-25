@@ -2,7 +2,6 @@
 #include "callProperties.h"
 #include "material.h"
 #include "materialManager.h"
-#include "mesh.h"
 #include "meshManager.h"
 #include "renderer.h"
 #include <cassert>
@@ -12,6 +11,14 @@
 namespace emberCore
 {
 	// Static members:
+	MeshHandle Gizmo::s_quadMesh;
+	MeshHandle Gizmo::s_cubeMesh;
+	MeshHandle Gizmo::s_cubeSphereMesh;
+	MeshHandle Gizmo::s_coneSmoothMesh;
+	MeshHandle Gizmo::s_coneFlatMesh;
+	MeshHandle Gizmo::s_zylinderFlatMesh;
+	MeshHandle Gizmo::s_arrowFlatMesh;
+	MeshHandle Gizmo::s_halfCubeSphereMesh;
 	GizmoMaterial Gizmo::s_material;
 	GizmoMaterial Gizmo::s_opaqueMaterial;
 	GizmoMaterial Gizmo::s_transparentMaterial;
@@ -21,59 +28,40 @@ namespace emberCore
 
 
 
-	// Private methods:
-	void Gizmo::Init()
+	// Public Methods:
+	void Gizmo::DrawMesh(MeshHandle mesh, const Float4x4& localToWorldMatrix)
 	{
-		s_material = MaterialManager::TryGetGizmoMaterial("gizmoMaterial");
-		s_opaqueMaterial = s_material;
-		s_transparentMaterial = s_opaqueMaterial.CloneWithDefaultBindings("gizmoMaterialTransparent", emberCommon::GizmoRenderMode::transparent);
-	}
-	void Gizmo::Clear()
-	{
-		s_material = GizmoMaterial();
-		s_opaqueMaterial = GizmoMaterial();
-		s_transparentMaterial = GizmoMaterial();
-	}
+		const Mesh* pMesh = mesh.Get();
+		if (pMesh == nullptr || pMesh->IsEmpty())
+			return;
 
-
-
-	// Public methods:
-	void Gizmo::DrawMesh(const Mesh& mesh, const Float4x4& localToWorldMatrix)
-	{
-		DrawData drawData(localToWorldMatrix, mesh, s_material, false, false, s_cullMode);
+		DrawData drawData(localToWorldMatrix, *pMesh, s_material, false, false, s_cullMode);
 		CallProperties callProperties = Renderer::DrawGizmo(drawData);
 		callProperties.SetValue("SurfaceProperties", "surface_diffuseColor", s_color);
 		callProperties.SetValue("SurfaceProperties", "surface_isLit", s_isLit);
 	}
 	void Gizmo::DrawQuad(const Float4x4& localToWorldMatrix)
 	{
-		static Mesh& quadMesh = MeshManager::GetMesh("quad");
-		DrawMesh(quadMesh, localToWorldMatrix);
+		DrawMesh(s_quadMesh, localToWorldMatrix);
 	}
 	void Gizmo::DrawCube(const Float4x4& localToWorldMatrix)
 	{
-		static Mesh& cubeMesh = MeshManager::GetMesh("cube");
-		DrawMesh(cubeMesh, localToWorldMatrix);
+		DrawMesh(s_cubeMesh, localToWorldMatrix);
 	}
 	void Gizmo::DrawSphere(const Float4x4& localToWorldMatrix)
 	{
-		static Mesh& cubeSphereMesh = MeshManager::GetMesh("cubeSphere");
-		DrawMesh(cubeSphereMesh, localToWorldMatrix);
+		DrawMesh(s_cubeSphereMesh, localToWorldMatrix);
 	}
 	void Gizmo::DrawConeSmooth(const Float4x4& localToWorldMatrix)
-    {
-		static Mesh& coneSmoothMesh = MeshManager::GetMesh("coneSmooth");
-		DrawMesh(coneSmoothMesh, localToWorldMatrix);
-    }
+	{
+		DrawMesh(s_coneSmoothMesh, localToWorldMatrix);
+	}
 	void Gizmo::DrawConeFlat(const Float4x4& localToWorldMatrix)
-    {
-		static Mesh& coneFlatMesh = MeshManager::GetMesh("coneFlat");
-		DrawMesh(coneFlatMesh, localToWorldMatrix);
-    }
+	{
+		DrawMesh(s_coneFlatMesh, localToWorldMatrix);
+	}
 	void Gizmo::DrawLineSegment(const Float3& start, const Float3& end, float width)
 	{
-		static Mesh& zylinderFlatMesh = MeshManager::GetMesh("zylinderFlat");
-
 		Float3 direction = end - start;
 		if (direction.IsEpsilonZero())
 			return;
@@ -82,24 +70,19 @@ namespace emberCore
 		Float3 position = start + 0.5f * direction;
 		Float3x3 rotationMatrix = Float3x3::RotateFromTo(Float3::up, direction);
 		Float4x4 localToWorldMatrix = Float4x4::TRS(position, rotationMatrix, Float3(width, width, length));
-		DrawMesh(zylinderFlatMesh, localToWorldMatrix);
+		DrawMesh(s_zylinderFlatMesh, localToWorldMatrix);
 	}
 	void Gizmo::DrawArrow(const Float3& position, const Float3& direction, float size)
 	{
-		static Mesh& arrowFlatMesh = MeshManager::GetMesh("arrowFlat");;
-
 		if (direction.IsEpsilonZero())
 			return;
 
 		Float3x3 rotationMatrix = Float3x3::RotateFromTo(Float3::forward, direction);
 		Float4x4 localToWorldMatrix = Float4x4::TRS(position, rotationMatrix, Float3(size));
-		
-		DrawMesh(arrowFlatMesh, localToWorldMatrix);
+		DrawMesh(s_arrowFlatMesh, localToWorldMatrix);
 	}
 	void Gizmo::DrawCapsule(const Capsule& capsule)
 	{
-		static Mesh& halfCubeSphereMesh = MeshManager::GetMesh("halfCubeSphere");
-
 		if (capsule.radius <= 0.0f)
 			return;
 
@@ -115,8 +98,8 @@ namespace emberCore
 		Float3x3 point1Rotation = Float3x3::RotateFromTo(Float3::forward, direction);
 		Float3x3 point0Rotation = point1Rotation * Float3x3::rot180x;
 
-		DrawMesh(halfCubeSphereMesh, Float4x4::TRS(capsule.point0, point0Rotation, scale));
-		DrawMesh(halfCubeSphereMesh, Float4x4::TRS(capsule.point1, point1Rotation, scale));
+		DrawMesh(s_halfCubeSphereMesh, Float4x4::TRS(capsule.point0, point0Rotation, scale));
+		DrawMesh(s_halfCubeSphereMesh, Float4x4::TRS(capsule.point1, point1Rotation, scale));
 		DrawLineSegment(capsule.point0, capsule.point1, diameter);
 	}
 	void Gizmo::DrawFrustum(const Float4x4& localToWorldMatrix, const Float4x4& projectionMatrix, float width)
@@ -280,5 +263,39 @@ namespace emberCore
 	Float4 Gizmo::GetColor()
 	{
 		return s_color;
+	}
+
+
+
+	// Private Methods:
+	void Gizmo::Init()
+	{
+		s_quadMesh = MeshManager::GetMesh("quad");
+		s_cubeMesh = MeshManager::GetMesh("cube");
+		s_cubeSphereMesh = MeshManager::GetMesh("cubeSphere");
+		s_coneSmoothMesh = MeshManager::GetMesh("coneSmooth");
+		s_coneFlatMesh = MeshManager::GetMesh("coneFlat");
+		s_zylinderFlatMesh = MeshManager::GetMesh("zylinderFlat");
+		s_arrowFlatMesh = MeshManager::GetMesh("arrowFlat");
+		s_halfCubeSphereMesh = MeshManager::GetMesh("halfCubeSphere");
+
+		s_material = MaterialManager::TryGetGizmoMaterial("gizmoMaterial");
+		s_opaqueMaterial = s_material;
+		s_transparentMaterial = s_opaqueMaterial.CloneWithDefaultBindings("gizmoMaterialTransparent", emberCommon::GizmoRenderMode::transparent);
+	}
+	void Gizmo::Clear()
+	{
+		s_quadMesh = MeshHandle();
+		s_cubeMesh = MeshHandle();
+		s_cubeSphereMesh = MeshHandle();
+		s_coneSmoothMesh = MeshHandle();
+		s_coneFlatMesh = MeshHandle();
+		s_zylinderFlatMesh = MeshHandle();
+		s_arrowFlatMesh = MeshHandle();
+		s_halfCubeSphereMesh = MeshHandle();
+
+		s_material = GizmoMaterial();
+		s_opaqueMaterial = GizmoMaterial();
+		s_transparentMaterial = GizmoMaterial();
 	}
 }
