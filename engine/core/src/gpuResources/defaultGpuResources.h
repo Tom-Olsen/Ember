@@ -17,18 +17,18 @@ namespace emberBackendInterface
 namespace emberCore
 {
 	// Forward declarations:
+	class AssetManager;
 	class ComputeShaderManager;
 	class Core;
-	class MaterialManager;
 
 
 
 	class EMBER_CORE_API DefaultGpuResources
 	{
 		// Friends:
+		friend class AssetManager;
 		friend class ComputeShaderManager;
 		friend class Core;
-		friend class MaterialManager;
 
 	private: // Members:
 		static bool s_isInitialized;

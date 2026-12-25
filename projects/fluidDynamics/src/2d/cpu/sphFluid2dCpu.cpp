@@ -82,7 +82,10 @@ namespace fluidDynamics
 	// Overrides:
 	void SphFluid2dCpu::OnCreate()
 	{
-		m_particleMaterial = MaterialManager::TryGetMaterial("particleMaterial2d");
+		m_particleMaterial = AssetManager::GetMaterial("particle2d");
+		m_ringMaterial = AssetManager::GetMaterial<ForwardMaterial>("pbrForward")->CopyWithDefaultBindings("attractorRing");
+		m_ringMaterial.SetValue("SurfaceProperties", "surface_isLit", false);
+		m_ringMaterial.SetValue("SurfaceProperties", "surface_diffuseColor", Float4::red);
 		UpdateParticleMesh();
 		UpdateRingMesh();
 		Reset();
@@ -396,10 +399,8 @@ namespace fluidDynamics
 			{
 				m_attractor.point = Float2(hit.GetPoint());
 				Float4x4 localToWorldMatrix = Float4x4::TRS(hit.GetPoint(), Float3x3::identity, Float3(1.0f));
-				Material ringMaterial = MaterialManager::TryGetMaterial("simpleUnlitMaterial");
-				DrawData drawData(localToWorldMatrix, m_ringMesh, ringMaterial, false, false);
-				CallProperties callProperties = Renderer::DrawMesh(drawData);
-				callProperties.SetValue("SurfaceProperties", "surface_diffuseColor", Float4::red);
+				DrawData drawData(localToWorldMatrix, m_ringMesh, m_ringMaterial, false, false);
+				Renderer::DrawMesh(drawData);
 				if (EventSystem::MouseHeld(Input::MouseButton::Left))
 					m_attractor.state = 1;
 				if (EventSystem::MouseHeld(Input::MouseButton::Right))

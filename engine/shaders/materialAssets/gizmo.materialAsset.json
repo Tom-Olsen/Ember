@@ -1,5 +1,5 @@
 {
-    "materialName": "gizmoMaterial",
+    "assetId": "ecd18f7f-bf20-4ec5-a372-4ea3bba8048a",
     "materialShaderName": "gizmoShader",
     "materialPass": "gizmo",
     "renderMode": "opaque",

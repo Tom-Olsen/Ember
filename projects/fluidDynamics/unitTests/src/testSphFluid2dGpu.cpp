@@ -25,7 +25,7 @@ public:
 
 		// Load project shader assets:
 		const std::filesystem::path shadersDirectory = std::filesystem::path(PROJECT_SHADERS_DIR).make_preferred();
-		emberCore::MaterialManager::LoadMaterialAssets(shadersDirectory / "materialAssets");
+		emberCore::AssetManager::LoadMaterialAssets(shadersDirectory / "materialAssets");
 		emberCore::ComputeShaderManager::LoadComputeShaderAssets(shadersDirectory / "computeShaderAssets");
 	}
 	static void TearDownTestSuite()

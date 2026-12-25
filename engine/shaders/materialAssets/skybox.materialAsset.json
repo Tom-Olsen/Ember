@@ -1,5 +1,5 @@
 {
-    "materialName": "skyboxMaterial",
+    "assetId": "3ac073ab-235c-4fcc-a2f4-53125d02cc98",
     "materialShaderName": "skyboxShader",
     "materialPass": "forward",
     "renderMode": "skybox",

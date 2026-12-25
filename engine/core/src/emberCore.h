@@ -50,7 +50,6 @@
 // Managers:
 #include "assetManager.h"
 #include "computeShaderManager.h"
-#include "materialManager.h"
 
 // Other:
 #include "gpuSort.h"

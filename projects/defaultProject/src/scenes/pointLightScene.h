@@ -16,17 +16,17 @@ inline void PointLightScene()
 	bool directionalLightsActive = false;
 
 	// Materials:
-	DeferredMaterial pbrMaterial = MaterialManager::TryGetDeferredMaterial("pbrDeferredGeometryMaterial");
-	DeferredMaterial lightSourceMaterial = MaterialManager::AddMaterial(pbrMaterial->CopyWithDefaultBindings("pointLightMaterial"));
+	DeferredMaterial pbrMaterial = AssetManager::GetMaterial<DeferredMaterial>("pbrDeferredGeometry");
+	DeferredMaterial lightSourceMaterial = AssetManager::AddMaterial(pbrMaterial->CopyWithDefaultBindings("pointLightMaterial"));
 	lightSourceMaterial->SetValue("SurfaceProperties", "surface_isLit", false);
 	lightSourceMaterial->SetValue("SurfaceProperties", "surface_diffuseColor", Float4::white);
-	DeferredMaterial roomMaterial = MaterialManager::AddMaterial(pbrMaterial->CopyWithDefaultBindings("roomMaterial"));
+	DeferredMaterial roomMaterial = AssetManager::AddMaterial(pbrMaterial->CopyWithDefaultBindings("roomMaterial"));
 	roomMaterial->SetTexture("colorMap", AssetManager::GetTexture("bricks1_color"));
 	roomMaterial->SetTexture("roughnessMap", AssetManager::GetTexture("bricks1_roughness"));
 	roomMaterial->SetTexture("normalMap", AssetManager::GetTexture("bricks1_normal"));
 	roomMaterial->SetValue("SurfaceProperties", "surface_roughness", 1.0f);
 	roomMaterial->SetValue("SurfaceProperties", "surface_scaleOffset", Float4(1.0, 1.0, 0, 0));
-	DeferredMaterial frameMaterial = MaterialManager::AddMaterial(pbrMaterial->CopyWithDefaultBindings("frameMaterial"));
+	DeferredMaterial frameMaterial = AssetManager::AddMaterial(pbrMaterial->CopyWithDefaultBindings("frameMaterial"));
 	frameMaterial->SetTexture("colorMap", AssetManager::GetTexture("metal0_color"));
 	frameMaterial->SetTexture("normalMap", AssetManager::GetTexture("metal0_normal"));
 	frameMaterial->SetTexture("metallicMap", AssetManager::GetTexture("metal0_metallic"));

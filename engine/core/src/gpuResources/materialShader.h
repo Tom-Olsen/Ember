@@ -17,7 +17,7 @@ namespace emberBackendInterface
 namespace emberCore
 {
 	// Forward declarations:
-	class MaterialManager;
+	class AssetLibrary;
 	class MaterialShaderManager;
 
 
@@ -25,7 +25,7 @@ namespace emberCore
 	class EMBER_CORE_API MaterialShader
 	{
 		// Friends:
-		friend class MaterialManager;
+		friend class AssetLibrary;
 		friend class MaterialShaderManager;
 
 	private: // Members:

@@ -1,6 +1,6 @@
 #include "meshRenderer.h"
+#include "assetManager.h"
 #include "gizmo.h"
-#include "materialManager.h"
 #include "reflection.h"
 #include "renderer.h"
 #include "transform.h"
@@ -104,7 +104,7 @@ namespace emberEcs
 		SyncSubmeshProperties();
 		if (m_submeshProperties.empty())
 			return;
-		Material errorMaterial = MaterialManager::TryGetMaterial("errorMaterial");
+		Material errorMaterial = AssetManager::GetErrorMaterial();
 		for (size_t submeshIndex = 0; submeshIndex < m_submeshProperties.size(); submeshIndex++)
 			AssignMaterial(static_cast<uint32_t>(submeshIndex), submeshIndex < materials.size() ? materials[submeshIndex] : errorMaterial);
 	}
@@ -158,7 +158,7 @@ namespace emberEcs
 	{
 		SyncSubmeshProperties();
 		if (submeshIndex >= m_submeshProperties.size())
-			return MaterialManager::TryGetMaterial("errorMaterial");
+			return AssetManager::GetErrorMaterial();
 		return m_submeshProperties[submeshIndex].material;
 	}
 	std::vector<Material> MeshRenderer::GetMaterials() const
@@ -224,7 +224,7 @@ namespace emberEcs
 		if (submeshCount < oldCount)
 			return;
 
-		Material errorMaterial = MaterialManager::TryGetMaterial("errorMaterial");
+		Material errorMaterial = AssetManager::GetErrorMaterial();
 		for (size_t submeshIndex = oldCount; submeshIndex < submeshCount; submeshIndex++)
 		{
 			m_submeshProperties[submeshIndex].material = errorMaterial;
@@ -235,7 +235,7 @@ namespace emberEcs
 	{
 		// Invalid materials fall back to the error material.
 		// CallProperties are bound to a material and only rebuilt when it changes:
-		Material resolvedMaterial = material.IsValid() ? material : MaterialManager::TryGetMaterial("errorMaterial");
+		Material resolvedMaterial = material.IsValid() ? material : AssetManager::GetErrorMaterial();
 		SubmeshProperties& submeshProperties = m_submeshProperties[submeshIndex];
 		if (submeshProperties.material == resolvedMaterial)
 			return;

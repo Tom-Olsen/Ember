@@ -1,4 +1,5 @@
 #pragma once
+#include "commonAssetId.h"
 #include "commonForwardRenderMode.h"
 #include "commonGizmoRenderMode.h"
 #include "commonMaterialPass.h"
@@ -62,7 +63,8 @@ namespace emberAssetLoader
 			PresentSettings>;
 
 		// Members:
-		std::string materialName;
+		emberCommon::AssetId assetId;
+		std::string materialName;	// file name without the .materialAsset.json extension
 		std::string materialShaderName;
 		std::array<ShaderStageAsset, static_cast<size_t>(emberCommon::ShaderStage::count)> shaderStages;
 		RenderModeSettings renderModeSettings = std::monostate{};

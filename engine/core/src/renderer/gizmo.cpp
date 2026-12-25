@@ -1,8 +1,7 @@
 #include "gizmo.h"
 #include "assetManager.h"
 #include "callProperties.h"
-#include "material.h"
-#include "materialManager.h"
+#include "gizmoMaterial.h"
 #include "renderer.h"
 #include <cassert>
 
@@ -275,7 +274,7 @@ namespace emberCore
 		s_arrowFlatMesh = AssetManager::GetMesh("arrowFlat");
 		s_halfCubeSphereMesh = AssetManager::GetMesh("halfCubeSphere");
 
-		s_material = MaterialManager::TryGetGizmoMaterial("gizmoMaterial");
+		s_material = AssetManager::GetMaterial<GizmoMaterial>("gizmo");
 		s_opaqueMaterial = s_material;
 		s_transparentMaterial = s_opaqueMaterial->CopyWithDefaultBindings("gizmoMaterialTransparent");
 		s_transparentMaterial.SetRenderMode(emberCommon::GizmoRenderMode::transparent);

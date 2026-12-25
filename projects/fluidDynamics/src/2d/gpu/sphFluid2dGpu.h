@@ -44,6 +44,7 @@ namespace fluidDynamics
 		float m_visualRadius;
 		MeshResource m_particleMesh;
 		MeshResource m_ringMesh;
+		ForwardMaterialResource m_ringMaterial;
 		Material m_particleMaterial;
 		CallProperties m_callProperties;
 

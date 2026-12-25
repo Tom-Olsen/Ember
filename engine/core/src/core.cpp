@@ -14,7 +14,6 @@
 #include "iGui.h"
 #include "iRenderer.h"
 #include "iWindow.h"
-#include "materialManager.h"
 #include "materialShaderManager.h"
 #include "renderer.h"
 #include "window.h"
@@ -63,7 +62,6 @@ namespace emberCore
 		DefaultGpuResources::Init(GpuBackend::GetDefaultGpuResourcesInterface());
 		Renderer::Init(pIRenderer);
 		MaterialShaderManager::Init();
-		MaterialManager::Init();
 		ComputeShaderManager::Init();
 		Compute::Init(pICompute);
 		Gui::Init(pIGui);
@@ -91,7 +89,6 @@ namespace emberCore
 		Gui::Clear();
 		Compute::Clear();
 		ComputeShaderManager::Clear();
-		MaterialManager::Clear();
 		MaterialShaderManager::Clear();
 		GpuResourceFactory::Clear();
 		Renderer::Clear();

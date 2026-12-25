@@ -1,5 +1,5 @@
 {
-    "materialName": "testMaterial",
+    "assetId": "2e64651f-7cbc-4d45-a713-03c37ec077ba",
     "materialShaderName": "testShader",
     "materialPass": "forward",
     "renderMode": "opaque",

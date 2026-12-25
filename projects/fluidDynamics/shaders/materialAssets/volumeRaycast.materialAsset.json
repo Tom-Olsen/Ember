@@ -1,5 +1,5 @@
 {
-    "materialName": "volumeRaycastMaterial",
+    "assetId": "c8bf8bae-9ff4-40ee-8384-94f53cf3a7fc",
     "materialShaderName": "volumeRaycastShader",
     "materialPass": "forward",
     "renderMode": "transparent",

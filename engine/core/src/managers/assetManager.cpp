@@ -1,5 +1,11 @@
 #include "assetManager.h"
 #include "assetLibrary.h"
+#include "defaultGpuResources.h"
+#include "deferredMaterial.h"
+#include "forwardMaterial.h"
+#include "gizmoMaterial.h"
+#include "iMaterial.h"
+#include "shadowMaterial.h"
 #include "texture2d.h"
 #include "texture3d.h"
 #include "textureCube.h"
@@ -29,6 +35,12 @@ namespace emberCore
 		if (!s_isInitialized)
 			throw std::runtime_error("AssetManager::LoadTextureAssets(...) failed. Asset manager is not initialized.");
 		s_activeLibrary.LoadTextureAssets(directoryPath);
+	}
+	void AssetManager::LoadMaterialAssets(const std::filesystem::path& directoryPath)
+	{
+		if (!s_isInitialized)
+			throw std::runtime_error("AssetManager::LoadMaterialAssets(...) failed. Asset manager is not initialized.");
+		s_activeLibrary.LoadMaterialAssets(directoryPath);
 	}
 
 
@@ -86,6 +98,55 @@ namespace emberCore
 
 
 
+	// Materials:
+	GizmoMaterial AssetManager::AddMaterial(GizmoMaterialResource&& material)
+	{
+		return s_activeLibrary.AddMaterial(std::move(material));
+	}
+	ShadowMaterial AssetManager::AddMaterial(ShadowMaterialResource&& material)
+	{
+		return s_activeLibrary.AddMaterial(std::move(material));
+	}
+	DeferredMaterial AssetManager::AddMaterial(DeferredMaterialResource&& material)
+	{
+		return s_activeLibrary.AddMaterial(std::move(material));
+	}
+	ForwardMaterial AssetManager::AddMaterial(ForwardMaterialResource&& material)
+	{
+		return s_activeLibrary.AddMaterial(std::move(material));
+	}
+	Material AssetManager::GetMaterial(const std::string& name)
+	{
+		return s_activeLibrary.GetMaterial(name);
+	}
+	template<typename T>
+	T AssetManager::GetMaterial(const std::string& name)
+	{
+		return s_activeLibrary.GetMaterial<T>(name);
+	}
+	Material AssetManager::GetMaterial(const emberCommon::AssetId& id)
+	{
+		return s_activeLibrary.GetMaterial(id);
+	}
+	Material AssetManager::GetErrorMaterial()
+	{
+		return s_activeLibrary.GetErrorMaterial();
+	}
+	GizmoMaterial AssetManager::GetErrorGizmoMaterial()
+	{
+		return s_activeLibrary.GetErrorGizmoMaterial();
+	}
+	ShadowMaterial AssetManager::GetDefaultShadowMaterial()
+	{
+		return s_activeLibrary.GetDefaultShadowMaterial();
+	}
+	void AssetManager::DeleteMaterial(Material material)
+	{
+		s_activeLibrary.DeleteMaterial(material);
+	}
+
+
+
 	// Debugging:
 	void AssetManager::Print()
 	{
@@ -103,6 +164,13 @@ namespace emberCore
 
 		s_activeLibrary.LoadDefaultMeshes();
 		s_activeLibrary.LoadDefaultTextures();
+		s_activeLibrary.LoadDefaultMaterials();
+
+		// The backend owns the materials of its internal render passes:
+		DefaultGpuResources::InitializeBuiltInMaterials(
+			s_activeLibrary.ExtractBackendMaterial("outline"),
+			s_activeLibrary.ExtractBackendMaterial("pbrDeferredLighting"),
+			s_activeLibrary.ExtractBackendMaterial("present"));
 		s_isInitialized = true;
 	}
 	void AssetManager::Clear()
@@ -114,6 +182,10 @@ namespace emberCore
 
 
 	// Explicit template instantiations:
+	template EMBER_CORE_API GizmoMaterial AssetManager::GetMaterial<GizmoMaterial>(const std::string& name);
+	template EMBER_CORE_API ShadowMaterial AssetManager::GetMaterial<ShadowMaterial>(const std::string& name);
+	template EMBER_CORE_API DeferredMaterial AssetManager::GetMaterial<DeferredMaterial>(const std::string& name);
+	template EMBER_CORE_API ForwardMaterial AssetManager::GetMaterial<ForwardMaterial>(const std::string& name);
 	template EMBER_CORE_API Texture2d AssetManager::GetTexture<Texture2d>(const std::string& name);
 	template EMBER_CORE_API Texture3d AssetManager::GetTexture<Texture3d>(const std::string& name);
 	template EMBER_CORE_API TextureCube AssetManager::GetTexture<TextureCube>(const std::string& name);

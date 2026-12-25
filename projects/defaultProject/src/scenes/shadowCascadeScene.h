@@ -14,10 +14,10 @@ using namespace emberEngine;
 inline void ShadowCascadeScene()
 {
 	// Materials:
-	DeferredMaterial pbrMaterial = MaterialManager::TryGetDeferredMaterial("pbrDeferredGeometryMaterial");
-	ForwardMaterial skyboxMaterial = MaterialManager::TryGetForwardMaterial("skyboxMaterial");
+	DeferredMaterial pbrMaterial = AssetManager::GetMaterial<DeferredMaterial>("pbrDeferredGeometry");
+	ForwardMaterial skyboxMaterial = AssetManager::GetMaterial<ForwardMaterial>("skybox");
 	skyboxMaterial->SetTexture("colorMap", AssetManager::GetTexture("skybox0"));
-	DeferredMaterial cubeArrayMaterial = MaterialManager::AddMaterial(pbrMaterial->CopyWithDefaultBindings("floorMaterial"));
+	DeferredMaterial cubeArrayMaterial = AssetManager::AddMaterial(pbrMaterial->CopyWithDefaultBindings("floorMaterial"));
 	cubeArrayMaterial->SetTexture("colorMap", AssetManager::GetTexture("bricks0_color"));
 	cubeArrayMaterial->SetTexture("roughnessMap", AssetManager::GetTexture("bricks0_roughness"));
 	cubeArrayMaterial->SetTexture("normalMap", AssetManager::GetTexture("bricks0_normal"));

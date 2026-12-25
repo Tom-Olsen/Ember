@@ -1,5 +1,5 @@
 {
-    "materialName": "defaultShadowMaterial",
+    "assetId": "d1ddbc1a-34de-44e5-9d85-7c19c5d4b727",
     "materialShaderName": "shadowShader",
     "materialPass": "shadow",
     "shaderStages":

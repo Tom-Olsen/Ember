@@ -43,7 +43,6 @@ namespace emberCore
 	{
 		// Friends:
 		friend class ComputeShaderManager;
-		friend class MaterialManager;
 		friend class MeshResource;
 		friend class CallProperties;
 		friend class RendererTextureResource;

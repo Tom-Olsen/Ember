@@ -1,9 +1,11 @@
 #include "renderer.h"
+#include "assetManager.h"
 #include "callProperties.h"
 #include "commonMaterialPass.h"
 #include "commonSubmesh.h"
 #include "compute.h"
 #include "emberTime.h"
+#include "gizmoMaterial.h"
 #include "gpuResourceFactory.h"
 #include "iBuffer.h"
 #include "iDescriptorSetBinding.h"
@@ -13,7 +15,6 @@
 #include "instanceBuffer.h"
 #include "logger.h"
 #include "material.h"
-#include "materialManager.h"
 #include "mesh.h"
 #include "rendererTextureResource.h"
 #include "shadowMaterial.h"
@@ -121,7 +122,7 @@ namespace emberCore
 		// Error material fallback:
 		bool receiveShadows = drawData.receiveShadows;
 		bool castShadows = drawData.castShadows;
-		if (pIMaterial == MaterialManager::s_pIErrorMaterial)
+		if (pIMaterial == AssetManager::GetErrorMaterial()->GetInterfaceHandle())
 			receiveShadows = castShadows = false;
 
 		// Valid draw call:
@@ -144,7 +145,7 @@ namespace emberCore
 		emberCommon::CullMode cullMode = ResolveCullMode(drawData, pIMaterial);
 
 		// Error material fallback:
-		if (pIMaterial == MaterialManager::s_pIErrorMaterial)
+		if (pIMaterial == AssetManager::GetErrorMaterial()->GetInterfaceHandle())
 		{
 			CallProperties fallbackCallProperties(s_pIRenderer->DrawMesh(drawData.localToWorldMatrix.GetTranslation(), pIMesh, pIMaterial, cullMode, false, drawData.instanceCount, submeshIndex));
 			SetModelData(drawData.localToWorldMatrix, fallbackCallProperties);
@@ -205,7 +206,7 @@ namespace emberCore
 		emberCommon::CullMode cullMode = ResolveCullMode(drawData, pIMaterial);
 
 		// Error gizmo material fallback:
-		if (pIMaterial == MaterialManager::s_pIErrorGizmoMaterial)
+		if (pIMaterial == AssetManager::GetErrorGizmoMaterial()->GetInterfaceHandle())
 		{
 			CallProperties fallbackCallProperties(s_pIRenderer->DrawGizmo(drawData.localToWorldMatrix.GetTranslation(), pIMesh, pIMaterial, cullMode, drawData.instanceCount));
 			SetModelData(drawData.localToWorldMatrix, fallbackCallProperties);
@@ -488,7 +489,7 @@ namespace emberCore
 		const MaterialResource* pMaterial = material.Get();
 		if (pMaterial != nullptr && pMaterial->IsValid() && emberCommon::IsSurfaceMaterialPass(pMaterial->GetMaterialPass()))
 			return pMaterial->GetInterfaceHandle();
-		return MaterialManager::s_pIErrorMaterial;
+		return AssetManager::GetErrorMaterial()->GetInterfaceHandle();
 	}
 	emberBackendInterface::IMaterial* Renderer::ResolveGizmoMaterial(Material material)
 	{
@@ -496,7 +497,7 @@ namespace emberCore
 		const MaterialResource* pMaterial = material.Get();
 		if (pMaterial != nullptr && pMaterial->IsValid() && pMaterial->GetMaterialPass() == emberCommon::MaterialPass::gizmo)
 			return pMaterial->GetInterfaceHandle();
-		return MaterialManager::s_pIErrorGizmoMaterial;
+		return AssetManager::GetErrorGizmoMaterial()->GetInterfaceHandle();
 	}
 	emberBackendInterface::IMaterial* Renderer::ResolveShadowMaterial(Material surfaceMaterial)
 	{

@@ -4,7 +4,6 @@
 #include "gizmo.h"
 #include "handleContext.h"
 #include "material.h"
-#include "materialManager.h"
 #include "meshGenerator.h"
 #include "transform.h"
 #include "transformHandle.h"

@@ -1,5 +1,5 @@
 {
-    "materialName": "outlineMaterial",
+    "assetId": "7d58e425-328f-41fe-a869-ee76a2832c9f",
     "materialShaderName": "outlineShader",
     "materialPass": "outline",
     "shaderStages":

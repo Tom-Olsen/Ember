@@ -1,5 +1,5 @@
 {
-    "materialName": "pbrDeferredLightingMaterial",
+    "assetId": "2e165bfc-d969-4487-b937-ae4f1b395bb4",
     "materialShaderName": "pbrDeferredLightingShader",
     "materialPass": "deferredLighting",
     "shaderStages":

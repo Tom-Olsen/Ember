@@ -1,5 +1,5 @@
 {
-    "materialName": "checkerBoard",
+    "assetId": "27ba3a84-43da-47f7-9e31-467cf2c5ec58",
     "materialShaderName": "checkerBoard",
     "materialPass": "deferredGeometry",
     "shaderStages":

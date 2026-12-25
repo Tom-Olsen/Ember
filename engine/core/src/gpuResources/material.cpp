@@ -1,7 +1,7 @@
 #include "material.h"
+#include "assetManager.h"
 #include "gpuResourceFactory.h"
 #include "iMaterial.h"
-#include "materialManager.h"
 #include "shadowMaterial.h"
 #include <stdexcept>
 #include <utility>
@@ -26,6 +26,10 @@ namespace emberCore
 	{
 		return m_lifetime.GetHandle(*this);
 	}
+	const emberCommon::AssetId& MaterialResource::GetAssetId() const
+	{
+		return m_assetId;
+	}
 	const std::string& MaterialResource::GetName() const
 	{
 		return m_name;
@@ -42,7 +46,7 @@ namespace emberCore
 	{
 		if (!emberCommon::IsSurfaceMaterialPass(GetMaterialPass()))
 			return ShadowMaterial();
-		return m_shadowMaterial.IsValid() ? m_shadowMaterial : MaterialManager::GetDefaultShadowMaterial();
+		return m_shadowMaterial.IsValid() ? m_shadowMaterial : AssetManager::GetDefaultShadowMaterial();
 	}
 	bool MaterialResource::IsValid() const
 	{
@@ -96,7 +100,8 @@ namespace emberCore
 			GpuResourceFactory::RetireMaterial(m_pIMaterial.release());
 
 		Shader::operator=(std::move(other));
-		m_name = std::move(other.m_name);
+		if (m_pAssetLibrary == nullptr)	// assets keep the name their library knows
+			m_name = std::move(other.m_name);
 		m_pIMaterial = std::move(other.m_pIMaterial);
 		m_shadowMaterial = other.m_shadowMaterial;
 		m_isMutable = other.m_isMutable;

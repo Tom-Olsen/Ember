@@ -39,7 +39,7 @@ namespace emberEngine
 	{
 		m_sphereMesh = AssetManager::GetMesh("cubeSphere");
 		m_arrowMesh = AssetManager::GetMesh("arrowFlat");
-		m_material = MaterialManager::TryGetMaterial("pbrDeferredGeometryMaterial");
+		m_material = AssetManager::GetMaterial("pbrDeferredGeometry");
 	}
 	void DrawMeshData::Start()
 	{

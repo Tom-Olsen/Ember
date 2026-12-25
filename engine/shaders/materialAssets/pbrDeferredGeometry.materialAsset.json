@@ -1,5 +1,5 @@
 {
-    "materialName": "pbrDeferredGeometryMaterial",
+    "assetId": "5efbcea7-780c-4bc6-af37-f01eb8c0e0ce",
     "materialShaderName": "pbrDeferredGeometryShader",
     "materialPass": "deferredGeometry",
     "shaderStages":

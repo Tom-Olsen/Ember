@@ -21,7 +21,7 @@ namespace emberCore
 	class EMBER_CORE_API DeferredMaterialResource : public MaterialResource
 	{
 		// Friends:
-		friend class MaterialManager;
+		friend class AssetLibrary;
 
 	public: // Methods:
 		// Constructor/Destructor:

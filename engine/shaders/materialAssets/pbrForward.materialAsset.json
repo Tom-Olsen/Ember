@@ -1,5 +1,5 @@
 {
-    "materialName": "pbrForwardMaterial",
+    "assetId": "81965196-a457-41a8-ac56-d75fa9784c2a",
     "materialShaderName": "pbrForwardShader",
     "materialPass": "forward",
     "renderMode": "opaque",

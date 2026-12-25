@@ -1,10 +1,19 @@
 #include "assetLibrary.h"
+#include "commonMaterialCreateInfo.h"
+#include "deferredMaterial.h"
+#include "forwardMaterial.h"
+#include "gizmoMaterial.h"
 #include "gpuResourceFactory.h"
 #include "imageLoader.h"
+#include "iMaterial.h"
 #include "iTexture.h"
 #include "logger.h"
+#include "materialAssetLoader.h"
+#include "materialShader.h"
+#include "materialShaderManager.h"
 #include "meshAssetLoader.h"
 #include "meshGenerator.h"
+#include "shadowMaterial.h"
 #include "texture2d.h"
 #include "texture3d.h"
 #include "textureAssetLoader.h"
@@ -90,6 +99,16 @@ namespace emberCore
 	{
 		LoadTextureAssets(std::filesystem::path(ENGINE_RESOURCES_DIR) / "textureAssets");
 	}
+	void AssetLibrary::LoadDefaultMaterials()
+	{
+		LoadMaterialAssets(std::filesystem::path(ENGINE_SHADERS_DIR) / "materialAssets");
+
+		m_errorMaterial = GetMaterial("error");
+		m_errorGizmoMaterial = GetMaterial<GizmoMaterial>("errorGizmo");
+		m_defaultShadowMaterial = GetMaterial<ShadowMaterial>("defaultShadow");
+		if (!m_errorMaterial.IsValid() || !m_errorGizmoMaterial.IsValid() || !m_defaultShadowMaterial.IsValid())
+			throw std::runtime_error("AssetLibrary::LoadDefaultMaterials() failed. Fallback materials 'error', 'errorGizmo' or 'defaultShadow' are missing or have the wrong material pass.");
+	}
 	void AssetLibrary::LoadMeshAssets(const std::filesystem::path& directoryPath)
 	{
 		// Error handling:
@@ -127,6 +146,25 @@ namespace emberCore
 		// Create textures: (AddTexture rejects ids and names that already exist)
 		for (const std::filesystem::path& assetPath : assetPaths)
 			AddTextureAsset(emberAssetLoader::TextureAssetLoader::Load(assetPath));
+	}
+	void AssetLibrary::LoadMaterialAssets(const std::filesystem::path& directoryPath)
+	{
+		// Error handling:
+		if (!std::filesystem::is_directory(directoryPath))
+			throw std::runtime_error("AssetLibrary::LoadMaterialAssets(...) failed. Directory does not exist: " + directoryPath.string());
+
+		// Collect asset paths:
+		std::vector<std::filesystem::path> assetPaths;
+		for (const std::filesystem::directory_entry& directoryEntry : std::filesystem::directory_iterator(directoryPath))
+		{
+			if (directoryEntry.is_regular_file() && directoryEntry.path().filename().string().ends_with(emberAssetLoader::MaterialAssetLoader::s_fileExtension))
+				assetPaths.push_back(directoryEntry.path());
+		}
+		std::sort(assetPaths.begin(), assetPaths.end());
+
+		// Create materials: (AddMaterial rejects ids and names that already exist)
+		for (const std::filesystem::path& assetPath : assetPaths)
+			AddMaterialAsset(emberAssetLoader::MaterialAssetLoader::Load(assetPath));
 	}
 
 
@@ -230,6 +268,106 @@ namespace emberCore
 
 
 
+	// Materials:
+	GizmoMaterial AssetLibrary::AddMaterial(GizmoMaterialResource&& material)
+	{
+		return AddMaterial(emberCommon::AssetId::Generate(), std::move(material), { true, true, true });
+	}
+	ShadowMaterial AssetLibrary::AddMaterial(ShadowMaterialResource&& material)
+	{
+		return AddMaterial(emberCommon::AssetId::Generate(), std::move(material), { true, true, true });
+	}
+	DeferredMaterial AssetLibrary::AddMaterial(DeferredMaterialResource&& material)
+	{
+		return AddMaterial(emberCommon::AssetId::Generate(), std::move(material), { true, true, true });
+	}
+	ForwardMaterial AssetLibrary::AddMaterial(ForwardMaterialResource&& material)
+	{
+		return AddMaterial(emberCommon::AssetId::Generate(), std::move(material), { true, true, true });
+	}
+	Material AssetLibrary::GetMaterial(const std::string& name)
+	{
+		auto it = m_materialNames.find(name);
+		if (it == m_materialNames.end())
+		{
+			LOG_WARN("AssetLibrary::GetMaterial(...) failed. Material '{}' not found.", name);
+			return {};
+		}
+		return GetMaterial(it->second);
+	}
+	template<typename T>
+	T AssetLibrary::GetMaterial(const std::string& name)
+	{
+		static_assert(std::is_same_v<T, GizmoMaterial> || std::is_same_v<T, ShadowMaterial> || std::is_same_v<T, DeferredMaterial> || std::is_same_v<T, ForwardMaterial>, "Unsupported material type.");
+		using Resource = std::remove_pointer_t<decltype(std::declval<T>().Get())>;
+
+		Material material = GetMaterial(name);
+		if (!material.IsValid())
+			return {};
+		Resource* pMaterial = dynamic_cast<Resource*>(material.Get());
+		if (pMaterial == nullptr)
+		{
+			LOG_WARN("AssetLibrary::GetMaterial<T>(...) failed. Material '{}' does not have the requested type.", name);
+			return {};
+		}
+		return *pMaterial;
+	}
+	Material AssetLibrary::GetMaterial(const emberCommon::AssetId& id)
+	{
+		auto it = m_materials.find(id);
+		if (it == m_materials.end())
+		{
+			LOG_WARN("AssetLibrary::GetMaterial(...) failed. Material with asset id '{}' not found.", id.ToString());
+			return {};
+		}
+		if (!it->second.accessRights.isAccessible)
+		{
+			LOG_WARN("AssetLibrary::GetMaterial(...) failed. Material '{}' is not accessible.", it->second.pMaterial->m_name);
+			return {};
+		}
+		return it->second.pMaterial->GetHandle();
+	}
+	Material AssetLibrary::GetErrorMaterial() const
+	{
+		return m_errorMaterial;
+	}
+	GizmoMaterial AssetLibrary::GetErrorGizmoMaterial() const
+	{
+		return m_errorGizmoMaterial;
+	}
+	ShadowMaterial AssetLibrary::GetDefaultShadowMaterial() const
+	{
+		return m_defaultShadowMaterial;
+	}
+	void AssetLibrary::DeleteMaterial(Material material)
+	{
+		if (!material.IsValid())
+			return;
+		if (material->m_pAssetLibrary != this)
+			throw std::runtime_error("AssetLibrary::DeleteMaterial(...) failed. Material is not owned by this library: " + material->m_name);
+		auto it = m_materials.find(material->m_assetId);
+		if (!it->second.accessRights.isDeletable)
+		{
+			LOG_WARN("AssetLibrary::DeleteMaterial(...) material '{}' was not deleted. It is required until shutdown.", material->m_name);
+			return;
+		}
+		m_materialNames.erase(material->m_name);
+		m_materials.erase(it);
+	}
+	std::unique_ptr<emberBackendInterface::IMaterial> AssetLibrary::ExtractBackendMaterial(const std::string& name)
+	{
+		auto it = m_materialNames.find(name);
+		if (it == m_materialNames.end())
+			throw std::runtime_error("AssetLibrary::ExtractBackendMaterial(...) failed. Material not found: " + name);
+		auto materialIt = m_materials.find(it->second);
+		std::unique_ptr<emberBackendInterface::IMaterial> pIMaterial = std::move(materialIt->second.pMaterial->m_pIMaterial);
+		m_materials.erase(materialIt);
+		m_materialNames.erase(it);
+		return pIMaterial;
+	}
+
+
+
 	// Cleanup:
 	void AssetLibrary::Clear()
 	{
@@ -237,6 +375,11 @@ namespace emberCore
 		m_meshes.clear();
 		m_textureNames.clear();
 		m_textures.clear();
+		m_errorMaterial = Material();
+		m_errorGizmoMaterial = GizmoMaterial();
+		m_defaultShadowMaterial = ShadowMaterial();
+		m_materialNames.clear();
+		m_materials.clear();
 	}
 
 
@@ -250,6 +393,9 @@ namespace emberCore
 		LOG_TRACE("Textures:");
 		for (const auto& [id, pTexture] : m_textures)
 			LOG_TRACE("{} '{}'", id.ToString(), pTexture->GetName());
+		LOG_TRACE("Materials:");
+		for (const auto& [id, materialEntry] : m_materials)
+			LOG_TRACE("{} '{}'", id.ToString(), materialEntry.pMaterial->GetName());
 	}
 
 
@@ -399,7 +545,92 @@ namespace emberCore
 
 
 
+	// Materials:
+	template<typename Resource>
+	ResourceHandle<Resource> AssetLibrary::AddMaterial(const emberCommon::AssetId& id, Resource&& material, const emberCommon::ResourceAccessRights& accessRights)
+	{
+		// Error handling:
+		const std::string& name = material.GetName();
+		if (!id.IsValid())
+			throw std::runtime_error("AssetLibrary::AddMaterial(...) failed. Invalid asset id for material '" + name + "'.");
+		if (m_materials.contains(id))
+			throw std::runtime_error("AssetLibrary::AddMaterial(...) failed. Asset id of material '" + name + "' already exists: " + id.ToString());
+		if (!material.IsValid())
+		{
+			LOG_WARN("AssetLibrary::AddMaterial(...) material '{}' was not added. It is uninitialized.", name);
+			return {};
+		}
+		if (name.empty())
+		{
+			LOG_WARN("AssetLibrary::AddMaterial(...) material was not added. Materials in the asset library require a name.");
+			return {};
+		}
+		if (m_materialNames.contains(name))
+		{
+			LOG_WARN("AssetLibrary::AddMaterial(...) material '{}' was not added. A material with this name already exists.", name);
+			return {};
+		}
+
+		m_materialNames.emplace(name, id);
+		std::unique_ptr<Resource> pOwnedMaterial(new Resource(std::move(material)));	// std::make_unique cannot access the protected move constructor of MaterialResource
+		pOwnedMaterial->m_pAssetLibrary = this;
+		pOwnedMaterial->m_assetId = id;
+		ResourceHandle<Resource> handle = *pOwnedMaterial;
+		m_materials.emplace(id, MaterialEntry{ accessRights, std::move(pOwnedMaterial) });
+		return handle;
+	}
+	void AssetLibrary::AddMaterialAsset(const emberAssetLoader::MaterialAsset& materialAsset)
+	{
+		// Create backend material:
+		const std::string& name = materialAsset.materialName;
+		emberCommon::MaterialCreateInfo materialCreateInfo
+		{
+			materialAsset.GetMaterialPass(),
+			std::monostate{},
+			name
+		};
+		if (materialCreateInfo.materialPass == emberCommon::MaterialPass::gizmo)
+			materialCreateInfo.renderMode = std::get<emberAssetLoader::MaterialAsset::GizmoSettings>(materialAsset.renderModeSettings).renderMode;
+		else if (materialCreateInfo.materialPass == emberCommon::MaterialPass::forward)
+			materialCreateInfo.renderMode = std::get<emberAssetLoader::MaterialAsset::ForwardSettings>(materialAsset.renderModeSettings).renderMode;
+		MaterialShader materialShader = MaterialShaderManager::CreateMaterialShader(materialAsset);
+		std::unique_ptr<emberBackendInterface::IMaterial> pIMaterial(GpuResourceFactory::CreateMaterial(materialShader.TryGetInterfaceHandle(), materialCreateInfo));
+
+		// Validate backend material:
+		if (pIMaterial == nullptr)
+			throw std::runtime_error("AssetLibrary::AddMaterialAsset(...) failed. Gpu resource factory returned nullptr for: " + name);
+		if (pIMaterial->GetMaterialPass() != materialCreateInfo.materialPass)
+			throw std::runtime_error("AssetLibrary::AddMaterialAsset(...) failed. Gpu resource factory returned a material with the wrong material pass: " + name);
+
+		// Create material:
+		const emberCommon::ResourceAccessRights& accessRights = materialAsset.accessRights;
+		switch (materialCreateInfo.materialPass)
+		{
+			case emberCommon::MaterialPass::gizmo:
+				AddMaterial(materialAsset.assetId, GizmoMaterialResource(name, std::move(pIMaterial), accessRights.isMutable), accessRights);
+				break;
+			case emberCommon::MaterialPass::shadow:
+				AddMaterial(materialAsset.assetId, ShadowMaterialResource(name, std::move(pIMaterial), accessRights.isMutable), accessRights);
+				break;
+			case emberCommon::MaterialPass::deferredGeometry:
+				AddMaterial(materialAsset.assetId, DeferredMaterialResource(name, std::move(pIMaterial), accessRights.isMutable), accessRights);
+				break;
+			case emberCommon::MaterialPass::forward:
+				AddMaterial(materialAsset.assetId, ForwardMaterialResource(name, std::move(pIMaterial), accessRights.isMutable), accessRights);
+				break;
+			default:
+				AddMaterial(materialAsset.assetId, MaterialResource(name, std::move(pIMaterial), accessRights.isMutable), accessRights);
+				break;
+		}
+	}
+
+
+
 	// Explicit template instantiations:
+	template GizmoMaterial AssetLibrary::GetMaterial<GizmoMaterial>(const std::string& name);
+	template ShadowMaterial AssetLibrary::GetMaterial<ShadowMaterial>(const std::string& name);
+	template DeferredMaterial AssetLibrary::GetMaterial<DeferredMaterial>(const std::string& name);
+	template ForwardMaterial AssetLibrary::GetMaterial<ForwardMaterial>(const std::string& name);
 	template Texture2d AssetLibrary::GetTexture<Texture2d>(const std::string& name);
 	template Texture3d AssetLibrary::GetTexture<Texture3d>(const std::string& name);
 	template TextureCube AssetLibrary::GetTexture<TextureCube>(const std::string& name);

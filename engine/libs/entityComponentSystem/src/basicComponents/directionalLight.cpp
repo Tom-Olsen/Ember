@@ -4,7 +4,6 @@
 #include "gizmo.h"
 #include "logger.h"
 #include "material.h"
-#include "materialManager.h"
 #include "reflection.h"
 #include "renderer.h"
 #include "transform.h"

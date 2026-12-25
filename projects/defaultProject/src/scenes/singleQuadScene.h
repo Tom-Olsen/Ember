@@ -14,11 +14,11 @@ using namespace emberEngine;
 inline void SingleQuadScene()
 {
 	// Materials:
-	DeferredMaterial pbrMaterial = MaterialManager::TryGetDeferredMaterial("pbrDeferredGeometryMaterial");
-	DeferredMaterial lightSourceMaterial = MaterialManager::AddMaterial(pbrMaterial->CopyWithDefaultBindings("pointLightMaterial"));
+	DeferredMaterial pbrMaterial = AssetManager::GetMaterial<DeferredMaterial>("pbrDeferredGeometry");
+	DeferredMaterial lightSourceMaterial = AssetManager::AddMaterial(pbrMaterial->CopyWithDefaultBindings("pointLightMaterial"));
 	lightSourceMaterial->SetValue("SurfaceProperties", "surface_isLit", false);
 	lightSourceMaterial->SetValue("SurfaceProperties", "surface_diffuseColor", Float4::white);
-	DeferredMaterial quatMaterial = MaterialManager::AddMaterial(pbrMaterial->CopyWithDefaultBindings("quatMaterial"));
+	DeferredMaterial quatMaterial = AssetManager::AddMaterial(pbrMaterial->CopyWithDefaultBindings("quatMaterial"));
 	quatMaterial->SetTexture("colorMap", AssetManager::GetTexture("example"));
 	quatMaterial->SetValue("SurfaceProperties", "surface_scaleOffset", Float4(1, 1, 0, 0));
 	//quatMaterial->SetTexture("roughnessMap", AssetManager::GetTexture("wood1_roughness"));

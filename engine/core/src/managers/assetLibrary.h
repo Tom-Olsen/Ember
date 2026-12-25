@@ -1,5 +1,6 @@
 #pragma once
 #include "commonAssetId.h"
+#include "commonResourceAccessRights.h"
 #include "mesh.h"
 #include "resourceHandleFwd.h"
 #include <filesystem>
@@ -12,8 +13,13 @@
 // Forward declarations:
 namespace emberAssetLoader
 {
+	struct MaterialAsset;
 	struct MeshAsset;
 	struct TextureAsset;
+}
+namespace emberBackendInterface
+{
+	class IMaterial;
 }
 
 
@@ -28,11 +34,23 @@ namespace emberCore
 		friend class MeshResource;
 		friend class TextureResource;
 
+	private: // Structs:
+		struct MaterialEntry
+		{
+			emberCommon::ResourceAccessRights accessRights;
+			std::unique_ptr<MaterialResource> pMaterial;
+		};
+
 	private: // Members:
 		std::unordered_map<emberCommon::AssetId, MeshResource> m_meshes;
 		std::unordered_map<std::string, emberCommon::AssetId> m_meshNames;
 		std::unordered_map<emberCommon::AssetId, std::unique_ptr<TextureResource>> m_textures;
 		std::unordered_map<std::string, emberCommon::AssetId> m_textureNames;
+		std::unordered_map<emberCommon::AssetId, MaterialEntry> m_materials;
+		std::unordered_map<std::string, emberCommon::AssetId> m_materialNames;
+		Material m_errorMaterial;
+		GizmoMaterial m_errorGizmoMaterial;
+		ShadowMaterial m_defaultShadowMaterial;
 
 	public: // Methods:
 		// Constructor/Destructor:
@@ -50,8 +68,10 @@ namespace emberCore
 		// Asset loading:
 		void LoadDefaultMeshes();
 		void LoadDefaultTextures();
+		void LoadDefaultMaterials();
 		void LoadMeshAssets(const std::filesystem::path& directoryPath);
 		void LoadTextureAssets(const std::filesystem::path& directoryPath);
+		void LoadMaterialAssets(const std::filesystem::path& directoryPath);
 
 		// Meshes:
 		Mesh AddMesh(MeshResource&& mesh);	// the library takes ownership. Returns an empty handle if the mesh has no name or the name is taken.
@@ -68,6 +88,21 @@ namespace emberCore
 		T GetTexture(const std::string& name);	// T is Texture2d, Texture3d or TextureCube. Returns an empty handle if the type does not match.
 		Texture GetTexture(const emberCommon::AssetId& id);
 		void DeleteTexture(Texture texture);
+
+		// Materials:
+		GizmoMaterial AddMaterial(GizmoMaterialResource&& material);		// the library takes ownership. Returns an empty handle if the material is uninitialized, has no name or the name is taken.
+		ShadowMaterial AddMaterial(ShadowMaterialResource&& material);		// the library takes ownership. Returns an empty handle if the material is uninitialized, has no name or the name is taken.
+		DeferredMaterial AddMaterial(DeferredMaterialResource&& material);	// the library takes ownership. Returns an empty handle if the material is uninitialized, has no name or the name is taken.
+		ForwardMaterial AddMaterial(ForwardMaterialResource&& material);	// the library takes ownership. Returns an empty handle if the material is uninitialized, has no name or the name is taken.
+		Material GetMaterial(const std::string& name);
+		template<typename T>
+		T GetMaterial(const std::string& name);	// T is GizmoMaterial, ShadowMaterial, DeferredMaterial or ForwardMaterial. Returns an empty handle if the type does not match.
+		Material GetMaterial(const emberCommon::AssetId& id);
+		Material GetErrorMaterial() const;
+		GizmoMaterial GetErrorGizmoMaterial() const;
+		ShadowMaterial GetDefaultShadowMaterial() const;
+		void DeleteMaterial(Material material);	// materials that are not deletable are kept.
+		std::unique_ptr<emberBackendInterface::IMaterial> ExtractBackendMaterial(const std::string& name);	// removes a material from the library and returns its backend material. Used for materials that the backend owns, e.g. "present".
 
 		// Cleanup:
 		void Clear();
@@ -86,5 +121,10 @@ namespace emberCore
 		ResourceHandle<Resource> AddTexture(const emberCommon::AssetId& id, Resource&& texture);
 		void AddTextureAsset(const emberAssetLoader::TextureAsset& textureAsset);
 		void RenameTexture(TextureResource& texture, const std::string& name);
+
+		// Materials:
+		template<typename Resource>
+		ResourceHandle<Resource> AddMaterial(const emberCommon::AssetId& id, Resource&& material, const emberCommon::ResourceAccessRights& accessRights);
+		void AddMaterialAsset(const emberAssetLoader::MaterialAsset& materialAsset);
 	};
 }

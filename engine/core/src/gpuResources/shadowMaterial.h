@@ -18,7 +18,7 @@ namespace emberCore
 	class EMBER_CORE_API ShadowMaterialResource : public MaterialResource
 	{
 		// Friends:
-		friend class MaterialManager;
+		friend class AssetLibrary;
 
 	public: // Methods:
 		// Constructor/Destructor:

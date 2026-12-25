@@ -51,18 +51,18 @@ void Fluid2dGpuScene()
 void Fluid3dScene()
 {
 	// Materials:
-	DeferredMaterial pbrMaterial = MaterialManager::TryGetDeferredMaterial("pbrDeferredGeometryMaterial");
+	DeferredMaterial pbrMaterial = AssetManager::GetMaterial<DeferredMaterial>("pbrDeferredGeometry");
 	Texture skyboxTexture = AssetManager::GetTexture("skybox0");
-	ForwardMaterial skyboxMaterial = MaterialManager::TryGetForwardMaterial("skyboxMaterial");
+	ForwardMaterial skyboxMaterial = AssetManager::GetMaterial<ForwardMaterial>("skybox");
 	skyboxMaterial->SetTexture("colorMap", skyboxTexture);
-	DeferredMaterial floorMaterial = MaterialManager::TryGetDeferredMaterial("checkerBoard");
-	DeferredMaterial cubeMaterial = MaterialManager::AddMaterial(pbrMaterial->CopyWithDefaultBindings("cubeMaterial"));
+	DeferredMaterial floorMaterial = AssetManager::GetMaterial<DeferredMaterial>("checkerBoard");
+	DeferredMaterial cubeMaterial = AssetManager::AddMaterial(pbrMaterial->CopyWithDefaultBindings("cubeMaterial"));
 	cubeMaterial->SetTexture("colorMap", AssetManager::GetTexture("bricks1_color"));
 	cubeMaterial->SetTexture("roughnessMap", AssetManager::GetTexture("bricks1_roughness"));
 	cubeMaterial->SetTexture("normalMap", AssetManager::GetTexture("bricks1_normal"));
 	cubeMaterial->SetValue("SurfaceProperties", "surface_roughness", 1.0f);
 	cubeMaterial->SetValue("SurfaceProperties", "surface_scaleOffset", Float4(0.25f, 2.5f, 0, 0));
-	DeferredMaterial susanneMaterial = MaterialManager::AddMaterial(pbrMaterial->CopyWithDefaultBindings("wallMaterial"));
+	DeferredMaterial susanneMaterial = AssetManager::AddMaterial(pbrMaterial->CopyWithDefaultBindings("wallMaterial"));
 	susanneMaterial->SetTexture("colorMap", AssetManager::GetTexture("bricks0_color"));
 	susanneMaterial->SetTexture("roughnessMap", AssetManager::GetTexture("bricks0_roughness"));
 	susanneMaterial->SetTexture("normalMap", AssetManager::GetTexture("bricks0_normal"));
@@ -153,11 +153,11 @@ void Fluid3dScene()
 void Fluid3dSceneBig()
 {
 	// Materials:
-	DeferredMaterial pbrMaterial = MaterialManager::TryGetDeferredMaterial("pbrDeferredGeometryMaterial");
+	DeferredMaterial pbrMaterial = AssetManager::GetMaterial<DeferredMaterial>("pbrDeferredGeometry");
 	Texture skyboxTexture = AssetManager::GetTexture("skybox0");
-	ForwardMaterial skyboxMaterial = MaterialManager::TryGetForwardMaterial("skyboxMaterial");
+	ForwardMaterial skyboxMaterial = AssetManager::GetMaterial<ForwardMaterial>("skybox");
 	skyboxMaterial->SetTexture("colorMap", skyboxTexture);
-	DeferredMaterial floorMaterial = MaterialManager::TryGetDeferredMaterial("checkerBoard");
+	DeferredMaterial floorMaterial = AssetManager::GetMaterial<DeferredMaterial>("checkerBoard");
 
 	{// Camera:
 		Entity& entity = *World::CreateEntity("Camera").Get();
@@ -251,15 +251,15 @@ int main()
 
 		// Load project shader assets:
 		const std::filesystem::path shadersDirectory = std::filesystem::path(PROJECT_SHADERS_DIR).make_preferred();
-		MaterialManager::LoadMaterialAssets(shadersDirectory / "materialAssets");
+		AssetManager::LoadMaterialAssets(shadersDirectory / "materialAssets");
 		ComputeShaderManager::LoadComputeShaderAssets(shadersDirectory / "computeShaderAssets");
 
 		// Configure shared fluid materials once:
-		ForwardMaterial particleMaterial = MaterialManager::TryGetForwardMaterial("particleMaterial3d");
-		particleMaterial->SetShadowMaterial(MaterialManager::TryGetShadowMaterial("particleShadowMaterial3d"));
-		ForwardMaterial volumeMaterial = MaterialManager::TryGetForwardMaterial("volumeRaycastMaterial");
+		ForwardMaterial particleMaterial = AssetManager::GetMaterial<ForwardMaterial>("particle3d");
+		particleMaterial->SetShadowMaterial(AssetManager::GetMaterial<ShadowMaterial>("particle3dShadow"));
+		ForwardMaterial volumeMaterial = AssetManager::GetMaterial<ForwardMaterial>("volumeRaycast");
 		volumeMaterial->SetCullMode(emberCommon::CullMode::front);	// Draw the back faces so the volume is visible from inside.
-		ForwardMaterial transparentMaterial = MaterialManager::AddMaterial(MaterialManager::TryGetForwardMaterial("pbrForwardMaterial")->CopyWithDefaultBindings("transparentMaterial"));
+		ForwardMaterial transparentMaterial = AssetManager::AddMaterial(AssetManager::GetMaterial<ForwardMaterial>("pbrForward")->CopyWithDefaultBindings("transparentMaterial"));
 		transparentMaterial->SetRenderMode(emberCommon::ForwardRenderMode::transparent);
 		transparentMaterial->SetValue("SurfaceProperties", "surface_isLit", false);
 		transparentMaterial->SetValue("SurfaceProperties", "surface_diffuseColor", Float4(1.0f, 1.0f, 1.0f, 0.125f));

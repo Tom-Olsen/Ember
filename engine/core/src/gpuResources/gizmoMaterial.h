@@ -22,7 +22,7 @@ namespace emberCore
 	class EMBER_CORE_API GizmoMaterialResource : public MaterialResource
 	{
 		// Friends:
-		friend class MaterialManager;
+		friend class AssetLibrary;
 
 	public: // Methods:
 		// Constructor/Destructor:

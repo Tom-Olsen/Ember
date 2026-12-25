@@ -145,9 +145,9 @@ namespace fluidDynamics
 			m_environmentMap = AssetManager::GetTexture("skybox0");
 		m_computeShaders.Init();
 		m_waterComputeShader = ComputeShaderManager::TryGetComputeShader("water");
-		m_particleMaterial = MaterialManager::TryGetForwardMaterial("particleMaterial3d");
-		m_volumeRaycastMaterial = MaterialManager::TryGetForwardMaterial("volumeRaycastMaterial");
-		m_transparentMaterial = MaterialManager::TryGetForwardMaterial("transparentMaterial");
+		m_particleMaterial = AssetManager::GetMaterial<ForwardMaterial>("particle3d");
+		m_volumeRaycastMaterial = AssetManager::GetMaterial<ForwardMaterial>("volumeRaycast");
+		m_transparentMaterial = AssetManager::GetMaterial<ForwardMaterial>("transparentMaterial");
 		m_callProperties = CallProperties(m_particleMaterial);
 		m_particleMesh = MeshGenerator::Quad();
 		m_volumetricDensityCube = MeshGenerator::Cube();

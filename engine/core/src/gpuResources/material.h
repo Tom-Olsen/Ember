@@ -1,4 +1,5 @@
 #pragma once
+#include "commonAssetId.h"
 #include "commonCullMode.h"
 #include "commonMaterialCloneInfo.h"
 #include "commonMaterialPass.h"
@@ -22,6 +23,7 @@ namespace emberBackendInterface
 namespace emberCore
 {
 	// Forward declarations:
+	class AssetLibrary;
 	class MaterialResource;
 	class ShadowMaterialResource;
 	using Material = ResourceHandle<MaterialResource>;
@@ -33,16 +35,18 @@ namespace emberCore
 	class EMBER_CORE_API MaterialResource : public Shader
 	{
 		// Friends:
+		friend class AssetLibrary;
 		friend class CallProperties;
 		friend class DeferredMaterialResource;
 		friend class ForwardMaterialResource;
-		friend class MaterialManager;
 		friend class Renderer;
 
 	public: // Types:
 		using ResourceFamily = MaterialResource;
 
 	private: // Members:
+		AssetLibrary* m_pAssetLibrary = nullptr;	// owning library or nullptr, stays with the library slot on move
+		emberCommon::AssetId m_assetId;				// assigned by the owning library, stays with the library slot on move
 		std::string m_name;
 		std::unique_ptr<emberBackendInterface::IMaterial> m_pIMaterial;
 		ShadowMaterial m_shadowMaterial;	// an empty or expired handle means the default shadow material.
@@ -59,6 +63,7 @@ namespace emberCore
 
 		// Getters:
 		Material GetHandle() &;	// only callable by l-value materials.
+		const emberCommon::AssetId& GetAssetId() const;	// invalid if the material is not owned by an AssetLibrary
 		const std::string& GetName() const;
 		emberCommon::MaterialPass GetMaterialPass() const;
 		emberCommon::CullMode GetCullMode() const;

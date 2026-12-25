@@ -3,6 +3,7 @@
 #include "materialAsset.h"
 #include <filesystem>
 #include <string>
+#include <string_view>
 
 
 
@@ -10,6 +11,9 @@ namespace emberAssetLoader
 {
 	class MaterialAssetLoader
 	{
+	public: // Members:
+		static constexpr std::string_view s_fileExtension = ".materialAsset.json";
+
 	public: // Methods:
 		static MaterialAsset Load(const std::filesystem::path& path);
 

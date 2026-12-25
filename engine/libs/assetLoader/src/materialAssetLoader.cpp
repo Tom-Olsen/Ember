@@ -15,7 +15,8 @@ namespace emberAssetLoader
 		nlohmann::json json = JsonUtility::LoadObject(path);
 		ValidateRootMembers(json, path);
 		MaterialAsset materialAsset = {};
-		materialAsset.materialName = JsonUtility::GetRequiredString(json, path, "materialName");
+		materialAsset.assetId = JsonUtility::GetRequiredAssetId(json, path, "assetId");
+		materialAsset.materialName = JsonUtility::GetAssetName(path, s_fileExtension);
 		materialAsset.materialShaderName = JsonUtility::GetRequiredString(json, path, "materialShaderName");
 		emberCommon::MaterialPass materialPass = ParseMaterialPass(path, JsonUtility::GetRequiredString(json, path, "materialPass"));
 		SetRenderModeSettings(materialAsset, json, path, materialPass);
@@ -33,7 +34,7 @@ namespace emberAssetLoader
 		for (auto iterator = json.begin(); iterator != json.end(); iterator++)
 		{
 			const std::string& memberName = iterator.key();
-			if (memberName != "materialName"
+			if (memberName != "assetId"
 				&& memberName != "materialShaderName"
 				&& memberName != "materialPass"
 				&& memberName != "renderMode"

@@ -1,5 +1,5 @@
 {
-    "materialName": "particleMaterial3d",
+    "assetId": "c8cd3b61-1d7b-4ddc-b4d9-a2ce4ab0eae3",
     "materialShaderName": "particleShader3d",
     "materialPass": "forward",
     "renderMode": "opaque",

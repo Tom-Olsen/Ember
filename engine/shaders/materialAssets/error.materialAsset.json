@@ -1,5 +1,5 @@
 {
-    "materialName": "errorMaterial",
+    "assetId": "36b283dd-e269-46b0-951a-51e4b35a6140",
     "materialShaderName": "errorShader",
     "materialPass": "forward",
     "renderMode": "opaque",
