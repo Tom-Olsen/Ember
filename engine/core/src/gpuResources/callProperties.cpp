@@ -102,10 +102,15 @@ namespace emberCore
 		if (IDescriptorSetBinding* pBinding = GetWriteBinding())
 			pBinding->SetTexture(name, texture->GetInterfaceHandle());
 	}
-	void CallProperties::SetBuffer(const std::string& name, Buffer& buffer)
+	void CallProperties::SetBuffer(const std::string& name, Buffer buffer)
 	{
+		if (!buffer.IsValid())
+		{
+			LOG_WARN("CallProperties::SetBuffer(...) failed. Buffer is empty or expired: name='{}'.", name);
+			return;
+		}
 		if (IDescriptorSetBinding* pBinding = GetWriteBinding())
-			pBinding->SetBuffer(name, buffer.GetInterfaceHandle());
+			pBinding->SetBuffer(name, buffer->GetInterfaceHandle());
 	}
 
 

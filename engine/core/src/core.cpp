@@ -1,6 +1,5 @@
 #include "core.h"
 #include "assetManager.h"
-#include "bufferManager.h"
 #include "compute.h"
 #include "computeShaderManager.h"
 #include "defaultGpuResources.h"
@@ -71,7 +70,6 @@ namespace emberCore
 	}
 	void Core::InitManagers()
 	{
-		BufferManager::Init();
 		AssetManager::Init();
 		Gizmo::Init();
 	}
@@ -105,7 +103,6 @@ namespace emberCore
 	{
 		Gizmo::Clear();
 		AssetManager::Clear();
-		BufferManager::Clear();
 	}
 	void Core::ClearOther()
 	{

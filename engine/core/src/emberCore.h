@@ -31,7 +31,6 @@
 // Gpu resources:
 #include "buffer.h"
 #include "instanceBuffer.h"
-#include "bufferView.h"
 #include "bufferTyped.h"
 #include "callProperties.h"
 #include "tripleBuffer.h"
@@ -50,7 +49,6 @@
 
 // Managers:
 #include "assetManager.h"
-#include "bufferManager.h"
 #include "computeShaderManager.h"
 #include "materialManager.h"
 

@@ -31,11 +31,11 @@ namespace emberCore
 {
 	// Forward declarations:
 	class AssetLibrary;
-	class Buffer;
+	class BufferResource;
 	class CallProperties;
 	class ComputeShaderManager;
 	class Core;
-	class InstanceBuffer;
+	class InstanceBufferResource;
 	class MaterialManager;
 	class MaterialShaderManager;
 	class MeshResource;
@@ -51,11 +51,11 @@ namespace emberCore
 	{
 		// Friends:
 		friend class AssetLibrary;
-		friend class Buffer;
+		friend class BufferResource;
 		friend class CallProperties;
 		friend class ComputeShaderManager;
 		friend class Core;
-		friend class InstanceBuffer;
+		friend class InstanceBufferResource;
 		friend class MaterialManager;
 		friend class MaterialShaderManager;
 		friend class MeshResource;
@@ -88,6 +88,7 @@ namespace emberCore
 		static emberBackendInterface::IDescriptorSetBinding* CreateDrawCallDescriptorSetBinding(emberBackendInterface::IMaterial* pMaterial);
 
 		// Retirement:
+		static void RetireBuffer(emberBackendInterface::IBuffer* pIBuffer);
 		static void RetireComputeShader(emberBackendInterface::IComputeShader* pComputeShader);
 		static void RetireMaterial(emberBackendInterface::IMaterial* pMaterial);
 		static void RetireMaterialShader(emberBackendInterface::IMaterialShader* pMaterialShader);

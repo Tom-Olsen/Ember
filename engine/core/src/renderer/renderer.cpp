@@ -368,9 +368,9 @@ namespace emberCore
 	// Draw mesh helpers:
 	void Renderer::ValidateDrawData(const DrawData& drawData)
 	{
-		if (drawData.instanceCount == 0 && drawData.pInstanceBuffer != nullptr)
+		if (drawData.instanceCount == 0 && drawData.instanceBuffer != InstanceBuffer())
 			LOG_WARN("Renderer received an instance buffer with instanceCount 0. Ignoring the instance buffer for this non-instanced draw.");
-		if (drawData.instanceCount > 0 && drawData.pInstanceBuffer != nullptr && drawData.instanceCount > drawData.pInstanceBuffer->GetCount())
+		if (drawData.instanceCount > 0 && drawData.instanceBuffer.IsValid() && drawData.instanceCount > drawData.instanceBuffer->GetCount())
 			LOG_WARN("Renderer received an instanceCount that exceeds the instance buffer element count.");
 	}
 	emberBackendInterface::IMesh* Renderer::ResolveMesh(Mesh mesh, uint32_t submeshIndex)
@@ -423,15 +423,20 @@ namespace emberCore
 	}
 	void Renderer::SetInstanceBuffer(const DrawData& drawData, CallProperties& callProperties)
 	{
-		if (drawData.instanceCount == 0 || drawData.pInstanceBuffer == nullptr)
+		if (drawData.instanceCount == 0 || drawData.instanceBuffer == InstanceBuffer())
 			return;
+		if (!drawData.instanceBuffer.IsValid())
+		{
+			LOG_WARN("Renderer received an expired instance buffer. Drawing without the instance buffer.");
+			return;
+		}
 		if (!callProperties.HasBinding("instanceBuffer"))
 		{
 			LOG_WARN("Renderer received an instance buffer, but the draw shader does not expose an instanceBuffer binding. Drawing without the instance buffer.");
 			return;
 		}
-		callProperties.SetBuffer("instanceBuffer", *drawData.pInstanceBuffer);
-		emberBackendInterface::IInstanceBuffer& instanceBuffer = dynamic_cast<emberBackendInterface::IInstanceBuffer&>(*drawData.pInstanceBuffer->GetInterfaceHandle());
+		callProperties.SetBuffer("instanceBuffer", drawData.instanceBuffer);
+		emberBackendInterface::IInstanceBuffer& instanceBuffer = dynamic_cast<emberBackendInterface::IInstanceBuffer&>(*drawData.instanceBuffer->GetInterfaceHandle());
 		if (callProperties.HasBinding("instanceBufferOld"))
 			callProperties.SetBuffer("instanceBufferOld", instanceBuffer.GetBufferOld());
 		instanceBuffer.DispatchCopyToOldBuffer(*Compute::PostRender::GetInterfaceHandle());

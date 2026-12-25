@@ -1,32 +1,41 @@
 #pragma once
 #include "buffer.h"
+#include "emberCoreExport.h"
+#include <cstdint>
+#include <string>
 
 
 
 namespace emberCore
 {
+	// Forward declarations:
+	class InstanceBufferResource;
+	using InstanceBuffer = ResourceHandle<InstanceBufferResource>;
+
+
+
 	/// <summary>
 	/// Special double buffer for instancing data.
 	/// Buffer copies and history automatically handled by vulkan backend.
 	/// </summary>
-	class EMBER_CORE_API InstanceBuffer : public Buffer
+	class EMBER_CORE_API InstanceBufferResource : public BufferResource
 	{
 	public: // Methods:
 		// Constructor/Destructor:
-		InstanceBuffer();
-		explicit InstanceBuffer(uint32_t count, const std::string& name = {});
-		~InstanceBuffer() override;
+		InstanceBufferResource();
+		explicit InstanceBufferResource(uint32_t count, const std::string& name = {});
+		~InstanceBufferResource() override;
 
 		// Non-copyable:
-		InstanceBuffer(const InstanceBuffer&) = delete;
-		InstanceBuffer& operator=(const InstanceBuffer&) = delete;
+		InstanceBufferResource(const InstanceBufferResource&) = delete;
+		InstanceBufferResource& operator=(const InstanceBufferResource&) = delete;
 
 		// Movable:
-		InstanceBuffer(InstanceBuffer&& other) noexcept;
-		InstanceBuffer& operator=(InstanceBuffer&& other) noexcept;
+		InstanceBufferResource(InstanceBufferResource&& other) noexcept;
+		InstanceBufferResource& operator=(InstanceBufferResource&& other) noexcept;
 
 		// Copy:
-		InstanceBuffer Copy() const;
+		InstanceBufferResource Copy() const;
 
 		// History:
 		bool HasHistory() const;

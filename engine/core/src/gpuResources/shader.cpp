@@ -72,10 +72,15 @@ namespace emberCore
 		else
 			LOG_WARN("Shader::SetTexture(...) failed. Shader is invalid, expired, or immutable: name='{}'.", name);
 	}
-	void Shader::SetBuffer(const std::string& name, Buffer& buffer)
+	void Shader::SetBuffer(const std::string& name, Buffer buffer)
 	{
+		if (!buffer.IsValid())
+		{
+			LOG_WARN("Shader::SetBuffer(...) failed. Buffer is empty or expired: name='{}'.", name);
+			return;
+		}
 		if (emberBackendInterface::IDescriptorSetBinding* pDescriptorSetBinding = TryGetShaderDescriptorSetBinding())
-			pDescriptorSetBinding->SetBuffer(name, buffer.GetInterfaceHandle());
+			pDescriptorSetBinding->SetBuffer(name, buffer->GetInterfaceHandle());
 		else
 			LOG_WARN("Shader::SetBuffer(...) failed. Shader is invalid, expired, or immutable: name='{}'.", name);
 	}

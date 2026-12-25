@@ -1,7 +1,11 @@
 #include "resourceRegistry.h"
+#include "buffer.h"
+#include "emberMath.h"
 #include "mesh.h"
 #include "resourceHandle.h"
 #include "texture.h"
+#include "tripleBuffer.h"
+#include <concepts>
 #include <limits>
 #include <utility>
 
@@ -60,6 +64,10 @@ namespace emberCore
 	template<typename T>
 	ResourceRegistry<T>& ResourceRegistry<T>::GetInstance()
 	{
+		// Only the family root can instantiate a registry.
+		// Checked here because template resources are still incomplete when the registry class itself is instantiated.
+		static_assert(std::same_as<T, typename T::ResourceFamily>);
+
 		static ResourceRegistry registry;
 		return registry;
 	}
@@ -111,6 +119,22 @@ namespace emberCore
 
 
 	// Explicit template instantiations:
+	template class ResourceRegistry<BufferResource>;
 	template class ResourceRegistry<MeshResource>;
 	template class ResourceRegistry<TextureResource>;
+	template class ResourceRegistry<TripleBufferResource<int>>;
+	template class ResourceRegistry<TripleBufferResource<Int2>>;
+	template class ResourceRegistry<TripleBufferResource<Int3>>;
+	template class ResourceRegistry<TripleBufferResource<uint32_t>>;
+	template class ResourceRegistry<TripleBufferResource<Uint2>>;
+	template class ResourceRegistry<TripleBufferResource<Uint3>>;
+	template class ResourceRegistry<TripleBufferResource<float>>;
+	template class ResourceRegistry<TripleBufferResource<Float2>>;
+	template class ResourceRegistry<TripleBufferResource<Float3>>;
+	template class ResourceRegistry<TripleBufferResource<Float4>>;
+	template class ResourceRegistry<TripleBufferResource<Float2x2>>;
+	template class ResourceRegistry<TripleBufferResource<Float2x3>>;
+	template class ResourceRegistry<TripleBufferResource<Float3x2>>;
+	template class ResourceRegistry<TripleBufferResource<Float3x3>>;
+	template class ResourceRegistry<TripleBufferResource<Float4x4>>;
 }

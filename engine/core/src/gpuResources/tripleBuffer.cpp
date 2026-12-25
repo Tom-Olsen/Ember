@@ -1,26 +1,27 @@
 #include "tripleBuffer.h"
 #include "emberMath.h"
 #include <string>
+#include <utility>
 
 
 
 namespace emberCore
 {
-	// Public methods:
+	// Public Methods:
 	// Constructor/Destructor:
 	template<typename T>
-	TripleBuffer<T>::TripleBuffer()
+	TripleBufferResource<T>::TripleBufferResource()
 	{
 
 	}
 	template<typename T>
-	TripleBuffer<T>::TripleBuffer(uint32_t count, const std::string& name, emberCommon::BufferUsage usage)
+	TripleBufferResource<T>::TripleBufferResource(uint32_t count, const std::string& name, emberCommon::BufferUsage usage)
 	{
 		for (uint32_t i = 0; i < bufferCount; i++)
-			m_buffers[i] = BufferTyped<T>(count, name + "[" + std::to_string(i) + "]", usage);
+			m_buffers[i] = BufferTypedResource<T>(count, name + "[" + std::to_string(i) + "]", usage);
 	}
 	template<typename T>
-	TripleBuffer<T>::~TripleBuffer()
+	TripleBufferResource<T>::~TripleBufferResource()
 	{
 
 	}
@@ -29,36 +30,54 @@ namespace emberCore
 
 	// Movable:
 	template<typename T>
-	TripleBuffer<T>::TripleBuffer(TripleBuffer&& other) noexcept = default;
+	TripleBufferResource<T>::TripleBufferResource(TripleBufferResource&& other) noexcept
+		: m_buffers(std::move(other.m_buffers))
+	{
+		m_lifetime.TransferFrom(other.m_lifetime, *this);
+	}
 	template<typename T>
-	TripleBuffer<T>& TripleBuffer<T>::operator=(TripleBuffer&& other) noexcept = default;
+	TripleBufferResource<T>& TripleBufferResource<T>::operator=(TripleBufferResource&& other) noexcept
+	{
+		if (this == &other)
+			return *this;
+
+		m_buffers = std::move(other.m_buffers);
+		m_lifetime.TransferFrom(other.m_lifetime, *this);
+		return *this;
+	}
+
 
 
 	// Getters:
 	template<typename T>
-	std::string TripleBuffer<T>::GetName(uint32_t bufferIndex) const
+	TripleBuffer<T> TripleBufferResource<T>::GetHandle() &
+	{
+		return m_lifetime.GetHandle(*this);
+	}
+	template<typename T>
+	std::string TripleBufferResource<T>::GetName(uint32_t bufferIndex) const
 	{
 		return m_buffers[bufferIndex % bufferCount].GetName();
 	}
 	template<typename T>
-	uint64_t TripleBuffer<T>::GetSize(uint32_t bufferIndex) const
+	uint64_t TripleBufferResource<T>::GetSize(uint32_t bufferIndex) const
 	{
 		uint32_t wrappedIndex = bufferIndex % bufferCount;
 		return m_buffers[wrappedIndex].IsValid() ? m_buffers[wrappedIndex].GetSize() : 0;
 	}
 	template<typename T>
-	uint32_t TripleBuffer<T>::GetCount(uint32_t bufferIndex) const
+	uint32_t TripleBufferResource<T>::GetCount(uint32_t bufferIndex) const
 	{
 		uint32_t wrappedIndex = bufferIndex % bufferCount;
 		return m_buffers[wrappedIndex].IsValid() ? m_buffers[wrappedIndex].GetCount() : 0;
 	}
 	template<typename T>
-	uint32_t TripleBuffer<T>::GetElementSize() const
+	uint32_t TripleBufferResource<T>::GetElementSize() const
 	{
 		return sizeof(T);
 	}
 	template<typename T>
-	bool TripleBuffer<T>::IsValid() const
+	bool TripleBufferResource<T>::IsValid() const
 	{
 		for (uint32_t i = 0; i < bufferCount; i++)
 			if (!m_buffers[i].IsValid())
@@ -66,36 +85,31 @@ namespace emberCore
 		return true;
 	}
 	template<typename T>
-	Buffer& TripleBuffer<T>::GetBuffer(uint32_t bufferIndex)
+	BufferTyped<T> TripleBufferResource<T>::GetBuffer(uint32_t bufferIndex)
 	{
-		return m_buffers[bufferIndex % bufferCount].GetBuffer();
-	}
-	template<typename T>
-	BufferView<T>& TripleBuffer<T>::GetBufferView(uint32_t bufferIndex)
-	{
-		return m_buffers[bufferIndex % bufferCount].GetBufferView();
+		return m_buffers[bufferIndex % bufferCount];
 	}
 
 
 
 	// Upload/Download:
 	template<typename T>
-	void TripleBuffer<T>::Upload(uint32_t bufferIndex, const void* pSrc, uint64_t count)
+	void TripleBufferResource<T>::Upload(uint32_t bufferIndex, const T* pSrc, uint64_t count)
 	{
 		m_buffers[bufferIndex % bufferCount].Upload(pSrc, count);
 	}
 	template<typename T>
-	void TripleBuffer<T>::Upload(uint32_t bufferIndex, const std::vector<T>& src)
+	void TripleBufferResource<T>::Upload(uint32_t bufferIndex, const std::vector<T>& src)
 	{
 		m_buffers[bufferIndex % bufferCount].Upload(src);
 	}
 	template<typename T>
-	void TripleBuffer<T>::Download(uint32_t bufferIndex, void* pDst, uint64_t count)
+	void TripleBufferResource<T>::Download(uint32_t bufferIndex, T* pDst, uint64_t count)
 	{
 		m_buffers[bufferIndex % bufferCount].Download(pDst, count);
 	}
 	template<typename T>
-	void TripleBuffer<T>::Download(uint32_t bufferIndex, std::vector<T>& dst)
+	void TripleBufferResource<T>::Download(uint32_t bufferIndex, std::vector<T>& dst)
 	{
 		m_buffers[bufferIndex % bufferCount].Download(dst);
 	}
@@ -103,19 +117,19 @@ namespace emberCore
 
 
 	// Explicit template instantiations:
-	template class TripleBuffer<int>;
-	template class TripleBuffer<Int2>;
-	template class TripleBuffer<Int3>;
-	template class TripleBuffer<uint32_t>;
-	template class TripleBuffer<Uint2>;
-	template class TripleBuffer<Uint3>;
-	template class TripleBuffer<float>;
-	template class TripleBuffer<Float2>;
-	template class TripleBuffer<Float3>;
-	template class TripleBuffer<Float4>;
-	template class TripleBuffer<Float2x2>;
-	template class TripleBuffer<Float2x3>;
-	template class TripleBuffer<Float3x2>;
-	template class TripleBuffer<Float3x3>;
-	template class TripleBuffer<Float4x4>;
+	template class TripleBufferResource<int>;
+	template class TripleBufferResource<Int2>;
+	template class TripleBufferResource<Int3>;
+	template class TripleBufferResource<uint32_t>;
+	template class TripleBufferResource<Uint2>;
+	template class TripleBufferResource<Uint3>;
+	template class TripleBufferResource<float>;
+	template class TripleBufferResource<Float2>;
+	template class TripleBufferResource<Float3>;
+	template class TripleBufferResource<Float4>;
+	template class TripleBufferResource<Float2x2>;
+	template class TripleBufferResource<Float2x3>;
+	template class TripleBufferResource<Float3x2>;
+	template class TripleBufferResource<Float3x3>;
+	template class TripleBufferResource<Float4x4>;
 }

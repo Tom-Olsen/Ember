@@ -61,7 +61,7 @@ namespace emberEcs
 	void InstancedMeshRenderer::SetInstanceCount(uint32_t instanceCount)
 	{
 		if (!m_instanceBuffer.IsValid() || instanceCount != m_instanceBuffer.GetCount())
-			m_instanceBuffer = InstanceBuffer(instanceCount);
+			m_instanceBuffer = InstanceBufferResource(instanceCount);
 	}
 	void InstancedMeshRenderer::SetCastShadows(bool castShadows)
 	{
@@ -115,7 +115,7 @@ namespace emberEcs
 	{
 		return m_material;
 	}
-	InstanceBuffer& InstancedMeshRenderer::GetInstanceBuffer()
+	InstanceBuffer InstancedMeshRenderer::GetInstanceBuffer()
 	{
 		return m_instanceBuffer;
 	}
@@ -130,12 +130,12 @@ namespace emberEcs
 	void InstancedMeshRenderer::OnCreate()
 	{
 		if (!m_instanceBuffer.IsValid())
-			m_instanceBuffer = InstanceBuffer(1);
+			m_instanceBuffer = InstanceBufferResource(1);
 	}
 	void InstancedMeshRenderer::Update()
 	{
 		Float4x4 localToWorldMatrix = GetTransform()->GetLocalToWorldMatrix();
-		DrawData drawData(localToWorldMatrix, m_mesh, m_material, GetInstanceCount(), &m_instanceBuffer, m_receiveShadows, m_castShadows, m_cullMode);
+		DrawData drawData(localToWorldMatrix, m_mesh, m_material, GetInstanceCount(), m_instanceBuffer, m_receiveShadows, m_castShadows, m_cullMode);
 		Renderer::DrawMesh(drawData, m_callProperties);
 	}
 }

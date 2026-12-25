@@ -50,7 +50,7 @@ TEST_F(TEST_ComputeShaders, UploadDownload)
 		uploadData[i] = (float)i;
 
 	// Buffer upload and download:
-	Buffer buffer = Buffer(count, sizeof(float), "buffer", BufferUsage::storage);
+	BufferResource buffer = BufferResource(count, sizeof(float), "buffer", BufferUsage::storage);
 	buffer.Upload(uploadData.data(), count * sizeof(float));
 	buffer.Download(downloadData.data(), count * sizeof(float));
 
@@ -83,9 +83,9 @@ TEST_F(TEST_ComputeShaders, BufferSwap)
 		uploadData[i] = (float)i;
 
 	// Buffer upload and download:
-	Buffer bufferA = Buffer(count, sizeof(float), "bufferA", BufferUsage::storage);
+	BufferResource bufferA = BufferResource(count, sizeof(float), "bufferA", BufferUsage::storage);
 	bufferA.Upload(uploadData.data(), count * sizeof(float));
-	Buffer bufferB = Buffer(count, sizeof(float), "bufferB", BufferUsage::storage);
+	BufferResource bufferB = BufferResource(count, sizeof(float), "bufferB", BufferUsage::storage);
 	std::swap(bufferA, bufferB);
 	bufferB.Download(downloadData.data(), count * sizeof(float));
 
@@ -106,7 +106,7 @@ TEST_F(TEST_ComputeShaders, BufferSwap)
 
 
 
-TEST_F(TEST_ComputeShaders, BufferViewSwap)
+TEST_F(TEST_ComputeShaders, BufferTypedHandleSwap)
 {
 	// Number of elements:
 	int count = 1234;
@@ -118,13 +118,13 @@ TEST_F(TEST_ComputeShaders, BufferViewSwap)
 		uploadData[i] = (float)i;
 
 	// Buffer upload and download:
-	Buffer bufferA = Buffer(count, sizeof(float), "bufferA", BufferUsage::storage);
-	BufferView<float> bufferViewA(bufferA);
-	bufferViewA.Upload(uploadData.data(), count);
-	Buffer bufferB = Buffer(count, sizeof(float), "bufferB", BufferUsage::storage);
-	BufferView<float> bufferViewB(bufferB);
-	std::swap(bufferViewA, bufferViewB);
-	bufferViewB.Download(downloadData.data(), count);
+	BufferTypedResource<float> bufferResourceA = BufferTypedResource<float>(count, "bufferA", BufferUsage::storage);
+	BufferTyped<float> bufferA = bufferResourceA;
+	bufferA->Upload(uploadData.data(), count);
+	BufferTypedResource<float> bufferResourceB = BufferTypedResource<float>(count, "bufferB", BufferUsage::storage);
+	BufferTyped<float> bufferB = bufferResourceB;
+	std::swap(bufferA, bufferB);
+	bufferB->Download(downloadData.data(), count);
 	
 	// Check if data is correct:
 	bool allGood = true;
@@ -155,9 +155,9 @@ TEST_F(TEST_ComputeShaders, BufferTypedSwap)
 		uploadData[i] = (float)i;
 
 	// Buffer upload and download:
-	BufferTyped<float> bufferA = BufferTyped<float>(count, "bufferA", BufferUsage::storage);
+	BufferTypedResource<float> bufferA = BufferTypedResource<float>(count, "bufferA", BufferUsage::storage);
 	bufferA.Upload(uploadData.data(), count);
-	BufferTyped<float> bufferB = BufferTyped<float>(count, "bufferB", BufferUsage::storage);
+	BufferTypedResource<float> bufferB = BufferTypedResource<float>(count, "bufferB", BufferUsage::storage);
 	std::swap(bufferA, bufferB);
 	bufferB.Download(downloadData.data(), count);
 
@@ -210,7 +210,7 @@ TEST_F(TEST_ComputeShaders, AsyncSessionGrowthPreservesQueuedWork)
 	constexpr uint32_t sessionCount = 33;
 	constexpr uint32_t elementCount = 257;
 	ComputeShader shader = ComputeShaderManager::TryGetComputeShader("initIndexBuffer");
-	std::vector<BufferTyped<uint32_t>> buffers;
+	std::vector<BufferTypedResource<uint32_t>> buffers;
 	buffers.reserve(sessionCount);
 	for (uint32_t index = 0; index < sessionCount; index++)
 		buffers.emplace_back(elementCount, "growingAsyncBuffer" + std::to_string(index), BufferUsage::storage);
@@ -224,7 +224,7 @@ TEST_F(TEST_ComputeShaders, AsyncSessionGrowthPreservesQueuedWork)
 			buffers[index].Upload(initialValues.data(), elementCount);
 			sessions[index] = Compute::Async::CreateComputeSession();
 			CallProperties properties = Compute::Async::DispatchComputeShader(sessions[index], shader, Uint3(elementCount, 1, 1));
-			properties.SetBuffer("indexBuffer", buffers[index].GetBuffer());
+			properties.SetBuffer("indexBuffer", buffers[index]);
 		}
 
 		// Growth must preserve the calls and bindings queued in earlier sessions.

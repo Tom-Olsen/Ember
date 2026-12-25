@@ -303,7 +303,7 @@ namespace fluidDynamics
 				ShadowMaterial shadowMaterial = m_particleMaterial.GetShadowMaterial();
 				if (shadowMaterial.IsValid())
 					shadowMaterial.SetBuffer("positionBuffer", m_tripleData.positionBuffer.GetBuffer(readDataIndex));
-				DrawData drawData(localToWorld, m_particleMesh, m_particleMaterial, m_particleCount, nullptr, true, true);
+				DrawData drawData(localToWorld, m_particleMesh, m_particleMaterial, m_particleCount, InstanceBuffer(), true, true);
 				Renderer::DrawMesh(drawData, m_callProperties);
 				break;
 			}

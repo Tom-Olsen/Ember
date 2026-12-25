@@ -9,16 +9,16 @@ namespace emberCore
 {
 	// Public Methods:
 	// Constructor/Destructor:
-	InstanceBuffer::InstanceBuffer()
+	InstanceBufferResource::InstanceBufferResource()
 	{
 		
 	}
-	InstanceBuffer::InstanceBuffer(uint32_t count, const std::string& name)
-		: Buffer(GpuResourceFactory::CreateInstanceBuffer(count), name)
+	InstanceBufferResource::InstanceBufferResource(uint32_t count, const std::string& name)
+		: BufferResource(GpuResourceFactory::CreateInstanceBuffer(count), name)
 	{
 
 	}
-	InstanceBuffer::~InstanceBuffer()
+	InstanceBufferResource::~InstanceBufferResource()
 	{
 		
 	}
@@ -26,18 +26,18 @@ namespace emberCore
 
 
 	// Movable:
-	InstanceBuffer::InstanceBuffer(InstanceBuffer&& other) noexcept = default;
-	InstanceBuffer& InstanceBuffer::operator=(InstanceBuffer&& other) noexcept = default;
+	InstanceBufferResource::InstanceBufferResource(InstanceBufferResource&& other) noexcept = default;
+	InstanceBufferResource& InstanceBufferResource::operator=(InstanceBufferResource&& other) noexcept = default;
 
 
 
 	// Copy:
-	InstanceBuffer InstanceBuffer::Copy() const
+	InstanceBufferResource InstanceBufferResource::Copy() const
 	{
 		if (!IsValid())
 			return {};
 
-		InstanceBuffer copy(GetCount(), GetName());
+		InstanceBufferResource copy(GetCount(), GetName());
 		const emberBackendInterface::IInstanceBuffer& source = dynamic_cast<const emberBackendInterface::IInstanceBuffer&>(*m_pIBuffer);
 		source.Copy(dynamic_cast<emberBackendInterface::IInstanceBuffer&>(*copy.m_pIBuffer));
 		return copy;
@@ -46,13 +46,13 @@ namespace emberCore
 
 
 	// History:
-	bool InstanceBuffer::HasHistory() const
+	bool InstanceBufferResource::HasHistory() const
 	{
 		if (!IsValid())
 			return false;
 		return dynamic_cast<emberBackendInterface::IInstanceBuffer&>(*m_pIBuffer).HasHistory();
 	}
-	void InstanceBuffer::ResetHistory()
+	void InstanceBufferResource::ResetHistory()
 	{
 		if (!IsValid())
 			return;

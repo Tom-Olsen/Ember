@@ -61,18 +61,18 @@ TEST_F(TEST_SphFluid2dGpu, WithoutHashGrid)
 	fluidDynamics::HashGrid2d hashGrid(particleCount);
 
 	// Gpu buffers:
-	BufferTyped<Float2> positionBuffer = BufferTyped<Float2>(particleCount, "positionBuffer", BufferUsage::storage);
-	BufferTyped<Float2> velocityBuffer = BufferTyped<Float2>(particleCount, "velocityBuffer", BufferUsage::storage);
-	BufferTyped<float> densityBuffer = BufferTyped<float>(particleCount, "densityBuffer", BufferUsage::storage);
-	BufferTyped<Float2> normalBuffer = BufferTyped<Float2>(particleCount, "normalBuffer", BufferUsage::storage);
-	BufferTyped<float> curvatureBuffer = BufferTyped<float>(particleCount, "curvatureBuffer", BufferUsage::storage);
-	BufferTyped<Float2> forceDensityBuffer = BufferTyped<Float2>(particleCount, "forceDensityBuffer", BufferUsage::storage);
-	BufferTyped<Float2> kp1Buffer = BufferTyped<Float2>(particleCount, "kp1Buffer", BufferUsage::storage);
-	BufferTyped<Float2> kv1Buffer = BufferTyped<Float2>(particleCount, "kv1Buffer", BufferUsage::storage);
-	BufferTyped<Float2> tempPositionBuffer = BufferTyped<Float2>(particleCount, "tempPositionBuffer", BufferUsage::storage);
-	BufferTyped<Float2> tempVelocityBuffer = BufferTyped<Float2>(particleCount, "tempVelocityBuffer", BufferUsage::storage);
-	BufferTyped<uint32_t> cellKeyBuffer = BufferTyped<uint32_t>(particleCount, "cellKeyBuffer", BufferUsage::storage);
-	BufferTyped<uint32_t> startIndexBuffer = BufferTyped<uint32_t>(hashGridSize, "startIndexBuffer", BufferUsage::storage);
+	BufferTypedResource<Float2> positionBuffer = BufferTypedResource<Float2>(particleCount, "positionBuffer", BufferUsage::storage);
+	BufferTypedResource<Float2> velocityBuffer = BufferTypedResource<Float2>(particleCount, "velocityBuffer", BufferUsage::storage);
+	BufferTypedResource<float> densityBuffer = BufferTypedResource<float>(particleCount, "densityBuffer", BufferUsage::storage);
+	BufferTypedResource<Float2> normalBuffer = BufferTypedResource<Float2>(particleCount, "normalBuffer", BufferUsage::storage);
+	BufferTypedResource<float> curvatureBuffer = BufferTypedResource<float>(particleCount, "curvatureBuffer", BufferUsage::storage);
+	BufferTypedResource<Float2> forceDensityBuffer = BufferTypedResource<Float2>(particleCount, "forceDensityBuffer", BufferUsage::storage);
+	BufferTypedResource<Float2> kp1Buffer = BufferTypedResource<Float2>(particleCount, "kp1Buffer", BufferUsage::storage);
+	BufferTypedResource<Float2> kv1Buffer = BufferTypedResource<Float2>(particleCount, "kv1Buffer", BufferUsage::storage);
+	BufferTypedResource<Float2> tempPositionBuffer = BufferTypedResource<Float2>(particleCount, "tempPositionBuffer", BufferUsage::storage);
+	BufferTypedResource<Float2> tempVelocityBuffer = BufferTypedResource<Float2>(particleCount, "tempVelocityBuffer", BufferUsage::storage);
+	BufferTypedResource<uint32_t> cellKeyBuffer = BufferTypedResource<uint32_t>(particleCount, "cellKeyBuffer", BufferUsage::storage);
+	BufferTypedResource<uint32_t> startIndexBuffer = BufferTypedResource<uint32_t>(hashGridSize, "startIndexBuffer", BufferUsage::storage);
 	// Gpu host vectors for download:
 	std::vector<Float2> positionsGpu(particleCount);
 	std::vector<Float2> velocitiesGpu(particleCount);
@@ -177,16 +177,16 @@ TEST_F(TEST_SphFluid2dGpu, WithoutHashGrid)
 
         // Single simulation step:
         computeShaders.sessionID = Compute::Async::CreateComputeSession();
-		fluidDynamics::SphFluid2dGpuSolver::ComputeDensities(computeShaders, densityBuffer.GetBufferView(), positionBuffer.GetBufferView(), startIndexBuffer.GetBufferView(), cellKeyBuffer.GetBufferView());
+		fluidDynamics::SphFluid2dGpuSolver::ComputeDensities(computeShaders, densityBuffer, positionBuffer, startIndexBuffer, cellKeyBuffer);
 		Compute::Async::SubmitComputeSessionAndWait(computeShaders.sessionID);
 		computeShaders.sessionID = Compute::Async::CreateComputeSession();
-		fluidDynamics::SphFluid2dGpuSolver::ComputeNormalsAndCurvatures(computeShaders, normalBuffer.GetBufferView(), curvatureBuffer.GetBufferView(), densityBuffer.GetBufferView(), positionBuffer.GetBufferView(), startIndexBuffer.GetBufferView(), cellKeyBuffer.GetBufferView());
+		fluidDynamics::SphFluid2dGpuSolver::ComputeNormalsAndCurvatures(computeShaders, normalBuffer, curvatureBuffer, densityBuffer, positionBuffer, startIndexBuffer, cellKeyBuffer);
 		Compute::Async::SubmitComputeSessionAndWait(computeShaders.sessionID);
 		computeShaders.sessionID = Compute::Async::CreateComputeSession();
-		fluidDynamics::SphFluid2dGpuSolver::ComputeForceDensities(computeShaders, forceDensityBuffer.GetBufferView(), densityBuffer.GetBufferView(), positionBuffer.GetBufferView(), velocityBuffer.GetBufferView(), normalBuffer.GetBufferView(), curvatureBuffer.GetBufferView(), startIndexBuffer.GetBufferView(), cellKeyBuffer.GetBufferView());
+		fluidDynamics::SphFluid2dGpuSolver::ComputeForceDensities(computeShaders, forceDensityBuffer, densityBuffer, positionBuffer, velocityBuffer, normalBuffer, curvatureBuffer, startIndexBuffer, cellKeyBuffer);
 		Compute::Async::SubmitComputeSessionAndWait(computeShaders.sessionID);
 		computeShaders.sessionID = Compute::Async::CreateComputeSession();
-		fluidDynamics::SphFluid2dGpuSolver::ComputeRungeKutta2Step1(computeShaders, dt, forceDensityBuffer.GetBufferView(), densityBuffer.GetBufferView(), positionBuffer.GetBufferView(), velocityBuffer.GetBufferView(), kp1Buffer.GetBufferView(), kv1Buffer.GetBufferView(), tempPositionBuffer.GetBufferView(), tempVelocityBuffer.GetBufferView());
+		fluidDynamics::SphFluid2dGpuSolver::ComputeRungeKutta2Step1(computeShaders, dt, forceDensityBuffer, densityBuffer, positionBuffer, velocityBuffer, kp1Buffer, kv1Buffer, tempPositionBuffer, tempVelocityBuffer);
 		Compute::Async::SubmitComputeSessionAndWait(computeShaders.sessionID);
 
 		positionBuffer.Download(positionsGpu);
@@ -267,22 +267,23 @@ TEST_F(TEST_SphFluid2dGpu, WithHashGrid)
 	fluidDynamics::HashGrid2d hashGrid(particleCount);
 
 	// Gpu buffers:
-	BufferTyped<Float2> positionBuffer = BufferTyped<Float2>(particleCount, "positionBuffer", BufferUsage::storage);
-	BufferTyped<Float2> velocityBuffer = BufferTyped<Float2>(particleCount, "velocityBuffer", BufferUsage::storage);
-	BufferTyped<float> densityBuffer = BufferTyped<float>(particleCount, "densityBuffer", BufferUsage::storage);
-	BufferTyped<Float2> normalBuffer = BufferTyped<Float2>(particleCount, "normalBuffer", BufferUsage::storage);
-	BufferTyped<float> curvatureBuffer = BufferTyped<float>(particleCount, "curvatureBuffer", BufferUsage::storage);
-	BufferTyped<Float2> forceDensityBuffer = BufferTyped<Float2>(particleCount, "forceDensityBuffer", BufferUsage::storage);
-	BufferTyped<Float2> kp1Buffer = BufferTyped<Float2>(particleCount, "kp1Buffer", BufferUsage::storage);
-	BufferTyped<Float2> kv1Buffer = BufferTyped<Float2>(particleCount, "kv1Buffer", BufferUsage::storage);
-	BufferTyped<Float2> tempPositionBuffer = BufferTyped<Float2>(particleCount, "tempPositionBuffer", BufferUsage::storage);
-	BufferTyped<Float2> tempVelocityBuffer = BufferTyped<Float2>(particleCount, "tempVelocityBuffer", BufferUsage::storage);
-	BufferTyped<uint32_t> cellKeyBuffer = BufferTyped<uint32_t>(particleCount, "cellKeyBuffer", BufferUsage::storage);
-	BufferTyped<uint32_t> startIndexBuffer = BufferTyped<uint32_t>(hashGridSize, "startIndexBuffer", BufferUsage::storage);
-	BufferTyped<uint32_t> sortPermutationBuffer = BufferTyped<uint32_t>(particleCount, "sortPermutationBuffer", BufferUsage::storage);
-	BufferTyped<uint32_t> inverseSortPermutationBuffer = BufferTyped<uint32_t>(particleCount, "inverseSortPermutationBuffer", BufferUsage::storage);
-	BufferTyped<Float2> tempBuffer0 = BufferTyped<Float2>(particleCount, "tempBuffer0", BufferUsage::storage);
-	BufferTyped<float> tempBuffer1 = BufferTyped<float>(particleCount, "tempBuffer1", BufferUsage::storage);
+	BufferTypedResource<Float2> positionBuffer = BufferTypedResource<Float2>(particleCount, "positionBuffer", BufferUsage::storage);
+	BufferTypedResource<Float2> velocityBuffer = BufferTypedResource<Float2>(particleCount, "velocityBuffer", BufferUsage::storage);
+	BufferTypedResource<float> densityBuffer = BufferTypedResource<float>(particleCount, "densityBuffer", BufferUsage::storage);
+	BufferTypedResource<Float2> normalBuffer = BufferTypedResource<Float2>(particleCount, "normalBuffer", BufferUsage::storage);
+	BufferTypedResource<float> curvatureBuffer = BufferTypedResource<float>(particleCount, "curvatureBuffer", BufferUsage::storage);
+	BufferTypedResource<Float2> forceDensityBuffer = BufferTypedResource<Float2>(particleCount, "forceDensityBuffer", BufferUsage::storage);
+	BufferTypedResource<Float2> kp1Buffer = BufferTypedResource<Float2>(particleCount, "kp1Buffer", BufferUsage::storage);
+	BufferTypedResource<Float2> kv1Buffer = BufferTypedResource<Float2>(particleCount, "kv1Buffer", BufferUsage::storage);
+	BufferTypedResource<Float2> tempPositionBuffer = BufferTypedResource<Float2>(particleCount, "tempPositionBuffer", BufferUsage::storage);
+	BufferTypedResource<Float2> tempVelocityBuffer = BufferTypedResource<Float2>(particleCount, "tempVelocityBuffer", BufferUsage::storage);
+	BufferTypedResource<uint32_t> cellKeyBuffer = BufferTypedResource<uint32_t>(particleCount, "cellKeyBuffer", BufferUsage::storage);
+	BufferTypedResource<uint32_t> startIndexBuffer = BufferTypedResource<uint32_t>(hashGridSize, "startIndexBuffer", BufferUsage::storage);
+	BufferTypedResource<uint32_t> sortPermutationBuffer = BufferTypedResource<uint32_t>(particleCount, "sortPermutationBuffer", BufferUsage::storage);
+	BufferTypedResource<uint32_t> inverseSortPermutationBuffer = BufferTypedResource<uint32_t>(particleCount, "inverseSortPermutationBuffer", BufferUsage::storage);
+	BufferTypedResource<Float2> tempBuffer0 = BufferTypedResource<Float2>(particleCount, "tempBuffer0", BufferUsage::storage);
+	BufferTypedResource<float> tempBuffer1 = BufferTypedResource<float>(particleCount, "tempBuffer1", BufferUsage::storage);
+	
 	// Gpu host vectors for download:
 	std::vector<Float2> positionsGpu(particleCount);
 	std::vector<Float2> velocitiesGpu(particleCount);
@@ -398,44 +399,44 @@ TEST_F(TEST_SphFluid2dGpu, WithHashGrid)
 
 		// Hash grid setup:
 		computeShaders.sessionID = Compute::Async::CreateComputeSession();
-		fluidDynamics::SphFluid2dGpuSolver::ComputeCellKeys(computeShaders, cellKeyBuffer.GetBufferView(), positionBuffer.GetBufferView());
+		fluidDynamics::SphFluid2dGpuSolver::ComputeCellKeys(computeShaders, cellKeyBuffer, positionBuffer);
 		Compute::Async::SubmitComputeSessionAndWait(computeShaders.sessionID);
-        GpuSort<uint32_t>::SortPermutationAndWait(cellKeyBuffer.GetBufferView(), sortPermutationBuffer.GetBufferView());
+        GpuSort<uint32_t>::SortPermutationAndWait(cellKeyBuffer, sortPermutationBuffer);
 		computeShaders.sessionID = Compute::Async::CreateComputeSession();
-		fluidDynamics::SphFluid2dGpuSolver::ComputeStartIndices(computeShaders, startIndexBuffer.GetBufferView(), cellKeyBuffer.GetBufferView());
+		fluidDynamics::SphFluid2dGpuSolver::ComputeStartIndices(computeShaders, startIndexBuffer, cellKeyBuffer);
 		Compute::Async::SubmitComputeSessionAndWait(computeShaders.sessionID);
-		GpuSort<Float2>::ApplyPermutationAndWait(sortPermutationBuffer.GetBufferView(), positionBuffer.GetBufferView(), tempBuffer0.GetBufferView());
+		GpuSort<Float2>::ApplyPermutationAndWait(sortPermutationBuffer, positionBuffer, tempBuffer0);
 		std::swap(positionBuffer, tempBuffer0);
-		GpuSort<Float2>::ApplyPermutationAndWait(sortPermutationBuffer.GetBufferView(), velocityBuffer.GetBufferView(), tempBuffer0.GetBufferView());
+		GpuSort<Float2>::ApplyPermutationAndWait(sortPermutationBuffer, velocityBuffer, tempBuffer0);
 		std::swap(velocityBuffer, tempBuffer0);
 
         // Single simulation step:
 		computeShaders.sessionID = Compute::Async::CreateComputeSession();
-		fluidDynamics::SphFluid2dGpuSolver::ComputeDensities(computeShaders, densityBuffer.GetBufferView(), positionBuffer.GetBufferView(), startIndexBuffer.GetBufferView(), cellKeyBuffer.GetBufferView());
+		fluidDynamics::SphFluid2dGpuSolver::ComputeDensities(computeShaders, densityBuffer, positionBuffer, startIndexBuffer, cellKeyBuffer);
 		Compute::Async::SubmitComputeSessionAndWait(computeShaders.sessionID);
 		computeShaders.sessionID = Compute::Async::CreateComputeSession();
-		fluidDynamics::SphFluid2dGpuSolver::ComputeNormalsAndCurvatures(computeShaders, normalBuffer.GetBufferView(), curvatureBuffer.GetBufferView(), densityBuffer.GetBufferView(), positionBuffer.GetBufferView(), startIndexBuffer.GetBufferView(), cellKeyBuffer.GetBufferView());
+		fluidDynamics::SphFluid2dGpuSolver::ComputeNormalsAndCurvatures(computeShaders, normalBuffer, curvatureBuffer, densityBuffer, positionBuffer, startIndexBuffer, cellKeyBuffer);
 		Compute::Async::SubmitComputeSessionAndWait(computeShaders.sessionID);
 		computeShaders.sessionID = Compute::Async::CreateComputeSession();
-		fluidDynamics::SphFluid2dGpuSolver::ComputeForceDensities(computeShaders, forceDensityBuffer.GetBufferView(), densityBuffer.GetBufferView(), positionBuffer.GetBufferView(), velocityBuffer.GetBufferView(), normalBuffer.GetBufferView(), curvatureBuffer.GetBufferView(), startIndexBuffer.GetBufferView(), cellKeyBuffer.GetBufferView());
+		fluidDynamics::SphFluid2dGpuSolver::ComputeForceDensities(computeShaders, forceDensityBuffer, densityBuffer, positionBuffer, velocityBuffer, normalBuffer, curvatureBuffer, startIndexBuffer, cellKeyBuffer);
 		Compute::Async::SubmitComputeSessionAndWait(computeShaders.sessionID);
 		computeShaders.sessionID = Compute::Async::CreateComputeSession();
-		fluidDynamics::SphFluid2dGpuSolver::ComputeRungeKutta2Step1(computeShaders, dt, forceDensityBuffer.GetBufferView(), densityBuffer.GetBufferView(), positionBuffer.GetBufferView(), velocityBuffer.GetBufferView(), kp1Buffer.GetBufferView(), kv1Buffer.GetBufferView(), tempPositionBuffer.GetBufferView(), tempVelocityBuffer.GetBufferView());
+		fluidDynamics::SphFluid2dGpuSolver::ComputeRungeKutta2Step1(computeShaders, dt, forceDensityBuffer, densityBuffer, positionBuffer, velocityBuffer, kp1Buffer, kv1Buffer, tempPositionBuffer, tempVelocityBuffer);
 		Compute::Async::SubmitComputeSessionAndWait(computeShaders.sessionID);
 
 		// Undo sorting (for comparison):	
-		GpuSort<uint32_t>::InvertPermutationAndWait(sortPermutationBuffer.GetBufferView(), inverseSortPermutationBuffer.GetBufferView());
-		GpuSort<Float2>::ApplyPermutationAndWait(inverseSortPermutationBuffer.GetBufferView(), positionBuffer.GetBufferView(), tempBuffer0.GetBufferView());
+		GpuSort<uint32_t>::InvertPermutationAndWait(sortPermutationBuffer, inverseSortPermutationBuffer);
+		GpuSort<Float2>::ApplyPermutationAndWait(inverseSortPermutationBuffer, positionBuffer, tempBuffer0);
 		std::swap(positionBuffer, tempBuffer0);
-        GpuSort<Float2>::ApplyPermutationAndWait(inverseSortPermutationBuffer.GetBufferView(), velocityBuffer.GetBufferView(), tempBuffer0.GetBufferView());
+        GpuSort<Float2>::ApplyPermutationAndWait(inverseSortPermutationBuffer, velocityBuffer, tempBuffer0);
 		std::swap(velocityBuffer, tempBuffer0);
-        GpuSort<Float2>::ApplyPermutationAndWait(inverseSortPermutationBuffer.GetBufferView(), normalBuffer.GetBufferView(), tempBuffer0.GetBufferView());
+        GpuSort<Float2>::ApplyPermutationAndWait(inverseSortPermutationBuffer, normalBuffer, tempBuffer0);
 		std::swap(normalBuffer, tempBuffer0);
-        GpuSort<float>::ApplyPermutationAndWait(inverseSortPermutationBuffer.GetBufferView(), curvatureBuffer.GetBufferView(), tempBuffer1.GetBufferView());
+        GpuSort<float>::ApplyPermutationAndWait(inverseSortPermutationBuffer, curvatureBuffer, tempBuffer1);
 		std::swap(curvatureBuffer, tempBuffer1);
-        GpuSort<float>::ApplyPermutationAndWait(inverseSortPermutationBuffer.GetBufferView(), densityBuffer.GetBufferView(), tempBuffer1.GetBufferView());
+        GpuSort<float>::ApplyPermutationAndWait(inverseSortPermutationBuffer, densityBuffer, tempBuffer1);
 		std::swap(densityBuffer, tempBuffer1);
-        GpuSort<Float2>::ApplyPermutationAndWait(inverseSortPermutationBuffer.GetBufferView(), forceDensityBuffer.GetBufferView(), tempBuffer0.GetBufferView());
+        GpuSort<Float2>::ApplyPermutationAndWait(inverseSortPermutationBuffer, forceDensityBuffer, tempBuffer0);
 		std::swap(forceDensityBuffer, tempBuffer0);
 
 		positionBuffer.Download(positionsGpu);

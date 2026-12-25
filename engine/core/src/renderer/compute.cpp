@@ -60,13 +60,13 @@ namespace emberCore
 		CallProperties callProperties = CallProperties(pIDescriptorSetBinding);
 		return callProperties;
 	}
-	void Compute::Async::DispatchBufferCopy(uint32_t sessionID, Buffer& source, Buffer& destination, uint64_t size, uint64_t sourceOffset, uint64_t destinationOffset)
+	void Compute::Async::DispatchBufferCopy(uint32_t sessionID, Buffer source, Buffer destination, uint64_t size, uint64_t sourceOffset, uint64_t destinationOffset)
 	{
-		s_pIAsync->GetActiveQueue(sessionID).DispatchBufferCopy(source.GetInterfaceHandle(), destination.GetInterfaceHandle(), size, sourceOffset, destinationOffset);
+		s_pIAsync->GetActiveQueue(sessionID).DispatchBufferCopy(ResolveBuffer(source), ResolveBuffer(destination), size, sourceOffset, destinationOffset);
 	}
-	void Compute::Async::DispatchBufferBarrier(uint32_t sessionID, Buffer& buffer, emberCommon::PipelineStage sourceStages, ComputeBarrierFlag sourceAccess, emberCommon::PipelineStage destinationStages, ComputeBarrierFlag destinationAccess, uint64_t offset, uint64_t size)
+	void Compute::Async::DispatchBufferBarrier(uint32_t sessionID, Buffer buffer, emberCommon::PipelineStage sourceStages, ComputeBarrierFlag sourceAccess, emberCommon::PipelineStage destinationStages, ComputeBarrierFlag destinationAccess, uint64_t offset, uint64_t size)
 	{
-		s_pIAsync->GetActiveQueue(sessionID).DispatchBufferBarrier(buffer.GetInterfaceHandle(), sourceStages, sourceAccess, destinationStages, destinationAccess, offset, size);
+		s_pIAsync->GetActiveQueue(sessionID).DispatchBufferBarrier(ResolveBuffer(buffer), sourceStages, sourceAccess, destinationStages, destinationAccess, offset, size);
 	}
 	void Compute::Async::DispatchBarrier(uint32_t sessionID, ComputeBarrierFlag srcBarrierFlags, ComputeBarrierFlag dstBarrierFlags)
 	{
@@ -116,13 +116,13 @@ namespace emberCore
 		CallProperties callProperties = CallProperties(pIComputeCallDescriptorSetBinding);
 		return callProperties;
 	}
-	void Compute::PreRender::DispatchBufferCopy(Buffer& source, Buffer& destination, uint64_t size, uint64_t sourceOffset, uint64_t destinationOffset)
+	void Compute::PreRender::DispatchBufferCopy(Buffer source, Buffer destination, uint64_t size, uint64_t sourceOffset, uint64_t destinationOffset)
 	{
-		s_pIPreRender->DispatchBufferCopy(source.GetInterfaceHandle(), destination.GetInterfaceHandle(), size, sourceOffset, destinationOffset);
+		s_pIPreRender->DispatchBufferCopy(ResolveBuffer(source), ResolveBuffer(destination), size, sourceOffset, destinationOffset);
 	}
-	void Compute::PreRender::DispatchBufferBarrier(Buffer& buffer, emberCommon::PipelineStage sourceStages, ComputeBarrierFlag sourceAccess, emberCommon::PipelineStage destinationStages, ComputeBarrierFlag destinationAccess, uint64_t offset, uint64_t size)
+	void Compute::PreRender::DispatchBufferBarrier(Buffer buffer, emberCommon::PipelineStage sourceStages, ComputeBarrierFlag sourceAccess, emberCommon::PipelineStage destinationStages, ComputeBarrierFlag destinationAccess, uint64_t offset, uint64_t size)
 	{
-		s_pIPreRender->DispatchBufferBarrier(buffer.GetInterfaceHandle(), sourceStages, sourceAccess, destinationStages, destinationAccess, offset, size);
+		s_pIPreRender->DispatchBufferBarrier(ResolveBuffer(buffer), sourceStages, sourceAccess, destinationStages, destinationAccess, offset, size);
 	}
 	void Compute::PreRender::DispatchBarrier(ComputeBarrierFlag srcBarrierFlags, ComputeBarrierFlag dstBarrierFlags)
 	{
@@ -172,13 +172,13 @@ namespace emberCore
 		CallProperties callProperties = CallProperties(pIComputeCallDescriptorSetBinding);
 		return callProperties;
 	}
-	void Compute::PostOutline::DispatchBufferCopy(Buffer& source, Buffer& destination, uint64_t size, uint64_t sourceOffset, uint64_t destinationOffset)
+	void Compute::PostOutline::DispatchBufferCopy(Buffer source, Buffer destination, uint64_t size, uint64_t sourceOffset, uint64_t destinationOffset)
 	{
-		s_pIPostOutline->DispatchBufferCopy(source.GetInterfaceHandle(), destination.GetInterfaceHandle(), size, sourceOffset, destinationOffset);
+		s_pIPostOutline->DispatchBufferCopy(ResolveBuffer(source), ResolveBuffer(destination), size, sourceOffset, destinationOffset);
 	}
-	void Compute::PostOutline::DispatchBufferBarrier(Buffer& buffer, emberCommon::PipelineStage sourceStages, ComputeBarrierFlag sourceAccess, emberCommon::PipelineStage destinationStages, ComputeBarrierFlag destinationAccess, uint64_t offset, uint64_t size)
+	void Compute::PostOutline::DispatchBufferBarrier(Buffer buffer, emberCommon::PipelineStage sourceStages, ComputeBarrierFlag sourceAccess, emberCommon::PipelineStage destinationStages, ComputeBarrierFlag destinationAccess, uint64_t offset, uint64_t size)
 	{
-		s_pIPostOutline->DispatchBufferBarrier(buffer.GetInterfaceHandle(), sourceStages, sourceAccess, destinationStages, destinationAccess, offset, size);
+		s_pIPostOutline->DispatchBufferBarrier(ResolveBuffer(buffer), sourceStages, sourceAccess, destinationStages, destinationAccess, offset, size);
 	}
 	void Compute::PostOutline::DispatchBarrier(ComputeBarrierFlag srcBarrierFlags, ComputeBarrierFlag dstBarrierFlags)
 	{
@@ -228,13 +228,13 @@ namespace emberCore
 		CallProperties callProperties = CallProperties(pIComputeCallDescriptorSetBinding);
 		return callProperties;
 	}
-	void Compute::PostGeometry::DispatchBufferCopy(Buffer& source, Buffer& destination, uint64_t size, uint64_t sourceOffset, uint64_t destinationOffset)
+	void Compute::PostGeometry::DispatchBufferCopy(Buffer source, Buffer destination, uint64_t size, uint64_t sourceOffset, uint64_t destinationOffset)
 	{
-		s_pIPostGeometry->DispatchBufferCopy(source.GetInterfaceHandle(), destination.GetInterfaceHandle(), size, sourceOffset, destinationOffset);
+		s_pIPostGeometry->DispatchBufferCopy(ResolveBuffer(source), ResolveBuffer(destination), size, sourceOffset, destinationOffset);
 	}
-	void Compute::PostGeometry::DispatchBufferBarrier(Buffer& buffer, emberCommon::PipelineStage sourceStages, ComputeBarrierFlag sourceAccess, emberCommon::PipelineStage destinationStages, ComputeBarrierFlag destinationAccess, uint64_t offset, uint64_t size)
+	void Compute::PostGeometry::DispatchBufferBarrier(Buffer buffer, emberCommon::PipelineStage sourceStages, ComputeBarrierFlag sourceAccess, emberCommon::PipelineStage destinationStages, ComputeBarrierFlag destinationAccess, uint64_t offset, uint64_t size)
 	{
-		s_pIPostGeometry->DispatchBufferBarrier(buffer.GetInterfaceHandle(), sourceStages, sourceAccess, destinationStages, destinationAccess, offset, size);
+		s_pIPostGeometry->DispatchBufferBarrier(ResolveBuffer(buffer), sourceStages, sourceAccess, destinationStages, destinationAccess, offset, size);
 	}
 	void Compute::PostGeometry::DispatchBarrier(ComputeBarrierFlag srcBarrierFlags, ComputeBarrierFlag dstBarrierFlags)
 	{
@@ -284,13 +284,13 @@ namespace emberCore
 		CallProperties callProperties = CallProperties(pIComputeCallDescriptorSetBinding);
 		return callProperties;
 	}
-	void Compute::PostLighting::DispatchBufferCopy(Buffer& source, Buffer& destination, uint64_t size, uint64_t sourceOffset, uint64_t destinationOffset)
+	void Compute::PostLighting::DispatchBufferCopy(Buffer source, Buffer destination, uint64_t size, uint64_t sourceOffset, uint64_t destinationOffset)
 	{
-		s_pIPostLighting->DispatchBufferCopy(source.GetInterfaceHandle(), destination.GetInterfaceHandle(), size, sourceOffset, destinationOffset);
+		s_pIPostLighting->DispatchBufferCopy(ResolveBuffer(source), ResolveBuffer(destination), size, sourceOffset, destinationOffset);
 	}
-	void Compute::PostLighting::DispatchBufferBarrier(Buffer& buffer, emberCommon::PipelineStage sourceStages, ComputeBarrierFlag sourceAccess, emberCommon::PipelineStage destinationStages, ComputeBarrierFlag destinationAccess, uint64_t offset, uint64_t size)
+	void Compute::PostLighting::DispatchBufferBarrier(Buffer buffer, emberCommon::PipelineStage sourceStages, ComputeBarrierFlag sourceAccess, emberCommon::PipelineStage destinationStages, ComputeBarrierFlag destinationAccess, uint64_t offset, uint64_t size)
 	{
-		s_pIPostLighting->DispatchBufferBarrier(buffer.GetInterfaceHandle(), sourceStages, sourceAccess, destinationStages, destinationAccess, offset, size);
+		s_pIPostLighting->DispatchBufferBarrier(ResolveBuffer(buffer), sourceStages, sourceAccess, destinationStages, destinationAccess, offset, size);
 	}
 	void Compute::PostLighting::DispatchBarrier(ComputeBarrierFlag srcBarrierFlags, ComputeBarrierFlag dstBarrierFlags)
 	{
@@ -347,13 +347,13 @@ namespace emberCore
 		CallProperties callProperties = CallProperties(pIComputeCallDescriptorSetBinding);
 		return callProperties;
 	}
-	void Compute::PostRender::DispatchBufferCopy(Buffer& source, Buffer& destination, uint64_t size, uint64_t sourceOffset, uint64_t destinationOffset)
+	void Compute::PostRender::DispatchBufferCopy(Buffer source, Buffer destination, uint64_t size, uint64_t sourceOffset, uint64_t destinationOffset)
 	{
-		GetInterfaceHandle()->DispatchBufferCopy(source.GetInterfaceHandle(), destination.GetInterfaceHandle(), size, sourceOffset, destinationOffset);
+		GetInterfaceHandle()->DispatchBufferCopy(ResolveBuffer(source), ResolveBuffer(destination), size, sourceOffset, destinationOffset);
 	}
-	void Compute::PostRender::DispatchBufferBarrier(Buffer& buffer, emberCommon::PipelineStage sourceStages, ComputeBarrierFlag sourceAccess, emberCommon::PipelineStage destinationStages, ComputeBarrierFlag destinationAccess, uint64_t offset, uint64_t size)
+	void Compute::PostRender::DispatchBufferBarrier(Buffer buffer, emberCommon::PipelineStage sourceStages, ComputeBarrierFlag sourceAccess, emberCommon::PipelineStage destinationStages, ComputeBarrierFlag destinationAccess, uint64_t offset, uint64_t size)
 	{
-		GetInterfaceHandle()->DispatchBufferBarrier(buffer.GetInterfaceHandle(), sourceStages, sourceAccess, destinationStages, destinationAccess, offset, size);
+		GetInterfaceHandle()->DispatchBufferBarrier(ResolveBuffer(buffer), sourceStages, sourceAccess, destinationStages, destinationAccess, offset, size);
 	}
 	void Compute::PostRender::DispatchBarrier(ComputeBarrierFlag srcBarrierFlags, ComputeBarrierFlag dstBarrierFlags)
 	{
@@ -524,7 +524,7 @@ namespace emberCore
 		}
 		return Async::DispatchComputeShader(s_activeAsyncSessionID, computeShader, threadCount);
 	}
-	void Compute::Physics::DispatchBufferCopy(Buffer& source, Buffer& destination, uint64_t size, uint64_t sourceOffset, uint64_t destinationOffset)
+	void Compute::Physics::DispatchBufferCopy(Buffer source, Buffer destination, uint64_t size, uint64_t sourceOffset, uint64_t destinationOffset)
 	{
 		if (!s_isSessionActive)
 		{
@@ -533,7 +533,7 @@ namespace emberCore
 		}
 		Async::DispatchBufferCopy(s_activeAsyncSessionID, source, destination, size, sourceOffset, destinationOffset);
 	}
-	void Compute::Physics::DispatchBufferBarrier(Buffer& buffer, emberCommon::PipelineStage sourceStages, ComputeBarrierFlag sourceAccess, emberCommon::PipelineStage destinationStages, ComputeBarrierFlag destinationAccess, uint64_t offset, uint64_t size)
+	void Compute::Physics::DispatchBufferBarrier(Buffer buffer, emberCommon::PipelineStage sourceStages, ComputeBarrierFlag sourceAccess, emberCommon::PipelineStage destinationStages, ComputeBarrierFlag destinationAccess, uint64_t offset, uint64_t size)
 	{
 		if (!s_isSessionActive)
 		{
@@ -641,7 +641,7 @@ namespace emberCore
 		}
 		throw std::runtime_error("Compute::DispatchComputeShader: invalid ComputeType.");
 	}
-	void Compute::DispatchBufferCopy(ComputeType computeType, Buffer& source, Buffer& destination, uint64_t size, uint64_t sourceOffset, uint64_t destinationOffset, uint32_t sessionID)
+	void Compute::DispatchBufferCopy(ComputeType computeType, Buffer source, Buffer destination, uint64_t size, uint64_t sourceOffset, uint64_t destinationOffset, uint32_t sessionID)
 	{
 		switch (computeType)
 		{
@@ -669,7 +669,7 @@ namespace emberCore
 		}
 		throw std::runtime_error("Compute::DispatchBufferCopy: invalid ComputeType.");
 	}
-	void Compute::DispatchBufferBarrier(ComputeType computeType, Buffer& buffer, emberCommon::PipelineStage sourceStages, ComputeBarrierFlag sourceAccess, emberCommon::PipelineStage destinationStages, ComputeBarrierFlag destinationAccess, uint64_t offset, uint64_t size, uint32_t sessionID)
+	void Compute::DispatchBufferBarrier(ComputeType computeType, Buffer buffer, emberCommon::PipelineStage sourceStages, ComputeBarrierFlag sourceAccess, emberCommon::PipelineStage destinationStages, ComputeBarrierFlag destinationAccess, uint64_t offset, uint64_t size, uint32_t sessionID)
 	{
 		switch (computeType)
 		{
@@ -858,5 +858,17 @@ namespace emberCore
 				Physics::DispatchBarrierWaitStorageWriteBeforeSampleReadStorageWrite();
 				break;
 		}
+	}
+
+
+
+	// Private Methods:
+	// Backend access:
+	emberBackendInterface::IBuffer* Compute::ResolveBuffer(Buffer buffer)
+	{
+		const BufferResource* pBuffer = buffer.Get();
+		if (pBuffer == nullptr)
+			throw std::runtime_error("Compute::ResolveBuffer(...) failed. Buffer is empty or expired.");
+		return pBuffer->GetInterfaceHandle();
 	}
 }

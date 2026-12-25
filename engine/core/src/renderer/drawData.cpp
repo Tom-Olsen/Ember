@@ -23,21 +23,21 @@ namespace emberCore
 	{
 
 	}
-	DrawData::DrawData(const Float4x4& localToWorldMatrix, Mesh mesh, const Material& material, uint32_t instanceCount, InstanceBuffer* pInstanceBuffer)
+	DrawData::DrawData(const Float4x4& localToWorldMatrix, Mesh mesh, const Material& material, uint32_t instanceCount, InstanceBuffer instanceBuffer)
 		: localToWorldMatrix(localToWorldMatrix)
 		, mesh(mesh)
 		, material(material)
 		, instanceCount(instanceCount)
-		, pInstanceBuffer(pInstanceBuffer)
+		, instanceBuffer(instanceBuffer)
 	{
 		
 	}
-	DrawData::DrawData(const Float4x4& localToWorldMatrix, Mesh mesh, const Material& material, uint32_t instanceCount, InstanceBuffer* pInstanceBuffer, bool receiveShadows, bool castShadows, emberCommon::CullMode cullMode)
+	DrawData::DrawData(const Float4x4& localToWorldMatrix, Mesh mesh, const Material& material, uint32_t instanceCount, InstanceBuffer instanceBuffer, bool receiveShadows, bool castShadows, emberCommon::CullMode cullMode)
 		: localToWorldMatrix(localToWorldMatrix)
 		, mesh(mesh)
 		, material(material)
 		, instanceCount(instanceCount)
-		, pInstanceBuffer(pInstanceBuffer)
+		, instanceBuffer(instanceBuffer)
 		, receiveShadows(receiveShadows)
 		, castShadows(castShadows)
 		, cullMode(cullMode)

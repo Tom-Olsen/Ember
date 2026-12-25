@@ -165,18 +165,20 @@ namespace emberCore
 
 	// Sort:
 	template <typename T>
-	void GpuSort<T>::Sort(ComputeType computeType, BufferView<T>& bufferView, uint32_t sessionID)
+	void GpuSort<T>::Sort(ComputeType computeType, BufferTyped<T> buffer, uint32_t sessionID)
 	{
+		if (!buffer.IsValid())
+			throw std::runtime_error("GpuSort::Sort: buffer handle is empty or expired.");
 		if (!s_localBitonicSortComputeShader.IsValid())
 			throw std::runtime_error("GpuSort::Sort: shaders for this type not implemented yet.");
 
 		// A buffer with fewer than two entries is already sorted:
-		if (bufferView.GetCount() < 2)
+		if (buffer->GetCount() < 2)
 			return;
 
 		// Gpu buffer access setup:
 		int blockSize = 2 * s_localBitonicSortComputeShader.GetBlockSize().x;
-		int bufferSize = static_cast<int>(bufferView.GetCount());   // total number of elements for sorting (entire buffer).
+		int bufferSize = static_cast<int>(buffer->GetCount());   // total number of elements for sorting (entire buffer).
 		int height = math::NextPowerOfTwo((uint32_t)bufferSize);	// height of biggest flip.
 		Uint3 threadCountLocal = Uint3(bufferSize / 2, 1, 1);		// local bitonicSort/dispere only ever need to check entries up to buffer size.
 		Uint3 threadCountBig = Uint3(height / 2, 1, 1);				// needed to make sure that big flip/disperse hit all swap indices.
@@ -185,7 +187,7 @@ namespace emberCore
 		{
 			// Local bitonic sort for each block:
 			CallProperties callProperties = Compute::DispatchComputeShader(computeType, s_localBitonicSortComputeShader, threadCountLocal, sessionID);
-			callProperties.SetBuffer("dataBuffer", bufferView.GetBuffer());
+			callProperties.SetBuffer("dataBuffer", buffer);
 			callProperties.SetValue("Values", "bufferSize", bufferSize);
 			Compute::DispatchBarrierWaitStorageWriteBeforeRead(computeType, sessionID);
 
@@ -193,7 +195,7 @@ namespace emberCore
 			{
 				// Big flip:
 				callProperties = Compute::DispatchComputeShader(computeType, s_bigFlipComputeShader, threadCountBig, sessionID);
-				callProperties.SetBuffer("dataBuffer", bufferView.GetBuffer());
+				callProperties.SetBuffer("dataBuffer", buffer);
 				callProperties.SetValue("Values", "flipHeight", flipHeight);
 				callProperties.SetValue("Values", "bufferSize", bufferSize);
 				Compute::DispatchBarrierWaitStorageWriteBeforeRead(computeType, sessionID);
@@ -202,7 +204,7 @@ namespace emberCore
 				{
 					// Big disperse:
 					callProperties = Compute::DispatchComputeShader(computeType, s_bigDisperseComputeShader, threadCountBig, sessionID);
-					callProperties.SetBuffer("dataBuffer", bufferView.GetBuffer());
+					callProperties.SetBuffer("dataBuffer", buffer);
 					callProperties.SetValue("Values", "disperseHeight", disperseHeight);
 					callProperties.SetValue("Values", "bufferSize", bufferSize);
 					Compute::DispatchBarrierWaitStorageWriteBeforeRead(computeType, sessionID);
@@ -210,7 +212,7 @@ namespace emberCore
 
 				// Local disperse:
 				callProperties = Compute::DispatchComputeShader(computeType, s_localDisperseComputeShader, threadCountLocal, sessionID);
-				callProperties.SetBuffer("dataBuffer", bufferView.GetBuffer());
+				callProperties.SetBuffer("dataBuffer", buffer);
 				callProperties.SetValue("Values", "bufferSize", bufferSize);
 				Compute::DispatchBarrierWaitStorageWriteBeforeRead(computeType, sessionID);
 			}
@@ -221,14 +223,16 @@ namespace emberCore
 
 	// Permutation sort:
 	template <typename T>
-	void GpuSort<T>::SortPermutation(ComputeType computeType, BufferView<T>& bufferView, BufferView<uint32_t>& permutationBufferView, uint32_t sessionID)
+	void GpuSort<T>::SortPermutation(ComputeType computeType, BufferTyped<T> buffer, BufferTyped<uint32_t> permutationBuffer, uint32_t sessionID)
 	{
+		if (!buffer.IsValid() || !permutationBuffer.IsValid())
+			throw std::runtime_error("GpuSort::SortPermutation: buffer handle is empty or expired.");
 		if (!s_localBitonicSortPermutationComputeShader.IsValid())
 			throw std::runtime_error("GpuSort::SortPermutation: shaders for this type not implemented yet.");
 
 		// Gpu buffer access setup:
 		int blockSize = 2 * s_localBitonicSortPermutationComputeShader.GetBlockSize().x;
-		int bufferSize = static_cast<int>(bufferView.GetCount());	// total number of elements for sorting (entire buffer).
+		int bufferSize = static_cast<int>(buffer->GetCount());	// total number of elements for sorting (entire buffer).
 		int height = math::NextPowerOfTwo((uint32_t)bufferSize);	// height of biggest flip.
 		Uint3 threadCountLocal = Uint3(bufferSize / 2, 1, 1);		// local bitonicSort/dispere only ever need to check entries up to buffer size.
 		Uint3 threadCountBig = Uint3(height / 2, 1, 1);				// needed to make sure that big flip/disperse hit all swap indices.
@@ -236,9 +240,9 @@ namespace emberCore
 		// Queue compute shaders:
 		{
 			// Initialize index(permutation) buffer:
-			Uint3 threadCountInit = Uint3(permutationBufferView.GetCount(), 1, 1);
+			Uint3 threadCountInit = Uint3(permutationBuffer->GetCount(), 1, 1);
 			CallProperties callProperties = Compute::DispatchComputeShader(computeType, s_initIndexBufferComputeShader, threadCountInit, sessionID);
-			callProperties.SetBuffer("indexBuffer", permutationBufferView.GetBuffer());
+			callProperties.SetBuffer("indexBuffer", permutationBuffer);
 			Compute::DispatchBarrierWaitStorageWriteBeforeRead(computeType, sessionID);
 
 			// The identity permutation is complete for a single entry:
@@ -247,8 +251,8 @@ namespace emberCore
 
 			// Local bitonic sort for each block:
 			callProperties = Compute::DispatchComputeShader(computeType, s_localBitonicSortPermutationComputeShader, threadCountLocal, sessionID);
-			callProperties.SetBuffer("dataBuffer", bufferView.GetBuffer());
-			callProperties.SetBuffer("permutationBuffer", permutationBufferView.GetBuffer());
+			callProperties.SetBuffer("dataBuffer", buffer);
+			callProperties.SetBuffer("permutationBuffer", permutationBuffer);
 			callProperties.SetValue("Values", "bufferSize", bufferSize);
 			Compute::DispatchBarrierWaitStorageWriteBeforeRead(computeType, sessionID);
 
@@ -256,8 +260,8 @@ namespace emberCore
 			{
 				// Big flip:
 				callProperties = Compute::DispatchComputeShader(computeType, s_bigFlipPermutationComputeShader, threadCountBig, sessionID);
-				callProperties.SetBuffer("dataBuffer", bufferView.GetBuffer());
-				callProperties.SetBuffer("permutationBuffer", permutationBufferView.GetBuffer());
+				callProperties.SetBuffer("dataBuffer", buffer);
+				callProperties.SetBuffer("permutationBuffer", permutationBuffer);
 				callProperties.SetValue("Values", "flipHeight", flipHeight);
 				callProperties.SetValue("Values", "bufferSize", bufferSize);
 				Compute::DispatchBarrierWaitStorageWriteBeforeRead(computeType, sessionID);
@@ -266,8 +270,8 @@ namespace emberCore
 				{
 					// Big disperse:
 					callProperties = Compute::DispatchComputeShader(computeType, s_bigDispersePermutationComputeShader, threadCountBig, sessionID);
-					callProperties.SetBuffer("dataBuffer", bufferView.GetBuffer());
-					callProperties.SetBuffer("permutationBuffer", permutationBufferView.GetBuffer());
+					callProperties.SetBuffer("dataBuffer", buffer);
+					callProperties.SetBuffer("permutationBuffer", permutationBuffer);
 					callProperties.SetValue("Values", "disperseHeight", disperseHeight);
 					callProperties.SetValue("Values", "bufferSize", bufferSize);
 					Compute::DispatchBarrierWaitStorageWriteBeforeRead(computeType, sessionID);
@@ -275,8 +279,8 @@ namespace emberCore
 
 				// Local disperse:
 				callProperties = Compute::DispatchComputeShader(computeType, s_localDispersePermutationComputeShader, threadCountLocal, sessionID);
-				callProperties.SetBuffer("dataBuffer", bufferView.GetBuffer());
-				callProperties.SetBuffer("permutationBuffer", permutationBufferView.GetBuffer());
+				callProperties.SetBuffer("dataBuffer", buffer);
+				callProperties.SetBuffer("permutationBuffer", permutationBuffer);
 				callProperties.SetValue("Values", "bufferSize", bufferSize);
 				Compute::DispatchBarrierWaitStorageWriteBeforeRead(computeType, sessionID);
 			}
@@ -287,55 +291,61 @@ namespace emberCore
 
 	// Apply Permutation:
 	template <typename T>
-	void GpuSort<T>::ApplyPermutation(ComputeType computeType, BufferView<uint32_t>& permutationBufferView, BufferView<T>& inBufferView, BufferView<T>& outBufferView, uint32_t sessionID)
+	void GpuSort<T>::ApplyPermutation(ComputeType computeType, BufferTyped<uint32_t> permutationBuffer, BufferTyped<T> inBuffer, BufferTyped<T> outBuffer, uint32_t sessionID)
 	{
-		Uint3 threadCount = Uint3(permutationBufferView.GetCount(), 1, 1);
+		if (!permutationBuffer.IsValid() || !inBuffer.IsValid() || !outBuffer.IsValid())
+			throw std::runtime_error("GpuSort::ApplyPermutation: buffer handle is empty or expired.");
+
+		Uint3 threadCount = Uint3(permutationBuffer->GetCount(), 1, 1);
 		CallProperties callProperties = Compute::DispatchComputeShader(computeType, s_applyPermutationComputeShader, threadCount, sessionID);
-		callProperties.SetBuffer("permutationBuffer", permutationBufferView.GetBuffer());
-		callProperties.SetBuffer("inBuffer", inBufferView.GetBuffer());
-		callProperties.SetBuffer("outBuffer", outBufferView.GetBuffer());
+		callProperties.SetBuffer("permutationBuffer", permutationBuffer);
+		callProperties.SetBuffer("inBuffer", inBuffer);
+		callProperties.SetBuffer("outBuffer", outBuffer);
 	}
 
 
 	// Invert Permutation:
 	template <typename T>
-	void GpuSort<T>::InvertPermutation(ComputeType computeType, BufferView<uint32_t>& permutationBufferView, BufferView<uint32_t>& inversePermutationBufferView, uint32_t sessionID)
+	void GpuSort<T>::InvertPermutation(ComputeType computeType, BufferTyped<uint32_t> permutationBuffer, BufferTyped<uint32_t> inversePermutationBuffer, uint32_t sessionID)
 	{
-		Uint3 threadCount = Uint3(permutationBufferView.GetCount(), 1, 1);
+		if (!permutationBuffer.IsValid() || !inversePermutationBuffer.IsValid())
+			throw std::runtime_error("GpuSort::InvertPermutation: buffer handle is empty or expired.");
+
+		Uint3 threadCount = Uint3(permutationBuffer->GetCount(), 1, 1);
 		CallProperties callProperties = Compute::DispatchComputeShader(computeType, s_invertPermutationComputeShader, threadCount, sessionID);
-		callProperties.SetBuffer("permutationBuffer", permutationBufferView.GetBuffer());
-		callProperties.SetBuffer("inversePermutationBuffer", inversePermutationBufferView.GetBuffer());
+		callProperties.SetBuffer("permutationBuffer", permutationBuffer);
+		callProperties.SetBuffer("inversePermutationBuffer", inversePermutationBuffer);
 	}
 
 
 
 	// Dispatch and wait:
 	template <typename T>
-	void GpuSort<T>::SortAndWait(BufferView<T>& bufferView)
+	void GpuSort<T>::SortAndWait(BufferTyped<T> buffer)
 	{
 		uint32_t sessionID = Compute::Async::CreateComputeSession();
-		Sort(ComputeType::async, bufferView, sessionID);
+		Sort(ComputeType::async, buffer, sessionID);
 		Compute::Async::SubmitComputeSessionAndWait(sessionID);
 	}
 	template <typename T>
-	void GpuSort<T>::SortPermutationAndWait(BufferView<T>& bufferView, BufferView<uint32_t>& permutationBufferView)
+	void GpuSort<T>::SortPermutationAndWait(BufferTyped<T> buffer, BufferTyped<uint32_t> permutationBuffer)
 	{
 		uint32_t sessionID = Compute::Async::CreateComputeSession();
-		SortPermutation(ComputeType::async, bufferView, permutationBufferView, sessionID);
+		SortPermutation(ComputeType::async, buffer, permutationBuffer, sessionID);
 		Compute::Async::SubmitComputeSessionAndWait(sessionID);
 	}
 	template <typename T>
-	void GpuSort<T>::ApplyPermutationAndWait(BufferView<uint32_t>& permutationBufferView, BufferView<T>& inBufferView, BufferView<T>& outBufferView)
+	void GpuSort<T>::ApplyPermutationAndWait(BufferTyped<uint32_t> permutationBuffer, BufferTyped<T> inBuffer, BufferTyped<T> outBuffer)
 	{
 		uint32_t sessionID = Compute::Async::CreateComputeSession();
-		ApplyPermutation(ComputeType::async, permutationBufferView, inBufferView, outBufferView, sessionID);
+		ApplyPermutation(ComputeType::async, permutationBuffer, inBuffer, outBuffer, sessionID);
 		Compute::Async::SubmitComputeSessionAndWait(sessionID);
 	}
 	template <typename T>
-	void GpuSort<T>::InvertPermutationAndWait(BufferView<uint32_t>& permutationBufferView, BufferView<uint32_t>& inversePermutationBufferView)
+	void GpuSort<T>::InvertPermutationAndWait(BufferTyped<uint32_t> permutationBuffer, BufferTyped<uint32_t> inversePermutationBuffer)
 	{
 		uint32_t sessionID = Compute::Async::CreateComputeSession();
-		InvertPermutation(ComputeType::async, permutationBufferView, inversePermutationBufferView, sessionID);
+		InvertPermutation(ComputeType::async, permutationBuffer, inversePermutationBuffer, sessionID);
 		Compute::Async::SubmitComputeSessionAndWait(sessionID);
 	}
 

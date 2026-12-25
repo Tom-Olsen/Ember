@@ -253,6 +253,16 @@ namespace vulkanRendererBackend
 
 
 	// Retirement:
+	void GpuResourceFactory::RetireBuffer(emberBackendInterface::IBuffer* pIBuffer)
+	{
+		if (pIBuffer == nullptr)
+			return;
+
+		GarbageCollector::RecordFrameGarbage([pIBuffer]()
+		{
+			delete pIBuffer;
+		});
+	}
 	void GpuResourceFactory::RetireComputeShader(emberBackendInterface::IComputeShader* pComputeShader)
 	{
 		ComputeShader* pVulkanComputeShader = static_cast<ComputeShader*>(pComputeShader);
@@ -294,7 +304,6 @@ namespace vulkanRendererBackend
 		if (pIMesh == nullptr)
 			return;
 
-		// Draw calls of the current frame may still reference the mesh, so its queued buffer update must stay active too.
 		GarbageCollector::RecordFrameGarbage([pIMesh]()
 		{
 			delete pIMesh;

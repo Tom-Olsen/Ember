@@ -45,6 +45,7 @@ namespace emberBackendInterface
 		virtual IDescriptorSetBinding* CreateDrawCallDescriptorSetBinding(IMaterial* pIMaterial) = 0;
 
 		// Retirement:
+		virtual void RetireBuffer(IBuffer* pIBuffer) = 0;
 		virtual void RetireComputeShader(IComputeShader* pComputeShader) = 0;
 		virtual void RetireMaterial(IMaterial* pMaterial) = 0;
 		virtual void RetireMaterialShader(IMaterialShader* pMaterialShader) = 0;

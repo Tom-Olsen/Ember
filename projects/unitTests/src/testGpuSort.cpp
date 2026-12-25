@@ -45,9 +45,9 @@ void TestBitonicSortAndPermutationSort(const std::vector<T>& uploadData, Compare
 
 	// Sort directly:
 	std::vector<T> sortedDataCpu = math::CopySort(uploadData, compare);
-	BufferTyped<T> sortBuffer = BufferTyped<T>(count, "sortBuffer", BufferUsage::storage);
+	BufferTypedResource<T> sortBuffer = BufferTypedResource<T>(count, "sortBuffer", BufferUsage::storage);
 	sortBuffer.Upload(uploadData.data(), count);
-	GpuSort<T>::SortAndWait(sortBuffer.GetBufferView());
+	GpuSort<T>::SortAndWait(sortBuffer);
 	std::vector<T> sortedDataGpu(count);
 	sortBuffer.Download(sortedDataGpu.data(), count);
 
@@ -57,10 +57,10 @@ void TestBitonicSortAndPermutationSort(const std::vector<T>& uploadData, Compare
 	// Sort with permutation:
 	std::vector<size_t> permutationCpu(count);
 	math::SortPermutation(uploadData, permutationCpu, compare);
-	BufferTyped<T> permutationSortBuffer = BufferTyped<T>(count, "permutationSortBuffer", BufferUsage::storage);
-	BufferTyped<uint32_t> permutationBuffer = BufferTyped<uint32_t>(count, "permutationBuffer", BufferUsage::storage);
+	BufferTypedResource<T> permutationSortBuffer = BufferTypedResource<T>(count, "permutationSortBuffer", BufferUsage::storage);
+	BufferTypedResource<uint32_t> permutationBuffer = BufferTypedResource<uint32_t>(count, "permutationBuffer", BufferUsage::storage);
 	permutationSortBuffer.Upload(uploadData.data(), count);
-	GpuSort<T>::SortPermutationAndWait(permutationSortBuffer.GetBufferView(), permutationBuffer.GetBufferView());
+	GpuSort<T>::SortPermutationAndWait(permutationSortBuffer, permutationBuffer);
 	std::vector<T> permutationSortedDataGpu(count);
 	std::vector<uint32_t> permutationGpu(count);
 	permutationSortBuffer.Download(permutationSortedDataGpu.data(), count);
@@ -86,7 +86,7 @@ TEST_F(TEST_GpuSort, LocalBitonicSort)
 		uploadData[i] = math::Random::Uniform(1, count);
 
 	// Prepare gpu buffer:
-	Buffer buffer = Buffer(count, sizeof(int), "dataBuffer", BufferUsage::storage);
+	BufferResource buffer = BufferResource(count, sizeof(int), "dataBuffer", BufferUsage::storage);
 	buffer.Upload(uploadData.data(), count * sizeof(int));
 
 	// Prepare compute shader:
@@ -169,7 +169,7 @@ TEST_F(TEST_GpuSort, BitonicSortInt)
 		dataCpu[i] = math::Random::Uniform(1, count);
 
 	// Prepare gpu buffer:
-	BufferTyped<int> buffer = BufferTyped<int>(count, "buffer", BufferUsage::storage);
+	BufferTypedResource<int> buffer = BufferTypedResource<int>(count, "buffer", BufferUsage::storage);
 	buffer.Upload(dataCpu.data(), count);
 
 	// Sort array on cpu:
@@ -179,7 +179,7 @@ TEST_F(TEST_GpuSort, BitonicSortInt)
 	LOG_INFO("cpu sort time: {}s", Time::GetDeltaTime());
 
 	// Sort array on gpu:
-	GpuSort<int>::SortAndWait(buffer.GetBufferView());
+	GpuSort<int>::SortAndWait(buffer);
 	Time::Update();
 	LOG_INFO("gpu sort time: {}s", Time::GetDeltaTime());
 
@@ -217,10 +217,10 @@ TEST_F(TEST_GpuSort, BitonicPermutationSortInt)
 	std::shuffle(dataCpu1.begin(), dataCpu1.end(), math::Random::GetEngine());
 
 	// Prepare gpu buffers:
-	BufferTyped<int> dataBuffer0 = BufferTyped<int>(count, "dataBufferBuffer0", BufferUsage::storage);
-	BufferTyped<int> dataBuffer1 = BufferTyped<int>(count, "dataBufferBuffer1", BufferUsage::storage);
-	BufferTyped<int> tempBuffer = BufferTyped<int>(count, "tempBuffer", BufferUsage::storage);
-	BufferTyped<uint32_t> permutationBuffer = BufferTyped<uint32_t>(count, "permutationBuffer", BufferUsage::storage);
+	BufferTypedResource<int> dataBuffer0 = BufferTypedResource<int>(count, "dataBufferBuffer0", BufferUsage::storage);
+	BufferTypedResource<int> dataBuffer1 = BufferTypedResource<int>(count, "dataBufferBuffer1", BufferUsage::storage);
+	BufferTypedResource<int> tempBuffer = BufferTypedResource<int>(count, "tempBuffer", BufferUsage::storage);
+	BufferTypedResource<uint32_t> permutationBuffer = BufferTypedResource<uint32_t>(count, "permutationBuffer", BufferUsage::storage);
 	dataBuffer0.Upload(dataCpu0.data(), count);
 	dataBuffer1.Upload(dataCpu1.data(), count);
 
@@ -233,8 +233,8 @@ TEST_F(TEST_GpuSort, BitonicPermutationSortInt)
 	LOG_INFO("cpu sort time: {}s", Time::GetDeltaTime());
 
 	// Sort array on gpu:
-	GpuSort<int>::SortPermutationAndWait(dataBuffer0.GetBufferView(), permutationBuffer.GetBufferView());
-	GpuSort<int>::ApplyPermutationAndWait(permutationBuffer.GetBufferView(), dataBuffer1.GetBufferView(), tempBuffer.GetBufferView());
+	GpuSort<int>::SortPermutationAndWait(dataBuffer0, permutationBuffer);
+	GpuSort<int>::ApplyPermutationAndWait(permutationBuffer, dataBuffer1, tempBuffer);
 	std::swap(dataBuffer1, tempBuffer);
 	Time::Update();
 	LOG_INFO("gpu sort time: {}s", Time::GetDeltaTime());
@@ -242,7 +242,7 @@ TEST_F(TEST_GpuSort, BitonicPermutationSortInt)
 	// Download:
 	std::vector<int> dataGpu0(count);
 	std::vector<int> dataGpu1(count);
-	std::vector<int> permutationGpu(count);
+	std::vector<uint32_t> permutationGpu(count);
 	dataBuffer0.Download(dataGpu0.data(), count);
 	dataBuffer1.Download(dataGpu1.data(), count);
 	permutationBuffer.Download(permutationGpu.data(), count);
@@ -276,15 +276,15 @@ TEST_F(TEST_GpuSort, BitonicPermutationSortInt)
 	dataCpu1 = math::ApplyPermutation(dataCpu1, inversePermutationCpu);
 
 	// Inverse permutation Gpu:
-	BufferTyped<uint32_t> inversePermutationBuffer = BufferTyped<uint32_t>(count, "inversePermutationBuffer", BufferUsage::storage);
-	GpuSort<int>::InvertPermutationAndWait(permutationBuffer.GetBufferView(), inversePermutationBuffer.GetBufferView());
+	BufferTypedResource<uint32_t> inversePermutationBuffer = BufferTypedResource<uint32_t>(count, "inversePermutationBuffer", BufferUsage::storage);
+	GpuSort<int>::InvertPermutationAndWait(permutationBuffer, inversePermutationBuffer);
 	inversePermutationBuffer.Download(permutationGpu.data(), count);
 
 	// Unsort on Gpu:
-	GpuSort<int>::ApplyPermutationAndWait(inversePermutationBuffer.GetBufferView(), dataBuffer0.GetBufferView(), tempBuffer.GetBufferView());
+	GpuSort<int>::ApplyPermutationAndWait(inversePermutationBuffer, dataBuffer0, tempBuffer);
 	std::swap(dataBuffer0, tempBuffer);
 	dataBuffer0.Download(dataGpu0.data(), count);
-	GpuSort<int>::ApplyPermutationAndWait(inversePermutationBuffer.GetBufferView(), dataBuffer1.GetBufferView(), tempBuffer.GetBufferView());
+	GpuSort<int>::ApplyPermutationAndWait(inversePermutationBuffer, dataBuffer1, tempBuffer);
 	std::swap(dataBuffer1, tempBuffer);
 	dataBuffer1.Download(dataGpu1.data(), count);
 

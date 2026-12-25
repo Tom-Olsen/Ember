@@ -32,7 +32,6 @@ namespace emberBackendInterface
 namespace emberCore
 {
 	// Forward declarations:
-	class Buffer;
 	class ComputeShaderManager;
 	class Material;
 	class CallProperties;
@@ -44,7 +43,6 @@ namespace emberCore
 	class EMBER_CORE_API Renderer
 	{
 		// Friends:
-		friend class Buffer;
 		friend class ComputeShaderManager;
 		friend class MaterialManager;
 		friend class MeshResource;

@@ -80,6 +80,10 @@ namespace emberCore
 
 
 	// Retirement:
+	void GpuResourceFactory::RetireBuffer(emberBackendInterface::IBuffer* pIBuffer)
+	{
+		s_pIGpuResourceFactory->RetireBuffer(pIBuffer);
+	}
 	void GpuResourceFactory::RetireComputeShader(emberBackendInterface::IComputeShader* pComputeShader)
 	{
 		s_pIGpuResourceFactory->RetireComputeShader(pComputeShader);

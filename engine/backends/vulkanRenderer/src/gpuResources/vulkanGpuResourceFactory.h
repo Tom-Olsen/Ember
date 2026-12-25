@@ -46,6 +46,7 @@ namespace vulkanRendererBackend
 		emberBackendInterface::IDescriptorSetBinding* CreateDrawCallDescriptorSetBinding(emberBackendInterface::IMaterial* pIMaterial) override;
 
 		// Retirement:
+		void RetireBuffer(emberBackendInterface::IBuffer* pIBuffer) override;
 		void RetireComputeShader(emberBackendInterface::IComputeShader* pComputeShader) override;
 		void RetireMaterial(emberBackendInterface::IMaterial* pMaterial) override;
 		void RetireMaterialShader(emberBackendInterface::IMaterialShader* pMaterialShader) override;

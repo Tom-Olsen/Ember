@@ -3,6 +3,7 @@
 #include "emberCoreExport.h"
 #include "emberMath.h"
 #include "mesh.h"
+#include "resourceHandleFwd.h"
 #include <cstdint>
 
 
@@ -10,7 +11,6 @@
 namespace emberCore
 {
 	// Forward declarations:
-	class InstanceBuffer;
 	class Material;
 
 
@@ -25,7 +25,7 @@ namespace emberCore
 
 		// Optional:
 		uint32_t instanceCount = 0;			// 0 disables instanced rendering.
-		InstanceBuffer* pInstanceBuffer = nullptr;	// nullptr means no call-local instance buffer is bound.
+		InstanceBuffer instanceBuffer;		// an empty handle means no call-local instance buffer is bound.
 		bool receiveShadows = true;			// true allows the surface to receive shadows.
 		bool castShadows = true;			// true records the matching shadow draw call.
 		emberCommon::CullMode cullMode = emberCommon::CullMode::materialDefault; // materialDefault uses the material's cull mode.
@@ -34,7 +34,7 @@ namespace emberCore
 		// Constructors:
 		DrawData(const Float4x4& localToWorldMatrix, Mesh mesh, const Material& material);
 		DrawData(const Float4x4& localToWorldMatrix, Mesh mesh, const Material& material, bool receiveShadows, bool castShadows = true, emberCommon::CullMode cullMode = emberCommon::CullMode::materialDefault);
-		DrawData(const Float4x4& localToWorldMatrix, Mesh mesh, const Material& material, uint32_t instanceCount, InstanceBuffer* pInstanceBuffer = nullptr);
-		DrawData(const Float4x4& localToWorldMatrix, Mesh mesh, const Material& material, uint32_t instanceCount, InstanceBuffer* pInstanceBuffer, bool receiveShadows, bool castShadows = true, emberCommon::CullMode cullMode = emberCommon::CullMode::materialDefault);
+		DrawData(const Float4x4& localToWorldMatrix, Mesh mesh, const Material& material, uint32_t instanceCount, InstanceBuffer instanceBuffer = {});
+		DrawData(const Float4x4& localToWorldMatrix, Mesh mesh, const Material& material, uint32_t instanceCount, InstanceBuffer instanceBuffer, bool receiveShadows, bool castShadows = true, emberCommon::CullMode cullMode = emberCommon::CullMode::materialDefault);
 	};
 }

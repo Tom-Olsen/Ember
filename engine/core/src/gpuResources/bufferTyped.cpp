@@ -5,132 +5,67 @@
 
 namespace emberCore
 {
-	// Public methods:
+	// Public Methods:
 	// Constructor/Destructor:
 	template<typename T>
-	BufferTyped<T>::BufferTyped()
+	BufferTypedResource<T>::BufferTypedResource() = default;
+	template<typename T>
+	BufferTypedResource<T>::BufferTypedResource(uint32_t count, const std::string& name, emberCommon::BufferUsage usage)
+		: BufferResource(count, sizeof(T), name, usage)
 	{
 
 	}
 	template<typename T>
-	BufferTyped<T>::BufferTyped(uint32_t count, const std::string& name, emberCommon::BufferUsage usage)
+	BufferTypedResource<T>::~BufferTypedResource() = default;
+
+
+
+	// Movable:
+	template<typename T>
+	BufferTypedResource<T>::BufferTypedResource(BufferTypedResource&& other) noexcept = default;
+	template<typename T>
+	BufferTypedResource<T>& BufferTypedResource<T>::operator=(BufferTypedResource&& other) noexcept = default;
+
+
+
+	// Upload/Download:
+	template<typename T>
+	void BufferTypedResource<T>::Upload(const T* pSrc, uint64_t count)
 	{
-        m_buffer = Buffer(count, sizeof(T), name, usage);
-        m_bufferView = BufferView<T>(m_buffer);
+		BufferResource::Upload(pSrc, count * sizeof(T));
 	}
 	template<typename T>
-	BufferTyped<T>::~BufferTyped()
+	void BufferTypedResource<T>::Upload(const std::vector<T>& src)
 	{
-
+		Upload(src.data(), src.size());
+	}
+	template<typename T>
+	void BufferTypedResource<T>::Download(T* pDst, uint64_t count)
+	{
+		BufferResource::Download(pDst, count * sizeof(T));
+	}
+	template<typename T>
+	void BufferTypedResource<T>::Download(std::vector<T>& dst)
+	{
+		Download(dst.data(), dst.size());
 	}
 
 
 
-    // Movable:
-    template<typename T>
-    BufferTyped<T>::BufferTyped(BufferTyped&& other) noexcept
-    {
-        m_buffer = std::move(other.m_buffer);
-        m_bufferView = std::move(other.m_bufferView);
-        m_bufferView.SetBuffer(m_buffer);
-
-        other.m_buffer = Buffer();
-        other.m_bufferView = BufferView<T>();
-    }
-    template<typename T>
-    BufferTyped<T>& BufferTyped<T>::operator=(BufferTyped&& other) noexcept
-    {
-        if (this != &other)
-        {
-            m_buffer = std::move(other.m_buffer);
-            m_bufferView = std::move(other.m_bufferView);
-            m_bufferView.SetBuffer(m_buffer);
-
-            other.m_buffer = Buffer();
-            other.m_bufferView = BufferView<T>();
-        }
-        return *this;
-    }
-
-
-
-    // Getters:
-    template<typename T>
-    std::string BufferTyped<T>::GetName() const
-    {
-        return m_buffer.GetName();
-    }
-    template<typename T>
-    uint64_t BufferTyped<T>::GetSize() const
-    {
-        return m_buffer.GetSize();
-    }
-    template<typename T>
-    uint32_t BufferTyped<T>::GetCount() const
-    {
-        return m_buffer.GetCount();
-    }
-    template<typename T>
-    uint32_t BufferTyped<T>::GetElementSize() const
-    {
-        return sizeof(T);
-    }
-    template<typename T>
-    bool BufferTyped<T>::IsValid() const
-    {
-        return m_buffer.IsValid();
-    }
-    template<typename T>
-    Buffer& BufferTyped<T>::GetBuffer()
-    {
-        return m_buffer;
-    }
-    template<typename T>
-    BufferView<T>& BufferTyped<T>::GetBufferView()
-    {
-        return m_bufferView;
-    }
-
-
-
-    // Upload/Download:
-    template<typename T>
-    void BufferTyped<T>::Upload(const void* pSrc, uint64_t count)
-    {
-        m_buffer.Upload(pSrc, count * sizeof(T));
-    }
-    template<typename T>
-    void BufferTyped<T>::Upload(const std::vector<T>& src)
-    {
-        m_buffer.Upload(src.data(), src.size() * sizeof(T));
-    }
-    template<typename T>
-    void BufferTyped<T>::Download(void* pDst, uint64_t count)
-    {
-        m_buffer.Download(pDst, count * sizeof(T));
-    }
-    template<typename T>
-    void BufferTyped<T>::Download(std::vector<T>& dst)
-    {
-        m_buffer.Download(dst.data(), dst.size() * sizeof(T));
-    }
-
-
-
-    // Explicit template instantiations:
-    template class BufferTyped<int>;
-    template class BufferTyped<Int2>;
-    template class BufferTyped<Int3>;
-    template class BufferTyped<uint32_t>;
-    template class BufferTyped<Uint2>;
-    template class BufferTyped<Uint3>;
-    template class BufferTyped<float>;
-    template class BufferTyped<Float2>;
-    template class BufferTyped<Float3>;
-    template class BufferTyped<Float4>;
-    template class BufferTyped<Float2x2>;
-    template class BufferTyped<Float2x3>;
-    template class BufferTyped<Float3x2>;
-    template class BufferTyped<Float3x3>;
-    template class BufferTyped<Float4x4>;
+	// Explicit template instantiations:
+	template class BufferTypedResource<int>;
+	template class BufferTypedResource<Int2>;
+	template class BufferTypedResource<Int3>;
+	template class BufferTypedResource<uint32_t>;
+	template class BufferTypedResource<Uint2>;
+	template class BufferTypedResource<Uint3>;
+	template class BufferTypedResource<float>;
+	template class BufferTypedResource<Float2>;
+	template class BufferTypedResource<Float3>;
+	template class BufferTypedResource<Float4>;
+	template class BufferTypedResource<Float2x2>;
+	template class BufferTypedResource<Float2x3>;
+	template class BufferTypedResource<Float3x2>;
+	template class BufferTypedResource<Float3x3>;
+	template class BufferTypedResource<Float4x4>;
 }

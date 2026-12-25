@@ -20,7 +20,6 @@ namespace emberBackendInterface
 namespace emberCore
 {
 	// Forward declarations:
-	class Buffer;
 	class Compute;
 	class Material;
 	class StorageBuffer;
@@ -68,7 +67,7 @@ namespace emberCore
 
 		// Setters:
 		void SetTexture(const std::string& name, Texture texture);
-		void SetBuffer(const std::string& name, Buffer& buffer);
+		void SetBuffer(const std::string& name, Buffer buffer);
 
 		// Uniform Buffer Setters:
 		// Simple members:

@@ -2,63 +2,72 @@
 #include "gpuResourceFactory.h"
 #include "iBuffer.h"
 #include <stdexcept>
+#include <utility>
 
 
 
 namespace emberCore
 {
-	// Private Methods:
-	emberBackendInterface::IBuffer* Buffer::GetInterfaceHandle()
-	{
-		if (!IsValid())
-			throw std::runtime_error("Buffer::GetInterfaceHandle() failed. Buffer is invalid.");
-		return m_pIBuffer.get();
-	}
-
-
-
 	// Public Methods:
 	// Constructor/Destructor:
-	Buffer::Buffer()
-	{
-		m_pIBuffer = nullptr;
-	}
-	Buffer::Buffer(uint32_t count, uint32_t elementSize, const std::string& name, emberCommon::BufferUsage usage)
-		: Buffer(GpuResourceFactory::CreateBuffer(count, elementSize, usage), name)
+	BufferResource::BufferResource() = default;
+	BufferResource::BufferResource(uint32_t count, uint32_t elementSize, const std::string& name, emberCommon::BufferUsage usage)
+		: BufferResource(GpuResourceFactory::CreateBuffer(count, elementSize, usage), name)
 	{
 
 	}
-	Buffer::~Buffer()
+	BufferResource::~BufferResource()
 	{
-
+		// Queued draw and compute calls may still reference the backend buffer:
+		if (m_pIBuffer)
+			GpuResourceFactory::RetireBuffer(m_pIBuffer.release());
 	}
 
 
 
 	// Movable:
-	Buffer::Buffer(Buffer&& other) noexcept = default;
-	Buffer& Buffer::operator=(Buffer&& other) noexcept = default;
+	BufferResource::BufferResource(BufferResource&& other) noexcept
+		: m_name(other.m_name), m_pIBuffer(std::move(other.m_pIBuffer))
+	{
+		m_lifetime.TransferFrom(other.m_lifetime, *this);
+	}
+	BufferResource& BufferResource::operator=(BufferResource&& other) noexcept
+	{
+		if (this == &other)
+			return *this;
+
+		if (m_pIBuffer)
+			GpuResourceFactory::RetireBuffer(m_pIBuffer.release());
+		m_name = other.m_name;
+		m_pIBuffer = std::move(other.m_pIBuffer);
+		m_lifetime.TransferFrom(other.m_lifetime, *this);
+		return *this;
+	}
 
 
 
 	// Getters:
-	std::string Buffer::GetName() const
+	Buffer BufferResource::GetHandle() &
+	{
+		return m_lifetime.GetHandle(*this);
+	}
+	std::string BufferResource::GetName() const
 	{
 		return m_name;
 	}
-	uint64_t Buffer::GetSize() const
+	uint64_t BufferResource::GetSize() const
 	{
 		return IsValid() ? m_pIBuffer->GetSize() : 0;
 	}
-	uint32_t Buffer::GetCount() const
+	uint32_t BufferResource::GetCount() const
 	{
 		return IsValid() ? m_pIBuffer->GetCount() : 0;
 	}
-	uint32_t Buffer::GetElementSize() const
+	uint32_t BufferResource::GetElementSize() const
 	{
 		return IsValid() ? m_pIBuffer->GetElementSize() : 0;
 	}
-	bool Buffer::IsValid() const
+	bool BufferResource::IsValid() const
 	{
 		return m_pIBuffer != nullptr;
 	}
@@ -66,11 +75,11 @@ namespace emberCore
 
 
 	// Upload/Download:
-	void Buffer::Upload(const void* pSrc, uint64_t size)
+	void BufferResource::Upload(const void* pSrc, uint64_t size)
 	{
 		GetInterfaceHandle()->Upload(pSrc, size);
 	}
-	void Buffer::Download(void* pDst, uint64_t size)
+	void BufferResource::Download(void* pDst, uint64_t size)
 	{
 		GetInterfaceHandle()->Download(pDst, size);
 	}
@@ -78,13 +87,24 @@ namespace emberCore
 
 
 	// Protected Methods:
-	// Constructor/Destructor:
-	Buffer::Buffer(emberBackendInterface::IBuffer* pIBuffer, const std::string& name)
+	// Constructor:
+	BufferResource::BufferResource(emberBackendInterface::IBuffer* pIBuffer, const std::string& name)
 		: m_name(name), m_pIBuffer(pIBuffer)
 	{
 		if (!m_pIBuffer)
-			throw std::runtime_error("Buffer constructor failed. Backend buffer is nullptr.");
+			throw std::runtime_error("BufferResource constructor failed. Backend buffer is nullptr.");
 		if (!m_name.empty())
 			m_pIBuffer->SetDebugName(m_name);
+	}
+
+
+
+	// Private Methods:
+	// Backend access:
+	emberBackendInterface::IBuffer* BufferResource::GetInterfaceHandle() const
+	{
+		if (!IsValid())
+			throw std::runtime_error("BufferResource::GetInterfaceHandle() failed. Buffer has no backend buffer.");
+		return m_pIBuffer.get();
 	}
 }

@@ -63,34 +63,34 @@ namespace fluidDynamics
 		};
 		struct ScratchData
 		{
-			BufferTyped<uint32_t> cellKeyBuffer;
-			BufferTyped<uint32_t> startIndexBuffer;
-			BufferTyped<uint32_t> sortPermutationBuffer;
-			BufferTyped<Float2> forceDensityBuffer;
-			BufferTyped<float> nearDensityBuffer;
-			BufferTyped<Float2> tempBuffer0;
-			BufferTyped<Float2> tempBuffer1;
-			BufferTyped<Float2> tempBuffer2;
-			BufferTyped<Float2> tempBuffer3;
-			BufferTyped<Float2> tempBuffer4;
-			BufferTyped<Float2> tempBuffer5;
-			BufferTyped<Float2> tempBuffer6;
-			BufferTyped<Float2> tempBuffer7;
-			BufferTyped<Float2> kp1Buffer;
-			BufferTyped<Float2> kv1Buffer;
-			BufferTyped<Float2> tempPositionBuffer;
-			BufferTyped<Float2> tempVelocityBuffer;
+			BufferTypedResource<uint32_t> cellKeyBuffer;
+			BufferTypedResource<uint32_t> startIndexBuffer;
+			BufferTypedResource<uint32_t> sortPermutationBuffer;
+			BufferTypedResource<Float2> forceDensityBuffer;
+			BufferTypedResource<float> nearDensityBuffer;
+			BufferTypedResource<Float2> tempBuffer0;
+			BufferTypedResource<Float2> tempBuffer1;
+			BufferTypedResource<Float2> tempBuffer2;
+			BufferTypedResource<Float2> tempBuffer3;
+			BufferTypedResource<Float2> tempBuffer4;
+			BufferTypedResource<Float2> tempBuffer5;
+			BufferTypedResource<Float2> tempBuffer6;
+			BufferTypedResource<Float2> tempBuffer7;
+			BufferTypedResource<Float2> kp1Buffer;
+			BufferTypedResource<Float2> kv1Buffer;
+			BufferTypedResource<Float2> tempPositionBuffer;
+			BufferTypedResource<Float2> tempVelocityBuffer;
 
 			int ParticleCount();
 			void Reallocate(int particleCount);
 		};
 		struct TripleData
 		{
-			TripleBuffer<Float2> positionBuffer;
-			TripleBuffer<Float2> velocityBuffer;
-			TripleBuffer<float> densityBuffer;
-			TripleBuffer<Float2> normalBuffer;
-			TripleBuffer<float> curvatureBuffer;
+			TripleBufferResource<Float2> positionBuffer;
+			TripleBufferResource<Float2> velocityBuffer;
+			TripleBufferResource<float> densityBuffer;
+			TripleBufferResource<Float2> normalBuffer;
+			TripleBufferResource<float> curvatureBuffer;
 
 			int ParticleCount();
 			void Reallocate(int particleCount);
@@ -113,13 +113,13 @@ namespace fluidDynamics
 		static void ResetData(ComputeShaders& computeShaders, ScratchData& scratchData, TripleData& tripleData, uint32_t dataIndex, float initialDistributionRadius);
 
 		// Field computations:
-		static void ComputeCellKeys(ComputeShaders& computeShaders, const BufferView<uint32_t>& cellKeyBufferView, const BufferView<Float2>& positionBufferView);
-		static void ComputeStartIndices(ComputeShaders& computeShaders, const BufferView<uint32_t>& startIndexBufferView, const BufferView<uint32_t>& cellKeyBufferView);
-		static void ComputeDensities(ComputeShaders& computeShaders, const BufferView<float>& densityBufferView, const BufferView<float>& nearDensityBufferView, const BufferView<Float2>& positionBufferView, const BufferView<uint32_t>& startIndexBufferView, const BufferView<uint32_t>& cellKeyBufferView);
-		static void ComputeNormalsAndCurvatures(ComputeShaders& computeShaders, const BufferView<Float2>& normalBufferView, const BufferView<float>& curvatureBufferView, const BufferView<float>& densityBufferView, const BufferView<Float2>& positionBufferView, const BufferView<uint32_t>& startIndexBufferView, const BufferView<uint32_t>& cellKeyBufferView);
-		static void ComputeForceDensities(ComputeShaders& computeShaders, const BufferView<Float2>& forceDensityBufferView, const BufferView<float>& densityBufferView, const BufferView<float>& nearDensityBufferView, const BufferView<Float2>& positionBufferView, const BufferView<Float2>& velocityBufferView, const BufferView<Float2>& normalBufferView, const BufferView<float>& curvatureBufferView, const BufferView<uint32_t>& startIndexBufferView, const BufferView<uint32_t>& cellKeyBufferView);
-		static void ComputeRungeKutta2Step1(ComputeShaders& computeShaders, float dt, const BufferView<Float2>& forceDensityBufferView, const BufferView<float>& densityBufferView, const BufferView<Float2>& positionBufferView, const BufferView<Float2>& velocityBufferView, const BufferView<Float2>& kp1BufferView, const BufferView<Float2>& kv1BufferView, const BufferView<Float2>& tempPositionBufferView, const BufferView<Float2>& tempVelocityBufferView);
-		static void ComputeRungeKutta2Step2(ComputeShaders& computeShaders, float dt, const BufferView<Float2>& forceDensityBufferView, const BufferView<float>& densityBufferView, const BufferView<Float2>& kp1BufferView, const BufferView<Float2>& kv1BufferView, const BufferView<Float2>& tempVelocityBufferView, const BufferView<Float2>& sourcePositionBufferView, const BufferView<Float2>& sourceVelocityBufferView, const BufferView<Float2>& positionBufferView, const BufferView<Float2>& velocityBufferView);
-		static void ComputeBoundaryCollisions(ComputeShaders& computeShaders, const BufferView<Float2>& positionBufferView, const BufferView<Float2>& velocityBufferView);
+		static void ComputeCellKeys(ComputeShaders& computeShaders, BufferTyped<uint32_t> cellKeyBuffer, BufferTyped<Float2> positionBuffer);
+		static void ComputeStartIndices(ComputeShaders& computeShaders, BufferTyped<uint32_t> startIndexBuffer, BufferTyped<uint32_t> cellKeyBuffer);
+		static void ComputeDensities(ComputeShaders& computeShaders, BufferTyped<float> densityBuffer, BufferTyped<float> nearDensityBuffer, BufferTyped<Float2> positionBuffer, BufferTyped<uint32_t> startIndexBuffer, BufferTyped<uint32_t> cellKeyBuffer);
+		static void ComputeNormalsAndCurvatures(ComputeShaders& computeShaders, BufferTyped<Float2> normalBuffer, BufferTyped<float> curvatureBuffer, BufferTyped<float> densityBuffer, BufferTyped<Float2> positionBuffer, BufferTyped<uint32_t> startIndexBuffer, BufferTyped<uint32_t> cellKeyBuffer);
+		static void ComputeForceDensities(ComputeShaders& computeShaders, BufferTyped<Float2> forceDensityBuffer, BufferTyped<float> densityBuffer, BufferTyped<float> nearDensityBuffer, BufferTyped<Float2> positionBuffer, BufferTyped<Float2> velocityBuffer, BufferTyped<Float2> normalBuffer, BufferTyped<float> curvatureBuffer, BufferTyped<uint32_t> startIndexBuffer, BufferTyped<uint32_t> cellKeyBuffer);
+		static void ComputeRungeKutta2Step1(ComputeShaders& computeShaders, float dt, BufferTyped<Float2> forceDensityBuffer, BufferTyped<float> densityBuffer, BufferTyped<Float2> positionBuffer, BufferTyped<Float2> velocityBuffer, BufferTyped<Float2> kp1Buffer, BufferTyped<Float2> kv1Buffer, BufferTyped<Float2> tempPositionBuffer, BufferTyped<Float2> tempVelocityBuffer);
+		static void ComputeRungeKutta2Step2(ComputeShaders& computeShaders, float dt, BufferTyped<Float2> forceDensityBuffer, BufferTyped<float> densityBuffer, BufferTyped<Float2> kp1Buffer, BufferTyped<Float2> kv1Buffer, BufferTyped<Float2> tempVelocityBuffer, BufferTyped<Float2> sourcePositionBuffer, BufferTyped<Float2> sourceVelocityBuffer, BufferTyped<Float2> positionBuffer, BufferTyped<Float2> velocityBuffer);
+		static void ComputeBoundaryCollisions(ComputeShaders& computeShaders, BufferTyped<Float2> positionBuffer, BufferTyped<Float2> velocityBuffer);
 	};
 }

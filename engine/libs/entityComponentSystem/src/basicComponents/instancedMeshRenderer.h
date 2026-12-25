@@ -19,7 +19,7 @@ namespace emberEcs
 		emberCommon::CullMode m_cullMode;
 		emberCore::Mesh m_mesh;
 		emberCore::Material m_material;
-		emberCore::InstanceBuffer m_instanceBuffer;
+		emberCore::InstanceBufferResource m_instanceBuffer;
 		emberCore::CallProperties m_callProperties;
 
 	public: // Methods:
@@ -45,7 +45,7 @@ namespace emberEcs
 		emberCommon::CullMode GetCullMode() const;
 		emberCore::Mesh GetMesh() const;
 		emberCore::Material& GetMaterial();
-		emberCore::InstanceBuffer& GetInstanceBuffer();
+		emberCore::InstanceBuffer GetInstanceBuffer();
 		emberCore::CallProperties& GetCallProperties();
 
 		// Overrides:

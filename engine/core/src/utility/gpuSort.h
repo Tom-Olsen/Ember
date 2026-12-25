@@ -1,6 +1,6 @@
 #pragma once
 #include "emberCoreExport.h"
-#include "bufferView.h"
+#include "bufferTyped.h"
 #include "compute.h"
 #include "computeShader.h"
 
@@ -9,7 +9,7 @@
 namespace emberCore
 {
     /// <summary>
-    /// Sorts given BufferView in ascending order using bitonic sort.
+    /// Sorts given Buffer in ascending order using bitonic sort.
     /// Sort/ApplyPermutation customization requires custom shaders: localBitonicSort<T>, bigFlip<T>, bigDisperse<T>, localDisperse<T>, applyPermutation<T>.
     /// Simply copy paste existing compute shaders and modify dataBuffer type and CompareAndSwap function to your liking.
     /// </summary>
@@ -39,16 +39,16 @@ namespace emberCore
         static void Clear();
 
         // Dispatches:
-        static void Sort(ComputeType computeType, BufferView<T>& bufferView, uint32_t sessionID = -1);
-        static void SortPermutation(ComputeType computeType, BufferView<T>& bufferView, BufferView<uint32_t>& permutationBufferView, uint32_t sessionID = -1);
-        static void ApplyPermutation(ComputeType computeType, BufferView<uint32_t>& permutationBufferView, BufferView<T>& inBufferView, BufferView<T>& outBufferView, uint32_t sessionID = -1);
-        static void InvertPermutation(ComputeType computeType, BufferView<uint32_t>& permutationBufferView, BufferView<uint32_t>& inversePermutationBufferView, uint32_t sessionID = -1);
+        static void Sort(ComputeType computeType, BufferTyped<T> buffer, uint32_t sessionID = -1);
+        static void SortPermutation(ComputeType computeType, BufferTyped<T> buffer, BufferTyped<uint32_t> permutationBuffer, uint32_t sessionID = -1);
+        static void ApplyPermutation(ComputeType computeType, BufferTyped<uint32_t> permutationBuffer, BufferTyped<T> inBuffer, BufferTyped<T> outBuffer, uint32_t sessionID = -1);
+        static void InvertPermutation(ComputeType computeType, BufferTyped<uint32_t> permutationBuffer, BufferTyped<uint32_t> inversePermutationBuffer, uint32_t sessionID = -1);
 
         // Dispatch and wait:
-        static void SortAndWait(BufferView<T>& bufferView);
-        static void SortPermutationAndWait(BufferView<T>& bufferView, BufferView<uint32_t>& permutationBufferView);
-        static void ApplyPermutationAndWait(BufferView<uint32_t>& permutationBufferView, BufferView<T>& inBufferView, BufferView<T>& outBufferView);
-        static void InvertPermutationAndWait(BufferView<uint32_t>& permutationBufferView, BufferView<uint32_t>& inversePermutationBufferView);
+        static void SortAndWait(BufferTyped<T> buffer);
+        static void SortPermutationAndWait(BufferTyped<T> buffer, BufferTyped<uint32_t> permutationBuffer);
+        static void ApplyPermutationAndWait(BufferTyped<uint32_t> permutationBuffer, BufferTyped<T> inBuffer, BufferTyped<T> outBuffer);
+        static void InvertPermutationAndWait(BufferTyped<uint32_t> permutationBuffer, BufferTyped<uint32_t> inversePermutationBuffer);
 
     private: // Methods
         // Delete all constructors:

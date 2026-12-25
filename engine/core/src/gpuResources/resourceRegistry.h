@@ -1,7 +1,6 @@
 #pragma once
 #include "emberCoreExport.h"
 #include "indexAllocator.h"
-#include <concepts>
 #include <cstdint>
 #include <vector>
 
@@ -20,9 +19,6 @@ namespace emberCore
 	template<typename T>
 	class ResourceRegistry
 	{
-		// Only the family root can instantiate a registry.
-		static_assert(std::same_as<T, typename T::ResourceFamily>);
-
 		// Friends:
 		friend T;
 		friend class ResourceHandle<T>;

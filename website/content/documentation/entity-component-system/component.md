@@ -76,7 +76,7 @@ A property marked with `ReadOnly()` can still be copied through its setter.
 
 `PropertyCopier<T>` calls `T Copy() const` if the type provides it. Otherwise it uses the C++ copy constructor.
 For example, `Material` only holds the ID of a material and has no `Copy()` method, so the copy constructor copies the ID and both renderers share the same material.
-`InstanceBuffer` provides `Copy()`, so the copied renderer gets a separate buffer with the same contents.
+`InstanceBufferResource` provides `Copy()`, so the copied renderer gets a separate buffer with the same contents.
 
 When copying a `std::vector<T>` or `std::array<T, N>`, the registry calls `PropertyCopier<T>::Copy()` for each element.
 For `std::optional<T>`, it calls `PropertyCopier<T>::Copy()` only if the optional contains a value.
