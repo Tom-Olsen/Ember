@@ -14,23 +14,20 @@
 
 namespace emberCore
 {
+	using emberBackendInterface::IDescriptorSetBinding;
 
-	// Public methods:
+	// Public Methods:
 	// Constructor/Destructor:
 	CallProperties::CallProperties()
 	{
-		m_ownsICallDescriptorSetBinding = false;
-		m_callDescriptorSetBindingExpired = false;
-		m_callDescriptorSetBindingGeneration = 0;
-		m_pICallDescriptorSetBinding = nullptr;
+		
 	}
 	CallProperties::CallProperties(const Material& material)
 	{
 		emberBackendInterface::IMaterial* pIMaterial = material.TryGetInterfaceHandle();
-		m_ownsICallDescriptorSetBinding = true;
-		m_callDescriptorSetBindingExpired = false;
 		m_pICallDescriptorSetBinding = GpuResourceFactory::CreateDrawCallDescriptorSetBinding(pIMaterial);
-		m_callDescriptorSetBindingGeneration = m_pICallDescriptorSetBinding ? m_pICallDescriptorSetBinding->GetGeneration() : 0;
+		if (m_pICallDescriptorSetBinding)
+			m_bindingState = BindingState::owned;
 
 		// Link shadow callProperties:
 		emberCommon::MaterialPass materialPass = material.GetMaterialPass();
@@ -43,7 +40,7 @@ namespace emberCore
 	}
 	CallProperties::~CallProperties()
 	{
-		if (m_ownsICallDescriptorSetBinding && m_pICallDescriptorSetBinding)
+		if (m_bindingState == BindingState::owned)
 			delete m_pICallDescriptorSetBinding;
 	}
 
@@ -52,32 +49,21 @@ namespace emberCore
 	// Movable:
 	CallProperties::CallProperties(CallProperties&& other) noexcept
 	{
-		m_ownsICallDescriptorSetBinding = other.m_ownsICallDescriptorSetBinding;
-		m_callDescriptorSetBindingExpired = other.m_callDescriptorSetBindingExpired;
-		m_callDescriptorSetBindingGeneration = other.m_callDescriptorSetBindingGeneration;
-		m_pICallDescriptorSetBinding = other.m_pICallDescriptorSetBinding;
-		m_pShadowProperties = std::move(other.m_pShadowProperties);
-
-		other.m_ownsICallDescriptorSetBinding = false;
-		other.m_callDescriptorSetBindingExpired = false;
-		other.m_callDescriptorSetBindingGeneration = 0;
-		other.m_pICallDescriptorSetBinding = nullptr;
+		*this = std::move(other);
 	}
 	CallProperties& CallProperties::operator=(CallProperties&& other) noexcept
 	{
 		if (this != &other)
 		{
-			if (m_ownsICallDescriptorSetBinding)
+			if (m_bindingState == BindingState::owned)
 				delete m_pICallDescriptorSetBinding;
 
-			m_ownsICallDescriptorSetBinding = other.m_ownsICallDescriptorSetBinding;
-			m_callDescriptorSetBindingExpired = other.m_callDescriptorSetBindingExpired;
+			m_bindingState = other.m_bindingState;
 			m_callDescriptorSetBindingGeneration = other.m_callDescriptorSetBindingGeneration;
 			m_pICallDescriptorSetBinding = other.m_pICallDescriptorSetBinding;
 			m_pShadowProperties = std::move(other.m_pShadowProperties);
 
-			other.m_ownsICallDescriptorSetBinding = false;
-			other.m_callDescriptorSetBindingExpired = false;
+			other.m_bindingState = BindingState::uninitialized;
 			other.m_callDescriptorSetBindingGeneration = 0;
 			other.m_pICallDescriptorSetBinding = nullptr;
 		}
@@ -94,9 +80,10 @@ namespace emberCore
 		if (m_pICallDescriptorSetBinding != nullptr)
 		{
 			copy.m_pICallDescriptorSetBinding = m_pICallDescriptorSetBinding->GetCopy().release();
-			copy.m_ownsICallDescriptorSetBinding = true;
-			copy.m_callDescriptorSetBindingGeneration = copy.m_pICallDescriptorSetBinding->GetGeneration();
+			copy.m_bindingState = BindingState::owned;
 		}
+		else
+			copy.m_bindingState = m_bindingState;
 		if (m_pShadowProperties != nullptr)
 			copy.m_pShadowProperties = std::make_unique<CallProperties>(m_pShadowProperties->Copy());
 		return copy;
@@ -107,11 +94,13 @@ namespace emberCore
 	// Setters:
 	void CallProperties::SetTexture(const std::string& name, const Texture& texture)
 	{
-		GetValidCallInterfaceHandle()->SetTexture(name, texture.GetInterfaceHandle());
+		if (IDescriptorSetBinding* pBinding = GetWriteBinding())
+			pBinding->SetTexture(name, texture.GetInterfaceHandle());
 	}
 	void CallProperties::SetBuffer(const std::string& name, Buffer& buffer)
 	{
-		GetValidCallInterfaceHandle()->SetBuffer(name, buffer.GetInterfaceHandle());
+		if (IDescriptorSetBinding* pBinding = GetWriteBinding())
+			pBinding->SetBuffer(name, buffer.GetInterfaceHandle());
 	}
 
 
@@ -120,118 +109,146 @@ namespace emberCore
 	// Simple members:
 	void CallProperties::SetValue(const std::string& bufferName, const std::string& memberName, int value)
 	{
-		GetValidCallInterfaceHandle()->SetInt(bufferName, memberName, value);
+		if (IDescriptorSetBinding* pBinding = GetWriteBinding())
+			pBinding->SetInt(bufferName, memberName, value);
 	}
 	void CallProperties::SetValue(const std::string& bufferName, const std::string& memberName, bool value)
 	{
-		GetValidCallInterfaceHandle()->SetBool(bufferName, memberName, value);
+		if (IDescriptorSetBinding* pBinding = GetWriteBinding())
+			pBinding->SetBool(bufferName, memberName, value);
 	}
 	void CallProperties::SetValue(const std::string& bufferName, const std::string& memberName, float value)
 	{
-		GetValidCallInterfaceHandle()->SetFloat(bufferName, memberName, value);
+		if (IDescriptorSetBinding* pBinding = GetWriteBinding())
+			pBinding->SetFloat(bufferName, memberName, value);
 	}
 	void CallProperties::SetValue(const std::string& bufferName, const std::string& memberName, const Float2& value)
 	{
-		GetValidCallInterfaceHandle()->SetFloat2(bufferName, memberName, value);
+		if (IDescriptorSetBinding* pBinding = GetWriteBinding())
+			pBinding->SetFloat2(bufferName, memberName, value);
 	}
 	void CallProperties::SetValue(const std::string& bufferName, const std::string& memberName, const Float3& value)
 	{
-		GetValidCallInterfaceHandle()->SetFloat3(bufferName, memberName, value);
+		if (IDescriptorSetBinding* pBinding = GetWriteBinding())
+			pBinding->SetFloat3(bufferName, memberName, value);
 	}
 	void CallProperties::SetValue(const std::string& bufferName, const std::string& memberName, const Float4& value)
 	{
-		GetValidCallInterfaceHandle()->SetFloat4(bufferName, memberName, value);
+		if (IDescriptorSetBinding* pBinding = GetWriteBinding())
+			pBinding->SetFloat4(bufferName, memberName, value);
 	}
 	void CallProperties::SetValue(const std::string& bufferName, const std::string& memberName, const Float4x4& value)
 	{
-		GetValidCallInterfaceHandle()->SetFloat4x4(bufferName, memberName, value);
+		if (IDescriptorSetBinding* pBinding = GetWriteBinding())
+			pBinding->SetFloat4x4(bufferName, memberName, value);
 	}
 	// Array members:
 	void CallProperties::SetValue(const std::string& bufferName, const std::string& arrayName, uint32_t arrayIndex, int value)
 	{
-		GetValidCallInterfaceHandle()->SetInt(bufferName, arrayName, arrayIndex, value);
+		if (IDescriptorSetBinding* pBinding = GetWriteBinding())
+			pBinding->SetInt(bufferName, arrayName, arrayIndex, value);
 	}
 	void CallProperties::SetValue(const std::string& bufferName, const std::string& arrayName, uint32_t arrayIndex, bool value)
 	{
-		GetValidCallInterfaceHandle()->SetBool(bufferName, arrayName, arrayIndex, value);
+		if (IDescriptorSetBinding* pBinding = GetWriteBinding())
+			pBinding->SetBool(bufferName, arrayName, arrayIndex, value);
 	}
 	void CallProperties::SetValue(const std::string& bufferName, const std::string& arrayName, uint32_t arrayIndex, float value)
 	{
-		GetValidCallInterfaceHandle()->SetFloat(bufferName, arrayName, arrayIndex, value);
+		if (IDescriptorSetBinding* pBinding = GetWriteBinding())
+			pBinding->SetFloat(bufferName, arrayName, arrayIndex, value);
 	}
 	void CallProperties::SetValue(const std::string& bufferName, const std::string& arrayName, uint32_t arrayIndex, const Float2& value)
 	{
-		GetValidCallInterfaceHandle()->SetFloat2(bufferName, arrayName, arrayIndex, value);
+		if (IDescriptorSetBinding* pBinding = GetWriteBinding())
+			pBinding->SetFloat2(bufferName, arrayName, arrayIndex, value);
 	}
 	void CallProperties::SetValue(const std::string& bufferName, const std::string& arrayName, uint32_t arrayIndex, const Float3& value)
 	{
-		GetValidCallInterfaceHandle()->SetFloat3(bufferName, arrayName, arrayIndex, value);
+		if (IDescriptorSetBinding* pBinding = GetWriteBinding())
+			pBinding->SetFloat3(bufferName, arrayName, arrayIndex, value);
 	}
 	void CallProperties::SetValue(const std::string& bufferName, const std::string& arrayName, uint32_t arrayIndex, const Float4& value)
 	{
-		GetValidCallInterfaceHandle()->SetFloat4(bufferName, arrayName, arrayIndex, value);
+		if (IDescriptorSetBinding* pBinding = GetWriteBinding())
+			pBinding->SetFloat4(bufferName, arrayName, arrayIndex, value);
 	}
 	void CallProperties::SetValue(const std::string& bufferName, const std::string& arrayName, uint32_t arrayIndex, const Float4x4& value)
 	{
-		GetValidCallInterfaceHandle()->SetFloat4x4(bufferName, arrayName, arrayIndex, value);
+		if (IDescriptorSetBinding* pBinding = GetWriteBinding())
+			pBinding->SetFloat4x4(bufferName, arrayName, arrayIndex, value);
 	}
 	// Struct members inside arrays:
 	void CallProperties::SetValue(const std::string& bufferName, const std::string& arrayName, uint32_t arrayIndex, const std::string& memberName, int value)
 	{
-		GetValidCallInterfaceHandle()->SetInt(bufferName, arrayName, arrayIndex, memberName, value);
+		if (IDescriptorSetBinding* pBinding = GetWriteBinding())
+			pBinding->SetInt(bufferName, arrayName, arrayIndex, memberName, value);
 	}
 	void CallProperties::SetValue(const std::string& bufferName, const std::string& arrayName, uint32_t arrayIndex, const std::string& memberName, bool value)
 	{
-		GetValidCallInterfaceHandle()->SetBool(bufferName, arrayName, arrayIndex, memberName, value);
+		if (IDescriptorSetBinding* pBinding = GetWriteBinding())
+			pBinding->SetBool(bufferName, arrayName, arrayIndex, memberName, value);
 	}
 	void CallProperties::SetValue(const std::string& bufferName, const std::string& arrayName, uint32_t arrayIndex, const std::string& memberName, float value)
 	{
-		GetValidCallInterfaceHandle()->SetFloat(bufferName, arrayName, arrayIndex, memberName, value);
+		if (IDescriptorSetBinding* pBinding = GetWriteBinding())
+			pBinding->SetFloat(bufferName, arrayName, arrayIndex, memberName, value);
 	}
 	void CallProperties::SetValue(const std::string& bufferName, const std::string& arrayName, uint32_t arrayIndex, const std::string& memberName, const Float2& value)
 	{
-		GetValidCallInterfaceHandle()->SetFloat2(bufferName, arrayName, arrayIndex, memberName, value);
+		if (IDescriptorSetBinding* pBinding = GetWriteBinding())
+			pBinding->SetFloat2(bufferName, arrayName, arrayIndex, memberName, value);
 	}
 	void CallProperties::SetValue(const std::string& bufferName, const std::string& arrayName, uint32_t arrayIndex, const std::string& memberName, const Float3& value)
 	{
-		GetValidCallInterfaceHandle()->SetFloat3(bufferName, arrayName, arrayIndex, memberName, value);
+		if (IDescriptorSetBinding* pBinding = GetWriteBinding())
+			pBinding->SetFloat3(bufferName, arrayName, arrayIndex, memberName, value);
 	}
 	void CallProperties::SetValue(const std::string& bufferName, const std::string& arrayName, uint32_t arrayIndex, const std::string& memberName, const Float4& value)
 	{
-		GetValidCallInterfaceHandle()->SetFloat4(bufferName, arrayName, arrayIndex, memberName, value);
+		if (IDescriptorSetBinding* pBinding = GetWriteBinding())
+			pBinding->SetFloat4(bufferName, arrayName, arrayIndex, memberName, value);
 	}
 	void CallProperties::SetValue(const std::string& bufferName, const std::string& arrayName, uint32_t arrayIndex, const std::string& memberName, const Float4x4& value)
 	{
-		GetValidCallInterfaceHandle()->SetFloat4x4(bufferName, arrayName, arrayIndex, memberName, value);
+		if (IDescriptorSetBinding* pBinding = GetWriteBinding())
+			pBinding->SetFloat4x4(bufferName, arrayName, arrayIndex, memberName, value);
 	}
 	// Arrays inside arrays:
 	void CallProperties::SetValue(const std::string& bufferName, const std::string& arrayName, uint32_t arrayIndex, const std::string& subArrayName, uint32_t subArrayIndex, int value)
 	{
-		GetValidCallInterfaceHandle()->SetInt(bufferName, arrayName, arrayIndex, subArrayName, subArrayIndex, value);
+		if (IDescriptorSetBinding* pBinding = GetWriteBinding())
+			pBinding->SetInt(bufferName, arrayName, arrayIndex, subArrayName, subArrayIndex, value);
 	}
 	void CallProperties::SetValue(const std::string& bufferName, const std::string& arrayName, uint32_t arrayIndex, const std::string& subArrayName, uint32_t subArrayIndex, bool value)
 	{
-		GetValidCallInterfaceHandle()->SetBool(bufferName, arrayName, arrayIndex, subArrayName, subArrayIndex, value);
+		if (IDescriptorSetBinding* pBinding = GetWriteBinding())
+			pBinding->SetBool(bufferName, arrayName, arrayIndex, subArrayName, subArrayIndex, value);
 	}
 	void CallProperties::SetValue(const std::string& bufferName, const std::string& arrayName, uint32_t arrayIndex, const std::string& subArrayName, uint32_t subArrayIndex, float value)
 	{
-		GetValidCallInterfaceHandle()->SetFloat(bufferName, arrayName, arrayIndex, subArrayName, subArrayIndex, value);
+		if (IDescriptorSetBinding* pBinding = GetWriteBinding())
+			pBinding->SetFloat(bufferName, arrayName, arrayIndex, subArrayName, subArrayIndex, value);
 	}
 	void CallProperties::SetValue(const std::string& bufferName, const std::string& arrayName, uint32_t arrayIndex, const std::string& subArrayName, uint32_t subArrayIndex, const Float2& value)
 	{
-		GetValidCallInterfaceHandle()->SetFloat2(bufferName, arrayName, arrayIndex, subArrayName, subArrayIndex, value);
+		if (IDescriptorSetBinding* pBinding = GetWriteBinding())
+			pBinding->SetFloat2(bufferName, arrayName, arrayIndex, subArrayName, subArrayIndex, value);
 	}
 	void CallProperties::SetValue(const std::string& bufferName, const std::string& arrayName, uint32_t arrayIndex, const std::string& subArrayName, uint32_t subArrayIndex, const Float3& value)
 	{
-		GetValidCallInterfaceHandle()->SetFloat3(bufferName, arrayName, arrayIndex, subArrayName, subArrayIndex, value);
+		if (IDescriptorSetBinding* pBinding = GetWriteBinding())
+			pBinding->SetFloat3(bufferName, arrayName, arrayIndex, subArrayName, subArrayIndex, value);
 	}
 	void CallProperties::SetValue(const std::string& bufferName, const std::string& arrayName, uint32_t arrayIndex, const std::string& subArrayName, uint32_t subArrayIndex, const Float4& value)
 	{
-		GetValidCallInterfaceHandle()->SetFloat4(bufferName, arrayName, arrayIndex, subArrayName, subArrayIndex, value);
+		if (IDescriptorSetBinding* pBinding = GetWriteBinding())
+			pBinding->SetFloat4(bufferName, arrayName, arrayIndex, subArrayName, subArrayIndex, value);
 	}
 	void CallProperties::SetValue(const std::string& bufferName, const std::string& arrayName, uint32_t arrayIndex, const std::string& subArrayName, uint32_t subArrayIndex, const Float4x4& value)
 	{
-		GetValidCallInterfaceHandle()->SetFloat4x4(bufferName, arrayName, arrayIndex, subArrayName, subArrayIndex, value);
+		if (IDescriptorSetBinding* pBinding = GetWriteBinding())
+			pBinding->SetFloat4x4(bufferName, arrayName, arrayIndex, subArrayName, subArrayIndex, value);
 	}
 
 
@@ -391,25 +408,42 @@ namespace emberCore
 
 
 
-	// Private methods:
-	CallProperties::CallProperties(emberBackendInterface::IDescriptorSetBinding* pICallDescriptorSetBinding)
+	// Private Methods:
+	// Skipped draws:
+	CallProperties CallProperties::SkippedDraw()
 	{
-		m_ownsICallDescriptorSetBinding = false;
-		m_callDescriptorSetBindingExpired = false;
-		m_pICallDescriptorSetBinding = pICallDescriptorSetBinding;
-		m_callDescriptorSetBindingGeneration = m_pICallDescriptorSetBinding ? m_pICallDescriptorSetBinding->GetGeneration() : 0;
+		CallProperties properties;
+		properties.m_bindingState = BindingState::skippedDraw;
+		return properties;
 	}
+
+
+
+	// Pooling constructor:
+	// Wraps non-owned call descriptor set bindings supplied by Renderer/Compute call pools.
+	CallProperties::CallProperties(emberBackendInterface::IDescriptorSetBinding* pICallDescriptorSetBinding)
+		: m_pICallDescriptorSetBinding(pICallDescriptorSetBinding)
+	{
+		if (m_pICallDescriptorSetBinding)
+		{
+			m_bindingState = BindingState::pooled;
+			m_callDescriptorSetBindingGeneration = m_pICallDescriptorSetBinding->GetGeneration();
+		}
+	}
+
+
+
+	// Binding access:
 	void CallProperties::ValidateCallDescriptorSetBinding() const
 	{
-		if (!m_pICallDescriptorSetBinding)
+		if (m_bindingState != BindingState::pooled)
 			return;
 		if (m_pICallDescriptorSetBinding->GetGeneration() == m_callDescriptorSetBindingGeneration)
 			return;
 
-		LOG_WARN("CallProperties points to an expired call descriptor set binding. Ignoring stale call-local properties until this CallProperties is reassigned.");
+		LOG_WARN("CallProperties points to an expired call descriptor set binding.");
 		m_pICallDescriptorSetBinding = nullptr;
-		m_ownsICallDescriptorSetBinding = false;
-		m_callDescriptorSetBindingExpired = true;
+		m_bindingState = BindingState::expired;
 		m_callDescriptorSetBindingGeneration = 0;
 	}
 	void CallProperties::SetShadowProperties(CallProperties&& shadowProperties)
@@ -431,9 +465,14 @@ namespace emberCore
 		ValidateCallDescriptorSetBinding();
 		if (m_pICallDescriptorSetBinding)
 			return m_pICallDescriptorSetBinding;
-		if (m_callDescriptorSetBindingExpired)
+		if (m_bindingState == BindingState::expired)
 			throw std::runtime_error("CallProperties: call descriptor set binding has expired.");
 		throw std::runtime_error("CallProperties: call descriptor set binding not available.");
+	}
+	emberBackendInterface::IDescriptorSetBinding* CallProperties::GetWriteBinding() const
+	{
+		// Only a deliberately skipped draw can ignore writes.
+		return m_bindingState == BindingState::skippedDraw ? nullptr : GetValidCallInterfaceHandle();
 	}
 
 
@@ -441,6 +480,7 @@ namespace emberCore
 	// Setters:
 	void CallProperties::SetBuffer(const std::string& name, emberBackendInterface::IBuffer& buffer)
 	{
-		GetValidCallInterfaceHandle()->SetBuffer(name, &buffer);
+		if (IDescriptorSetBinding* pBinding = GetWriteBinding())
+			pBinding->SetBuffer(name, &buffer);
 	}
 }

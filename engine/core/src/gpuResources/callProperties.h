@@ -7,7 +7,7 @@
 
 
 
-// Forward decleration:
+// Forward declarations:
 namespace emberBackendInterface
 {
 	class IBuffer;
@@ -18,7 +18,7 @@ namespace emberBackendInterface
 
 namespace emberCore
 {
-	// Forward decleration:
+	// Forward declarations:
 	class Buffer;
 	class Compute;
 	class Material;
@@ -33,15 +33,24 @@ namespace emberCore
 		friend class Renderer;
 		friend class Compute;
 
+	private: // Enums:
+		enum class BindingState : uint8_t
+		{
+			uninitialized,
+			owned,
+			pooled,
+			expired,
+			skippedDraw
+		};
+
 	private: // Members:
-		mutable bool m_ownsICallDescriptorSetBinding;
-		mutable bool m_callDescriptorSetBindingExpired;
-		mutable uint64_t m_callDescriptorSetBindingGeneration;
-		mutable emberBackendInterface::IDescriptorSetBinding* m_pICallDescriptorSetBinding; // conditional ownership, depending on usecase.
+		mutable BindingState m_bindingState = BindingState::uninitialized;
+		mutable uint64_t m_callDescriptorSetBindingGeneration = 0;
+		mutable emberBackendInterface::IDescriptorSetBinding* m_pICallDescriptorSetBinding = nullptr;
 		std::unique_ptr<CallProperties> m_pShadowProperties;	// callProperties of associated shadow draw call.
 
 	public: // Methods:
-		// Constructors/Destructor:
+		// Constructor/Destructor:
 		CallProperties();
 		CallProperties(const Material& material);
 		~CallProperties();
@@ -139,13 +148,19 @@ namespace emberCore
 		void PrintMaps() const;
 
 	private: // Methods:
+		// Skipped draws:
+		static CallProperties SkippedDraw();
+
 		// Pooling constructor:
 		// Wraps non-owned call descriptor set bindings supplied by Renderer/Compute call pools.
 		CallProperties(emberBackendInterface::IDescriptorSetBinding* pICallDescriptorSetBinding);
+
+		// Binding access:
 		void ValidateCallDescriptorSetBinding() const;
 		void SetShadowProperties(CallProperties&& shadowProperties);
 		emberBackendInterface::IDescriptorSetBinding* GetCallInterfaceHandle();
 		emberBackendInterface::IDescriptorSetBinding* GetValidCallInterfaceHandle() const;
+		emberBackendInterface::IDescriptorSetBinding* GetWriteBinding() const;
 
 		// Setters:
 		void SetBuffer(const std::string& name, emberBackendInterface::IBuffer& buffer);

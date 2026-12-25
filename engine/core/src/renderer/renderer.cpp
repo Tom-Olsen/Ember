@@ -119,7 +119,7 @@ namespace emberCore
 	{
 		ValidateDrawData(drawData);
 		if (IsDrawEmpty(drawData.mesh, submeshIndex))
-			return CallProperties();
+			return CallProperties::SkippedDraw();
 		emberBackendInterface::IMaterial* pIMaterial = ResolveSurfaceMaterial(drawData.material);
 		emberCommon::CullMode cullMode = ResolveCullMode(drawData, pIMaterial);
 		emberBackendInterface::IMesh* pIMesh = drawData.mesh.GetInterfaceHandle();
@@ -128,7 +128,7 @@ namespace emberCore
 		if (pIMesh == nullptr)
 		{
 			LOG_WARN("Renderer::DrawMesh(...) received an invalid or moved-from mesh.");
-			return CallProperties();
+			return CallProperties::SkippedDraw();
 		}
 
 		// Error material fallback:
@@ -200,7 +200,7 @@ namespace emberCore
 	{
 		ValidateDrawData(drawData);
 		if (drawData.mesh.IsEmpty())
-			return CallProperties();
+			return CallProperties::SkippedDraw();
 		emberBackendInterface::IMaterial* pIMaterial = ResolveGizmoMaterial(drawData.material);
 		emberCommon::CullMode cullMode = ResolveCullMode(drawData, pIMaterial);
 		emberBackendInterface::IMesh* pIMesh = drawData.mesh.GetInterfaceHandle();
@@ -209,7 +209,7 @@ namespace emberCore
 		if (pIMesh == nullptr)
 		{
 			LOG_WARN("Renderer::DrawGizmo(...) received an invalid or moved-from mesh.");
-			return CallProperties();
+			return CallProperties::SkippedDraw();
 		}
 
 		// Valid draw call:
@@ -467,7 +467,7 @@ namespace emberCore
 		ShadowMaterial shadowMaterial = drawData.material.GetShadowMaterial();
 		emberBackendInterface::IMaterial* pIMaterial = shadowMaterial.TryGetInterfaceHandle();
 		if (pIMaterial == nullptr)
-			return CallProperties();
+			return CallProperties::SkippedDraw();
 
 		// Valid draw call:
 		emberBackendInterface::IMesh* pIMesh = drawData.mesh.GetInterfaceHandle();

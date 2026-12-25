@@ -32,7 +32,7 @@ namespace emberCore
 	void Gizmo::DrawMesh(MeshHandle mesh, const Float4x4& localToWorldMatrix)
 	{
 		const Mesh* pMesh = mesh.Get();
-		if (pMesh == nullptr || pMesh->IsEmpty())
+		if (pMesh == nullptr)
 			return;
 
 		DrawData drawData(localToWorldMatrix, *pMesh, s_material, false, false, s_cullMode);
