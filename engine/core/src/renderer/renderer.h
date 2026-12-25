@@ -34,7 +34,7 @@ namespace emberCore
 	class Buffer;
 	class ComputeShaderManager;
 	class Material;
-	class Mesh;
+	class MeshResource;
 	class CallProperties;
 
 	
@@ -45,7 +45,7 @@ namespace emberCore
 		friend class Buffer;
 		friend class ComputeShaderManager;
 		friend class MaterialManager;
-		friend class Mesh;
+		friend class MeshResource;
 		friend class CallProperties;
 		friend class Texture2d;
 		friend class Texture3d;
@@ -72,7 +72,7 @@ namespace emberCore
 		static void AddPositionalLight(const Float3& position, float intensity, const Float3& color, emberCommon::ShadowType shadowType, float blendStart, float blendEnd, const Float4x4& worldToClipMatrix);
 
 		// Draw calls:
-		static void DrawOutline(const Float4x4& localToWorldMatrix, const Mesh& mesh);
+		static void DrawOutline(const Float4x4& localToWorldMatrix, const MeshResource& mesh);
 		static CallProperties DrawMesh(const DrawData& drawData);
 		static void DrawMesh(const DrawData& drawData, CallProperties& callProperties);
 		static CallProperties DrawSubmesh(const DrawData& drawData, uint32_t submeshIndex);
@@ -120,7 +120,7 @@ namespace emberCore
 	private: // Methods:
 		// Draw mesh helpers:
 		static void ValidateDrawData(const DrawData& drawData);
-		static bool IsDrawEmpty(const Mesh& mesh, uint32_t submeshIndex);
+		static bool IsDrawEmpty(const MeshResource& mesh, uint32_t submeshIndex);
 		static emberCommon::CullMode ResolveCullMode(const DrawData& drawData, emberBackendInterface::IMaterial* pIMaterial);
 		
 		// Set default bindings:

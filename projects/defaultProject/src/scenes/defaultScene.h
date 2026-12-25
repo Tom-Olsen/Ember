@@ -328,11 +328,11 @@ inline void DefaultScene()
 		Entity& entity = *World::CreateEntity("SubmeshTest").Get();
 		entity.GetTransform()->SetPosition(Float3(3.5f, 0.0f, 0.0f));
 
-		std::vector<Mesh> subMeshes;
+		std::vector<MeshResource> subMeshes;
 		subMeshes.reserve(2);
 		subMeshes.emplace_back(MeshManager::GetMesh("cube").GetCopy());
 		subMeshes.emplace_back(MeshManager::GetMesh("halfCubeSphere").GetCopy().Translate(0.5f * Float3::up));
-		MeshManager::AddMesh(Mesh::Merge(subMeshes, "submeshTest", false));
+		MeshManager::AddMesh(MeshResource::Merge(subMeshes, "submeshTest", false));
 
 		MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();
 		pMeshRenderer->SetMesh(MeshManager::GetMesh("submeshTest"));

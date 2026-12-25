@@ -67,7 +67,7 @@ namespace emberEditor
 				emberEcs::MeshRenderer* pMeshRenderer = renderer.Get();
 				if (!pMeshRenderer->GetIsActive() || !pMeshRenderer->GetRaycastEnabled())
 					continue;
-				const emberCore::Mesh* pMesh = pMeshRenderer->GetMesh().Get();
+				const emberCore::MeshResource* pMesh = pMeshRenderer->GetMesh().Get();
 				if (pMesh == nullptr)
 					continue;
 

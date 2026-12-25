@@ -37,7 +37,7 @@ namespace emberEngine
 
 
 	// Setters:
-	void MeshTester::AddMesh(MeshHandle mesh)
+	void MeshTester::AddMesh(Mesh mesh)
 	{
 		m_meshes.push_back(mesh);
 	}

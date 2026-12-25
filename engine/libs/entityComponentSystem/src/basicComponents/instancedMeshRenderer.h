@@ -17,7 +17,7 @@ namespace emberEcs
 		bool m_castShadows;
 		bool m_receiveShadows;
 		emberCommon::CullMode m_cullMode;
-		emberCore::MeshHandle m_mesh;
+		emberCore::Mesh m_mesh;
 		emberCore::Material m_material;
 		emberCore::InstanceBuffer m_instanceBuffer;
 		emberCore::CallProperties m_callProperties;
@@ -35,7 +35,7 @@ namespace emberEcs
 		void SetCastShadows(bool castShadows);
 		void SetReceiveShadows(bool receiveShadows);
 		void SetCullMode(emberCommon::CullMode cullMode);
-		void SetMesh(emberCore::MeshHandle mesh);
+		void SetMesh(emberCore::Mesh mesh);
 		void SetMaterial(const emberCore::Material& material);
 
 		// Getters:
@@ -43,7 +43,7 @@ namespace emberEcs
 		bool GetCastShadows() const;
 		bool GetReceiveShadows() const;
 		emberCommon::CullMode GetCullMode() const;
-		emberCore::MeshHandle GetMesh() const;
+		emberCore::Mesh GetMesh() const;
 		emberCore::Material& GetMaterial();
 		emberCore::InstanceBuffer& GetInstanceBuffer();
 		emberCore::CallProperties& GetCallProperties();

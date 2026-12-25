@@ -192,13 +192,13 @@ namespace emberEditor
 	{
 		// Arrow Mesh:
 		{
-			std::vector<emberCore::Mesh> meshes;
+			std::vector<emberCore::MeshResource> meshes;
 			meshes.reserve(4);
 			meshes.emplace_back(std::move(emberCore::MeshGenerator::Disk(s_arrowBodyRadius, s_arrowCornerCount, "arrowFlat0").Rotate(Float3x3::rot180x)));
 			meshes.emplace_back(std::move(emberCore::MeshGenerator::ZylinderMantleSmooth(s_arrowBodyRadius, s_arrowBodyHeight, s_arrowCornerCount, "arrowFlat1").Translate(0.5f * s_arrowBodyHeight * Float3::up)));
 			meshes.emplace_back(std::move(emberCore::MeshGenerator::ArcFlatUv(s_arrowBodyRadius, s_arrowHeadRadius, Degrees(360.0f), s_arrowCornerCount + 1, "arrowFlat2").Translate(-s_arrowBodyHeight * Float3::up).Rotate(Float3x3::rot180x)));
 			meshes.emplace_back(std::move(emberCore::MeshGenerator::ConeMantleSmooth(s_arrowHeadRadius, s_arrowHeadHeight, s_arrowCornerCount, "arrowFlat3").Translate(s_arrowBodyHeight * Float3::up)));
-			m_arrowMesh = emberCore::Mesh::Merge(meshes, "", true);
+			m_arrowMesh = emberCore::MeshResource::Merge(meshes, "", true);
 		}
 
 		// Capsule mesh:
@@ -228,7 +228,7 @@ namespace emberEditor
         {
             float frameWidth = math::sqrt2 * s_arrowBodyRadius;
             float frameLength = s_quadSize - frameWidth;
-            emberCore::Mesh baseFrame = emberCore::MeshGenerator::TranslateHandleFrame(frameWidth, frameLength, TransformHandle::GetColorX(), TransformHandle::GetColorY(), TransformHandle::GetColorZ());
+            emberCore::MeshResource baseFrame = emberCore::MeshGenerator::TranslateHandleFrame(frameWidth, frameLength, TransformHandle::GetColorX(), TransformHandle::GetColorY(), TransformHandle::GetColorZ());
 			for (uint32_t octantIndex = 0; octantIndex < 8; octantIndex++)
 			{
 				m_frameMeshes[octantIndex] = baseFrame.GetCopy();

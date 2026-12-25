@@ -14,21 +14,21 @@ namespace emberCore
 {
 	// Public Methods:
 	// Constructors/Destructor:
-	Mesh::Mesh()
+	MeshResource::MeshResource()
 	{
 
 	}
-	Mesh::Mesh(const std::string& name)
+	MeshResource::MeshResource(const std::string& name)
 		: m_name(name)
 	{
 
 	}
-	Mesh::Mesh(emberBackendInterface::IMesh* pIMesh)
+	MeshResource::MeshResource(emberBackendInterface::IMesh* pIMesh)
 		: m_pIMesh(pIMesh)
 	{
 
 	}
-	Mesh::~Mesh()
+	MeshResource::~MeshResource()
 	{
 		
 	}
@@ -36,12 +36,12 @@ namespace emberCore
 
 
 	// Movable:
-	Mesh::Mesh(Mesh&& other) noexcept
+	MeshResource::MeshResource(MeshResource&& other) noexcept
 		: m_submeshes(), m_pIMesh(std::move(other.m_pIMesh))
 	{
 		Move(std::move(other));
 	}
-	Mesh& Mesh::operator=(Mesh&& other)
+	MeshResource& MeshResource::operator=(MeshResource&& other)
 	{
 		if (this == &other)
 			return *this;
@@ -59,7 +59,7 @@ namespace emberCore
 
 
 	// Setters:
-	void Mesh::SetName(const std::string& name)
+	void MeshResource::SetName(const std::string& name)
 	{
 		m_name = name;
 	}
@@ -67,11 +67,11 @@ namespace emberCore
 
 
 	// Geometry: (validates and replaces entire mesh data)
-	void Mesh::SetGeometry(const emberCommon::MeshGeometry& geometry)
+	void MeshResource::SetGeometry(const emberCommon::MeshGeometry& geometry)
 	{
 		MoveGeometry(emberCommon::MeshGeometry(geometry));
 	}
-	void Mesh::MoveGeometry(emberCommon::MeshGeometry&& geometry)
+	void MeshResource::MoveGeometry(emberCommon::MeshGeometry&& geometry)
 	{
 		ValidateGeometry(geometry);
 		m_positions = std::move(geometry.positions);
@@ -91,76 +91,76 @@ namespace emberCore
 
 
 	// Optional vertex attributes: (added attributes must match the vertex count, adding an existing attribute is ignored)
-	void Mesh::AddNormals(const std::vector<Float3>& normals)
+	void MeshResource::AddNormals(const std::vector<Float3>& normals)
 	{
 		if (!m_normals.empty())
 		{
-			LOG_WARN("Mesh::AddNormals(...) mesh '{}' already has normals. Use ModifyNormals(...) or RemoveNormals() first.", m_name);
+			LOG_WARN("MeshResource::AddNormals(...) mesh '{}' already has normals. Use ModifyNormals(...) or RemoveNormals() first.", m_name);
 			return;
 		}
 		ValidateAttributeCount(normals.size(), m_positions.size(), "normals");
 		m_normals = normals;
 		RegisterUpdate();
 	}
-	void Mesh::AddTangents(const std::vector<Float3>& tangents)
+	void MeshResource::AddTangents(const std::vector<Float3>& tangents)
 	{
 		if (!m_tangents.empty())
 		{
-			LOG_WARN("Mesh::AddTangents(...) mesh '{}' already has tangents. Use ModifyTangents(...) or RemoveTangents() first.", m_name);
+			LOG_WARN("MeshResource::AddTangents(...) mesh '{}' already has tangents. Use ModifyTangents(...) or RemoveTangents() first.", m_name);
 			return;
 		}
 		ValidateAttributeCount(tangents.size(), m_positions.size(), "tangents");
 		m_tangents = tangents;
 		RegisterUpdate();
 	}
-	void Mesh::AddColors(const std::vector<Float4>& colors)
+	void MeshResource::AddColors(const std::vector<Float4>& colors)
 	{
 		if (!m_colors.empty())
 		{
-			LOG_WARN("Mesh::AddColors(...) mesh '{}' already has colors. Use ModifyColors(...) or RemoveColors() first.", m_name);
+			LOG_WARN("MeshResource::AddColors(...) mesh '{}' already has colors. Use ModifyColors(...) or RemoveColors() first.", m_name);
 			return;
 		}
 		ValidateAttributeCount(colors.size(), m_positions.size(), "colors");
 		m_colors = colors;
 		RegisterUpdate();
 	}
-	void Mesh::AddColor(const Float4& color)
+	void MeshResource::AddColor(const Float4& color)
 	{
 		if (!m_colors.empty())
 		{
-			LOG_WARN("Mesh::AddColor(...) mesh '{}' already has colors. Use ModifyColors(...) or RemoveColors() first.", m_name);
+			LOG_WARN("MeshResource::AddColor(...) mesh '{}' already has colors. Use ModifyColors(...) or RemoveColors() first.", m_name);
 			return;
 		}
 		m_colors.assign(m_positions.size(), color);
 		RegisterUpdate();
 	}
-	void Mesh::AddUVs(const std::vector<Float4>& uvs)
+	void MeshResource::AddUVs(const std::vector<Float4>& uvs)
 	{
 		if (!m_uvs.empty())
 		{
-			LOG_WARN("Mesh::AddUVs(...) mesh '{}' already has uvs. Use ModifyUVs(...) or RemoveUVs() first.", m_name);
+			LOG_WARN("MeshResource::AddUVs(...) mesh '{}' already has uvs. Use ModifyUVs(...) or RemoveUVs() first.", m_name);
 			return;
 		}
 		ValidateAttributeCount(uvs.size(), m_positions.size(), "uvs");
 		m_uvs = uvs;
 		RegisterUpdate();
 	}
-	void Mesh::RemoveNormals()
+	void MeshResource::RemoveNormals()
 	{
 		m_normals.clear();
 		RegisterUpdate();
 	}
-	void Mesh::RemoveTangents()
+	void MeshResource::RemoveTangents()
 	{
 		m_tangents.clear();
 		RegisterUpdate();
 	}
-	void Mesh::RemoveColors()
+	void MeshResource::RemoveColors()
 	{
 		m_colors.clear();
 		RegisterUpdate();
 	}
-	void Mesh::RemoveUVs()
+	void MeshResource::RemoveUVs()
 	{
 		m_uvs.clear();
 		RegisterUpdate();
@@ -169,28 +169,28 @@ namespace emberCore
 
 
 	// In-place vertex attribute edits: (changes are uploaded after the modifier returns)
-	void Mesh::ModifyPositions(const std::function<void(std::span<Float3>)>& modifier)
+	void MeshResource::ModifyPositions(const std::function<void(std::span<Float3>)>& modifier)
 	{
 		modifier(m_positions);
 		UpdateBounds();
 		RegisterUpdate();
 	}
-	void Mesh::ModifyNormals(const std::function<void(std::span<Float3>)>& modifier)
+	void MeshResource::ModifyNormals(const std::function<void(std::span<Float3>)>& modifier)
 	{
 		modifier(m_normals);
 		RegisterUpdate();
 	}
-	void Mesh::ModifyTangents(const std::function<void(std::span<Float3>)>& modifier)
+	void MeshResource::ModifyTangents(const std::function<void(std::span<Float3>)>& modifier)
 	{
 		modifier(m_tangents);
 		RegisterUpdate();
 	}
-	void Mesh::ModifyColors(const std::function<void(std::span<Float4>)>& modifier)
+	void MeshResource::ModifyColors(const std::function<void(std::span<Float4>)>& modifier)
 	{
 		modifier(m_colors);
 		RegisterUpdate();
 	}
-	void Mesh::ModifyUVs(const std::function<void(std::span<Float4>)>& modifier)
+	void MeshResource::ModifyUVs(const std::function<void(std::span<Float4>)>& modifier)
 	{
 		modifier(m_uvs);
 		RegisterUpdate();
@@ -199,77 +199,77 @@ namespace emberCore
 
 
 	// Getters:
-	MeshHandle Mesh::GetHandle() &
+	Mesh MeshResource::GetHandle() &
 	{
 		return m_lifetime.GetHandle(*this);
 	}
-	const std::string& Mesh::GetName() const
+	const std::string& MeshResource::GetName() const
 	{
 		return m_name;
 	}
-	bool Mesh::IsEmpty() const
+	bool MeshResource::IsEmpty() const
 	{
 		return m_positions.empty() || m_triangles.empty();
 	}
-	uint32_t Mesh::GetVertexCount() const
+	uint32_t MeshResource::GetVertexCount() const
 	{
 		return static_cast<uint32_t>(m_positions.size());
 	}
-	uint32_t Mesh::GetTriangleCount() const
+	uint32_t MeshResource::GetTriangleCount() const
 	{
 		return static_cast<uint32_t>(m_triangles.size());
 	}
-	uint32_t Mesh::GetSubmeshCount() const
+	uint32_t MeshResource::GetSubmeshCount() const
 	{
 		return static_cast<uint32_t>(m_submeshes.size());
 	}
-	const std::vector<Float3>& Mesh::GetPositions() const
+	const std::vector<Float3>& MeshResource::GetPositions() const
 	{
 		return m_positions;
 	}
-	const std::vector<Float3>& Mesh::GetNormals() const
+	const std::vector<Float3>& MeshResource::GetNormals() const
 	{
 		return m_normals;
 	}
-	const std::vector<Float3>& Mesh::GetTangents() const
+	const std::vector<Float3>& MeshResource::GetTangents() const
 	{
 		return m_tangents;
 	}
-	const std::vector<Float4>& Mesh::GetColors() const
+	const std::vector<Float4>& MeshResource::GetColors() const
 	{
 		return m_colors;
 	}
-	const std::vector<Float4>& Mesh::GetUVs() const
+	const std::vector<Float4>& MeshResource::GetUVs() const
 	{
 		return m_uvs;
 	}
-	const std::vector<Uint3>& Mesh::GetTriangles() const
+	const std::vector<Uint3>& MeshResource::GetTriangles() const
 	{
 		return m_triangles;
 	}
-	const emberCommon::Submesh& Mesh::GetSubmesh(uint32_t submeshIndex) const
+	const emberCommon::Submesh& MeshResource::GetSubmesh(uint32_t submeshIndex) const
 	{
 		return m_submeshes.at(submeshIndex);
 	}
-	const std::vector<emberCommon::Submesh>& Mesh::GetSubmeshes() const
+	const std::vector<emberCommon::Submesh>& MeshResource::GetSubmeshes() const
 	{
 		return m_submeshes;
 	}
-	emberCommon::MeshGeometry Mesh::GetGeometry() const
+	emberCommon::MeshGeometry MeshResource::GetGeometry() const
 	{
 		return { m_positions, m_normals, m_tangents, m_colors, m_uvs, m_triangles, m_submeshes };
 	}
-    Bounds Mesh::GetBounds() const
+    Bounds MeshResource::GetBounds() const
     {
         return m_bounds;
     }
-	RayMeshHit Mesh::IntersectRay(const Ray& localRay) const
+	RayMeshHit MeshResource::IntersectRay(const Ray& localRay) const
 	{
 		return geometry3d::IntersectRayMesh(localRay, m_positions, m_triangles, m_bounds);
 	}
-	Mesh Mesh::GetCopy(const std::string& newName) const
+	MeshResource MeshResource::GetCopy(const std::string& newName) const
 	{
-		Mesh copy(newName.empty() ? m_name : newName);
+		MeshResource copy(newName.empty() ? m_name : newName);
 		copy.MoveGeometry(GetGeometry());
 		return copy;
 	}
@@ -277,117 +277,117 @@ namespace emberCore
 
 
 	// Mesh transformations (changes *this):
-	Mesh& Mesh::Translate(const Float3& translation)&
+	MeshResource& MeshResource::Translate(const Float3& translation)&
 	{
 		ApplyTranslate(translation);
 		return *this;
 	}
-	Mesh  Mesh::Translate(const Float3& translation)&&
+	MeshResource  MeshResource::Translate(const Float3& translation)&&
 	{
 		ApplyTranslate(translation);
 		return std::move(*this);
 	}
-	Mesh& Mesh::Rotate(const Float3x3& rotation)&
+	MeshResource& MeshResource::Rotate(const Float3x3& rotation)&
 	{
 		ApplyRotate(rotation);
 		return *this;
 	}
-	Mesh  Mesh::Rotate(const Float3x3& rotation)&&
+	MeshResource  MeshResource::Rotate(const Float3x3& rotation)&&
 	{
 		ApplyRotate(rotation);
 		return std::move(*this);
 	}
-	Mesh& Mesh::Rotate(const Float4x4& rotation)&
+	MeshResource& MeshResource::Rotate(const Float4x4& rotation)&
 	{
 		ApplyRotate(rotation);
 		return *this;
 	}
-	Mesh  Mesh::Rotate(const Float4x4& rotation)&&
+	MeshResource  MeshResource::Rotate(const Float4x4& rotation)&&
 	{
 		ApplyRotate(rotation);
 		return std::move(*this);
 	}
-	Mesh& Mesh::Scale(const Float3& scale)&
+	MeshResource& MeshResource::Scale(const Float3& scale)&
 	{
 		ApplyScale(scale);
 		return *this;
 	}
-	Mesh  Mesh::Scale(const Float3& scale)&&
+	MeshResource  MeshResource::Scale(const Float3& scale)&&
 	{
 		ApplyScale(scale);
 		return std::move(*this);
 	}
-	Mesh& Mesh::Scale(float scale)&
+	MeshResource& MeshResource::Scale(float scale)&
 	{
 		ApplyScale(scale);
 		return *this;
 	}
-	Mesh  Mesh::Scale(float scale)&&
+	MeshResource  MeshResource::Scale(float scale)&&
 	{
 		ApplyScale(scale);
 		return std::move(*this);
 	}
-	Mesh& Mesh::Transform(const Float4x4& transformationMatrix)&
+	MeshResource& MeshResource::Transform(const Float4x4& transformationMatrix)&
 	{
 		ApplyTransform(transformationMatrix);
 		return *this;
 	}
-	Mesh  Mesh::Transform(const Float4x4& transformationMatrix)&&
+	MeshResource  MeshResource::Transform(const Float4x4& transformationMatrix)&&
 	{
 		ApplyTransform(transformationMatrix);
 		return std::move(*this);
 	}
-	Mesh& Mesh::Subdivide()&
+	MeshResource& MeshResource::Subdivide()&
 	{
 		ApplySubdivide();
 		return *this;
 	}
-	Mesh  Mesh::Subdivide()&&
+	MeshResource  MeshResource::Subdivide()&&
 	{
 		ApplySubdivide();
 		return std::move(*this);
 	}
-	Mesh& Mesh::Spherify(float factor, float radius)&
+	MeshResource& MeshResource::Spherify(float factor, float radius)&
 	{
 		ApplySpherify(factor, radius);
 		return *this;
 	}
-	Mesh  Mesh::Spherify(float factor, float radius)&&
+	MeshResource  MeshResource::Spherify(float factor, float radius)&&
 	{
 		ApplySpherify(factor, radius);
 		return std::move(*this);
 	}
-	Mesh& Mesh::InvertFaces()&
+	MeshResource& MeshResource::InvertFaces()&
 	{
 		ApplyInvertFaces();
 		return *this;
 	}
-	Mesh  Mesh::InvertFaces()&&
+	MeshResource  MeshResource::InvertFaces()&&
 	{
 		ApplyInvertFaces();
 		return std::move(*this);
 	}
-	Mesh& Mesh::RescaleUVs(const Float4& scale, const Float4& offset)&
+	MeshResource& MeshResource::RescaleUVs(const Float4& scale, const Float4& offset)&
 	{
 		ApplyRescaleUVs(scale, offset);
 		return *this;
 	}
-	Mesh  Mesh::RescaleUVs(const Float4& scale, const Float4& offset)&&
+	MeshResource  MeshResource::RescaleUVs(const Float4& scale, const Float4& offset)&&
 	{
 		ApplyRescaleUVs(scale, offset);
 		return std::move(*this);
 	}
-	Mesh& Mesh::Mirror(const Float3& planePosition, const Float3& planeNormal)&
+	MeshResource& MeshResource::Mirror(const Float3& planePosition, const Float3& planeNormal)&
 	{
 		ApplyMirror(planePosition, planeNormal);
 		return *this;
 	}
-	Mesh  Mesh::Mirror(const Float3& planePosition, const Float3& planeNormal)&&
+	MeshResource  MeshResource::Mirror(const Float3& planePosition, const Float3& planeNormal)&&
 	{
 		ApplyMirror(planePosition, planeNormal);
 		return std::move(*this);
 	}
-	void Mesh::ComputeNormals()
+	void MeshResource::ComputeNormals()
 	{
 		m_normals.clear();
 		m_normals.resize(GetVertexCount(), Float3::zero);
@@ -402,7 +402,7 @@ namespace emberCore
 			normal = normal.Normalize();
 		RegisterUpdate();
 	}
-	void Mesh::ComputeTangents()
+	void MeshResource::ComputeTangents()
 	{
 		m_tangents.clear();
 		m_tangents.resize(GetVertexCount(), Float3::zero);
@@ -442,7 +442,7 @@ namespace emberCore
 
 	// Mesh operations:
 	// Submeshes are preserved in order unless mergeSubmeshes is true, which combines them into one range covering the entire mesh.
-	Mesh Mesh::Merge(const std::vector<Mesh>& meshes, const std::string& name, bool mergeSubmeshes)
+	MeshResource MeshResource::Merge(const std::vector<MeshResource>& meshes, const std::string& name, bool mergeSubmeshes)
 	{
 		// Get total counts and the optional attributes present in all meshes:
 		size_t vertexCount = 0;
@@ -452,7 +452,7 @@ namespace emberCore
 		bool hasTangents = true;
 		bool hasColors = true;
 		bool hasUvs = true;
-		for (const Mesh& mesh : meshes)
+		for (const MeshResource& mesh : meshes)
 		{
 			vertexCount += mesh.GetVertexCount();
 			triangleCount += mesh.GetTriangleCount();
@@ -478,7 +478,7 @@ namespace emberCore
 		geometry.triangles.reserve(triangleCount);
 		geometry.submeshes.reserve(submeshCount);
 
-		for (const Mesh& mesh : meshes)
+		for (const MeshResource& mesh : meshes)
 		{
 			uint32_t vertexOffset = static_cast<uint32_t>(geometry.positions.size());
 			uint32_t triangleOffset = static_cast<uint32_t>(geometry.triangles.size());
@@ -511,7 +511,7 @@ namespace emberCore
 		}
 
 		// Construct mergedMesh:
-		Mesh mergedMesh(name);
+		MeshResource mergedMesh(name);
 		mergedMesh.MoveGeometry(std::move(geometry));
 		return mergedMesh;
 	}
@@ -520,7 +520,7 @@ namespace emberCore
 
 	// Private Methods:
 	// Movable:
-	void Mesh::Move(Mesh&& other) noexcept
+	void MeshResource::Move(MeshResource&& other) noexcept
 	{
 		m_name = std::move(other.m_name);
 		m_positions = std::move(other.m_positions);
@@ -537,18 +537,18 @@ namespace emberCore
 
 
 	// Backend access:
-	emberBackendInterface::IMesh* const Mesh::GetInterfaceHandle() const
+	emberBackendInterface::IMesh* const MeshResource::GetInterfaceHandle() const
 	{
 		return m_pIMesh.get();
 	}
 	// Validation:
-	void Mesh::ValidateGeometry(const emberCommon::MeshGeometry& geometry)
+	void MeshResource::ValidateGeometry(const emberCommon::MeshGeometry& geometry)
 	{
 		// Counts:
 		size_t vertexCount = geometry.positions.size();
 		size_t triangleCount = geometry.triangles.size();
 		if (vertexCount > std::numeric_limits<uint32_t>::max() || 3 * triangleCount > std::numeric_limits<uint32_t>::max())
-			throw std::length_error("Mesh::ValidateGeometry(...) failed. Geometry exceeds the supported vertex or index count.");
+			throw std::length_error("MeshResource::ValidateGeometry(...) failed. Geometry exceeds the supported vertex or index count.");
 		ValidateAttributeCount(geometry.normals.size(), vertexCount, "normals");
 		ValidateAttributeCount(geometry.tangents.size(), vertexCount, "tangents");
 		ValidateAttributeCount(geometry.colors.size(), vertexCount, "colors");
@@ -558,7 +558,7 @@ namespace emberCore
 		for (const Uint3& triangle : geometry.triangles)
 			for (uint32_t j = 0; j < 3; j++)
 				if (triangle[j] >= vertexCount)
-					throw std::invalid_argument("Mesh::ValidateGeometry(...) failed. Triangle references a vertex outside the mesh.");
+					throw std::invalid_argument("MeshResource::ValidateGeometry(...) failed. Triangle references a vertex outside the mesh.");
 
 		// Submeshes: (ordered, contiguous, covering all vertices and triangles, triangles only reference their own vertices)
 		if (geometry.submeshes.empty())
@@ -568,27 +568,27 @@ namespace emberCore
 		for (const emberCommon::Submesh& submesh : geometry.submeshes)
 		{
 			if (submesh.firstVertex != vertexEnd || submesh.firstTriangle != triangleEnd)
-				throw std::invalid_argument("Mesh::ValidateGeometry(...) failed. Submeshes must be ordered and contiguous.");
+				throw std::invalid_argument("MeshResource::ValidateGeometry(...) failed. Submeshes must be ordered and contiguous.");
 			vertexEnd += submesh.vertexCount;
 			triangleEnd += submesh.triangleCount;
 			if (vertexEnd > vertexCount || triangleEnd > triangleCount)
-				throw std::invalid_argument("Mesh::ValidateGeometry(...) failed. Submesh ranges exceed the mesh.");
+				throw std::invalid_argument("MeshResource::ValidateGeometry(...) failed. Submesh ranges exceed the mesh.");
 
 			for (uint64_t i = submesh.firstTriangle; i < triangleEnd; i++)
 				for (uint32_t j = 0; j < 3; j++)
 					if (geometry.triangles[i][j] < submesh.firstVertex || geometry.triangles[i][j] >= vertexEnd)
-						throw std::invalid_argument("Mesh::ValidateGeometry(...) failed. Submesh triangles must only reference vertices of their own submesh.");
+						throw std::invalid_argument("MeshResource::ValidateGeometry(...) failed. Submesh triangles must only reference vertices of their own submesh.");
 		}
 		if (vertexEnd != vertexCount || triangleEnd != triangleCount)
-			throw std::invalid_argument("Mesh::ValidateGeometry(...) failed. Submeshes must cover all vertices and triangles.");
+			throw std::invalid_argument("MeshResource::ValidateGeometry(...) failed. Submeshes must cover all vertices and triangles.");
 	}
-	void Mesh::ValidateAttributeCount(size_t attributeCount, size_t vertexCount, const std::string& attributeName)
+	void MeshResource::ValidateAttributeCount(size_t attributeCount, size_t vertexCount, const std::string& attributeName)
 	{
 		if (attributeCount != 0 && attributeCount != vertexCount)
 			throw std::invalid_argument("Mesh " + attributeName + " count must be 0 or match the vertex count.");
 	}
 	// GPU upload/Bounds:
-	void Mesh::RegisterUpdate()
+	void MeshResource::RegisterUpdate()
 	{
 		if (IsEmpty())
 			return;
@@ -604,7 +604,7 @@ namespace emberCore
 		m_pIMesh->UpdateVertexBuffer(m_positions, pNormals, pTangents, pColors, pUvs);
 		m_pIMesh->UpdateIndexBuffer(m_triangles, m_submeshes, m_bounds, GetVertexCount());
 	}
-	void Mesh::UpdateBounds()
+	void MeshResource::UpdateBounds()
 	{
 		m_bounds = m_positions.empty() ? Bounds() : Bounds(m_positions);
 		for (emberCommon::Submesh& submesh : m_submeshes)
@@ -625,7 +625,7 @@ namespace emberCore
 		}
 	}
 	// Mesh modifiers:
-	void Mesh::ApplyTranslate(const Float3& translation)
+	void MeshResource::ApplyTranslate(const Float3& translation)
 	{
 		std::vector<Float3>& positions = m_positions;
 		for (Float3& position : positions)
@@ -633,7 +633,7 @@ namespace emberCore
 		UpdateBounds();
 		RegisterUpdate();
 	}
-	void Mesh::ApplyRotate(const Float3x3& rotation)
+	void MeshResource::ApplyRotate(const Float3x3& rotation)
 	{
 		uint32_t vertexCount = GetVertexCount();
 
@@ -657,7 +657,7 @@ namespace emberCore
 		UpdateBounds();
 		RegisterUpdate();
 	}
-	void Mesh::ApplyRotate(const Float4x4& rotation)
+	void MeshResource::ApplyRotate(const Float4x4& rotation)
 	{
 		uint32_t vertexCount = GetVertexCount();
 		Float3x3 rotation3x3 = Float3x3(rotation);
@@ -682,7 +682,7 @@ namespace emberCore
 		UpdateBounds();
 		RegisterUpdate();
 	}
-	void Mesh::ApplyScale(const Float3& scale)
+	void MeshResource::ApplyScale(const Float3& scale)
 	{
 		uint32_t vertexCount = GetVertexCount();
 		Float3 invScale = 1.0 / scale;
@@ -707,11 +707,11 @@ namespace emberCore
 		UpdateBounds();
 		RegisterUpdate();
 	}
-	void Mesh::ApplyScale(float scale)
+	void MeshResource::ApplyScale(float scale)
 	{
 		Scale(Float3(scale));
 	}
-	void Mesh::ApplyTransform(const Float4x4& transformationMatrix)
+	void MeshResource::ApplyTransform(const Float4x4& transformationMatrix)
 	{
 		uint32_t vertexCount = GetVertexCount();
 		Float4x4 normalMatrix = transformationMatrix.Inverse().Transpose();
@@ -736,7 +736,7 @@ namespace emberCore
 		UpdateBounds();
 		RegisterUpdate();
 	}
-	void Mesh::ApplySubdivide()
+	void MeshResource::ApplySubdivide()
 	{
 		uint32_t vertexCount = GetVertexCount();
 		uint32_t triangleCount = GetTriangleCount();
@@ -839,7 +839,7 @@ namespace emberCore
 		// Update mesh data:
 		MoveGeometry(std::move(geometry));
 	}
-	void Mesh::ApplySpherify(float factor, float radius)
+	void MeshResource::ApplySpherify(float factor, float radius)
 	{
 		factor = std::clamp(factor, 0.0f, 1.0f);
 		radius = std::max(1e-8f, radius);
@@ -861,7 +861,7 @@ namespace emberCore
 		UpdateBounds();
 		RegisterUpdate();
 	}
-	void Mesh::ApplyInvertFaces()
+	void MeshResource::ApplyInvertFaces()
 	{
 		uint32_t vertexCount = GetVertexCount();
 
@@ -884,14 +884,14 @@ namespace emberCore
 
 		RegisterUpdate();
 	}
-	void Mesh::ApplyRescaleUVs(const Float4& scale, const Float4& offset)
+	void MeshResource::ApplyRescaleUVs(const Float4& scale, const Float4& offset)
 	{
 		std::vector<Float4>& uvs = m_uvs;
 		for (Float4& uv : uvs)
 			uv = scale * uv + offset;
 		RegisterUpdate();
 	}
-	void Mesh::ApplyMirror(const Float3& planePosition, const Float3& planeNormal)
+	void MeshResource::ApplyMirror(const Float3& planePosition, const Float3& planeNormal)
 	{
 		if (planeNormal.IsEpsilonZero())
 			return;

@@ -48,11 +48,11 @@ namespace emberEditor
 		uint32_t m_octantIndex;
 
 		// Meshes:
-		emberCore::Mesh m_arrowMesh;
-		emberCore::Mesh m_capsuleMesh;
-		emberCore::Mesh m_arrowHeadCapsuleMesh;
-		emberCore::Mesh m_quadMesh;
-        std::array<emberCore::Mesh, 8> m_frameMeshes;
+		emberCore::MeshResource m_arrowMesh;
+		emberCore::MeshResource m_capsuleMesh;
+		emberCore::MeshResource m_arrowHeadCapsuleMesh;
+		emberCore::MeshResource m_quadMesh;
+        std::array<emberCore::MeshResource, 8> m_frameMeshes;
 
 	public: // Methods:
 		// Constructor/Destructor:

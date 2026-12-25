@@ -42,7 +42,7 @@ namespace emberEditor
 		uint32_t m_octantIndex;
 
 		// Meshes:
-		emberCore::Mesh m_arcMesh;
+		emberCore::MeshResource m_arcMesh;
 
 	public: // Methods:
 		// Constructor/Destructor:

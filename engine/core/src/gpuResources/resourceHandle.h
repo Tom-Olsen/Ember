@@ -32,9 +32,8 @@ namespace emberCore
 		ResourceHandle() = default;
 		ResourceHandle(T& resource)
 		{
-			// Each base resource class defines a ResourceFamily.
-			// E.g. Material has using ResourceFamily = Material, which is inherited by all materials.
-			// This way all derived classes DeferredMaterial, ForwardMaterial, etc. share the same ResourceRegistry.
+			// Each family root defines ResourceFamily, e.g. MeshResource names itself.
+			// Derived resources inherit that alias and share the root's registry.
 			using Family = typename T::ResourceFamily;
 			const ResourceHandle<Family> handle = static_cast<Family&>(resource).GetHandle();
 			m_index = handle.m_index;

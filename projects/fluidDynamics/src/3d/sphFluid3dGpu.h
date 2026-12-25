@@ -93,9 +93,9 @@ namespace fluidDynamics
 		uint32_t m_waterSurfaceInteractions;
 
         // Internal:
-		Mesh m_particleMesh;
-		Mesh m_attractorSphereMesh;
-		Mesh m_volumetricDensityCube;
+		MeshResource m_particleMesh;
+		MeshResource m_attractorSphereMesh;
+		MeshResource m_volumetricDensityCube;
 		ForwardMaterial m_particleMaterial;
 		ForwardMaterial m_volumeRaycastMaterial;
 		ForwardMaterial m_transparentMaterial;

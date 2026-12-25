@@ -36,9 +36,9 @@ namespace emberEngine
 	// Overrides:
 	void DrawMeshData::OnCreate()
 	{
-		if (Mesh* pSphereMesh = MeshManager::TryGetMesh("cubeSphere"))
+		if (MeshResource* pSphereMesh = MeshManager::TryGetMesh("cubeSphere"))
 			m_sphereMesh = pSphereMesh->GetHandle();
-		if (Mesh* pArrowMesh = MeshManager::TryGetMesh("arrowFlat"))
+		if (MeshResource* pArrowMesh = MeshManager::TryGetMesh("arrowFlat"))
 			m_arrowMesh = pArrowMesh->GetHandle();
 		m_material = MaterialManager::TryGetMaterial("pbrDeferredGeometryMaterial");
 	}
@@ -52,9 +52,9 @@ namespace emberEngine
 		if (pMeshRenderer == nullptr)
 			return;
 
-		const Mesh* pMesh = pMeshRenderer->GetMesh().Get();
-		const Mesh* pSphereMesh = m_sphereMesh.Get();
-		const Mesh* pArrowMesh = m_arrowMesh.Get();
+		const MeshResource* pMesh = pMeshRenderer->GetMesh().Get();
+		const MeshResource* pSphereMesh = m_sphereMesh.Get();
+		const MeshResource* pArrowMesh = m_arrowMesh.Get();
 		if (pMesh == nullptr || pSphereMesh == nullptr || pArrowMesh == nullptr)
 			return;
 		if (pMesh->GetNormals().size() != pMesh->GetVertexCount() || pMesh->GetTangents().size() != pMesh->GetVertexCount())

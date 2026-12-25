@@ -110,5 +110,5 @@ namespace emberCore
 
 
 	// Explicit template instantiations:
-	template class ResourceRegistry<Mesh>;
+	template class ResourceRegistry<MeshResource>;
 }

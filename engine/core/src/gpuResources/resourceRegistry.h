@@ -15,13 +15,12 @@ namespace emberCore
 
 
 
-	// There are five resource families: Material, ComputeShader, Buffer, Texture, Mesh.
-	// Each one has its own ResourceRegistry, which is used for all derived classes, e.g. ForwardMaterials are registered in the Material ResourceRegistry.
-	// All resources get registered in the registry, regardless of who owns them.
+	// Each resource family shares one registry across all owners and derived types.
+	// For example, every Mesh resolves through ResourceRegistry<MeshResource>.
 	template<typename T>
 	class ResourceRegistry
 	{
-		// Only base resource classes can create a ResourceRegistry, e.g. Material defines using ResourceFamily = Material.
+		// Only the family root can instantiate a registry.
 		static_assert(std::same_as<T, typename T::ResourceFamily>);
 
 		// Friends:

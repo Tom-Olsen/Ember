@@ -75,7 +75,7 @@ namespace emberEcs
 	{
 		m_cullMode = cullMode;
 	}
-	void InstancedMeshRenderer::SetMesh(MeshHandle mesh)
+	void InstancedMeshRenderer::SetMesh(Mesh mesh)
 	{
 		m_mesh = mesh;
 	}
@@ -107,7 +107,7 @@ namespace emberEcs
 	{
 		return m_cullMode;
 	}
-	MeshHandle InstancedMeshRenderer::GetMesh() const
+	Mesh InstancedMeshRenderer::GetMesh() const
 	{
 		return m_mesh;
 	}
@@ -134,7 +134,7 @@ namespace emberEcs
 	}
 	void InstancedMeshRenderer::Update()
 	{
-		const Mesh* pMesh = m_mesh.Get();
+		const MeshResource* pMesh = m_mesh.Get();
 		if (pMesh == nullptr)
 			return;
 

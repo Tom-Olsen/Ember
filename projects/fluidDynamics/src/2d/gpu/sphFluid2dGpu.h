@@ -42,8 +42,8 @@ namespace fluidDynamics
 		int m_colorMode;
 		float m_initialDistributionRadius;
 		float m_visualRadius;
-		Mesh m_particleMesh;
-		Mesh m_ringMesh;
+		MeshResource m_particleMesh;
+		MeshResource m_ringMesh;
 		Material m_particleMaterial;
 		CallProperties m_callProperties;
 

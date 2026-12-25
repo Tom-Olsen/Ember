@@ -178,7 +178,7 @@ namespace emberEcs
 		// Visualization for debugging:
 		if (m_drawFrustum)
 		{
-			Mesh& fourLeg = MeshManager::GetMesh("fourLeg");
+			MeshResource& fourLeg = MeshManager::GetMesh("fourLeg");
 			Float4 colors[s_maxShadowCascadeCount] = { Float4::red, Float4::green, Float4::blue, Float4::yellow };
 			for (int i = 0; i < (int)m_shadowCascadeCount; i++)
 			{

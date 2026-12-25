@@ -8,9 +8,9 @@ namespace emberCore
 {
 	namespace MeshGenerator
 	{
-		Mesh Triangle(Float3 a, Float3 b, Float3 c, const std::string& name)
+		MeshResource Triangle(Float3 a, Float3 b, Float3 c, const std::string& name)
 		{
-			Mesh mesh(name);
+			MeshResource mesh(name);
 
 			std::vector<Float3> positions;
 			positions.emplace_back(a);
@@ -40,9 +40,9 @@ namespace emberCore
 			return mesh;
 		}
 
-		Mesh Quad()
+		MeshResource Quad()
 		{
-			Mesh mesh("quad");
+			MeshResource mesh("quad");
 
 			std::vector<Float3> positions;
 			positions.emplace_back(-0.5f, -0.5f, 0.0f);
@@ -74,17 +74,17 @@ namespace emberCore
 			mesh.ComputeTangents();
 			return mesh;
 		}
-		Mesh UnitQuadTwoSided()
+		MeshResource UnitQuadTwoSided()
 		{
-			std::vector<Mesh> faces;
+			std::vector<MeshResource> faces;
 			faces.reserve(2);
 			faces.emplace_back(std::move(Quad()));
 			faces.emplace_back(std::move(Quad().Rotate(Float4x4::rot180x)));
-			return Mesh::Merge(faces, "unitQuadTwoSided", true);
+			return MeshResource::Merge(faces, "unitQuadTwoSided", true);
 		}
-		Mesh FullScreenRenderQuad()
+		MeshResource FullScreenRenderQuad()
 		{
-			Mesh mesh("fullScreenRenderQuad");
+			MeshResource mesh("fullScreenRenderQuad");
 
 			std::vector<Float3> positions;
 			positions.emplace_back(-1.0f, -1.0f, 0.0f);
@@ -116,9 +116,9 @@ namespace emberCore
 			mesh.ComputeTangents();
 			return mesh;
 		}
-		Mesh ClockwiseQuad(Float3 a, Float3 b, Float3 c, Float3 d, const std::string& name)
+		MeshResource ClockwiseQuad(Float3 a, Float3 b, Float3 c, Float3 d, const std::string& name)
 		{
-			Mesh mesh(name);
+			MeshResource mesh(name);
 
 			std::vector<Float3> positions;
 			positions.emplace_back(a);
@@ -151,9 +151,9 @@ namespace emberCore
 			mesh.ComputeTangents();
 			return mesh;
 		}
-		Mesh Grid(int resolutionX, int resolutionY, const std::string& name)
+		MeshResource Grid(int resolutionX, int resolutionY, const std::string& name)
 		{
-			Mesh mesh(name);
+			MeshResource mesh(name);
 
 			std::vector<Float3> positions;
 			std::vector<Float3> normals;
@@ -196,7 +196,7 @@ namespace emberCore
 			return mesh;
 		}
 
-		Mesh Cube(int gridResolution)
+		MeshResource Cube(int gridResolution)
 		{
 			gridResolution = std::max(1, gridResolution);
 			int vertexResolution = gridResolution + 1;
@@ -222,7 +222,7 @@ namespace emberCore
 				{ Float3(-0.5f, -0.5f, -0.5f), Float3( 1.0f,  0.0f,  0.0f), Float3( 0.0f,  1.0f,  0.0f), Float3::down, Float3::right }
 			};
 
-			Mesh mesh("cube");
+			MeshResource mesh("cube");
 			std::vector<Float3> positions;	positions.reserve(vertexCount);
 			std::vector<Float3> normals;	normals.reserve(vertexCount);
 			std::vector<Float3> tangents;	tangents.reserve(vertexCount);
@@ -271,7 +271,7 @@ namespace emberCore
 				.triangles = std::move(triangles) });
 			return mesh;
 		}
-		Mesh HalfCube(int gridResolution)
+		MeshResource HalfCube(int gridResolution)
 		{
 			gridResolution = std::max(1, gridResolution);
 			int vertexResolution = gridResolution + 1;
@@ -298,7 +298,7 @@ namespace emberCore
 				{ Float3( 0.5f, -0.5f,  0.5f), Float3(-1.0f,  0.0f,  0.0f), Float3( 0.0f,  1.0f,  0.0f), Float3::up, Float3::left,      0.0f, 1.0f }
 			};
 
-			Mesh mesh("halfCube");
+			MeshResource mesh("halfCube");
 			std::vector<Float3> positions;	positions.reserve(vertexCount);
 			std::vector<Float3> normals;	normals.reserve(vertexCount);
 			std::vector<Float3> tangents;	tangents.reserve(vertexCount);
@@ -348,32 +348,32 @@ namespace emberCore
 			return mesh;
 		}
 
-		Mesh CubeSphere(float radius, int gridResolution, const std::string& name)
+		MeshResource CubeSphere(float radius, int gridResolution, const std::string& name)
 		{
 			radius = std::max(1e-8f, radius);
-			Mesh mesh = Cube(gridResolution);
+			MeshResource mesh = Cube(gridResolution);
             
 			mesh.SetName(name);
 			mesh.Spherify(1.0f, radius);
 			return mesh;
 		}
-		Mesh HalfCubeSphere(float radius, int gridResolution, const std::string& name)
+		MeshResource HalfCubeSphere(float radius, int gridResolution, const std::string& name)
 		{
 			radius = std::max(1e-8f, radius);
-			Mesh mesh = HalfCube(gridResolution);
+			MeshResource mesh = HalfCube(gridResolution);
             
 			mesh.SetName(name);
 			mesh.Spherify(1.0f, radius);
 			return mesh;
 		}
         
-		Mesh Capsule(float radius, float height, int gridResolution, const std::string& name)
+		MeshResource Capsule(float radius, float height, int gridResolution, const std::string& name)
 		{
 			radius = std::max(1e-8f, radius);
 			height = std::max(0.0f, height);
 			gridResolution = std::max(1, gridResolution);
 
-			std::vector<Mesh> meshes;
+			std::vector<MeshResource> meshes;
 			meshes.reserve(height > 0.0f ? 3 : 2);
 			meshes.emplace_back(HalfCubeSphere(radius, gridResolution, name + "Top").Translate(0.5f * height * Float3::up));
 			meshes.emplace_back(HalfCubeSphere(radius, gridResolution, name + "Bottom").Rotate(Float4x4::rot180x).Translate(0.5f * height * Float3::down));
@@ -398,7 +398,7 @@ namespace emberCore
 					{ Float3( 0.5f, -0.5f, 0.0f), Float3(-1.0f,  0.0f, 0.0f) }
 				};
 
-				Mesh body(name + "Body");
+				MeshResource body(name + "Body");
 				std::vector<Float3> positions;	positions.reserve(vertexCount);
 				std::vector<Float3> normals;	normals.reserve(vertexCount);
 				std::vector<Float3> tangents;	tangents.reserve(vertexCount);
@@ -452,10 +452,10 @@ namespace emberCore
 				meshes.emplace_back(std::move(body));
 			}
 
-			return Mesh::Merge(meshes, name, true);
+			return MeshResource::Merge(meshes, name, true);
 		}
 
-		Mesh Disk(float radius, int cornerCount, const std::string& name)
+		MeshResource Disk(float radius, int cornerCount, const std::string& name)
 		{
 			cornerCount = std::max(3, cornerCount);
 			std::vector<Float3> positions;	positions.reserve(cornerCount + 1);
@@ -483,7 +483,7 @@ namespace emberCore
 				triangles.push_back(Uint3(i, i + 1, cornerCount));
 			triangles.push_back(Uint3(0, cornerCount, cornerCount - 1));
 
-			Mesh mesh(name);
+			MeshResource mesh(name);
 			mesh.MoveGeometry({
 				.positions = std::move(positions),
 				.normals = std::move(normals),
@@ -493,7 +493,7 @@ namespace emberCore
 			return mesh;
 		}
 
-		Mesh ArcFlatUv(float radius0, float radius1, Degrees angle, int cornerCount, const std::string& name)
+		MeshResource ArcFlatUv(float radius0, float radius1, Degrees angle, int cornerCount, const std::string& name)
 		{
 			// Validate input values:
 			angle = Degrees(math::Clamp(angle.value, 0.0f, 360.0f));
@@ -529,7 +529,7 @@ namespace emberCore
 				triangles.push_back(Uint3(i + 1, i + 3, i + 2));
 			}
 
-			Mesh mesh(name);
+			MeshResource mesh(name);
 			mesh.MoveGeometry({
 				.positions = std::move(positions),
 				.normals = std::move(normals),
@@ -538,7 +538,7 @@ namespace emberCore
 			mesh.ComputeTangents();
 			return mesh;
 		}
-		Mesh ArcCurvedUv(float radius0, float radius1, Degrees angle, int cornerCount, const std::string& name)
+		MeshResource ArcCurvedUv(float radius0, float radius1, Degrees angle, int cornerCount, const std::string& name)
 		{
 			// Validate input values:
 			angle = Degrees(math::Clamp(angle.value, 0.0f, 360.0f));
@@ -575,7 +575,7 @@ namespace emberCore
 				triangles.push_back(Uint3(i + 1, i + 3, i + 2));
 			}
 
-			Mesh mesh(name);
+			MeshResource mesh(name);
 			mesh.MoveGeometry({
 				.positions = std::move(positions),
 				.normals = std::move(normals),
@@ -585,7 +585,7 @@ namespace emberCore
 			return mesh;
 		}
 
-		Mesh ConeMantleSmooth(float radius, float height, int cornerCount, const std::string& name)
+		MeshResource ConeMantleSmooth(float radius, float height, int cornerCount, const std::string& name)
 		{
 			radius = std::max(1e-8f, radius);
 			height = std::max(1e-8f, height);
@@ -617,7 +617,7 @@ namespace emberCore
 			for (int i = 0; i < cornerCount; i++)
 				triangles.push_back(Uint3(i, i + 1, cornerCount + 1));
 
-			Mesh mesh(name);
+			MeshResource mesh(name);
 			mesh.MoveGeometry({
 				.positions = std::move(positions),
 				.normals = std::move(normals),
@@ -626,9 +626,9 @@ namespace emberCore
 			mesh.ComputeTangents();
 			return mesh;
 		}
-		Mesh ConeMantleFlat(float radius, float height, int cornerCount, const std::string& name)
+		MeshResource ConeMantleFlat(float radius, float height, int cornerCount, const std::string& name)
 		{
-			std::vector<Mesh> faces;
+			std::vector<MeshResource> faces;
 			faces.reserve(cornerCount);
 			std::vector<Float4> uvs(3);
 
@@ -645,7 +645,7 @@ namespace emberCore
 				Float3 a = radius * Float3(x0, y0, 0.0f);
 				Float3 b = radius * Float3(x1, y1, 0.0f);
 				Float3 c = Float3(0.0f, 0.0f, height);
-				Mesh face = Triangle(a, b, c, "");
+				MeshResource face = Triangle(a, b, c, "");
 				uvs[0] = Float4(0.5f * (x0 + 1.0f), 0.5f * (y0 + 1.0f), 0.0f, 0.0f);
 				uvs[1] = Float4(0.5f * (x1 + 1.0f), 0.5f * (y1 + 1.0f), 0.0f, 0.0f);
 				uvs[2] = Float4(0.5f, 0.5f, 0.0f, 0.0f);
@@ -654,26 +654,26 @@ namespace emberCore
 				faces.emplace_back(std::move(face));
 			}
 
-			return Mesh::Merge(faces, name, true);
+			return MeshResource::Merge(faces, name, true);
 		}
-		Mesh ConeSmooth(float radius, float height, int cornerCount, const std::string& name)
+		MeshResource ConeSmooth(float radius, float height, int cornerCount, const std::string& name)
 		{
-			std::vector<Mesh> meshes;
+			std::vector<MeshResource> meshes;
 			meshes.reserve(2);
 			meshes.emplace_back(std::move(ConeMantleSmooth(radius, height, cornerCount, "coneSmooth0")));
 			meshes.emplace_back(std::move(Disk(radius, cornerCount, "coneSmooth1").Rotate(Float3x3::rot180x)));
-			return Mesh::Merge(meshes, name, true);
+			return MeshResource::Merge(meshes, name, true);
 		}
-		Mesh ConeFlat(float radius, float height, int cornerCount, const std::string& name)
+		MeshResource ConeFlat(float radius, float height, int cornerCount, const std::string& name)
 		{
-			std::vector<Mesh> meshes;
+			std::vector<MeshResource> meshes;
 			meshes.reserve(2);
 			meshes.emplace_back(std::move(ConeMantleFlat(radius, height, cornerCount, "coneFlat0")));
 			meshes.emplace_back(std::move(Disk(radius, cornerCount, "coneFlat1").Rotate(Float3x3::rot180x)));
-			return Mesh::Merge(meshes, name, true);
+			return MeshResource::Merge(meshes, name, true);
 		}
 
-		Mesh ZylinderMantleSmooth(float radius, float height, int cornerCount, const std::string& name)
+		MeshResource ZylinderMantleSmooth(float radius, float height, int cornerCount, const std::string& name)
 		{
 			radius = std::max(1e-8f, radius);
 			height = std::max(1e-8f, height);
@@ -707,7 +707,7 @@ namespace emberCore
 				triangles.push_back(Uint3(i + 1, i + 2, i + 3));
 			}
 
-			Mesh mesh(name);
+			MeshResource mesh(name);
 			mesh.MoveGeometry({
 				.positions = std::move(positions),
 				.normals = std::move(normals),
@@ -716,13 +716,13 @@ namespace emberCore
 			mesh.ComputeTangents();
 			return mesh;
 		}
-		Mesh ZylinderMantleFlat(float radius, float height, int cornerCount, const std::string& name)
+		MeshResource ZylinderMantleFlat(float radius, float height, int cornerCount, const std::string& name)
 		{
 			radius = std::max(1e-8f, radius);
 			height = std::max(1e-8f, height);
 			cornerCount = std::max(3, cornerCount);
 
-			std::vector<Mesh> faces;
+			std::vector<MeshResource> faces;
 			faces.reserve(2 * cornerCount);
 			std::vector<Float4> uvs(4);
 
@@ -733,7 +733,7 @@ namespace emberCore
 			{
 				Radians alpha = (i + 0.5f) * dAlpha;
 
-				Mesh face = Quad();
+				MeshResource face = Quad();
 				face.Scale(Float3(width, height, 1.0f));
 				face.Rotate(Float3x3::RotateZ(Radians(math::pi2) + alpha) * Float3x3::rot90x);
 				face.Translate(Float3(dist * math::Cos(alpha), dist * math::Sin(alpha), 0.0f));
@@ -747,28 +747,28 @@ namespace emberCore
 				faces.emplace_back(std::move(face));
 			}
 
-			return Mesh::Merge(faces, name, true);
+			return MeshResource::Merge(faces, name, true);
 		}
-		Mesh ZylinderSmooth(float radius, float height, int cornerCount, const std::string& name)
+		MeshResource ZylinderSmooth(float radius, float height, int cornerCount, const std::string& name)
 		{
-			std::vector<Mesh> meshes;
+			std::vector<MeshResource> meshes;
 			meshes.reserve(3);
 			meshes.emplace_back(std::move(ZylinderMantleSmooth(radius, height, cornerCount, "zylinderSmooth0")));
 			meshes.emplace_back(std::move(Disk(radius, cornerCount, "zylinderSmooth1").Translate(0.5f * height * Float3::up)));
 			meshes.emplace_back(std::move(meshes[1].GetCopy("zylinderSmooth2").Rotate(Float3x3::rot180x)));
-			return Mesh::Merge(meshes, name, true);
+			return MeshResource::Merge(meshes, name, true);
 		}
-		Mesh ZylinderFlat(float radius, float height, int cornerCount, const std::string& name)
+		MeshResource ZylinderFlat(float radius, float height, int cornerCount, const std::string& name)
 		{
-			std::vector<Mesh> meshes;
+			std::vector<MeshResource> meshes;
 			meshes.reserve(3);
 			meshes.emplace_back(std::move(ZylinderMantleFlat(radius, height, cornerCount, "zylinderFlat0")));
 			meshes.emplace_back(std::move(Disk(radius, cornerCount, "zylinderFlat1").Translate(0.5f * height * Float3::up)));
 			meshes.emplace_back(std::move(meshes[1].GetCopy("zylinderFlat2").Rotate(Float3x3::rot180x)));
-			return Mesh::Merge(meshes, name, true);
+			return MeshResource::Merge(meshes, name, true);
 		}
 
-		Mesh ArrowSmooth(Float3 direction, float bodyHeight, float bodyRadius, float headHeight, float headRadius, int cornerCount, const std::string& name)
+		MeshResource ArrowSmooth(Float3 direction, float bodyHeight, float bodyRadius, float headHeight, float headRadius, int cornerCount, const std::string& name)
 		{
 			if (direction == Float3(0.0f))
 				direction = Float3::up;
@@ -781,7 +781,7 @@ namespace emberCore
 			headRadius = std::max(headRadius, bodyRadius);
 			cornerCount = std::max(3, cornerCount);
 
-			std::vector<Mesh> meshes;
+			std::vector<MeshResource> meshes;
 			meshes.reserve(4);
 
 			meshes.emplace_back(std::move(Disk(bodyRadius, cornerCount, "arrowSmooth0").Rotate(Float3x3::rot180x)));
@@ -790,9 +790,9 @@ namespace emberCore
 			meshes.emplace_back(std::move(ConeMantleSmooth(headRadius, headHeight, cornerCount, "arrowSmooth3").Translate(bodyHeight * Float3::up)));
 
 			Float4x4 rotation = Float4x4::RotateFromTo(Float3::up, direction);
-			return Mesh::Merge(meshes, name, true).Rotate(rotation);
+			return MeshResource::Merge(meshes, name, true).Rotate(rotation);
 		}
-		Mesh ArrowFlat(Float3 direction, float bodyHeight, float bodyRadius, float headHeight, float headRadius, int cornerCount, const std::string& name)
+		MeshResource ArrowFlat(Float3 direction, float bodyHeight, float bodyRadius, float headHeight, float headRadius, int cornerCount, const std::string& name)
 		{
 			if (direction == Float3(0.0f))
 				direction = Float3::up;
@@ -805,7 +805,7 @@ namespace emberCore
 			headRadius = std::max(headRadius, bodyRadius);
 			cornerCount = std::max(3, cornerCount);
 
-			std::vector<Mesh> meshes;
+			std::vector<MeshResource> meshes;
 			meshes.reserve(4);
 
 			meshes.emplace_back(std::move(Disk(bodyRadius, cornerCount, "arrowFlat0").Rotate(Float3x3::rot180x)));
@@ -814,12 +814,12 @@ namespace emberCore
 			meshes.emplace_back(std::move(ConeMantleFlat(headRadius, headHeight, cornerCount, "arrowFlat3").Translate(bodyHeight * Float3::up)));
 
 			Float4x4 rotation = Float4x4::RotateFromTo(Float3::up, direction);
-			return Mesh::Merge(meshes, name, true).Rotate(rotation);
+			return MeshResource::Merge(meshes, name, true).Rotate(rotation);
 		}
 
-		Mesh ThreeLeg()
+		MeshResource ThreeLeg()
 		{
-			std::vector<Mesh> meshes;
+			std::vector<MeshResource> meshes;
 			meshes.reserve(3);
 
 			meshes.emplace_back(std::move(ArrowFlat(Float3::right, 0.8f, 0.1f, 0.2f, 0.2f, 8, "threeLeg0")));
@@ -829,11 +829,11 @@ namespace emberCore
 			meshes[1].AddColor(Float4::green);
 			meshes[2].AddColor(Float4::blue);
 
-			return Mesh::Merge(meshes, "threeLeg", true);
+			return MeshResource::Merge(meshes, "threeLeg", true);
 		}
-		Mesh FourLeg()
+		MeshResource FourLeg()
 		{
-			std::vector<Mesh> meshes;
+			std::vector<MeshResource> meshes;
 			meshes.reserve(4);
 
 			meshes.emplace_back(std::move(ArrowFlat(Float3::right, 0.8f, 0.1f, 0.2f, 0.2f, 8, "fourLeg0")));
@@ -845,12 +845,12 @@ namespace emberCore
 			meshes[2].AddColor(Float4::blue);
 			meshes[3].AddColor(Float4::white);
 
-			return Mesh::Merge(meshes, "fourLeg", true);
+			return MeshResource::Merge(meshes, "fourLeg", true);
 		}
 
-		Mesh Camera()
+		MeshResource Camera()
 		{
-			std::vector<Mesh> meshes;
+			std::vector<MeshResource> meshes;
 			meshes.reserve(2);
 
 			meshes.emplace_back(std::move(ZylinderSmooth(0.1f, 0.05f, 16, "Roll0")));
@@ -866,32 +866,32 @@ namespace emberCore
 			meshes[3].Rotate(Float3x3::rot45z).Translate(0.35f * Float3::down);
 			meshes[3].AddColor(Float4::gray);
 
-			return Mesh::Merge(meshes, "camera", true);
+			return MeshResource::Merge(meshes, "camera", true);
 		}
-		Mesh Frame(float radius, const Float3& lengths)
+		MeshResource Frame(float radius, const Float3& lengths)
 		{
-			std::vector<Mesh> meshes;
+			std::vector<MeshResource> meshes;
 			meshes.reserve(20);
 			float dir0[4] = { 1, -1,  1, -1 };
 			float dir1[4] = { 1,  1, -1, -1 };
 
 			for (uint32_t i = 0; i < 4; i++)
 			{
-				Mesh mesh = ZylinderMantleFlat(radius / math::sqrt2, lengths.x - radius, 4, "");
+				MeshResource mesh = ZylinderMantleFlat(radius / math::sqrt2, lengths.x - radius, 4, "");
 				mesh.Rotate(Float4x4::RotateFromTo(Float3::up, Float3(1, 0, 0)) * Float4x4::rot45z);
 				mesh.Translate(Float3(0.0f, dir0[i] * 0.5f * lengths.y, dir1[i] * 0.5f * lengths.y));
 				meshes.emplace_back(std::move(mesh));
 			}
 			for (uint32_t i = 0; i < 4; i++)
 			{
-				Mesh mesh = ZylinderMantleFlat(radius / math::sqrt2, lengths.y - radius, 4, "");
+				MeshResource mesh = ZylinderMantleFlat(radius / math::sqrt2, lengths.y - radius, 4, "");
 				mesh.Rotate(Float4x4::RotateFromTo(Float3::up, Float3(0, 1, 0)) * Float4x4::rot45z);
 				mesh.Translate(Float3(dir0[i] * 0.5f * lengths.x, 0.0f, dir1[i] * 0.5f * lengths.y));
 				meshes.emplace_back(std::move(mesh));
 			}
 			for (uint32_t i = 0; i < 4; i++)
 			{
-				Mesh mesh = ZylinderMantleFlat(radius / math::sqrt2, lengths.z - radius, 4, "");
+				MeshResource mesh = ZylinderMantleFlat(radius / math::sqrt2, lengths.z - radius, 4, "");
 				mesh.Rotate(Float4x4::RotateFromTo(Float3::up, Float3(0, 0, 1)) * Float4x4::rot45z);
 				mesh.Translate(Float3(dir0[i] * 0.5f * lengths.x, dir1[i] * 0.5f * lengths.y, 0.0f));
 				meshes.emplace_back(std::move(mesh));
@@ -903,18 +903,18 @@ namespace emberCore
 					{
 						Float3 sign = Float3((i == 0) ? -1.0f : 1.0f, (j == 0) ? -1.0f : 1.0f, (k == 0) ? -1.0f : 1.0f);
 						Float3 pos = 0.5f * sign * Float3(lengths.x, lengths.y, lengths.z);
-						Mesh mesh = Cube();
+						MeshResource mesh = Cube();
 						mesh.Transform(Float4x4::TRS(pos, Float4x4::identity, radius * Float3::one));
 						mesh.RescaleUVs(Float4(2 * radius, 0.5f * radius, 1.0f, 1.0f), Float4::zero);
 						meshes.emplace_back(std::move(mesh));
 					}
 
-			return Mesh::Merge(meshes, "frame", true);
+			return MeshResource::Merge(meshes, "frame", true);
 		}
 
-        Mesh EMBER_CORE_API TranslateHandleFrame(float width, float length, Float4 colorX, Float4 colorY, Float4 colorZ)
+        MeshResource EMBER_CORE_API TranslateHandleFrame(float width, float length, Float4 colorX, Float4 colorY, Float4 colorZ)
         {
-            std::vector<Mesh> meshes;
+            std::vector<MeshResource> meshes;
             // Shared half zylinders (2 quads each):
             meshes.emplace_back(MeshGenerator::ClockwiseQuad(
                 Float3(0.5f * width, 0.5f * width, 0.5f * width),
@@ -939,14 +939,14 @@ namespace emberCore
 
             // None-shared zylinders:
             {
-                Mesh zylinder = MeshGenerator::ZylinderMantleFlat(math::sqrt2Inv * width, length, 4);
+                MeshResource zylinder = MeshGenerator::ZylinderMantleFlat(math::sqrt2Inv * width, length, 4);
 				Float4x4 rotation = Float4x4::RotateX(Radians(math::pi2)) * Float4x4::RotateZ(Radians(math::pi4));
                 zylinder.Rotate(rotation);
                 zylinder.Translate(Float3(width + length, 0.5f * (width + length), 0.0f));
                 meshes.emplace_back(std::move(zylinder));
             }
             {
-                Mesh zylinder = MeshGenerator::ZylinderMantleFlat(math::sqrt2Inv * width, length, 4);
+                MeshResource zylinder = MeshGenerator::ZylinderMantleFlat(math::sqrt2Inv * width, length, 4);
 				Float4x4 rotation = Float4x4::RotateZ(Radians(math::pi2)) * Float4x4::RotateX(Radians(math::pi2)) * Float4x4::RotateZ(Radians(math::pi4));
                 zylinder.Rotate(rotation);
                 zylinder.Translate(Float3(0.5f * (width + length), width + length, 0.0f));
@@ -965,15 +965,15 @@ namespace emberCore
             meshes.emplace_back(MeshGenerator::Triangle(Float3(-0.5f * width, 1.5f * width + length, -0.5f * width), Float3(0.5f * width, 1.5f * width + length, 0.5f * width), Float3(0.5f * width, 1.5f * width + length, -0.5f * width)));
 
             // Merge all meshes together and copy+rotate the entire thing twice:
-			std::vector<Mesh> meshes2;
-            meshes2.emplace_back(Mesh::Merge(meshes, "", true));
+			std::vector<MeshResource> meshes2;
+            meshes2.emplace_back(MeshResource::Merge(meshes, "", true));
 			meshes2.emplace_back(meshes2[0].GetCopy().Rotate(Float4x4::Rotate(Float3::one.Normalize(), Radians(2.0f * math::pi / 3.0f))));
 			meshes2.emplace_back(meshes2[0].GetCopy().Rotate(Float4x4::Rotate(Float3::one.Normalize(), Radians(4.0f * math::pi / 3.0f))).GetCopy());
             // Give each copy its own color:
             meshes2[0].AddColor(colorZ);    // orthogonal to z.
             meshes2[1].AddColor(colorX);    // orthogonal to x.
             meshes2[2].AddColor(colorY);    // orthogonal to y.
-			return Mesh::Merge(meshes2, "translateHandleFrame", true);
+			return MeshResource::Merge(meshes2, "translateHandleFrame", true);
         }
 	}
 }

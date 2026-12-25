@@ -46,10 +46,10 @@ namespace emberEditor
 		float m_dragAxisLengthFactor;
 
 		// Meshes:
-		emberCore::Mesh m_zylinderMesh;
-		emberCore::Mesh m_capsuleMesh;
-		emberCore::Mesh m_cubeMesh;
-		emberCore::Mesh m_sphereMesh;
+		emberCore::MeshResource m_zylinderMesh;
+		emberCore::MeshResource m_capsuleMesh;
+		emberCore::MeshResource m_cubeMesh;
+		emberCore::MeshResource m_sphereMesh;
 
 	public: // Methods:
 		// Constructor/Destructor:

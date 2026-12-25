@@ -33,18 +33,18 @@ namespace emberBackendInterface
 namespace emberCore
 {
 	// Forward declarations:
-	class Mesh;
-	using MeshHandle = ResourceHandle<Mesh>;
+	class MeshResource;
+	using Mesh = ResourceHandle<MeshResource>;
 
 
 
-	class EMBER_CORE_API Mesh
+	class EMBER_CORE_API MeshResource
 	{
 		// Friends:
 		friend class Renderer;
 
 	public: // Types:
-		using ResourceFamily = Mesh;
+		using ResourceFamily = MeshResource;
 
 	private: // Members:
 		std::string m_name;
@@ -57,22 +57,22 @@ namespace emberCore
 		std::vector<emberCommon::Submesh> m_submeshes = { emberCommon::Submesh() };
         Bounds m_bounds;
 		std::unique_ptr<emberBackendInterface::IMesh> m_pIMesh;
-		ResourceRegistry<Mesh>::Lifetime m_lifetime;
+		ResourceRegistry<MeshResource>::Lifetime m_lifetime;
 
 	public: // Methods:
 		// Constructors/Destructor:
-		Mesh();
-		Mesh(const std::string& name);
-		Mesh(emberBackendInterface::IMesh* pIMesh);
-		~Mesh();
+		MeshResource();
+		MeshResource(const std::string& name);
+		MeshResource(emberBackendInterface::IMesh* pIMesh);
+		~MeshResource();
 
 		// Non-copyable:
-		Mesh(const Mesh&) = delete;
-		Mesh& operator=(const Mesh&) = delete;
+		MeshResource(const MeshResource&) = delete;
+		MeshResource& operator=(const MeshResource&) = delete;
 
 		// Movable:
-		Mesh(Mesh&& other) noexcept;
-		Mesh& operator=(Mesh&& other);
+		MeshResource(MeshResource&& other) noexcept;
+		MeshResource& operator=(MeshResource&& other);
 
 		// Setters:
 		void SetName(const std::string& name);
@@ -100,7 +100,7 @@ namespace emberCore
 		void ModifyUVs(const std::function<void(std::span<Float4>)>& modifier);
 
 		// Getters:
-		MeshHandle GetHandle() &;
+		Mesh GetHandle() &;
 		const std::string& GetName() const;
 		bool IsEmpty() const;
 		uint32_t GetVertexCount() const;
@@ -117,41 +117,41 @@ namespace emberCore
 		emberCommon::MeshGeometry GetGeometry() const;
         Bounds GetBounds() const;
 		RayMeshHit IntersectRay(const Ray& localRay) const;
-		Mesh GetCopy(const std::string& newName = "") const;
+		MeshResource GetCopy(const std::string& newName = "") const;
 
 		// Mesh transformations (changes *this):
-		Mesh& Translate(const Float3& translation) &;
-		Mesh  Translate(const Float3& translation) &&;
-		Mesh& Rotate(const Float3x3& rotation) &;
-		Mesh  Rotate(const Float3x3& rotation) &&;
-		Mesh& Rotate(const Float4x4& rotation) &;
-		Mesh  Rotate(const Float4x4& rotation) &&;
-		Mesh& Scale(const Float3& scale) &;
-		Mesh  Scale(const Float3& scale) &&;
-		Mesh& Scale(float scale) &;
-		Mesh  Scale(float scale) &&;
-		Mesh& Transform(const Float4x4& transformationMatrix) &;
-		Mesh  Transform(const Float4x4& transformationMatrix) &&;
-		Mesh& Subdivide() &;
-		Mesh  Subdivide() &&;
-		Mesh& Spherify(float factor, float radius) &;
-		Mesh  Spherify(float factor, float radius) &&;
-		Mesh& InvertFaces() &;
-		Mesh  InvertFaces() &&;
-		Mesh& RescaleUVs(const Float4& scale, const Float4& offset) &;
-		Mesh  RescaleUVs(const Float4& scale, const Float4& offset) &&;
-		Mesh& Mirror(const Float3& planePosition, const Float3& planeNormal) &;
-		Mesh  Mirror(const Float3& planePosition, const Float3& planeNormal) &&;
+		MeshResource& Translate(const Float3& translation) &;
+		MeshResource  Translate(const Float3& translation) &&;
+		MeshResource& Rotate(const Float3x3& rotation) &;
+		MeshResource  Rotate(const Float3x3& rotation) &&;
+		MeshResource& Rotate(const Float4x4& rotation) &;
+		MeshResource  Rotate(const Float4x4& rotation) &&;
+		MeshResource& Scale(const Float3& scale) &;
+		MeshResource  Scale(const Float3& scale) &&;
+		MeshResource& Scale(float scale) &;
+		MeshResource  Scale(float scale) &&;
+		MeshResource& Transform(const Float4x4& transformationMatrix) &;
+		MeshResource  Transform(const Float4x4& transformationMatrix) &&;
+		MeshResource& Subdivide() &;
+		MeshResource  Subdivide() &&;
+		MeshResource& Spherify(float factor, float radius) &;
+		MeshResource  Spherify(float factor, float radius) &&;
+		MeshResource& InvertFaces() &;
+		MeshResource  InvertFaces() &&;
+		MeshResource& RescaleUVs(const Float4& scale, const Float4& offset) &;
+		MeshResource  RescaleUVs(const Float4& scale, const Float4& offset) &&;
+		MeshResource& Mirror(const Float3& planePosition, const Float3& planeNormal) &;
+		MeshResource  Mirror(const Float3& planePosition, const Float3& planeNormal) &&;
 		void ComputeNormals();
 		void ComputeTangents();
 
 		// Mesh operations:
 		// Submeshes are preserved in order unless mergeSubmeshes is true, which combines them into one range covering the entire mesh.
-		static Mesh Merge(const std::vector<Mesh>& meshes, const std::string& name = "", bool mergeSubmeshes = false);
+		static MeshResource Merge(const std::vector<MeshResource>& meshes, const std::string& name = "", bool mergeSubmeshes = false);
 
 	private: // Methods:
 		// Movable:
-		void Move(Mesh&& other) noexcept;
+		void Move(MeshResource&& other) noexcept;
 
 		// Backend access:
 		emberBackendInterface::IMesh* const GetInterfaceHandle() const;

@@ -10,19 +10,19 @@
 namespace emberCore
 {
     // Forward declarations:
-    class Mesh;
+    class MeshResource;
 
 
 
     /// <summary>
-    /// Purely static class that takes care of lifetime of all Mesh objects.
-    /// Meshes hold ownership over IMesh objects (different to MaterialManager).
+    /// Owns the named MeshResource objects loaded or added to the manager.
+    /// Each MeshResource owns its backend IMesh.
     /// </summary>
     class EMBER_CORE_API MeshManager
     {
     private: // Members
         static bool s_isInitialized;
-        static std::unordered_map<std::string, std::unique_ptr<Mesh>> s_meshes;
+        static std::unordered_map<std::string, std::unique_ptr<MeshResource>> s_meshes;
 
     public: // Methods
         // Initialization/Cleanup:
@@ -34,9 +34,9 @@ namespace emberCore
         static void LoadMeshAssets(const std::filesystem::path& directoryPath);
 
         // Add/Get/Delete:
-        static void AddMesh(Mesh&& mesh);  // must be called as AddMesh(std::move(mesh)). Leaves input mesh empty.
-        static Mesh& GetMesh(const std::string& name);
-        static Mesh* TryGetMesh(const std::string& name);
+        static void AddMesh(MeshResource&& mesh);  // must be called as AddMesh(std::move(mesh)). Leaves input mesh empty.
+        static MeshResource& GetMesh(const std::string& name);
+        static MeshResource* TryGetMesh(const std::string& name);
         static void DeleteMesh(const std::string& name);
 
         // Debugging:

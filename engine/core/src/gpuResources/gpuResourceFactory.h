@@ -37,7 +37,7 @@ namespace emberCore
 	class InstanceBuffer;
 	class MaterialManager;
 	class MaterialShaderManager;
-	class Mesh;
+	class MeshResource;
 	class Renderer;
 	class Texture2d;
 	class Texture3d;
@@ -56,7 +56,7 @@ namespace emberCore
 		friend class InstanceBuffer;
 		friend class MaterialManager;
 		friend class MaterialShaderManager;
-		friend class Mesh;
+		friend class MeshResource;
 		friend class Renderer;
 		friend class Texture2d;
 		friend class Texture3d;

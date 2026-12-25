@@ -84,7 +84,7 @@ namespace emberEcs
 	{
 		m_cullMode = cullMode;
 	}
-	void MeshRenderer::SetMesh(MeshHandle mesh)
+	void MeshRenderer::SetMesh(Mesh mesh)
 	{
 		// The previous mesh may have expired since the last submesh sync.
 		if (!m_mesh.IsValid())
@@ -118,12 +118,12 @@ namespace emberEcs
 	// Getters:
 	Bounds MeshRenderer::GetLocalBounds() const
 	{
-		const Mesh* pMesh = m_mesh.Get();
+		const MeshResource* pMesh = m_mesh.Get();
 		return pMesh != nullptr ? pMesh->GetBounds() : Bounds();
 	}
 	Bounds MeshRenderer::GetWorldBounds() const
 	{
-		const Mesh* pMesh = m_mesh.Get();
+		const MeshResource* pMesh = m_mesh.Get();
 		if (pMesh == nullptr)
 			return Bounds();
 
@@ -150,7 +150,7 @@ namespace emberEcs
 	{
 		return m_cullMode;
 	}
-	MeshHandle MeshRenderer::GetMesh() const
+	Mesh MeshRenderer::GetMesh() const
 	{
 		return m_mesh;
 	}
@@ -190,7 +190,7 @@ namespace emberEcs
 	void MeshRenderer::Update()
 	{
 		// The mesh may have expired or changed its submesh count since SetMesh().
-		const Mesh* pMesh = m_mesh.Get();
+		const MeshResource* pMesh = m_mesh.Get();
 		SyncSubmeshProperties(pMesh);
 		if (pMesh == nullptr)
 			return;
@@ -212,7 +212,7 @@ namespace emberEcs
 
 	// Private Methods:
 	// Submesh properties:
-	void MeshRenderer::SyncSubmeshProperties(const Mesh* pMesh) const
+	void MeshRenderer::SyncSubmeshProperties(const MeshResource* pMesh) const
 	{
 		// Slot count follows the submesh count of the mesh. New slots use the error material until a material is assigned:
 		size_t submeshCount = pMesh != nullptr ? pMesh->GetSubmeshCount() : 0;

@@ -90,7 +90,7 @@ namespace emberCore
 
 
 	// Draw calls:
-    void Renderer::DrawOutline(const Float4x4& localToWorldMatrix, const Mesh& mesh)
+    void Renderer::DrawOutline(const Float4x4& localToWorldMatrix, const MeshResource& mesh)
     {
 		if (mesh.IsEmpty())
 			return;
@@ -404,7 +404,7 @@ namespace emberCore
 		if (drawData.instanceCount > 0 && drawData.pInstanceBuffer != nullptr && drawData.instanceCount > drawData.pInstanceBuffer->GetCount())
 			LOG_WARN("Renderer received an instanceCount that exceeds the instance buffer element count.");
 	}
-	bool Renderer::IsDrawEmpty(const Mesh& mesh, uint32_t submeshIndex)
+	bool Renderer::IsDrawEmpty(const MeshResource& mesh, uint32_t submeshIndex)
 	{
 		return mesh.IsEmpty() || (submeshIndex != emberCommon::Submesh::entireMesh && mesh.GetSubmesh(submeshIndex).triangleCount == 0);
 	}

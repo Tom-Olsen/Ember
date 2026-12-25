@@ -20,14 +20,14 @@ namespace emberCore
 		friend class Core;  // for Init()/Clear().
 
 	private: // Members:
-		static MeshHandle s_quadMesh;
-		static MeshHandle s_cubeMesh;
-		static MeshHandle s_cubeSphereMesh;
-		static MeshHandle s_coneSmoothMesh;
-		static MeshHandle s_coneFlatMesh;
-		static MeshHandle s_zylinderFlatMesh;
-		static MeshHandle s_arrowFlatMesh;
-		static MeshHandle s_halfCubeSphereMesh;
+		static Mesh s_quadMesh;
+		static Mesh s_cubeMesh;
+		static Mesh s_cubeSphereMesh;
+		static Mesh s_coneSmoothMesh;
+		static Mesh s_coneFlatMesh;
+		static Mesh s_zylinderFlatMesh;
+		static Mesh s_arrowFlatMesh;
+		static Mesh s_halfCubeSphereMesh;
 		static GizmoMaterial s_material;
 		static GizmoMaterial s_opaqueMaterial;
 		static GizmoMaterial s_transparentMaterial;
@@ -36,7 +36,7 @@ namespace emberCore
 		static Float4 s_color;
 
 	public: // Methods:
-		static void DrawMesh(MeshHandle mesh, const Float4x4& localToWorldMatrix = Float4x4::identity);
+		static void DrawMesh(Mesh mesh, const Float4x4& localToWorldMatrix = Float4x4::identity);
 		static void DrawQuad(const Float4x4& localToWorldMatrix);
 		static void DrawCube(const Float4x4& localToWorldMatrix);
 		static void DrawSphere(const Float4x4& localToWorldMatrix);

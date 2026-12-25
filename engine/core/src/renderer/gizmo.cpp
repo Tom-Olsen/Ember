@@ -11,14 +11,14 @@
 namespace emberCore
 {
 	// Static members:
-	MeshHandle Gizmo::s_quadMesh;
-	MeshHandle Gizmo::s_cubeMesh;
-	MeshHandle Gizmo::s_cubeSphereMesh;
-	MeshHandle Gizmo::s_coneSmoothMesh;
-	MeshHandle Gizmo::s_coneFlatMesh;
-	MeshHandle Gizmo::s_zylinderFlatMesh;
-	MeshHandle Gizmo::s_arrowFlatMesh;
-	MeshHandle Gizmo::s_halfCubeSphereMesh;
+	Mesh Gizmo::s_quadMesh;
+	Mesh Gizmo::s_cubeMesh;
+	Mesh Gizmo::s_cubeSphereMesh;
+	Mesh Gizmo::s_coneSmoothMesh;
+	Mesh Gizmo::s_coneFlatMesh;
+	Mesh Gizmo::s_zylinderFlatMesh;
+	Mesh Gizmo::s_arrowFlatMesh;
+	Mesh Gizmo::s_halfCubeSphereMesh;
 	GizmoMaterial Gizmo::s_material;
 	GizmoMaterial Gizmo::s_opaqueMaterial;
 	GizmoMaterial Gizmo::s_transparentMaterial;
@@ -29,9 +29,9 @@ namespace emberCore
 
 
 	// Public Methods:
-	void Gizmo::DrawMesh(MeshHandle mesh, const Float4x4& localToWorldMatrix)
+	void Gizmo::DrawMesh(Mesh mesh, const Float4x4& localToWorldMatrix)
 	{
-		const Mesh* pMesh = mesh.Get();
+		const MeshResource* pMesh = mesh.Get();
 		if (pMesh == nullptr)
 			return;
 
@@ -285,14 +285,14 @@ namespace emberCore
 	}
 	void Gizmo::Clear()
 	{
-		s_quadMesh = MeshHandle();
-		s_cubeMesh = MeshHandle();
-		s_cubeSphereMesh = MeshHandle();
-		s_coneSmoothMesh = MeshHandle();
-		s_coneFlatMesh = MeshHandle();
-		s_zylinderFlatMesh = MeshHandle();
-		s_arrowFlatMesh = MeshHandle();
-		s_halfCubeSphereMesh = MeshHandle();
+		s_quadMesh = Mesh();
+		s_cubeMesh = Mesh();
+		s_cubeSphereMesh = Mesh();
+		s_coneSmoothMesh = Mesh();
+		s_coneFlatMesh = Mesh();
+		s_zylinderFlatMesh = Mesh();
+		s_arrowFlatMesh = Mesh();
+		s_halfCubeSphereMesh = Mesh();
 
 		s_material = GizmoMaterial();
 		s_opaqueMaterial = GizmoMaterial();
