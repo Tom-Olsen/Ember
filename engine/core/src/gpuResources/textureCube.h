@@ -12,6 +12,7 @@
 namespace emberCore
 {
 	// Forward declarations:
+	class AssetLibrary;
 	class TextureCubeResource;
 	using TextureCube = ResourceHandle<TextureCubeResource>;
 
@@ -20,7 +21,7 @@ namespace emberCore
 	class EMBER_CORE_API TextureCubeResource : public TextureResource
 	{
 		// Friends:
-		friend class TextureManager;
+		friend class AssetLibrary;
 
 	public: // methods:
 		// Constructor/Destructor:

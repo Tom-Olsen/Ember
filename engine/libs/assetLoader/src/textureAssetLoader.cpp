@@ -14,7 +14,8 @@ namespace emberAssetLoader
 		nlohmann::json json = JsonUtility::LoadObject(path);
 		ValidateRootMembers(json, path);
 		TextureAsset textureAsset;
-		textureAsset.textureName = JsonUtility::GetRequiredString(json, path, "textureName");
+		textureAsset.assetId = JsonUtility::GetRequiredAssetId(json, path, "assetId");
+		textureAsset.textureName = JsonUtility::GetAssetName(path, s_fileExtension);
 		textureAsset.textureType = ParseTextureType(path, JsonUtility::GetRequiredString(json, path, "textureType"));
 		textureAsset.sourcePath = ResolveSourcePath(path, JsonUtility::GetRequiredString(json, path, "sourcePath"), textureAsset.textureType);
 		textureAsset.format = ParseTextureFormat(path, JsonUtility::GetRequiredString(json, path, "format"));
@@ -38,7 +39,7 @@ namespace emberAssetLoader
 		for (auto iterator = json.begin(); iterator != json.end(); iterator++)
 		{
 			const std::string& memberName = iterator.key();
-			if (memberName != "textureName"
+			if (memberName != "assetId"
 				&& memberName != "textureType"
 				&& memberName != "sourcePath"
 				&& memberName != "format"

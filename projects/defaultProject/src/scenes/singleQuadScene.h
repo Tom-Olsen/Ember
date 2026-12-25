@@ -19,10 +19,10 @@ inline void SingleQuadScene()
 	lightSourceMaterial.SetValue("SurfaceProperties", "surface_isLit", false);
 	lightSourceMaterial.SetValue("SurfaceProperties", "surface_diffuseColor", Float4::white);
 	DeferredMaterial quatMaterial = pbrMaterial.CloneWithDefaultBindings("quatMaterial");
-	quatMaterial.SetTexture("colorMap", TextureManager::GetTexture("example"));
+	quatMaterial.SetTexture("colorMap", AssetManager::GetTexture("example"));
 	quatMaterial.SetValue("SurfaceProperties", "surface_scaleOffset", Float4(1, 1, 0, 0));
-	//quatMaterial.SetTexture("roughnessMap", TextureManager::GetTexture("wood1_roughness"));
-	//quatMaterial.SetTexture("normalMap", TextureManager::GetTexture("wood1_normal"));
+	//quatMaterial.SetTexture("roughnessMap", AssetManager::GetTexture("wood1_roughness"));
+	//quatMaterial.SetTexture("normalMap", AssetManager::GetTexture("wood1_normal"));
 	//quatMaterial.SetValue("SurfaceProperties", "surface_roughness", 1.0f);
 
 	{// Camera:

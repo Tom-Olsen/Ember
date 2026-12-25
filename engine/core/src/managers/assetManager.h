@@ -2,6 +2,7 @@
 #include "commonAssetId.h"
 #include "emberCoreExport.h"
 #include "mesh.h"
+#include "resourceHandleFwd.h"
 #include <filesystem>
 #include <string>
 
@@ -27,12 +28,23 @@ namespace emberCore
 	public: // Methods:
 		// Asset loading:
 		static void LoadMeshAssets(const std::filesystem::path& directoryPath);
+		static void LoadTextureAssets(const std::filesystem::path& directoryPath);
 
 		// Meshes:
 		static Mesh AddMesh(MeshResource&& mesh);
 		static Mesh GetMesh(const std::string& name);
 		static Mesh GetMesh(const emberCommon::AssetId& id);
 		static void DeleteMesh(Mesh mesh);
+
+		// Textures:
+		static Texture2d AddTexture(Texture2dResource&& texture);
+		static Texture3d AddTexture(Texture3dResource&& texture);
+		static TextureCube AddTexture(TextureCubeResource&& texture);
+		static Texture GetTexture(const std::string& name);
+		template<typename T>
+		static T GetTexture(const std::string& name);
+		static Texture GetTexture(const emberCommon::AssetId& id);
+		static void DeleteTexture(Texture texture);
 
 		// Debugging:
 		static void Print();

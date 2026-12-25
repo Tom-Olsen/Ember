@@ -3,6 +3,7 @@
 #include "textureAsset.h"
 #include <filesystem>
 #include <string>
+#include <string_view>
 
 
 
@@ -10,6 +11,9 @@ namespace emberAssetLoader
 {
 	class TextureAssetLoader
 	{
+	public: // Members:
+		static constexpr std::string_view s_fileExtension = ".textureAsset.json";
+
 	public: // Methods:
 		static TextureAsset Load(const std::filesystem::path& path);
 

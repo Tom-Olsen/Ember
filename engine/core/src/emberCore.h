@@ -53,7 +53,6 @@
 #include "bufferManager.h"
 #include "computeShaderManager.h"
 #include "materialManager.h"
-#include "textureManager.h"
 
 // Other:
 #include "gpuSort.h"

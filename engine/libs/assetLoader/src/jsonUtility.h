@@ -17,6 +17,7 @@ namespace emberAssetLoader
 		std::string GetRequiredString(const nlohmann::json& json, const std::filesystem::path& jsonPath, std::string_view memberName);
 		emberCommon::AssetId GetRequiredAssetId(const nlohmann::json& json, const std::filesystem::path& jsonPath, std::string_view memberName);
 		emberCommon::ResourceAccessRights GetResourceAccessRights(const nlohmann::json& json, const std::filesystem::path& jsonPath);
+		std::string GetAssetName(const std::filesystem::path& jsonPath, std::string_view fileExtension);	// file name without the given extension
 		std::filesystem::path ResolveFilePath(const std::filesystem::path& jsonPath, const std::string& filePath, std::string_view memberName);
 	};
 }

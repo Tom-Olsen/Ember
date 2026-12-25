@@ -12,6 +12,7 @@
 namespace emberCore
 {
 	// Forward declarations:
+	class AssetLibrary;
 	class Texture2dResource;
 	using Texture2d = ResourceHandle<Texture2dResource>;
 
@@ -20,8 +21,8 @@ namespace emberCore
 	class EMBER_CORE_API Texture2dResource : public TextureResource
 	{
 		// Friends:
-		friend class TextureManager;
-		
+		friend class AssetLibrary;
+
 	public: // methods:
 		// Constructor/Destructor:
 		Texture2dResource();    // needed for array construction.

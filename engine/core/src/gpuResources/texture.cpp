@@ -1,4 +1,5 @@
 #include "texture.h"
+#include "assetLibrary.h"
 #include "gpuResourceFactory.h"
 #include "iTexture.h"
 #include <algorithm>
@@ -27,6 +28,10 @@ namespace emberCore
 	Texture TextureResource::GetHandle() &
 	{
 		return m_lifetime.GetHandle(*this);
+	}
+	const emberCommon::AssetId& TextureResource::GetAssetId() const
+	{
+		return m_assetId;
 	}
 	const std::string& TextureResource::GetName() const
 	{
@@ -60,6 +65,14 @@ namespace emberCore
 
 
 	// Setters:
+	void TextureResource::SetName(const std::string& name)
+	{
+		// The owning library validates the name and updates its lookup:
+		if (m_pAssetLibrary != nullptr)
+			m_pAssetLibrary->RenameTexture(*this, name);
+		else
+			ApplyName(name);
+	}
 	void TextureResource::SetData(std::span<const float> data)
 	{
 		std::vector<std::byte> bytes = ConvertToTextureFormat(data, 1);
@@ -112,7 +125,7 @@ namespace emberCore
 
 	// Movable: (protected to prevent slicing)
 	TextureResource::TextureResource(TextureResource&& other) noexcept
-		: m_name(std::move(other.m_name)), m_pITexture(std::move(other.m_pITexture))
+		: m_name(other.m_name), m_pITexture(std::move(other.m_pITexture))
 	{
 		m_lifetime.TransferFrom(other.m_lifetime, *this);
 	}
@@ -123,8 +136,8 @@ namespace emberCore
 
 		if (m_pITexture)
 			GpuResourceFactory::RetireTexture(m_pITexture.release());
-		m_name = std::move(other.m_name);
 		m_pITexture = std::move(other.m_pITexture);
+		ApplyName(m_pAssetLibrary != nullptr ? m_name : other.m_name);	// assets keep the name their library knows
 		m_lifetime.TransferFrom(other.m_lifetime, *this);
 		return *this;
 	}
@@ -232,6 +245,16 @@ namespace emberCore
 		if (pITexture == nullptr)
 			throw std::runtime_error("TextureResource::GetInterfaceHandle() failed. Texture has no backend texture.");
 		return pITexture;
+	}
+
+
+
+	// Naming:
+	void TextureResource::ApplyName(const std::string& name)
+	{
+		m_name = name;
+		if (m_pITexture)
+			m_pITexture->SetDebugName(name);
 	}
 
 

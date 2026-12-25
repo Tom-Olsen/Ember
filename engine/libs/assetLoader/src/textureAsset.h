@@ -1,4 +1,5 @@
 #pragma once
+#include "commonAssetId.h"
 #include "commonTextureFormat.h"
 #include "commonTextureType.h"
 #include "commonTextureUsage.h"
@@ -12,7 +13,8 @@ namespace emberAssetLoader
 	struct TextureAsset
 	{
 	public: // Members:
-		std::string textureName;
+		emberCommon::AssetId assetId;
+		std::string textureName;	// file name without the .textureAsset.json extension
 		emberCommon::TextureType textureType = emberCommon::TextureType::count;
 		std::filesystem::path sourcePath;
 		emberCommon::TextureFormat format = {};

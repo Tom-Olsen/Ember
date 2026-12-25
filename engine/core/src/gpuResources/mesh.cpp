@@ -534,7 +534,7 @@ namespace emberCore
 	void MeshResource::Move(MeshResource&& other) noexcept
 	{
 		if (m_pAssetLibrary == nullptr)	// assets keep the name their library knows
-			m_name = std::move(other.m_name);
+			m_name = other.m_name;
 		m_positions = std::move(other.m_positions);
 		m_normals = std::move(other.m_normals);
 		m_tangents = std::move(other.m_tangents);

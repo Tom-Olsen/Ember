@@ -22,7 +22,6 @@ namespace emberAssetLoader
 
 
 	private: // Methods:
-		static std::string GetMeshName(const std::filesystem::path& path);
 		static emberCommon::MeshGeometry LoadCsv(const std::filesystem::path& path);
 		static void ValidateRootMembers(const nlohmann::json& json, const std::filesystem::path& path);
 	};

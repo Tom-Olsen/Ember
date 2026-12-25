@@ -1,9 +1,17 @@
 #include "assetLibrary.h"
+#include "gpuResourceFactory.h"
+#include "imageLoader.h"
+#include "iTexture.h"
 #include "logger.h"
 #include "meshAssetLoader.h"
 #include "meshGenerator.h"
+#include "texture2d.h"
+#include "texture3d.h"
+#include "textureAssetLoader.h"
+#include "textureCube.h"
 #include <algorithm>
 #include <stdexcept>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -78,6 +86,10 @@ namespace emberCore
 
 		LoadMeshAssets(std::filesystem::path(ENGINE_RESOURCES_DIR) / "meshAssets");
 	}
+	void AssetLibrary::LoadDefaultTextures()
+	{
+		LoadTextureAssets(std::filesystem::path(ENGINE_RESOURCES_DIR) / "textureAssets");
+	}
 	void AssetLibrary::LoadMeshAssets(const std::filesystem::path& directoryPath)
 	{
 		// Error handling:
@@ -95,13 +107,26 @@ namespace emberCore
 
 		// Create meshes: (AddMesh rejects ids and names that already exist)
 		for (const std::filesystem::path& assetPath : assetPaths)
+			AddMeshAsset(emberAssetLoader::MeshAssetLoader::Load(assetPath));
+	}
+	void AssetLibrary::LoadTextureAssets(const std::filesystem::path& directoryPath)
+	{
+		// Error handling:
+		if (!std::filesystem::is_directory(directoryPath))
+			throw std::runtime_error("AssetLibrary::LoadTextureAssets(...) failed. Directory does not exist: " + directoryPath.string());
+
+		// Collect asset paths:
+		std::vector<std::filesystem::path> assetPaths;
+		for (const std::filesystem::directory_entry& directoryEntry : std::filesystem::directory_iterator(directoryPath))
 		{
-			emberAssetLoader::MeshAsset meshAsset = emberAssetLoader::MeshAssetLoader::Load(assetPath);
-			emberCommon::MeshGeometry geometry = emberAssetLoader::MeshAssetLoader::LoadGeometry(meshAsset);
-			MeshResource mesh(meshAsset.meshName);
-			mesh.MoveGeometry(std::move(geometry));
-			AddMesh(meshAsset.assetId, std::move(mesh));
+			if (directoryEntry.is_regular_file() && directoryEntry.path().filename().string().ends_with(emberAssetLoader::TextureAssetLoader::s_fileExtension))
+				assetPaths.push_back(directoryEntry.path());
 		}
+		std::sort(assetPaths.begin(), assetPaths.end());
+
+		// Create textures: (AddTexture rejects ids and names that already exist)
+		for (const std::filesystem::path& assetPath : assetPaths)
+			AddTextureAsset(emberAssetLoader::TextureAssetLoader::Load(assetPath));
 	}
 
 
@@ -115,14 +140,20 @@ namespace emberCore
 	{
 		auto it = m_meshNames.find(name);
 		if (it == m_meshNames.end())
+		{
+			LOG_WARN("AssetLibrary::GetMesh(...) failed. Mesh '{}' not found.", name);
 			return {};
+		}
 		return GetMesh(it->second);
 	}
 	Mesh AssetLibrary::GetMesh(const emberCommon::AssetId& id)
 	{
 		auto it = m_meshes.find(id);
 		if (it == m_meshes.end())
+		{
+			LOG_WARN("AssetLibrary::GetMesh(...) failed. Mesh with asset id '{}' not found.", id.ToString());
 			return {};
+		}
 		return it->second.GetHandle();
 	}
 	void AssetLibrary::DeleteMesh(Mesh mesh)
@@ -137,11 +168,75 @@ namespace emberCore
 
 
 
+	// Textures:
+	Texture2d AssetLibrary::AddTexture(Texture2dResource&& texture)
+	{
+		return AddTexture(emberCommon::AssetId::Generate(), std::move(texture));
+	}
+	Texture3d AssetLibrary::AddTexture(Texture3dResource&& texture)
+	{
+		return AddTexture(emberCommon::AssetId::Generate(), std::move(texture));
+	}
+	TextureCube AssetLibrary::AddTexture(TextureCubeResource&& texture)
+	{
+		return AddTexture(emberCommon::AssetId::Generate(), std::move(texture));
+	}
+	Texture AssetLibrary::GetTexture(const std::string& name)
+	{
+		auto it = m_textureNames.find(name);
+		if (it == m_textureNames.end())
+		{
+			LOG_WARN("AssetLibrary::GetTexture(...) failed. Texture '{}' not found.", name);
+			return {};
+		}
+		return GetTexture(it->second);
+	}
+	template<typename T>
+	T AssetLibrary::GetTexture(const std::string& name)
+	{
+		static_assert(std::is_same_v<T, Texture2d> || std::is_same_v<T, Texture3d> || std::is_same_v<T, TextureCube>, "Unsupported texture type.");
+		using Resource = std::remove_pointer_t<decltype(std::declval<T>().Get())>;
+
+		Texture texture = GetTexture(name);
+		if (!texture.IsValid())
+			return {};
+		Resource* pTexture = dynamic_cast<Resource*>(texture.Get());
+		if (pTexture == nullptr)
+		{
+			LOG_WARN("AssetLibrary::GetTexture<T>(...) failed. Texture '{}' does not have the requested type.", name);
+			return {};
+		}
+		return *pTexture;
+	}
+	Texture AssetLibrary::GetTexture(const emberCommon::AssetId& id)
+	{
+		auto it = m_textures.find(id);
+		if (it == m_textures.end())
+		{
+			LOG_WARN("AssetLibrary::GetTexture(...) failed. Texture with asset id '{}' not found.", id.ToString());
+			return {};
+		}
+		return it->second->GetHandle();
+	}
+	void AssetLibrary::DeleteTexture(Texture texture)
+	{
+		if (!texture.IsValid())
+			return;
+		if (texture->m_pAssetLibrary != this)
+			throw std::runtime_error("AssetLibrary::DeleteTexture(...) failed. Texture is not owned by this library: " + texture->m_name);
+		m_textureNames.erase(texture->m_name);
+		m_textures.erase(m_textures.find(texture->m_assetId));	// find first, erasing by key would reference the destroyed id
+	}
+
+
+
 	// Cleanup:
 	void AssetLibrary::Clear()
 	{
 		m_meshNames.clear();
 		m_meshes.clear();
+		m_textureNames.clear();
+		m_textures.clear();
 	}
 
 
@@ -152,6 +247,9 @@ namespace emberCore
 		LOG_TRACE("Meshes:");
 		for (const auto& [id, mesh] : m_meshes)
 			LOG_TRACE("{} '{}'", id.ToString(), mesh.GetName());
+		LOG_TRACE("Textures:");
+		for (const auto& [id, pTexture] : m_textures)
+			LOG_TRACE("{} '{}'", id.ToString(), pTexture->GetName());
 	}
 
 
@@ -183,6 +281,13 @@ namespace emberCore
 		ownedMesh.m_assetId = id;
 		return ownedMesh.GetHandle();
 	}
+	void AssetLibrary::AddMeshAsset(const emberAssetLoader::MeshAsset& meshAsset)
+	{
+		emberCommon::MeshGeometry geometry = emberAssetLoader::MeshAssetLoader::LoadGeometry(meshAsset);
+		MeshResource mesh(meshAsset.meshName);
+		mesh.MoveGeometry(std::move(geometry));
+		AddMesh(meshAsset.assetId, std::move(mesh));
+	}
 	void AssetLibrary::RenameMesh(MeshResource& mesh, const std::string& name)
 	{
 		// Error handling:
@@ -204,4 +309,98 @@ namespace emberCore
 		m_meshNames.erase(mesh.m_name);
 		mesh.m_name = name;
 	}
+
+
+
+	// Textures:
+	template<typename Resource>
+	ResourceHandle<Resource> AssetLibrary::AddTexture(const emberCommon::AssetId& id, Resource&& texture)
+	{
+		// Error handling:
+		const std::string& name = texture.GetName();
+		if (!id.IsValid())
+			throw std::runtime_error("AssetLibrary::AddTexture(...) failed. Invalid asset id for texture '" + name + "'.");
+		if (m_textures.contains(id))
+			throw std::runtime_error("AssetLibrary::AddTexture(...) failed. Asset id of texture '" + name + "' already exists: " + id.ToString());
+		if (name.empty())
+		{
+			LOG_WARN("AssetLibrary::AddTexture(...) texture was not added. Textures in the asset library require a name.");
+			return {};
+		}
+		if (m_textureNames.contains(name))
+		{
+			LOG_WARN("AssetLibrary::AddTexture(...) texture '{}' was not added. A texture with this name already exists.", name);
+			return {};
+		}
+
+		m_textureNames.emplace(name, id);
+		std::unique_ptr<Resource> pOwnedTexture = std::make_unique<Resource>(std::move(texture));
+		pOwnedTexture->m_pAssetLibrary = this;
+		pOwnedTexture->m_assetId = id;
+		ResourceHandle<Resource> handle = *pOwnedTexture;
+		m_textures.emplace(id, std::move(pOwnedTexture));
+		return handle;
+	}
+	void AssetLibrary::AddTextureAsset(const emberAssetLoader::TextureAsset& textureAsset)
+	{
+		// Load image data:
+		emberAssetLoader::ImageData imageData;
+		switch (textureAsset.textureType)
+		{
+			case emberCommon::TextureType::texture2d:
+				imageData = emberAssetLoader::ImageLoader::LoadFile(textureAsset.sourcePath, textureAsset.format.channels, textureAsset.flipImage);
+				break;
+			case emberCommon::TextureType::textureCube:
+				imageData = emberAssetLoader::ImageLoader::LoadCubeFiles(textureAsset.sourcePath, textureAsset.format.channels, textureAsset.flipImage);
+				break;
+			default:
+				throw std::runtime_error("AssetLibrary::AddTextureAsset(...) failed. Unsupported file-based texture type for: " + textureAsset.textureName);
+		}
+
+		// Validate read data:
+		if (imageData.width <= 0 || imageData.height <= 0 || imageData.channels != textureAsset.format.channels || imageData.pixels.empty())
+			throw std::runtime_error("AssetLibrary::AddTextureAsset(...) failed. Invalid image data for: " + textureAsset.textureName);
+		if (textureAsset.textureType == emberCommon::TextureType::textureCube && imageData.width != imageData.height)
+			throw std::runtime_error("AssetLibrary::AddTextureAsset(...) failed. Cubemap faces must be square for: " + textureAsset.textureName);
+
+		// Create texture from imageData:
+		if (textureAsset.textureType == emberCommon::TextureType::texture2d)
+		{
+			emberBackendInterface::ITexture* pITexture = GpuResourceFactory::CreateTexture2d(imageData.width, imageData.height, textureAsset.format, textureAsset.usage, emberCommon::TextureImageCountMode::single, imageData.pixels.data());
+			AddTexture(textureAsset.assetId, Texture2dResource(textureAsset.textureName, pITexture));
+		}
+		else
+		{
+			emberBackendInterface::ITexture* pITexture = GpuResourceFactory::CreateTextureCube(imageData.width, imageData.height, textureAsset.format, textureAsset.usage, emberCommon::TextureImageCountMode::single, imageData.pixels.data());
+			AddTexture(textureAsset.assetId, TextureCubeResource(textureAsset.textureName, pITexture));
+		}
+	}
+	void AssetLibrary::RenameTexture(TextureResource& texture, const std::string& name)
+	{
+		// Error handling:
+		if (texture.m_name == name)
+			return;
+		if (name.empty())
+		{
+			LOG_WARN("AssetLibrary::RenameTexture(...) texture '{}' was not renamed. Textures in the asset library require a name.", texture.m_name);
+			return;
+		}
+		if (m_textureNames.contains(name))
+		{
+			LOG_WARN("AssetLibrary::RenameTexture(...) texture '{}' was not renamed. A texture with the name '{}' already exists.", texture.m_name, name);
+			return;
+		}
+
+		// Update lookup and resource name together:
+		m_textureNames.emplace(name, texture.m_assetId);
+		m_textureNames.erase(texture.m_name);
+		texture.ApplyName(name);
+	}
+
+
+
+	// Explicit template instantiations:
+	template Texture2d AssetLibrary::GetTexture<Texture2d>(const std::string& name);
+	template Texture3d AssetLibrary::GetTexture<Texture3d>(const std::string& name);
+	template TextureCube AssetLibrary::GetTexture<TextureCube>(const std::string& name);
 }

@@ -1,4 +1,5 @@
 #pragma once
+#include "commonAssetId.h"
 #include "commonTextureFormat.h"
 #include "commonTextureImageCountMode.h"
 #include "emberCoreExport.h"
@@ -24,6 +25,7 @@ namespace emberBackendInterface
 namespace emberCore
 {
 	// Forward declarations:
+	class AssetLibrary;
 	class TextureResource;
 	using Texture = ResourceHandle<TextureResource>;
 
@@ -33,6 +35,7 @@ namespace emberCore
 	class EMBER_CORE_API TextureResource
 	{
 		// Friends:
+		friend class AssetLibrary;
 		friend class CallProperties;
 		friend class Gui;
 		friend class Shader;
@@ -44,6 +47,8 @@ namespace emberCore
 		std::string m_name;
 		std::unique_ptr<emberBackendInterface::ITexture> m_pITexture;
 		ResourceRegistry<TextureResource>::Lifetime m_lifetime;
+		AssetLibrary* m_pAssetLibrary = nullptr;	// owning library or nullptr, stays with the library slot on move
+		emberCommon::AssetId m_assetId;				// assigned by the owning library, stays with the library slot on move
 
 	public: // Methods:
 		// Destructor:
@@ -55,6 +60,7 @@ namespace emberCore
 
 		// Getters:
 		Texture GetHandle() &;	// only callable by l-value texture.
+		const emberCommon::AssetId& GetAssetId() const;	// invalid if the texture is not owned by an AssetLibrary
 		const std::string& GetName() const;
 		uint32_t GetWidth() const;
 		uint32_t GetHeight() const;
@@ -64,6 +70,7 @@ namespace emberCore
 		emberCommon::TextureImageCountMode GetImageCountMode() const;
 
 		// Setters:
+		void SetName(const std::string& name);	// keeps the old name if the owning AssetLibrary rejects the new one
 		void SetData(std::span<const float> data);
 		void SetData(std::span<const Float2> data);
 		void SetData(std::span<const Float3> data);
@@ -87,6 +94,9 @@ namespace emberCore
 		// Backend access:
 		virtual emberBackendInterface::ITexture* TryGetInterfaceHandle() const;
 		emberBackendInterface::ITexture* GetInterfaceHandle() const;
+
+		// Naming:
+		void ApplyName(const std::string& name);
 
 		// Data conversion helpers:
         static double MaxUnsignedValue(uint32_t bytesPerChannel);

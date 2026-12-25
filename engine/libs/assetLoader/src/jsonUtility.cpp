@@ -100,6 +100,13 @@ namespace emberAssetLoader
 				GetRequiredBool(accessRightsJson, jsonPath, "isMutable")
 			};
 		}
+		std::string GetAssetName(const std::filesystem::path& jsonPath, std::string_view fileExtension)
+		{
+			std::string fileName = jsonPath.filename().string();
+			if (!fileName.ends_with(fileExtension) || fileName.size() == fileExtension.size())
+				throw std::runtime_error("JsonUtility::GetAssetName(...) failed for '" + jsonPath.string() + "'. File name must have the form <name>" + std::string(fileExtension) + ".");
+			return fileName.substr(0, fileName.size() - fileExtension.size());
+		}
 		std::filesystem::path ResolveFilePath(const std::filesystem::path& jsonPath, const std::string& filePath, std::string_view memberName)
 		{
 			std::filesystem::path resolvedPath = filePath;

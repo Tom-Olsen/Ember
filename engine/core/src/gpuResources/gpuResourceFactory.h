@@ -30,6 +30,7 @@ namespace emberBackendInterface
 namespace emberCore
 {
 	// Forward declarations:
+	class AssetLibrary;
 	class Buffer;
 	class CallProperties;
 	class ComputeShaderManager;
@@ -42,7 +43,6 @@ namespace emberCore
 	class Texture2dResource;
 	class Texture3dResource;
 	class TextureCubeResource;
-	class TextureManager;
 	class TextureResource;
 
 
@@ -50,6 +50,7 @@ namespace emberCore
 	class EMBER_CORE_API GpuResourceFactory
 	{
 		// Friends:
+		friend class AssetLibrary;
 		friend class Buffer;
 		friend class CallProperties;
 		friend class ComputeShaderManager;
@@ -62,7 +63,6 @@ namespace emberCore
 		friend class Texture2dResource;
 		friend class Texture3dResource;
 		friend class TextureCubeResource;
-		friend class TextureManager;
 		friend class TextureResource;
 
 	private: // Members:

@@ -142,7 +142,7 @@ namespace fluidDynamics
 	void SphFluid3dGpu::OnCreate()
 	{
 		if (!m_environmentMap.IsValid())
-			m_environmentMap = TextureManager::TryGetTexture("skybox0");
+			m_environmentMap = AssetManager::GetTexture("skybox0");
 		m_computeShaders.Init();
 		m_waterComputeShader = ComputeShaderManager::TryGetComputeShader("water");
 		m_particleMaterial = MaterialManager::TryGetForwardMaterial("particleMaterial3d");

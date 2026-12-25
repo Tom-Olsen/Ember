@@ -18,9 +18,6 @@ namespace emberCore
 
 	class EMBER_CORE_API Texture3dResource : public TextureResource
 	{
-		// Friends:
-		friend class TextureManager;
-
 	public: // methods:
 		// Constructor/Destructor:
 		Texture3dResource();

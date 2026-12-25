@@ -52,20 +52,20 @@ void Fluid3dScene()
 {
 	// Materials:
 	DeferredMaterial pbrMaterial = MaterialManager::TryGetDeferredMaterial("pbrDeferredGeometryMaterial");
-	Texture skyboxTexture = TextureManager::GetTexture("skybox0");
+	Texture skyboxTexture = AssetManager::GetTexture("skybox0");
 	ForwardMaterial skyboxMaterial = MaterialManager::TryGetForwardMaterial("skyboxMaterial");
 	skyboxMaterial.SetTexture("colorMap", skyboxTexture);
 	DeferredMaterial floorMaterial = MaterialManager::TryGetDeferredMaterial("checkerBoard");
 	DeferredMaterial cubeMaterial = pbrMaterial.CloneWithDefaultBindings("cubeMaterial");
-	cubeMaterial.SetTexture("colorMap", TextureManager::GetTexture("bricks1_color"));
-	cubeMaterial.SetTexture("roughnessMap", TextureManager::GetTexture("bricks1_roughness"));
-	cubeMaterial.SetTexture("normalMap", TextureManager::GetTexture("bricks1_normal"));
+	cubeMaterial.SetTexture("colorMap", AssetManager::GetTexture("bricks1_color"));
+	cubeMaterial.SetTexture("roughnessMap", AssetManager::GetTexture("bricks1_roughness"));
+	cubeMaterial.SetTexture("normalMap", AssetManager::GetTexture("bricks1_normal"));
 	cubeMaterial.SetValue("SurfaceProperties", "surface_roughness", 1.0f);
 	cubeMaterial.SetValue("SurfaceProperties", "surface_scaleOffset", Float4(0.25f, 2.5f, 0, 0));
 	DeferredMaterial susanneMaterial = pbrMaterial.CloneWithDefaultBindings("wallMaterial");
-	susanneMaterial.SetTexture("colorMap", TextureManager::GetTexture("bricks0_color"));
-	susanneMaterial.SetTexture("roughnessMap", TextureManager::GetTexture("bricks0_roughness"));
-	susanneMaterial.SetTexture("normalMap", TextureManager::GetTexture("bricks0_normal"));
+	susanneMaterial.SetTexture("colorMap", AssetManager::GetTexture("bricks0_color"));
+	susanneMaterial.SetTexture("roughnessMap", AssetManager::GetTexture("bricks0_roughness"));
+	susanneMaterial.SetTexture("normalMap", AssetManager::GetTexture("bricks0_normal"));
 	susanneMaterial.SetValue("SurfaceProperties", "surface_roughness", 1.0f);
 	susanneMaterial.SetValue("SurfaceProperties", "surface_scaleOffset", Float4(10, 2, 0, 0));
 
@@ -154,7 +154,7 @@ void Fluid3dSceneBig()
 {
 	// Materials:
 	DeferredMaterial pbrMaterial = MaterialManager::TryGetDeferredMaterial("pbrDeferredGeometryMaterial");
-	Texture skyboxTexture = TextureManager::GetTexture("skybox0");
+	Texture skyboxTexture = AssetManager::GetTexture("skybox0");
 	ForwardMaterial skyboxMaterial = MaterialManager::TryGetForwardMaterial("skyboxMaterial");
 	skyboxMaterial.SetTexture("colorMap", skyboxTexture);
 	DeferredMaterial floorMaterial = MaterialManager::TryGetDeferredMaterial("checkerBoard");
