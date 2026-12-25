@@ -42,7 +42,7 @@ namespace emberCore
 
 		MeshResource Quad()
 		{
-			MeshResource mesh("quad");
+			MeshResource mesh;
 
 			std::vector<Float3> positions;
 			positions.emplace_back(-0.5f, -0.5f, 0.0f);
@@ -80,11 +80,11 @@ namespace emberCore
 			faces.reserve(2);
 			faces.emplace_back(std::move(Quad()));
 			faces.emplace_back(std::move(Quad().Rotate(Float4x4::rot180x)));
-			return MeshResource::Merge(faces, "unitQuadTwoSided", true);
+			return MeshResource::Merge(faces, "", true);
 		}
 		MeshResource FullScreenRenderQuad()
 		{
-			MeshResource mesh("fullScreenRenderQuad");
+			MeshResource mesh;
 
 			std::vector<Float3> positions;
 			positions.emplace_back(-1.0f, -1.0f, 0.0f);
@@ -222,7 +222,7 @@ namespace emberCore
 				{ Float3(-0.5f, -0.5f, -0.5f), Float3( 1.0f,  0.0f,  0.0f), Float3( 0.0f,  1.0f,  0.0f), Float3::down, Float3::right }
 			};
 
-			MeshResource mesh("cube");
+			MeshResource mesh;
 			std::vector<Float3> positions;	positions.reserve(vertexCount);
 			std::vector<Float3> normals;	normals.reserve(vertexCount);
 			std::vector<Float3> tangents;	tangents.reserve(vertexCount);
@@ -298,7 +298,7 @@ namespace emberCore
 				{ Float3( 0.5f, -0.5f,  0.5f), Float3(-1.0f,  0.0f,  0.0f), Float3( 0.0f,  1.0f,  0.0f), Float3::up, Float3::left,      0.0f, 1.0f }
 			};
 
-			MeshResource mesh("halfCube");
+			MeshResource mesh;
 			std::vector<Float3> positions;	positions.reserve(vertexCount);
 			std::vector<Float3> normals;	normals.reserve(vertexCount);
 			std::vector<Float3> tangents;	tangents.reserve(vertexCount);
@@ -829,7 +829,7 @@ namespace emberCore
 			meshes[1].AddColor(Float4::green);
 			meshes[2].AddColor(Float4::blue);
 
-			return MeshResource::Merge(meshes, "threeLeg", true);
+			return MeshResource::Merge(meshes, "", true);
 		}
 		MeshResource FourLeg()
 		{
@@ -845,7 +845,7 @@ namespace emberCore
 			meshes[2].AddColor(Float4::blue);
 			meshes[3].AddColor(Float4::white);
 
-			return MeshResource::Merge(meshes, "fourLeg", true);
+			return MeshResource::Merge(meshes, "", true);
 		}
 
 		MeshResource Camera()
@@ -866,7 +866,7 @@ namespace emberCore
 			meshes[3].Rotate(Float3x3::rot45z).Translate(0.35f * Float3::down);
 			meshes[3].AddColor(Float4::gray);
 
-			return MeshResource::Merge(meshes, "camera", true);
+			return MeshResource::Merge(meshes, "", true);
 		}
 		MeshResource Frame(float radius, const Float3& lengths)
 		{
@@ -909,7 +909,7 @@ namespace emberCore
 						meshes.emplace_back(std::move(mesh));
 					}
 
-			return MeshResource::Merge(meshes, "frame", true);
+			return MeshResource::Merge(meshes, "", true);
 		}
 
         MeshResource EMBER_CORE_API TranslateHandleFrame(float width, float length, Float4 colorX, Float4 colorY, Float4 colorZ)
@@ -973,7 +973,7 @@ namespace emberCore
             meshes2[0].AddColor(colorZ);    // orthogonal to z.
             meshes2[1].AddColor(colorX);    // orthogonal to x.
             meshes2[2].AddColor(colorY);    // orthogonal to y.
-			return MeshResource::Merge(meshes2, "translateHandleFrame", true);
+			return MeshResource::Merge(meshes2, "", true);
         }
 	}
 }

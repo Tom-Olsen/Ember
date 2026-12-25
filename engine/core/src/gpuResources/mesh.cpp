@@ -1,4 +1,5 @@
 #include "mesh.h"
+#include "assetLibrary.h"
 #include "gpuResourceFactory.h"
 #include "iMesh.h"
 #include "logger.h"
@@ -61,7 +62,11 @@ namespace emberCore
 	// Setters:
 	void MeshResource::SetName(const std::string& name)
 	{
-		m_name = name;
+		// The owning library validates the name and updates its lookup:
+		if (m_pAssetLibrary != nullptr)
+			m_pAssetLibrary->RenameMesh(*this, name);
+		else
+			m_name = name;
 	}
 
 
@@ -202,6 +207,10 @@ namespace emberCore
 	Mesh MeshResource::GetHandle() &
 	{
 		return m_lifetime.GetHandle(*this);
+	}
+	const emberCommon::AssetId& MeshResource::GetAssetId() const
+	{
+		return m_assetId;
 	}
 	const std::string& MeshResource::GetName() const
 	{
@@ -522,7 +531,8 @@ namespace emberCore
 	// Movable:
 	void MeshResource::Move(MeshResource&& other) noexcept
 	{
-		m_name = std::move(other.m_name);
+		if (m_pAssetLibrary == nullptr)	// assets keep the name their library knows
+			m_name = std::move(other.m_name);
 		m_positions = std::move(other.m_positions);
 		m_normals = std::move(other.m_normals);
 		m_tangents = std::move(other.m_tangents);

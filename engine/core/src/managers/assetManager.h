@@ -1,4 +1,5 @@
 #pragma once
+#include "commonAssetId.h"
 #include "emberCoreExport.h"
 #include "mesh.h"
 #include <filesystem>
@@ -28,9 +29,10 @@ namespace emberCore
 		static void LoadMeshAssets(const std::filesystem::path& directoryPath);
 
 		// Meshes:
-		static void AddMesh(MeshResource&& mesh);
+		static Mesh AddMesh(MeshResource&& mesh);
 		static Mesh GetMesh(const std::string& name);
-		static void DeleteMesh(const std::string& name);
+		static Mesh GetMesh(const emberCommon::AssetId& id);
+		static void DeleteMesh(Mesh mesh);
 
 		// Debugging:
 		static void Print();

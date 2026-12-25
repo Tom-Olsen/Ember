@@ -25,17 +25,21 @@ namespace emberCore
 
 
 	// Meshes:
-	void AssetManager::AddMesh(MeshResource&& mesh)
+	Mesh AssetManager::AddMesh(MeshResource&& mesh)
 	{
-		s_activeLibrary.AddMesh(std::move(mesh));
+		return s_activeLibrary.AddMesh(std::move(mesh));
 	}
 	Mesh AssetManager::GetMesh(const std::string& name)
 	{
 		return s_activeLibrary.GetMesh(name);
 	}
-	void AssetManager::DeleteMesh(const std::string& name)
+	Mesh AssetManager::GetMesh(const emberCommon::AssetId& id)
 	{
-		s_activeLibrary.DeleteMesh(name);
+		return s_activeLibrary.GetMesh(id);
+	}
+	void AssetManager::DeleteMesh(Mesh mesh)
+	{
+		s_activeLibrary.DeleteMesh(mesh);
 	}
 
 
@@ -60,7 +64,7 @@ namespace emberCore
 	}
 	void AssetManager::Clear()
 	{
-		s_activeLibrary = AssetLibrary();
+		s_activeLibrary.Clear();
 		s_isInitialized = false;
 	}
 }

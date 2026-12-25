@@ -1,4 +1,5 @@
 #pragma once
+#include "commonAssetId.h"
 #include <filesystem>
 #include <string>
 
@@ -9,7 +10,8 @@ namespace emberAssetLoader
 	struct MeshAsset
 	{
 	public: // Members:
-		std::string meshName;
+		emberCommon::AssetId assetId;
+		std::string meshName;	// file name without the .meshAsset.json extension
 		std::filesystem::path sourcePath;
 	};
 }

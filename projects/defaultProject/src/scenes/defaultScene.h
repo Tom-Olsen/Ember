@@ -336,10 +336,10 @@ inline void DefaultScene()
 			subMeshes.reserve(2);
 			subMeshes.emplace_back(pCube->GetCopy());
 			subMeshes.emplace_back(pHalfCubeSphere->GetCopy().Translate(0.5f * Float3::up));
-			AssetManager::AddMesh(MeshResource::Merge(subMeshes, "submeshTest", false));
+			Mesh submeshTest = AssetManager::AddMesh(MeshResource::Merge(subMeshes, "submeshTest", false));
 
 			MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();
-			pMeshRenderer->SetMesh(AssetManager::GetMesh("submeshTest"));
+			pMeshRenderer->SetMesh(submeshTest);
 			pMeshRenderer->SetMaterials({meshTesterMaterial, sphere0Material});
 		}
 	}

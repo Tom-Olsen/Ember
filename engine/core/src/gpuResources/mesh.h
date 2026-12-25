@@ -1,4 +1,5 @@
 #pragma once
+#include "commonAssetId.h"
 #include "commonMeshGeometry.h"
 #include "commonSubmesh.h"
 #include "emberCoreExport.h"
@@ -33,6 +34,7 @@ namespace emberBackendInterface
 namespace emberCore
 {
 	// Forward declarations:
+	class AssetLibrary;
 	class MeshResource;
 	using Mesh = ResourceHandle<MeshResource>;
 
@@ -41,12 +43,15 @@ namespace emberCore
 	class EMBER_CORE_API MeshResource
 	{
 		// Friends:
+		friend class AssetLibrary;
 		friend class Renderer;
 
 	public: // Types:
 		using ResourceFamily = MeshResource;
 
 	private: // Members:
+		AssetLibrary* m_pAssetLibrary = nullptr;	// owning library or nullptr, stays with the library slot on move
+		emberCommon::AssetId m_assetId;				// assigned by the owning library, stays with the library slot on move
 		std::string m_name;
 		std::vector<Float3> m_positions;
 		std::vector<Float3> m_normals;
@@ -75,7 +80,7 @@ namespace emberCore
 		MeshResource& operator=(MeshResource&& other);
 
 		// Setters:
-		void SetName(const std::string& name);
+		void SetName(const std::string& name);	// library owned meshes keep the old name if the new one is empty or taken
 
 		// Geometry: (validates and replaces entire mesh data)
 		void SetGeometry(const emberCommon::MeshGeometry& geometry);
@@ -101,6 +106,7 @@ namespace emberCore
 
 		// Getters:
 		Mesh GetHandle() &;
+		const emberCommon::AssetId& GetAssetId() const;	// invalid if the mesh is not owned by an AssetLibrary
 		const std::string& GetName() const;
 		bool IsEmpty() const;
 		uint32_t GetVertexCount() const;

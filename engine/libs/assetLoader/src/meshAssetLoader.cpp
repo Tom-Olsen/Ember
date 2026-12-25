@@ -21,7 +21,8 @@ namespace emberAssetLoader
 		nlohmann::json json = JsonUtility::LoadObject(path);
 		ValidateRootMembers(json, path);
 		MeshAsset meshAsset;
-		meshAsset.meshName = JsonUtility::GetRequiredString(json, path, "meshName");
+		meshAsset.assetId = JsonUtility::GetRequiredAssetId(json, path, "assetId");
+		meshAsset.meshName = GetMeshName(path);
 		meshAsset.sourcePath = JsonUtility::ResolveFilePath(path, JsonUtility::GetRequiredString(json, path, "sourcePath"), "sourcePath");
 		return meshAsset;
 	}
@@ -42,6 +43,13 @@ namespace emberAssetLoader
 
 
 	// Private methods:
+	std::string MeshAssetLoader::GetMeshName(const std::filesystem::path& path)
+	{
+		std::string fileName = path.filename().string();
+		if (!fileName.ends_with(s_fileExtension) || fileName.size() == s_fileExtension.size())
+			throw std::runtime_error("MeshAssetLoader::Load(...) failed for '" + path.string() + "'. File name must have the form <meshName>" + std::string(s_fileExtension) + ".");
+		return fileName.substr(0, fileName.size() - s_fileExtension.size());
+	}
 	emberCommon::MeshGeometry MeshAssetLoader::LoadCsv(const std::filesystem::path& path)
 	{
 		// normals/colors/uvs/submeshes are optional.
@@ -320,7 +328,7 @@ namespace emberAssetLoader
 		for (auto iterator = json.begin(); iterator != json.end(); iterator++)
 		{
 			const std::string& memberName = iterator.key();
-			if (memberName != "meshName" && memberName != "sourcePath")
+			if (memberName != "assetId" && memberName != "sourcePath")
 				throw std::runtime_error("MeshAssetLoader::Load(...) failed for '" + path.string() + "'. Unknown member '" + memberName + "'.");
 		}
 	}

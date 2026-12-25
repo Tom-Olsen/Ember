@@ -67,6 +67,14 @@ namespace emberAssetLoader
 				throw std::runtime_error("JsonUtility::GetRequiredString(...) failed for '" + jsonPath.string() + "'. Member '" + memberNameString + "' cannot be empty.");
 			return stringValue;
 		}
+		emberCommon::AssetId GetRequiredAssetId(const nlohmann::json& json, const std::filesystem::path& jsonPath, std::string_view memberName)
+		{
+			std::string stringValue = GetRequiredString(json, jsonPath, memberName);
+			emberCommon::AssetId assetId = emberCommon::AssetId::FromString(stringValue);
+			if (!assetId.IsValid())
+				throw std::runtime_error("JsonUtility::GetRequiredAssetId(...) failed for '" + jsonPath.string() + "'. Member '" + std::string(memberName) + "' is not a valid UUID: " + stringValue);
+			return assetId;
+		}
 		emberCommon::ResourceAccessRights GetResourceAccessRights(const nlohmann::json& json, const std::filesystem::path& jsonPath)
 		{
 			// Json must contain accessRights field:
