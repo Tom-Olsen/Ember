@@ -54,20 +54,20 @@ void Fluid3dScene()
 	DeferredMaterial pbrMaterial = MaterialManager::TryGetDeferredMaterial("pbrDeferredGeometryMaterial");
 	Texture skyboxTexture = AssetManager::GetTexture("skybox0");
 	ForwardMaterial skyboxMaterial = MaterialManager::TryGetForwardMaterial("skyboxMaterial");
-	skyboxMaterial.SetTexture("colorMap", skyboxTexture);
+	skyboxMaterial->SetTexture("colorMap", skyboxTexture);
 	DeferredMaterial floorMaterial = MaterialManager::TryGetDeferredMaterial("checkerBoard");
-	DeferredMaterial cubeMaterial = pbrMaterial.CloneWithDefaultBindings("cubeMaterial");
-	cubeMaterial.SetTexture("colorMap", AssetManager::GetTexture("bricks1_color"));
-	cubeMaterial.SetTexture("roughnessMap", AssetManager::GetTexture("bricks1_roughness"));
-	cubeMaterial.SetTexture("normalMap", AssetManager::GetTexture("bricks1_normal"));
-	cubeMaterial.SetValue("SurfaceProperties", "surface_roughness", 1.0f);
-	cubeMaterial.SetValue("SurfaceProperties", "surface_scaleOffset", Float4(0.25f, 2.5f, 0, 0));
-	DeferredMaterial susanneMaterial = pbrMaterial.CloneWithDefaultBindings("wallMaterial");
-	susanneMaterial.SetTexture("colorMap", AssetManager::GetTexture("bricks0_color"));
-	susanneMaterial.SetTexture("roughnessMap", AssetManager::GetTexture("bricks0_roughness"));
-	susanneMaterial.SetTexture("normalMap", AssetManager::GetTexture("bricks0_normal"));
-	susanneMaterial.SetValue("SurfaceProperties", "surface_roughness", 1.0f);
-	susanneMaterial.SetValue("SurfaceProperties", "surface_scaleOffset", Float4(10, 2, 0, 0));
+	DeferredMaterial cubeMaterial = MaterialManager::AddMaterial(pbrMaterial->CopyWithDefaultBindings("cubeMaterial"));
+	cubeMaterial->SetTexture("colorMap", AssetManager::GetTexture("bricks1_color"));
+	cubeMaterial->SetTexture("roughnessMap", AssetManager::GetTexture("bricks1_roughness"));
+	cubeMaterial->SetTexture("normalMap", AssetManager::GetTexture("bricks1_normal"));
+	cubeMaterial->SetValue("SurfaceProperties", "surface_roughness", 1.0f);
+	cubeMaterial->SetValue("SurfaceProperties", "surface_scaleOffset", Float4(0.25f, 2.5f, 0, 0));
+	DeferredMaterial susanneMaterial = MaterialManager::AddMaterial(pbrMaterial->CopyWithDefaultBindings("wallMaterial"));
+	susanneMaterial->SetTexture("colorMap", AssetManager::GetTexture("bricks0_color"));
+	susanneMaterial->SetTexture("roughnessMap", AssetManager::GetTexture("bricks0_roughness"));
+	susanneMaterial->SetTexture("normalMap", AssetManager::GetTexture("bricks0_normal"));
+	susanneMaterial->SetValue("SurfaceProperties", "surface_roughness", 1.0f);
+	susanneMaterial->SetValue("SurfaceProperties", "surface_scaleOffset", Float4(10, 2, 0, 0));
 
 	{// Camera:
 		Entity& entity = *World::CreateEntity("Camera").Get();
@@ -156,7 +156,7 @@ void Fluid3dSceneBig()
 	DeferredMaterial pbrMaterial = MaterialManager::TryGetDeferredMaterial("pbrDeferredGeometryMaterial");
 	Texture skyboxTexture = AssetManager::GetTexture("skybox0");
 	ForwardMaterial skyboxMaterial = MaterialManager::TryGetForwardMaterial("skyboxMaterial");
-	skyboxMaterial.SetTexture("colorMap", skyboxTexture);
+	skyboxMaterial->SetTexture("colorMap", skyboxTexture);
 	DeferredMaterial floorMaterial = MaterialManager::TryGetDeferredMaterial("checkerBoard");
 
 	{// Camera:
@@ -256,13 +256,13 @@ int main()
 
 		// Configure shared fluid materials once:
 		ForwardMaterial particleMaterial = MaterialManager::TryGetForwardMaterial("particleMaterial3d");
-		particleMaterial.SetShadowMaterial(MaterialManager::TryGetShadowMaterial("particleShadowMaterial3d"));
+		particleMaterial->SetShadowMaterial(MaterialManager::TryGetShadowMaterial("particleShadowMaterial3d"));
 		ForwardMaterial volumeMaterial = MaterialManager::TryGetForwardMaterial("volumeRaycastMaterial");
-		volumeMaterial.SetCullMode(emberCommon::CullMode::front);	// Draw the back faces so the volume is visible from inside.
-		ForwardMaterial transparentMaterial = MaterialManager::TryGetForwardMaterial("pbrForwardMaterial").CloneWithDefaultBindings("transparentMaterial");
-		transparentMaterial.SetRenderMode(emberCommon::ForwardRenderMode::transparent);
-		transparentMaterial.SetValue("SurfaceProperties", "surface_isLit", false);
-		transparentMaterial.SetValue("SurfaceProperties", "surface_diffuseColor", Float4(1.0f, 1.0f, 1.0f, 0.125f));
+		volumeMaterial->SetCullMode(emberCommon::CullMode::front);	// Draw the back faces so the volume is visible from inside.
+		ForwardMaterial transparentMaterial = MaterialManager::AddMaterial(MaterialManager::TryGetForwardMaterial("pbrForwardMaterial")->CopyWithDefaultBindings("transparentMaterial"));
+		transparentMaterial->SetRenderMode(emberCommon::ForwardRenderMode::transparent);
+		transparentMaterial->SetValue("SurfaceProperties", "surface_isLit", false);
+		transparentMaterial->SetValue("SurfaceProperties", "surface_diffuseColor", Float4(1.0f, 1.0f, 1.0f, 0.125f));
 
 		// Create scene:
 		//Fluid2dCpuScene();

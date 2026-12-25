@@ -21,7 +21,6 @@ namespace emberCore
 {
 	// Forward declarations:
 	class Compute;
-	class Material;
 	class StorageBuffer;
 
 
@@ -51,7 +50,7 @@ namespace emberCore
 	public: // Methods:
 		// Constructor/Destructor:
 		CallProperties();
-		CallProperties(const Material& material);
+		CallProperties(Material material);
 		~CallProperties();
 
 		// Non-copyable:

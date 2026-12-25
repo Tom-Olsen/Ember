@@ -6,14 +6,14 @@ namespace emberCore
 {
 	// Public Methods:
 	// Constructors:
-	DrawData::DrawData(const Float4x4& localToWorldMatrix, Mesh mesh, const Material& material)
+	DrawData::DrawData(const Float4x4& localToWorldMatrix, Mesh mesh, Material material)
 		: localToWorldMatrix(localToWorldMatrix)
 		, mesh(mesh)
 		, material(material)
 	{
 
 	}
-	DrawData::DrawData(const Float4x4& localToWorldMatrix, Mesh mesh, const Material& material, bool receiveShadows, bool castShadows, emberCommon::CullMode cullMode)
+	DrawData::DrawData(const Float4x4& localToWorldMatrix, Mesh mesh, Material material, bool receiveShadows, bool castShadows, emberCommon::CullMode cullMode)
 		: localToWorldMatrix(localToWorldMatrix)
 		, mesh(mesh)
 		, material(material)
@@ -23,7 +23,7 @@ namespace emberCore
 	{
 
 	}
-	DrawData::DrawData(const Float4x4& localToWorldMatrix, Mesh mesh, const Material& material, uint32_t instanceCount, InstanceBuffer instanceBuffer)
+	DrawData::DrawData(const Float4x4& localToWorldMatrix, Mesh mesh, Material material, uint32_t instanceCount, InstanceBuffer instanceBuffer)
 		: localToWorldMatrix(localToWorldMatrix)
 		, mesh(mesh)
 		, material(material)
@@ -32,7 +32,7 @@ namespace emberCore
 	{
 		
 	}
-	DrawData::DrawData(const Float4x4& localToWorldMatrix, Mesh mesh, const Material& material, uint32_t instanceCount, InstanceBuffer instanceBuffer, bool receiveShadows, bool castShadows, emberCommon::CullMode cullMode)
+	DrawData::DrawData(const Float4x4& localToWorldMatrix, Mesh mesh, Material material, uint32_t instanceCount, InstanceBuffer instanceBuffer, bool receiveShadows, bool castShadows, emberCommon::CullMode cullMode)
 		: localToWorldMatrix(localToWorldMatrix)
 		, mesh(mesh)
 		, material(material)

@@ -58,7 +58,7 @@ namespace vulkanRendererBackend
 		m_pShadowSampler = std::make_unique<ShadowSampler>("Sampler_Shadow");
 
 		// Buffers:
-		m_pDefaultStorageBuffer = std::make_unique<StorageBuffer>(1, sizeof(int));
+		m_pDefaultStorageBuffer = std::make_unique<StorageBuffer>(1, static_cast<uint32_t>(sizeof(int)));
 
 		// Textures:
 		std::array<unsigned char, 4> whitePixel = { 255, 255, 255, 255 };
@@ -79,7 +79,6 @@ namespace vulkanRendererBackend
 		// Materials:
 		m_pDefaultPresentMaterial.reset();
 		m_pDefaultDeferredLightingMaterial.reset();
-		m_pDefaultShadowMaterial.reset();
 		m_pDefaultOutlineMaterial.reset();
 
 		// Compute shaders:
@@ -148,12 +147,6 @@ namespace vulkanRendererBackend
 		if (m_pDefaultOutlineMaterial == nullptr)
 			throw std::runtime_error("DefaultGpuResources::GetDefaultOutlineMaterial() failed. Default outline material is not set.");
 		return m_pDefaultOutlineMaterial.get();
-	}
-	Material* DefaultGpuResources::GetDefaultShadowMaterial()
-	{
-		if (m_pDefaultShadowMaterial == nullptr)
-			throw std::runtime_error("DefaultGpuResources::GetDefaultShadowMaterial() failed. Default shadow material is not set.");
-		return m_pDefaultShadowMaterial.get();
 	}
 	Material* DefaultGpuResources::GetDefaultDeferredLightingMaterial()
 	{
@@ -233,31 +226,25 @@ namespace vulkanRendererBackend
 	// Built-in materials:
 	void DefaultGpuResources::InitializeBuiltInMaterials(
 		std::unique_ptr<emberBackendInterface::IMaterial> pOutlineMaterial,
-		std::unique_ptr<emberBackendInterface::IMaterial> pDefaultShadowMaterial,
 		std::unique_ptr<emberBackendInterface::IMaterial> pDeferredLightingMaterial,
 		std::unique_ptr<emberBackendInterface::IMaterial> pPresentMaterial)
 	{
-		if (m_pDefaultOutlineMaterial != nullptr || m_pDefaultShadowMaterial != nullptr || m_pDefaultDeferredLightingMaterial != nullptr || m_pDefaultPresentMaterial != nullptr)
+		if (m_pDefaultOutlineMaterial != nullptr || m_pDefaultDeferredLightingMaterial != nullptr || m_pDefaultPresentMaterial != nullptr)
 			throw std::runtime_error("DefaultGpuResources::InitializeBuiltInMaterials(...) failed. Built-in materials are already initialized.");
 		if (pOutlineMaterial == nullptr)
 			throw std::runtime_error("DefaultGpuResources::InitializeBuiltInMaterials(...) failed. Outline material is null.");
-		if (pDefaultShadowMaterial == nullptr)
-			throw std::runtime_error("DefaultGpuResources::InitializeBuiltInMaterials(...) failed. Default shadow material is null.");
 		if (pDeferredLightingMaterial == nullptr)
 			throw std::runtime_error("DefaultGpuResources::InitializeBuiltInMaterials(...) failed. Deferred lighting material is null.");
 		if (pPresentMaterial == nullptr)
 			throw std::runtime_error("DefaultGpuResources::InitializeBuiltInMaterials(...) failed. Present material is null.");
 		if (pOutlineMaterial->GetMaterialPass() != emberCommon::MaterialPass::outline)
 			throw std::runtime_error("DefaultGpuResources::InitializeBuiltInMaterials(...) failed. Outline material has wrong material pass.");
-		if (pDefaultShadowMaterial->GetMaterialPass() != emberCommon::MaterialPass::shadow)
-			throw std::runtime_error("DefaultGpuResources::InitializeBuiltInMaterials(...) failed. Default shadow material has wrong material pass.");
 		if (pDeferredLightingMaterial->GetMaterialPass() != emberCommon::MaterialPass::deferredLighting)
 			throw std::runtime_error("DefaultGpuResources::InitializeBuiltInMaterials(...) failed. Deferred lighting material has wrong material pass.");
 		if (pPresentMaterial->GetMaterialPass() != emberCommon::MaterialPass::present)
 			throw std::runtime_error("DefaultGpuResources::InitializeBuiltInMaterials(...) failed. Present material has wrong material pass.");
 
 		m_pDefaultOutlineMaterial.reset(static_cast<Material*>(pOutlineMaterial.release()));
-		m_pDefaultShadowMaterial.reset(static_cast<Material*>(pDefaultShadowMaterial.release()));
 		m_pDefaultDeferredLightingMaterial.reset(static_cast<Material*>(pDeferredLightingMaterial.release()));
 		m_pDefaultPresentMaterial.reset(static_cast<Material*>(pPresentMaterial.release()));
 	}

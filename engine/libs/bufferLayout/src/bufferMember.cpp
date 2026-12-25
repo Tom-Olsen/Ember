@@ -74,7 +74,7 @@ namespace emberBufferLayout
 
 		uint32_t subMemberEnd = subMember.GetOffset() + subMember.GetSize();
 		m_subMembers.push_back(subMember);
-		m_indexMap.emplace(subMember.GetName(), m_subMembers.size() - 1);
+		m_indexMap.emplace(subMember.GetName(), static_cast<uint32_t>(m_subMembers.size() - 1));
 	}
 
 

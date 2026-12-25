@@ -15,15 +15,15 @@ inline void SingleQuadScene()
 {
 	// Materials:
 	DeferredMaterial pbrMaterial = MaterialManager::TryGetDeferredMaterial("pbrDeferredGeometryMaterial");
-	DeferredMaterial lightSourceMaterial = pbrMaterial.CloneWithDefaultBindings("pointLightMaterial");
-	lightSourceMaterial.SetValue("SurfaceProperties", "surface_isLit", false);
-	lightSourceMaterial.SetValue("SurfaceProperties", "surface_diffuseColor", Float4::white);
-	DeferredMaterial quatMaterial = pbrMaterial.CloneWithDefaultBindings("quatMaterial");
-	quatMaterial.SetTexture("colorMap", AssetManager::GetTexture("example"));
-	quatMaterial.SetValue("SurfaceProperties", "surface_scaleOffset", Float4(1, 1, 0, 0));
-	//quatMaterial.SetTexture("roughnessMap", AssetManager::GetTexture("wood1_roughness"));
-	//quatMaterial.SetTexture("normalMap", AssetManager::GetTexture("wood1_normal"));
-	//quatMaterial.SetValue("SurfaceProperties", "surface_roughness", 1.0f);
+	DeferredMaterial lightSourceMaterial = MaterialManager::AddMaterial(pbrMaterial->CopyWithDefaultBindings("pointLightMaterial"));
+	lightSourceMaterial->SetValue("SurfaceProperties", "surface_isLit", false);
+	lightSourceMaterial->SetValue("SurfaceProperties", "surface_diffuseColor", Float4::white);
+	DeferredMaterial quatMaterial = MaterialManager::AddMaterial(pbrMaterial->CopyWithDefaultBindings("quatMaterial"));
+	quatMaterial->SetTexture("colorMap", AssetManager::GetTexture("example"));
+	quatMaterial->SetValue("SurfaceProperties", "surface_scaleOffset", Float4(1, 1, 0, 0));
+	//quatMaterial->SetTexture("roughnessMap", AssetManager::GetTexture("wood1_roughness"));
+	//quatMaterial->SetTexture("normalMap", AssetManager::GetTexture("wood1_normal"));
+	//quatMaterial->SetValue("SurfaceProperties", "surface_roughness", 1.0f);
 
 	{// Camera:
 		Entity& entity = *World::CreateEntity("mainCamera").Get();

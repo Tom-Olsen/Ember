@@ -38,13 +38,11 @@ namespace emberCore
 	// Built-in materials:
 	void DefaultGpuResources::InitializeBuiltInMaterials(
 		std::unique_ptr<emberBackendInterface::IMaterial> pOutlineMaterial,
-		std::unique_ptr<emberBackendInterface::IMaterial> pDefaultShadowMaterial,
 		std::unique_ptr<emberBackendInterface::IMaterial> pDeferredLightingMaterial,
 		std::unique_ptr<emberBackendInterface::IMaterial> pPresentMaterial)
 	{
 		s_pIDefaultGpuResources->InitializeBuiltInMaterials(
 			std::move(pOutlineMaterial),
-			std::move(pDefaultShadowMaterial),
 			std::move(pDeferredLightingMaterial),
 			std::move(pPresentMaterial));
 	}

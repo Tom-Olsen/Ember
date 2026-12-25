@@ -1,107 +1,101 @@
 #include "deferredMaterial.h"
 #include "iMaterial.h"
 #include "logger.h"
-#include "materialManager.h"
-#include <stdexcept>
+#include "shadowMaterial.h"
+#include <utility>
 
 
 
 namespace emberCore
 {
-	// Public methods:
+	// Public Methods:
 	// Constructor/Destructor:
-	DeferredMaterial::DeferredMaterial()
-		: Material()
-	{
+	DeferredMaterialResource::DeferredMaterialResource() = default;
+	DeferredMaterialResource::~DeferredMaterialResource() = default;
 
+
+
+	// Movable:
+	DeferredMaterialResource::DeferredMaterialResource(DeferredMaterialResource&& other) noexcept = default;
+	DeferredMaterialResource& DeferredMaterialResource::operator=(DeferredMaterialResource&& other) noexcept = default;
+
+
+
+	// Copy:
+	DeferredMaterialResource DeferredMaterialResource::Copy(const std::string& name) const
+	{
+		return DeferredMaterialResource(*this, emberCommon::MaterialBindingCloneMode::copyBindings, name);
 	}
-	DeferredMaterial::~DeferredMaterial()
+	DeferredMaterialResource DeferredMaterialResource::CopyWithDefaultBindings(const std::string& name) const
 	{
-
-	}
-
-
-
-	// Cloning:
-	DeferredMaterial DeferredMaterial::Clone(const std::string& name) const
-	{
-		return MaterialManager::CloneDeferredGeometryMaterial(*this, name);
-	}
-	DeferredMaterial DeferredMaterial::CloneWithDefaultBindings(const std::string& name) const
-	{
-		return MaterialManager::CloneDeferredGeometryMaterialWithDefaultBindings(*this, name);
+		return DeferredMaterialResource(*this, emberCommon::MaterialBindingCloneMode::defaultBindings, name);
 	}
 
 
 
 	// Getters:
-	const emberCommon::DeferredGeometryRenderState* DeferredMaterial::GetRenderState() const
+	const emberCommon::DeferredGeometryRenderState& DeferredMaterialResource::GetRenderState() const
 	{
-		emberBackendInterface::IMaterial* pIMaterial = TryGetInterfaceHandle();
-		if (pIMaterial == nullptr)
-		{
-			LOG_WARN("DeferredMaterial::GetRenderState() failed. Material is invalid or expired.");
-			return nullptr;
-		}
-		return &pIMaterial->GetDeferredGeometryRenderState();
+		return GetInterfaceHandle()->GetDeferredGeometryRenderState();
 	}
-	int32_t DeferredMaterial::GetRenderQueue() const
+	int32_t DeferredMaterialResource::GetRenderQueue() const
 	{
-		emberBackendInterface::IMaterial* pIMaterial = TryGetInterfaceHandle();
-		if (pIMaterial == nullptr)
-		{
-			LOG_WARN("DeferredMaterial::GetRenderQueue() failed. Material is invalid or expired.");
-			return 0;
-		}
-		return pIMaterial->GetRenderQueue();
+		return GetInterfaceHandle()->GetRenderQueue();
 	}
 
 
 
 	// Setters:
-	void DeferredMaterial::SetCullMode(emberCommon::CullMode cullMode)
+	void DeferredMaterialResource::SetCullMode(emberCommon::CullMode cullMode)
 	{
 		if (emberBackendInterface::IMaterial* pIMaterial = TryGetMutableInterfaceHandle())
 			pIMaterial->SetCullMode(cullMode);
 		else
-			LOG_WARN("DeferredMaterial::SetCullMode(...) failed. Material is invalid, expired, or immutable.");
+			LOG_WARN("DeferredMaterialResource::SetCullMode(...) failed. Material '{}' is uninitialized or immutable.", GetName());
 	}
-	void DeferredMaterial::SetRenderQueue(int32_t renderQueue)
+	void DeferredMaterialResource::SetRenderQueue(int32_t renderQueue)
 	{
 		if (emberBackendInterface::IMaterial* pIMaterial = TryGetMutableInterfaceHandle())
 			pIMaterial->SetRenderQueue(renderQueue);
 		else
-			LOG_WARN("DeferredMaterial::SetRenderQueue(...) failed. Material is invalid, expired, or immutable.");
+			LOG_WARN("DeferredMaterialResource::SetRenderQueue(...) failed. Material '{}' is uninitialized or immutable.", GetName());
 	}
-	void DeferredMaterial::SetShadowMaterial(const ShadowMaterial& shadowMaterial)
+	void DeferredMaterialResource::SetShadowMaterial(ShadowMaterial shadowMaterial)
 	{
 		if (TryGetMutableInterfaceHandle() == nullptr)
 		{
-			LOG_WARN("DeferredMaterial::SetShadowMaterial(...) failed. Material is invalid, expired, or immutable.");
+			LOG_WARN("DeferredMaterialResource::SetShadowMaterial(...) failed. Material '{}' is uninitialized or immutable.", GetName());
 			return;
 		}
-		MaterialManager::SetShadowMaterial(m_materialId, shadowMaterial.m_materialId);
+		if (!shadowMaterial.IsValid())
+		{
+			LOG_WARN("DeferredMaterialResource::SetShadowMaterial(...) failed. Shadow material is empty or expired: material='{}'.", GetName());
+			return;
+		}
+		m_shadowMaterial = shadowMaterial;
 	}
-	void DeferredMaterial::ResetShadowMaterial()
+	void DeferredMaterialResource::ResetShadowMaterial()
 	{
 		if (TryGetMutableInterfaceHandle() == nullptr)
 		{
-			LOG_WARN("DeferredMaterial::ResetShadowMaterial() failed. Material is invalid, expired, or immutable.");
+			LOG_WARN("DeferredMaterialResource::ResetShadowMaterial() failed. Material '{}' is uninitialized or immutable.", GetName());
 			return;
 		}
-		MaterialManager::ResetShadowMaterial(m_materialId);
+		m_shadowMaterial = ShadowMaterial();
 	}
 
 
 
-	// Private methods:
-	DeferredMaterial::DeferredMaterial(emberCommon::MaterialId materialId)
-		: Material(materialId)
+	// Private Methods:
+	// Constructors:
+	DeferredMaterialResource::DeferredMaterialResource(const std::string& name, std::unique_ptr<emberBackendInterface::IMaterial> pIMaterial, bool isMutable)
+		: MaterialResource(name, std::move(pIMaterial), isMutable)
 	{
-		emberBackendInterface::IMaterial* pIMaterial = TryGetInterfaceHandle();
-		if (pIMaterial == nullptr)
-			throw std::runtime_error("DeferredMaterial::DeferredMaterial(...) failed. Material is invalid or expired.");
-		if (pIMaterial->GetMaterialPass() != emberCommon::MaterialPass::deferredGeometry)
-			throw std::runtime_error("DeferredMaterial::DeferredMaterial(...) failed. IMaterial is not a deferred material.");
+
+	}
+	DeferredMaterialResource::DeferredMaterialResource(const DeferredMaterialResource& source, emberCommon::MaterialBindingCloneMode bindingCloneMode, const std::string& name)
+		: MaterialResource(source, bindingCloneMode, name)
+	{
+
 	}
 }

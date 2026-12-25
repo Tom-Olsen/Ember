@@ -20,7 +20,6 @@ namespace emberBackendInterface
 		// Built-in materials:
 		virtual void InitializeBuiltInMaterials(
 			std::unique_ptr<IMaterial> pOutlineMaterial,
-			std::unique_ptr<IMaterial> pDefaultShadowMaterial,
 			std::unique_ptr<IMaterial> pDeferredLightingMaterial,
 			std::unique_ptr<IMaterial> pPresentMaterial) = 0;
 

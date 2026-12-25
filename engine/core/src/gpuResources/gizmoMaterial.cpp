@@ -1,124 +1,92 @@
 #include "gizmoMaterial.h"
 #include "iMaterial.h"
 #include "logger.h"
-#include "materialManager.h"
-#include <stdexcept>
+#include <utility>
 
 
 
 namespace emberCore
 {
-	// Public methods:
+	// Public Methods:
 	// Constructor/Destructor:
-	GizmoMaterial::GizmoMaterial()
-		: Material()
-	{
-
-	}
-	GizmoMaterial::~GizmoMaterial()
-	{
-
-	}
+	GizmoMaterialResource::GizmoMaterialResource() = default;
+	GizmoMaterialResource::~GizmoMaterialResource() = default;
 
 
 
-	// Cloning:
-	GizmoMaterial GizmoMaterial::Clone(const std::string& name) const
+	// Movable:
+	GizmoMaterialResource::GizmoMaterialResource(GizmoMaterialResource&& other) noexcept = default;
+	GizmoMaterialResource& GizmoMaterialResource::operator=(GizmoMaterialResource&& other) noexcept = default;
+
+
+
+	// Copy:
+	GizmoMaterialResource GizmoMaterialResource::Copy(const std::string& name) const
 	{
-		return MaterialManager::CloneGizmoMaterial(*this, name);
+		return GizmoMaterialResource(*this, emberCommon::MaterialBindingCloneMode::copyBindings, name);
 	}
-	GizmoMaterial GizmoMaterial::Clone(const std::string& name, emberCommon::GizmoRenderMode renderMode) const
+	GizmoMaterialResource GizmoMaterialResource::CopyWithDefaultBindings(const std::string& name) const
 	{
-		return MaterialManager::CloneGizmoMaterial(*this, renderMode, name);
-	}
-	GizmoMaterial GizmoMaterial::CloneWithDefaultBindings(const std::string& name) const
-	{
-		return MaterialManager::CloneGizmoMaterialWithDefaultBindings(*this, name);
-	}
-	GizmoMaterial GizmoMaterial::CloneWithDefaultBindings(const std::string& name, emberCommon::GizmoRenderMode renderMode) const
-	{
-		return MaterialManager::CloneGizmoMaterialWithDefaultBindings(*this, renderMode, name);
+		return GizmoMaterialResource(*this, emberCommon::MaterialBindingCloneMode::defaultBindings, name);
 	}
 
 
 
 	// Getters:
-	emberCommon::GizmoRenderMode GizmoMaterial::GetRenderMode() const
+	emberCommon::GizmoRenderMode GizmoMaterialResource::GetRenderMode() const
 	{
-		emberBackendInterface::IMaterial* pIMaterial = TryGetInterfaceHandle();
-		if (pIMaterial == nullptr)
-		{
-			LOG_WARN("GizmoMaterial::GetRenderMode() failed. Material is invalid or expired.");
-			return emberCommon::GizmoRenderMode::count;
-		}
-		return pIMaterial->GetGizmoRenderMode();
+		return GetInterfaceHandle()->GetGizmoRenderMode();
 	}
-	const emberCommon::GizmoRenderState* GizmoMaterial::GetRenderState() const
+	const emberCommon::GizmoRenderState& GizmoMaterialResource::GetRenderState() const
 	{
-		emberBackendInterface::IMaterial* pIMaterial = TryGetInterfaceHandle();
-		if (pIMaterial == nullptr)
-		{
-			LOG_WARN("GizmoMaterial::GetRenderState() failed. Material is invalid or expired.");
-			return nullptr;
-		}
-		return &pIMaterial->GetGizmoRenderState();
+		return GetInterfaceHandle()->GetGizmoRenderState();
 	}
-	int32_t GizmoMaterial::GetRenderQueue() const
+	int32_t GizmoMaterialResource::GetRenderQueue() const
 	{
-		emberBackendInterface::IMaterial* pIMaterial = TryGetInterfaceHandle();
-		if (pIMaterial == nullptr)
-		{
-			LOG_WARN("GizmoMaterial::GetRenderQueue() failed. Material is invalid or expired.");
-			return 0;
-		}
-		return pIMaterial->GetRenderQueue();
+		return GetInterfaceHandle()->GetRenderQueue();
 	}
-	bool GizmoMaterial::GetIsTransparent() const
+	bool GizmoMaterialResource::GetIsTransparent() const
 	{
-		emberBackendInterface::IMaterial* pIMaterial = TryGetInterfaceHandle();
-		if (pIMaterial == nullptr)
-		{
-			LOG_WARN("GizmoMaterial::GetIsTransparent() failed. Material is invalid or expired.");
-			return false;
-		}
-		return pIMaterial->IsTransparent();
+		return GetInterfaceHandle()->IsTransparent();
 	}
 
 
 
 	// Setters:
-	void GizmoMaterial::SetRenderMode(emberCommon::GizmoRenderMode renderMode)
+	void GizmoMaterialResource::SetRenderMode(emberCommon::GizmoRenderMode renderMode)
 	{
 		if (emberBackendInterface::IMaterial* pIMaterial = TryGetMutableInterfaceHandle())
 			pIMaterial->SetGizmoRenderMode(renderMode);
 		else
-			LOG_WARN("GizmoMaterial::SetRenderMode(...) failed. Material is invalid, expired, or immutable.");
+			LOG_WARN("GizmoMaterialResource::SetRenderMode(...) failed. Material '{}' is uninitialized or immutable.", GetName());
 	}
-	void GizmoMaterial::SetCullMode(emberCommon::CullMode cullMode)
+	void GizmoMaterialResource::SetCullMode(emberCommon::CullMode cullMode)
 	{
 		if (emberBackendInterface::IMaterial* pIMaterial = TryGetMutableInterfaceHandle())
 			pIMaterial->SetCullMode(cullMode);
 		else
-			LOG_WARN("GizmoMaterial::SetCullMode(...) failed. Material is invalid, expired, or immutable.");
+			LOG_WARN("GizmoMaterialResource::SetCullMode(...) failed. Material '{}' is uninitialized or immutable.", GetName());
 	}
-	void GizmoMaterial::SetRenderQueue(int32_t renderQueue)
+	void GizmoMaterialResource::SetRenderQueue(int32_t renderQueue)
 	{
 		if (emberBackendInterface::IMaterial* pIMaterial = TryGetMutableInterfaceHandle())
 			pIMaterial->SetRenderQueue(renderQueue);
 		else
-			LOG_WARN("GizmoMaterial::SetRenderQueue(...) failed. Material is invalid, expired, or immutable.");
+			LOG_WARN("GizmoMaterialResource::SetRenderQueue(...) failed. Material '{}' is uninitialized or immutable.", GetName());
 	}
 
 
 
-	// Private methods:
-	GizmoMaterial::GizmoMaterial(emberCommon::MaterialId materialId)
-		: Material(materialId)
+	// Private Methods:
+	// Constructors:
+	GizmoMaterialResource::GizmoMaterialResource(const std::string& name, std::unique_ptr<emberBackendInterface::IMaterial> pIMaterial, bool isMutable)
+		: MaterialResource(name, std::move(pIMaterial), isMutable)
 	{
-		emberBackendInterface::IMaterial* pIMaterial = TryGetInterfaceHandle();
-		if (pIMaterial == nullptr)
-			throw std::runtime_error("GizmoMaterial::GizmoMaterial(...) failed. Material is invalid or expired.");
-		if (pIMaterial->GetMaterialPass() != emberCommon::MaterialPass::gizmo)
-			throw std::runtime_error("GizmoMaterial::GizmoMaterial(...) failed. IMaterial is not a gizmo material.");
+
+	}
+	GizmoMaterialResource::GizmoMaterialResource(const GizmoMaterialResource& source, emberCommon::MaterialBindingCloneMode bindingCloneMode, const std::string& name)
+		: MaterialResource(source, bindingCloneMode, name)
+	{
+
 	}
 }

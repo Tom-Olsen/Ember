@@ -1,143 +1,116 @@
 #include "forwardMaterial.h"
 #include "iMaterial.h"
 #include "logger.h"
-#include "materialManager.h"
-#include <stdexcept>
+#include "shadowMaterial.h"
+#include <utility>
 
 
 
 namespace emberCore
 {
-	// Public methods:
+	// Public Methods:
 	// Constructor/Destructor:
-	ForwardMaterial::ForwardMaterial()
-		: Material()
-	{
-
-	}
-	ForwardMaterial::~ForwardMaterial()
-	{
-
-	}
+	ForwardMaterialResource::ForwardMaterialResource() = default;
+	ForwardMaterialResource::~ForwardMaterialResource() = default;
 
 
 
-	// Cloning:
-	ForwardMaterial ForwardMaterial::Clone(const std::string& name) const
+	// Movable:
+	ForwardMaterialResource::ForwardMaterialResource(ForwardMaterialResource&& other) noexcept = default;
+	ForwardMaterialResource& ForwardMaterialResource::operator=(ForwardMaterialResource&& other) noexcept = default;
+
+
+
+	// Copy:
+	ForwardMaterialResource ForwardMaterialResource::Copy(const std::string& name) const
 	{
-		return MaterialManager::CloneForwardMaterial(*this, name);
+		return ForwardMaterialResource(*this, emberCommon::MaterialBindingCloneMode::copyBindings, name);
 	}
-	ForwardMaterial ForwardMaterial::Clone(const std::string& name, emberCommon::ForwardRenderMode renderMode) const
+	ForwardMaterialResource ForwardMaterialResource::CopyWithDefaultBindings(const std::string& name) const
 	{
-		return MaterialManager::CloneForwardMaterial(*this, renderMode, name);
-	}
-	ForwardMaterial ForwardMaterial::CloneWithDefaultBindings(const std::string& name) const
-	{
-		return MaterialManager::CloneForwardMaterialWithDefaultBindings(*this, name);
-	}
-	ForwardMaterial ForwardMaterial::CloneWithDefaultBindings(const std::string& name, emberCommon::ForwardRenderMode renderMode) const
-	{
-		return MaterialManager::CloneForwardMaterialWithDefaultBindings(*this, renderMode, name);
+		return ForwardMaterialResource(*this, emberCommon::MaterialBindingCloneMode::defaultBindings, name);
 	}
 
 
 
 	// Getters:
-	emberCommon::ForwardRenderMode ForwardMaterial::GetRenderMode() const
+	emberCommon::ForwardRenderMode ForwardMaterialResource::GetRenderMode() const
 	{
-		emberBackendInterface::IMaterial* pIMaterial = TryGetInterfaceHandle();
-		if (pIMaterial == nullptr)
-		{
-			LOG_WARN("ForwardMaterial::GetRenderMode() failed. Material is invalid or expired.");
-			return emberCommon::ForwardRenderMode::count;
-		}
-		return pIMaterial->GetForwardRenderMode();
+		return GetInterfaceHandle()->GetForwardRenderMode();
 	}
-	const emberCommon::ForwardRenderState* ForwardMaterial::GetRenderState() const
+	const emberCommon::ForwardRenderState& ForwardMaterialResource::GetRenderState() const
 	{
-		emberBackendInterface::IMaterial* pIMaterial = TryGetInterfaceHandle();
-		if (pIMaterial == nullptr)
-		{
-			LOG_WARN("ForwardMaterial::GetRenderState() failed. Material is invalid or expired.");
-			return nullptr;
-		}
-		return &pIMaterial->GetForwardRenderState();
+		return GetInterfaceHandle()->GetForwardRenderState();
 	}
-	int32_t ForwardMaterial::GetRenderQueue() const
+	int32_t ForwardMaterialResource::GetRenderQueue() const
 	{
-		emberBackendInterface::IMaterial* pIMaterial = TryGetInterfaceHandle();
-		if (pIMaterial == nullptr)
-		{
-			LOG_WARN("ForwardMaterial::GetRenderQueue() failed. Material is invalid or expired.");
-			return 0;
-		}
-		return pIMaterial->GetRenderQueue();
+		return GetInterfaceHandle()->GetRenderQueue();
 	}
-	bool ForwardMaterial::GetIsTransparent() const
+	bool ForwardMaterialResource::GetIsTransparent() const
 	{
-		emberBackendInterface::IMaterial* pIMaterial = TryGetInterfaceHandle();
-		if (pIMaterial == nullptr)
-		{
-			LOG_WARN("ForwardMaterial::GetIsTransparent() failed. Material is invalid or expired.");
-			return false;
-		}
-		return pIMaterial->IsTransparent();
+		return GetInterfaceHandle()->IsTransparent();
 	}
 
 
 
 	// Setters:
-	void ForwardMaterial::SetRenderMode(emberCommon::ForwardRenderMode renderMode)
+	void ForwardMaterialResource::SetRenderMode(emberCommon::ForwardRenderMode renderMode)
 	{
 		if (emberBackendInterface::IMaterial* pIMaterial = TryGetMutableInterfaceHandle())
 			pIMaterial->SetForwardRenderMode(renderMode);
 		else
-			LOG_WARN("ForwardMaterial::SetRenderMode(...) failed. Material is invalid, expired, or immutable.");
+			LOG_WARN("ForwardMaterialResource::SetRenderMode(...) failed. Material '{}' is uninitialized or immutable.", GetName());
 	}
-	void ForwardMaterial::SetCullMode(emberCommon::CullMode cullMode)
+	void ForwardMaterialResource::SetCullMode(emberCommon::CullMode cullMode)
 	{
 		if (emberBackendInterface::IMaterial* pIMaterial = TryGetMutableInterfaceHandle())
 			pIMaterial->SetCullMode(cullMode);
 		else
-			LOG_WARN("ForwardMaterial::SetCullMode(...) failed. Material is invalid, expired, or immutable.");
+			LOG_WARN("ForwardMaterialResource::SetCullMode(...) failed. Material '{}' is uninitialized or immutable.", GetName());
 	}
-	void ForwardMaterial::SetRenderQueue(int32_t renderQueue)
+	void ForwardMaterialResource::SetRenderQueue(int32_t renderQueue)
 	{
 		if (emberBackendInterface::IMaterial* pIMaterial = TryGetMutableInterfaceHandle())
 			pIMaterial->SetRenderQueue(renderQueue);
 		else
-			LOG_WARN("ForwardMaterial::SetRenderQueue(...) failed. Material is invalid, expired, or immutable.");
+			LOG_WARN("ForwardMaterialResource::SetRenderQueue(...) failed. Material '{}' is uninitialized or immutable.", GetName());
 	}
-	void ForwardMaterial::SetShadowMaterial(const ShadowMaterial& shadowMaterial)
+	void ForwardMaterialResource::SetShadowMaterial(ShadowMaterial shadowMaterial)
 	{
 		if (TryGetMutableInterfaceHandle() == nullptr)
 		{
-			LOG_WARN("ForwardMaterial::SetShadowMaterial(...) failed. Material is invalid, expired, or immutable.");
+			LOG_WARN("ForwardMaterialResource::SetShadowMaterial(...) failed. Material '{}' is uninitialized or immutable.", GetName());
 			return;
 		}
-
-		MaterialManager::SetShadowMaterial(m_materialId, shadowMaterial.m_materialId);
+		if (!shadowMaterial.IsValid())
+		{
+			LOG_WARN("ForwardMaterialResource::SetShadowMaterial(...) failed. Shadow material is empty or expired: material='{}'.", GetName());
+			return;
+		}
+		m_shadowMaterial = shadowMaterial;
 	}
-	void ForwardMaterial::ResetShadowMaterial()
+	void ForwardMaterialResource::ResetShadowMaterial()
 	{
 		if (TryGetMutableInterfaceHandle() == nullptr)
 		{
-			LOG_WARN("ForwardMaterial::ResetShadowMaterial() failed. Material is invalid, expired, or immutable.");
+			LOG_WARN("ForwardMaterialResource::ResetShadowMaterial() failed. Material '{}' is uninitialized or immutable.", GetName());
 			return;
 		}
-		MaterialManager::ResetShadowMaterial(m_materialId);
+		m_shadowMaterial = ShadowMaterial();
 	}
 
 
 
-	// Private methods:
-	ForwardMaterial::ForwardMaterial(emberCommon::MaterialId materialId)
-		: Material(materialId)
+	// Private Methods:
+	// Constructors:
+	ForwardMaterialResource::ForwardMaterialResource(const std::string& name, std::unique_ptr<emberBackendInterface::IMaterial> pIMaterial, bool isMutable)
+		: MaterialResource(name, std::move(pIMaterial), isMutable)
 	{
-		emberBackendInterface::IMaterial* pIMaterial = TryGetInterfaceHandle();
-		if (pIMaterial == nullptr)
-			throw std::runtime_error("ForwardMaterial::ForwardMaterial(...) failed. Material is invalid or expired.");
-		if (pIMaterial->GetMaterialPass() != emberCommon::MaterialPass::forward)
-			throw std::runtime_error("ForwardMaterial::ForwardMaterial(...) failed. IMaterial is not a forward material.");
+
+	}
+	ForwardMaterialResource::ForwardMaterialResource(const ForwardMaterialResource& source, emberCommon::MaterialBindingCloneMode bindingCloneMode, const std::string& name)
+		: MaterialResource(source, bindingCloneMode, name)
+	{
+
 	}
 }

@@ -21,7 +21,7 @@ namespace emberCore
 	Mesh Gizmo::s_halfCubeSphereMesh;
 	GizmoMaterial Gizmo::s_material;
 	GizmoMaterial Gizmo::s_opaqueMaterial;
-	GizmoMaterial Gizmo::s_transparentMaterial;
+	GizmoMaterialResource Gizmo::s_transparentMaterial;
 	bool Gizmo::s_isLit = true;
 	emberCommon::CullMode Gizmo::s_cullMode = emberCommon::CullMode::back;
 	Float4 Gizmo::s_color = Float4::white;
@@ -242,11 +242,11 @@ namespace emberCore
 	// Getters:
 	bool Gizmo::GetIsOpaque()
 	{
-		return s_material.GetRenderMode() == s_opaqueMaterial.GetRenderMode();
+		return s_material == s_opaqueMaterial;
 	}
 	bool Gizmo::GetIsTransparent()
 	{
-		return s_material.GetRenderMode() == s_transparentMaterial.GetRenderMode();
+		return s_material == s_transparentMaterial.GetHandle();
 	}
 	bool Gizmo::GetIsLit()
 	{
@@ -277,7 +277,8 @@ namespace emberCore
 
 		s_material = MaterialManager::TryGetGizmoMaterial("gizmoMaterial");
 		s_opaqueMaterial = s_material;
-		s_transparentMaterial = s_opaqueMaterial.CloneWithDefaultBindings("gizmoMaterialTransparent", emberCommon::GizmoRenderMode::transparent);
+		s_transparentMaterial = s_opaqueMaterial->CopyWithDefaultBindings("gizmoMaterialTransparent");
+		s_transparentMaterial.SetRenderMode(emberCommon::GizmoRenderMode::transparent);
 	}
 	void Gizmo::Clear()
 	{
@@ -292,6 +293,6 @@ namespace emberCore
 
 		s_material = GizmoMaterial();
 		s_opaqueMaterial = GizmoMaterial();
-		s_transparentMaterial = GizmoMaterial();
+		s_transparentMaterial = GizmoMaterialResource();
 	}
 }

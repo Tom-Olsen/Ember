@@ -10,18 +10,13 @@
 
 namespace emberCore
 {
-	// Forward declarations:
-	class Material;
-
-
-
 	struct EMBER_CORE_API DrawData
 	{
 	public: // Members:
 		// Mandatory:
 		Float4x4 localToWorldMatrix;
 		Mesh mesh;
-		const Material& material;
+		Material material;
 
 		// Optional:
 		uint32_t instanceCount = 0;			// 0 disables instanced rendering.
@@ -32,9 +27,9 @@ namespace emberCore
 
 	public: // Methods:
 		// Constructors:
-		DrawData(const Float4x4& localToWorldMatrix, Mesh mesh, const Material& material);
-		DrawData(const Float4x4& localToWorldMatrix, Mesh mesh, const Material& material, bool receiveShadows, bool castShadows = true, emberCommon::CullMode cullMode = emberCommon::CullMode::materialDefault);
-		DrawData(const Float4x4& localToWorldMatrix, Mesh mesh, const Material& material, uint32_t instanceCount, InstanceBuffer instanceBuffer = {});
-		DrawData(const Float4x4& localToWorldMatrix, Mesh mesh, const Material& material, uint32_t instanceCount, InstanceBuffer instanceBuffer, bool receiveShadows, bool castShadows = true, emberCommon::CullMode cullMode = emberCommon::CullMode::materialDefault);
+		DrawData(const Float4x4& localToWorldMatrix, Mesh mesh, Material material);
+		DrawData(const Float4x4& localToWorldMatrix, Mesh mesh, Material material, bool receiveShadows, bool castShadows = true, emberCommon::CullMode cullMode = emberCommon::CullMode::materialDefault);
+		DrawData(const Float4x4& localToWorldMatrix, Mesh mesh, Material material, uint32_t instanceCount, InstanceBuffer instanceBuffer = {});
+		DrawData(const Float4x4& localToWorldMatrix, Mesh mesh, Material material, uint32_t instanceCount, InstanceBuffer instanceBuffer, bool receiveShadows, bool castShadows = true, emberCommon::CullMode cullMode = emberCommon::CullMode::materialDefault);
 	};
 }

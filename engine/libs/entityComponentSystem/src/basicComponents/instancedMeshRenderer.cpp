@@ -79,9 +79,9 @@ namespace emberEcs
 	{
 		m_mesh = mesh;
 	}
-	void InstancedMeshRenderer::SetMaterial(const Material& material)
+	void InstancedMeshRenderer::SetMaterial(Material material)
 	{
-		if (!m_material.IsValid() || m_material.GetName() != material.GetName())
+		if (m_material != material)
 		{
 			m_material = material;
 			m_callProperties = CallProperties{ material };
@@ -111,7 +111,7 @@ namespace emberEcs
 	{
 		return m_mesh;
 	}
-	Material& InstancedMeshRenderer::GetMaterial()
+	Material InstancedMeshRenderer::GetMaterial() const
 	{
 		return m_material;
 	}

@@ -36,7 +36,7 @@ namespace emberEcs
 		void SetReceiveShadows(bool receiveShadows);
 		void SetCullMode(emberCommon::CullMode cullMode);
 		void SetMesh(emberCore::Mesh mesh);
-		void SetMaterial(const emberCore::Material& material);
+		void SetMaterial(emberCore::Material material);
 
 		// Getters:
 		uint32_t GetInstanceCount() const;
@@ -44,7 +44,7 @@ namespace emberEcs
 		bool GetReceiveShadows() const;
 		emberCommon::CullMode GetCullMode() const;
 		emberCore::Mesh GetMesh() const;
-		emberCore::Material& GetMaterial();
+		emberCore::Material GetMaterial() const;
 		emberCore::InstanceBuffer GetInstanceBuffer();
 		emberCore::CallProperties& GetCallProperties();
 

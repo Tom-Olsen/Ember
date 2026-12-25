@@ -16,12 +16,12 @@ inline void ShadowCascadeScene()
 	// Materials:
 	DeferredMaterial pbrMaterial = MaterialManager::TryGetDeferredMaterial("pbrDeferredGeometryMaterial");
 	ForwardMaterial skyboxMaterial = MaterialManager::TryGetForwardMaterial("skyboxMaterial");
-	skyboxMaterial.SetTexture("colorMap", AssetManager::GetTexture("skybox0"));
-	DeferredMaterial cubeArrayMaterial = pbrMaterial.CloneWithDefaultBindings("floorMaterial");
-	cubeArrayMaterial.SetTexture("colorMap", AssetManager::GetTexture("bricks0_color"));
-	cubeArrayMaterial.SetTexture("roughnessMap", AssetManager::GetTexture("bricks0_roughness"));
-	cubeArrayMaterial.SetTexture("normalMap", AssetManager::GetTexture("bricks0_normal"));
-	cubeArrayMaterial.SetValue("SurfaceProperties", "surface_roughness", 1.0f);
+	skyboxMaterial->SetTexture("colorMap", AssetManager::GetTexture("skybox0"));
+	DeferredMaterial cubeArrayMaterial = MaterialManager::AddMaterial(pbrMaterial->CopyWithDefaultBindings("floorMaterial"));
+	cubeArrayMaterial->SetTexture("colorMap", AssetManager::GetTexture("bricks0_color"));
+	cubeArrayMaterial->SetTexture("roughnessMap", AssetManager::GetTexture("bricks0_roughness"));
+	cubeArrayMaterial->SetTexture("normalMap", AssetManager::GetTexture("bricks0_normal"));
+	cubeArrayMaterial->SetValue("SurfaceProperties", "surface_roughness", 1.0f);
 
 	{// Camera:
 		Entity& entity = *World::CreateEntity("mainCamera").Get();

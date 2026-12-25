@@ -42,7 +42,6 @@ namespace emberCore
 		// Built-in materials:
 		static void InitializeBuiltInMaterials(
 			std::unique_ptr<emberBackendInterface::IMaterial> pOutlineMaterial,
-			std::unique_ptr<emberBackendInterface::IMaterial> pDefaultShadowMaterial,
 			std::unique_ptr<emberBackendInterface::IMaterial> pDeferredLightingMaterial,
 			std::unique_ptr<emberBackendInterface::IMaterial> pPresentMaterial);
 

@@ -24,36 +24,12 @@ namespace emberCore
 	bool MaterialManager::s_isInitialized = false;
 	emberBackendInterface::IMaterial* MaterialManager::s_pIErrorMaterial = nullptr;
 	emberBackendInterface::IMaterial* MaterialManager::s_pIErrorGizmoMaterial = nullptr;
-	emberCommon::MaterialId MaterialManager::s_defaultShadowMaterialId = emberCommon::invalidMaterialId;
+	ShadowMaterial MaterialManager::s_defaultShadowMaterial;
 	emberDataStructures::NamedSlotMap<emberCommon::MaterialId, MaterialManager::ManagedMaterial> MaterialManager::s_materialSlotMap;
 
 
 
-	// Managed material methods:
-	MaterialManager::ManagedMaterial::ManagedMaterial()
-		: accessRights{ false, false, false }
-		, materialShaderId(emberCommon::invalidMaterialShaderId)
-		, shadowMaterialId(emberCommon::invalidMaterialId)
-		, pIMaterial(nullptr)
-	{
-
-	}
-	MaterialManager::ManagedMaterial::ManagedMaterial(const emberCommon::ResourceAccessRights& accessRights, emberCommon::MaterialShaderId materialShaderId, emberCommon::MaterialId shadowMaterialId, std::unique_ptr<emberBackendInterface::IMaterial> pIMaterial)
-		: accessRights(accessRights)
-		, materialShaderId(materialShaderId)
-		, shadowMaterialId(shadowMaterialId)
-		, pOwnedIMaterial(std::move(pIMaterial))
-		, pIMaterial(pOwnedIMaterial.get())
-	{
-
-	}
-	MaterialManager::ManagedMaterial::~ManagedMaterial() = default;
-	MaterialManager::ManagedMaterial::ManagedMaterial(ManagedMaterial&&) noexcept = default;
-	MaterialManager::ManagedMaterial& MaterialManager::ManagedMaterial::operator=(ManagedMaterial&&) noexcept = default;
-
-
-
-	// Public methods:
+	// Public Methods:
 	// Asset loading:
 	void MaterialManager::LoadMaterialAssets(const std::filesystem::path& directoryPath)
 	{
@@ -81,108 +57,64 @@ namespace emberCore
 		// Create materials:
 		for (const emberAssetLoader::MaterialAsset& materialAsset : materialAssets)
 			CreateMaterial(materialAsset);
+	}
 
-		// Assign default shadow material to all surface materials:
-		if (TryGetMaterialInterface(s_defaultShadowMaterialId) == nullptr)
-			s_defaultShadowMaterialId = FindMaterialId("defaultShadowMaterial");
-		if (TryGetMaterialInterface(s_defaultShadowMaterialId) != nullptr)
+
+
+	// Management:
+	GizmoMaterial MaterialManager::AddMaterial(GizmoMaterialResource&& material)
+	{
+		MaterialResource* pMaterial = StoreMaterial(std::make_unique<GizmoMaterialResource>(std::move(material)), { true, true, true });
+		return pMaterial != nullptr ? GizmoMaterial(static_cast<GizmoMaterialResource&>(*pMaterial)) : GizmoMaterial();
+	}
+	ShadowMaterial MaterialManager::AddMaterial(ShadowMaterialResource&& material)
+	{
+		MaterialResource* pMaterial = StoreMaterial(std::make_unique<ShadowMaterialResource>(std::move(material)), { true, true, true });
+		return pMaterial != nullptr ? ShadowMaterial(static_cast<ShadowMaterialResource&>(*pMaterial)) : ShadowMaterial();
+	}
+	DeferredMaterial MaterialManager::AddMaterial(DeferredMaterialResource&& material)
+	{
+		MaterialResource* pMaterial = StoreMaterial(std::make_unique<DeferredMaterialResource>(std::move(material)), { true, true, true });
+		return pMaterial != nullptr ? DeferredMaterial(static_cast<DeferredMaterialResource&>(*pMaterial)) : DeferredMaterial();
+	}
+	ForwardMaterial MaterialManager::AddMaterial(ForwardMaterialResource&& material)
+	{
+		MaterialResource* pMaterial = StoreMaterial(std::make_unique<ForwardMaterialResource>(std::move(material)), { true, true, true });
+		return pMaterial != nullptr ? ForwardMaterial(static_cast<ForwardMaterialResource&>(*pMaterial)) : ForwardMaterial();
+	}
+	void MaterialManager::DeleteMaterial(const std::string& name)
+	{
+		MaterialResource* pMaterial = FindAccessibleMaterial(name);
+		if (pMaterial == nullptr)
 		{
-			for (emberCommon::MaterialId materialId : s_materialSlotMap.GetActiveIds())
-			{
-				ManagedMaterial* pManagedMaterial = s_materialSlotMap.TryGetValue(materialId);
-				if (pManagedMaterial->pIMaterial != nullptr && emberCommon::IsSurfaceMaterialPass(pManagedMaterial->pIMaterial->GetMaterialPass()) && pManagedMaterial->shadowMaterialId == emberCommon::invalidMaterialId)
-					pManagedMaterial->shadowMaterialId = s_defaultShadowMaterialId;
-			}
+			LOG_WARN("MaterialManager::DeleteMaterial(...) failed. Material '{}' not found or inaccessible.", name);
+			return;
 		}
+		DeleteMaterial(*pMaterial);
 	}
-
-
-
-	// Cloners:
-	GizmoMaterial MaterialManager::CloneGizmoMaterial(const GizmoMaterial& sourceMaterial, const std::string& name)
+	void MaterialManager::DeleteMaterial(Material material)
 	{
-		return CloneGizmoMaterial(sourceMaterial, sourceMaterial.GetRenderMode(), name);
-	}
-	GizmoMaterial MaterialManager::CloneGizmoMaterial(const GizmoMaterial& sourceMaterial, emberCommon::GizmoRenderMode renderMode, const std::string& name)
-	{
-		emberCommon::MaterialId materialId = CloneMaterial(sourceMaterial.m_materialId, emberCommon::MaterialPass::gizmo, emberCommon::MaterialBindingCloneMode::copyBindings, name);
-		emberBackendInterface::IMaterial* pIMaterial = TryGetMaterialInterface(materialId);
-		if (pIMaterial == nullptr)
-			return GizmoMaterial();
-		pIMaterial->SetGizmoRenderMode(renderMode);
-		return GizmoMaterial(materialId);
-	}
-	GizmoMaterial MaterialManager::CloneGizmoMaterialWithDefaultBindings(const GizmoMaterial& sourceMaterial, const std::string& name)
-	{
-		return CloneGizmoMaterialWithDefaultBindings(sourceMaterial, sourceMaterial.GetRenderMode(), name);
-	}
-	GizmoMaterial MaterialManager::CloneGizmoMaterialWithDefaultBindings(const GizmoMaterial& sourceMaterial, emberCommon::GizmoRenderMode renderMode, const std::string& name)
-	{
-		emberCommon::MaterialId materialId = CloneMaterial(sourceMaterial.m_materialId, emberCommon::MaterialPass::gizmo, emberCommon::MaterialBindingCloneMode::defaultBindings, name);
-		emberBackendInterface::IMaterial* pIMaterial = TryGetMaterialInterface(materialId);
-		if (pIMaterial == nullptr)
-			return GizmoMaterial();
-		pIMaterial->SetGizmoRenderMode(renderMode);
-		return GizmoMaterial(materialId);
-	}
-	ShadowMaterial MaterialManager::CloneShadowMaterial(const ShadowMaterial& sourceMaterial, const std::string& name)
-	{
-		emberCommon::MaterialId materialId = CloneMaterial(sourceMaterial.m_materialId, emberCommon::MaterialPass::shadow, emberCommon::MaterialBindingCloneMode::copyBindings, name);
-		return materialId == emberCommon::invalidMaterialId ? ShadowMaterial() : ShadowMaterial(materialId);
-	}
-	DeferredMaterial MaterialManager::CloneDeferredGeometryMaterial(const DeferredMaterial& sourceMaterial, const std::string& name)
-	{
-		emberCommon::MaterialId materialId = CloneMaterial(sourceMaterial.m_materialId, emberCommon::MaterialPass::deferredGeometry, emberCommon::MaterialBindingCloneMode::copyBindings, name);
-		if (materialId != emberCommon::invalidMaterialId)
+		const MaterialResource* pMaterial = material.Get();
+		if (pMaterial == nullptr)
 		{
-			emberCommon::MaterialId shadowMaterialId = TryGetShadowMaterialIdOfSurfaceMaterial(sourceMaterial.m_materialId);
-			if (shadowMaterialId != emberCommon::invalidMaterialId)
-				SetShadowMaterial(materialId, shadowMaterialId);
+			LOG_WARN("MaterialManager::DeleteMaterial(...) failed. Material is empty or expired.");
+			return;
 		}
-		return materialId == emberCommon::invalidMaterialId ? DeferredMaterial() : DeferredMaterial(materialId);
-	}
-	DeferredMaterial MaterialManager::CloneDeferredGeometryMaterialWithDefaultBindings(const DeferredMaterial& sourceMaterial, const std::string& name)
-	{
-		emberCommon::MaterialId materialId = CloneMaterial(sourceMaterial.m_materialId, emberCommon::MaterialPass::deferredGeometry, emberCommon::MaterialBindingCloneMode::defaultBindings, name);
-		if (materialId != emberCommon::invalidMaterialId)
+
+		// Materials owned elsewhere may share their name with a managed material:
+		emberCommon::MaterialId materialId = s_materialSlotMap.Find(pMaterial->GetName());
+		const ManagedMaterial* pManagedMaterial = s_materialSlotMap.TryGetValue(materialId);
+		if (pManagedMaterial == nullptr || pManagedMaterial->pMaterial.get() != pMaterial)
 		{
-			emberCommon::MaterialId shadowMaterialId = TryGetShadowMaterialIdOfSurfaceMaterial(sourceMaterial.m_materialId);
-			if (shadowMaterialId != emberCommon::invalidMaterialId)
-				SetShadowMaterial(materialId, shadowMaterialId);
+			LOG_WARN("MaterialManager::DeleteMaterial(...) failed. Material '{}' is not owned by the material manager.", pMaterial->GetName());
+			return;
 		}
-		return materialId == emberCommon::invalidMaterialId ? DeferredMaterial() : DeferredMaterial(materialId);
-	}
-	ForwardMaterial MaterialManager::CloneForwardMaterial(const ForwardMaterial& sourceMaterial, const std::string& name)
-	{
-		return CloneForwardMaterial(sourceMaterial, sourceMaterial.GetRenderMode(), name);
-	}
-	ForwardMaterial MaterialManager::CloneForwardMaterial(const ForwardMaterial& sourceMaterial, emberCommon::ForwardRenderMode renderMode, const std::string& name)
-	{
-		emberCommon::MaterialId materialId = CloneMaterial(sourceMaterial.m_materialId, emberCommon::MaterialPass::forward, emberCommon::MaterialBindingCloneMode::copyBindings, name);
-		emberBackendInterface::IMaterial* pIMaterial = TryGetMaterialInterface(materialId);
-		if (pIMaterial == nullptr)
-			return ForwardMaterial();
-		pIMaterial->SetForwardRenderMode(renderMode);
-		emberCommon::MaterialId shadowMaterialId = TryGetShadowMaterialIdOfSurfaceMaterial(sourceMaterial.m_materialId);
-		if (shadowMaterialId != emberCommon::invalidMaterialId)
-			SetShadowMaterial(materialId, shadowMaterialId);
-		return ForwardMaterial(materialId);
-	}
-	ForwardMaterial MaterialManager::CloneForwardMaterialWithDefaultBindings(const ForwardMaterial& sourceMaterial, const std::string& name)
-	{
-		return CloneForwardMaterialWithDefaultBindings(sourceMaterial, sourceMaterial.GetRenderMode(), name);
-	}
-	ForwardMaterial MaterialManager::CloneForwardMaterialWithDefaultBindings(const ForwardMaterial& sourceMaterial, emberCommon::ForwardRenderMode renderMode, const std::string& name)
-	{
-		emberCommon::MaterialId materialId = CloneMaterial(sourceMaterial.m_materialId, emberCommon::MaterialPass::forward, emberCommon::MaterialBindingCloneMode::defaultBindings, name);
-		emberBackendInterface::IMaterial* pIMaterial = TryGetMaterialInterface(materialId);
-		if (pIMaterial == nullptr)
-			return ForwardMaterial();
-		pIMaterial->SetForwardRenderMode(renderMode);
-		emberCommon::MaterialId shadowMaterialId = TryGetShadowMaterialIdOfSurfaceMaterial(sourceMaterial.m_materialId);
-		if (shadowMaterialId != emberCommon::invalidMaterialId)
-			SetShadowMaterial(materialId, shadowMaterialId);
-		return ForwardMaterial(materialId);
+		if (!pManagedMaterial->accessRights.isDeletable)
+		{
+			LOG_WARN("MaterialManager::DeleteMaterial(...) failed. Material '{}' is pinned until shutdown.", pMaterial->GetName());
+			return;
+		}
+		s_materialSlotMap.Remove(materialId);
 	}
 
 
@@ -190,75 +122,57 @@ namespace emberCore
 	// Getters:
 	Material MaterialManager::TryGetMaterial(const std::string& name)
 	{
-		emberCommon::MaterialId materialId = TryGetMaterialId(name);
-		if (TryGetMaterialInterface(materialId) == nullptr)
+		MaterialResource* pMaterial = FindAccessibleMaterial(name);
+		if (pMaterial == nullptr)
 		{
 			LOG_WARN("MaterialManager::TryGetMaterial(...) failed. Material '{}' not found or inaccessible.", name);
-			return GetMaterial(FindMaterialId("errorMaterial"));
+			pMaterial = FindMaterial("errorMaterial");
 		}
-		return Material(materialId);
+		return pMaterial != nullptr ? Material(*pMaterial) : Material();
 	}
 	GizmoMaterial MaterialManager::TryGetGizmoMaterial(const std::string& name)
 	{
-		emberCommon::MaterialId materialId = TryGetMaterialId(name);
-		emberBackendInterface::IMaterial* pIMaterial = TryGetMaterialInterface(materialId);
-		if (pIMaterial == nullptr || pIMaterial->GetMaterialPass() != emberCommon::MaterialPass::gizmo)
+		GizmoMaterialResource* pMaterial = dynamic_cast<GizmoMaterialResource*>(FindAccessibleMaterial(name));
+		if (pMaterial == nullptr)
 		{
 			LOG_WARN("MaterialManager::TryGetGizmoMaterial(...) failed. Material '{}' not found, inaccessible, or not a gizmo material.", name);
 			return GizmoMaterial();
 		}
-		return GizmoMaterial(materialId);
+		return *pMaterial;
 	}
 	ShadowMaterial MaterialManager::TryGetShadowMaterial(const std::string& name)
 	{
-		emberCommon::MaterialId materialId = TryGetMaterialId(name);
-		emberBackendInterface::IMaterial* pIMaterial = TryGetMaterialInterface(materialId);
-		if (pIMaterial == nullptr || pIMaterial->GetMaterialPass() != emberCommon::MaterialPass::shadow)
+		ShadowMaterialResource* pMaterial = dynamic_cast<ShadowMaterialResource*>(FindAccessibleMaterial(name));
+		if (pMaterial == nullptr)
 		{
 			LOG_WARN("MaterialManager::TryGetShadowMaterial(...) failed. Material '{}' not found, inaccessible, or not a shadow material.", name);
 			return ShadowMaterial();
 		}
-		return ShadowMaterial(materialId);
+		return *pMaterial;
 	}
 	ShadowMaterial MaterialManager::GetDefaultShadowMaterial()
 	{
-		return GetShadowMaterial(s_defaultShadowMaterialId);
+		return s_defaultShadowMaterial;
 	}
 	DeferredMaterial MaterialManager::TryGetDeferredMaterial(const std::string& name)
 	{
-		emberCommon::MaterialId materialId = TryGetMaterialId(name);
-		emberBackendInterface::IMaterial* pIMaterial = TryGetMaterialInterface(materialId);
-		if (pIMaterial == nullptr || pIMaterial->GetMaterialPass() != emberCommon::MaterialPass::deferredGeometry)
+		DeferredMaterialResource* pMaterial = dynamic_cast<DeferredMaterialResource*>(FindAccessibleMaterial(name));
+		if (pMaterial == nullptr)
 		{
 			LOG_WARN("MaterialManager::TryGetDeferredMaterial(...) failed. Material '{}' not found, inaccessible, or not a deferred material.", name);
 			return DeferredMaterial();
 		}
-		return DeferredMaterial(materialId);
+		return *pMaterial;
 	}
 	ForwardMaterial MaterialManager::TryGetForwardMaterial(const std::string& name)
 	{
-		emberCommon::MaterialId materialId = TryGetMaterialId(name);
-		emberBackendInterface::IMaterial* pIMaterial = TryGetMaterialInterface(materialId);
-		if (pIMaterial == nullptr || pIMaterial->GetMaterialPass() != emberCommon::MaterialPass::forward)
+		ForwardMaterialResource* pMaterial = dynamic_cast<ForwardMaterialResource*>(FindAccessibleMaterial(name));
+		if (pMaterial == nullptr)
 		{
 			LOG_WARN("MaterialManager::TryGetForwardMaterial(...) failed. Material '{}' not found, inaccessible, or not a forward material.", name);
 			return ForwardMaterial();
 		}
-		return ForwardMaterial(materialId);
-	}
-
-
-
-	// Deleter:
-	void MaterialManager::DeleteMaterial(const std::string& name)
-	{
-		emberCommon::MaterialId materialId = TryGetMaterialId(name);
-		if (materialId == emberCommon::invalidMaterialId)
-		{
-			LOG_WARN("MaterialManager::DeleteMaterial(...) failed. Material '{}' not found or inaccessible.", name);
-			return;
-		}
-		DeleteMaterial(materialId);
+		return *pMaterial;
 	}
 
 
@@ -284,7 +198,7 @@ namespace emberCore
 
 
 
-	// Private methods:
+	// Private Methods:
 	// Initialization/Cleanup:
 	void MaterialManager::Init()
 	{
@@ -295,17 +209,22 @@ namespace emberCore
 
 		LoadMaterialAssets(std::filesystem::path(ENGINE_SHADERS_DIR) / "materialAssets");
 		DefaultGpuResources::InitializeBuiltInMaterials(
-			TakeMaterialOwnership("outlineMaterial"),
-			TakeMaterialOwnership("defaultShadowMaterial"),
-			TakeMaterialOwnership("pbrDeferredLightingMaterial"),
-			TakeMaterialOwnership("presentMaterial"));
+			TakeBackendMaterial("outlineMaterial"),
+			TakeBackendMaterial("pbrDeferredLightingMaterial"),
+			TakeBackendMaterial("presentMaterial"));
 
-		s_pIErrorMaterial = TryGetMaterialInterface(FindMaterialId("errorMaterial"));
-		if (s_pIErrorMaterial == nullptr)
+		MaterialResource* pErrorMaterial = FindMaterial("errorMaterial");
+		if (pErrorMaterial == nullptr)
 			throw std::runtime_error("MaterialManager::Init() failed. errorMaterial is missing.");
-		s_pIErrorGizmoMaterial = TryGetMaterialInterface(FindMaterialId("errorGizmoMaterial"));
-		if (s_pIErrorGizmoMaterial == nullptr || s_pIErrorGizmoMaterial->GetMaterialPass() != emberCommon::MaterialPass::gizmo)
+		s_pIErrorMaterial = pErrorMaterial->GetInterfaceHandle();
+		GizmoMaterialResource* pErrorGizmoMaterial = dynamic_cast<GizmoMaterialResource*>(FindMaterial("errorGizmoMaterial"));
+		if (pErrorGizmoMaterial == nullptr)
 			throw std::runtime_error("MaterialManager::Init() failed. errorGizmoMaterial is missing or is not a gizmo material.");
+		s_pIErrorGizmoMaterial = pErrorGizmoMaterial->GetInterfaceHandle();
+		ShadowMaterialResource* pDefaultShadowMaterial = dynamic_cast<ShadowMaterialResource*>(FindMaterial("defaultShadowMaterial"));
+		if (pDefaultShadowMaterial == nullptr)
+			throw std::runtime_error("MaterialManager::Init() failed. defaultShadowMaterial is missing or is not a shadow material.");
+		s_defaultShadowMaterial = *pDefaultShadowMaterial;
 
 		s_isInitialized = true;
 	}
@@ -316,25 +235,23 @@ namespace emberCore
 
 		s_pIErrorMaterial = nullptr;
 		s_pIErrorGizmoMaterial = nullptr;
+		s_defaultShadowMaterial = ShadowMaterial();
 
 		for (emberCommon::MaterialId materialId : s_materialSlotMap.GetActiveIds())
-		{
-			std::optional<ManagedMaterial> managedMaterial = s_materialSlotMap.Remove(materialId);
-			RetireMaterial(std::move(managedMaterial->pOwnedIMaterial));
-		}
-		s_defaultShadowMaterialId = emberCommon::invalidMaterialId;
+			s_materialSlotMap.Remove(materialId);
 		s_isInitialized = false;
 	}
 
 
 
-	// Creation/Cloning:
-	emberCommon::MaterialId MaterialManager::CreateMaterial(const emberAssetLoader::MaterialAsset& materialAsset)
+	// Creation:
+	void MaterialManager::CreateMaterial(const emberAssetLoader::MaterialAsset& materialAsset)
 	{
-		if (TryGetMaterialInterface(FindMaterialId(materialAsset.materialName)) != nullptr)
+		const std::string& name = materialAsset.materialName;
+		if (FindMaterial(name) != nullptr)
 		{
-			LOG_WARN("Material '{}' already exists, returning invalid handle.", materialAsset.materialName);
-			return emberCommon::invalidMaterialId;
+			LOG_WARN("MaterialManager::CreateMaterial(...) failed. Material '{}' already exists.", name);
+			return;
 		}
 
 		MaterialShader materialShader = MaterialShaderManager::CreateMaterialShader(materialAsset);
@@ -342,7 +259,7 @@ namespace emberCore
 		{
 			materialAsset.GetMaterialPass(),
 			std::monostate{},
-			materialAsset.materialName
+			name
 		};
 		if (materialCreateInfo.materialPass == emberCommon::MaterialPass::gizmo)
 			materialCreateInfo.renderMode = std::get<emberAssetLoader::MaterialAsset::GizmoSettings>(materialAsset.renderModeSettings).renderMode;
@@ -351,211 +268,74 @@ namespace emberCore
 
 		std::unique_ptr<emberBackendInterface::IMaterial> pIMaterial(GpuResourceFactory::CreateMaterial(materialShader.TryGetInterfaceHandle(), materialCreateInfo));
 		if (pIMaterial == nullptr)
-			throw std::runtime_error("MaterialManager::CreateMaterial(...) failed. Gpu resource factory returned nullptr for: " + materialAsset.materialName);
+			throw std::runtime_error("MaterialManager::CreateMaterial(...) failed. Gpu resource factory returned nullptr for: " + name);
 		if (pIMaterial->GetMaterialPass() != materialCreateInfo.materialPass)
-			throw std::runtime_error("MaterialManager::CreateMaterial(...) failed. Gpu resource factory returned a material with the wrong material pass: " + materialAsset.materialName);
+			throw std::runtime_error("MaterialManager::CreateMaterial(...) failed. Gpu resource factory returned a material with the wrong material pass: " + name);
 
-		return AddMaterial(materialAsset.materialName, materialAsset.accessRights, materialShader.m_materialShaderId, std::move(pIMaterial));
-	}
-	emberCommon::MaterialId MaterialManager::CloneMaterial(emberCommon::MaterialId sourceMaterialId, emberCommon::MaterialPass expectedMaterialPass, emberCommon::MaterialBindingCloneMode bindingCloneMode, const std::string& name)
-	{
-		emberBackendInterface::IMaterial* pSourceIMaterial = TryGetMaterialInterface(sourceMaterialId);
-		if (pSourceIMaterial == nullptr)
-			throw std::runtime_error("MaterialManager::CloneMaterial(...) failed. Source material is invalid or expired.");
-		if (pSourceIMaterial->GetMaterialPass() != expectedMaterialPass)
-			throw std::runtime_error("MaterialManager::CloneMaterial(...) failed. Source material has the wrong material pass.");
-		if (TryGetMaterialInterface(FindMaterialId(name)) != nullptr)
+		// The constructors are private, so std::make_unique cannot be used:
+		bool isMutable = materialAsset.accessRights.isMutable;
+		std::unique_ptr<MaterialResource> pMaterial;
+		switch (materialCreateInfo.materialPass)
 		{
-			LOG_WARN("Material '{}' already exists, returning invalid handle.", name);
-			return emberCommon::invalidMaterialId;
+			case emberCommon::MaterialPass::gizmo:
+				pMaterial.reset(new GizmoMaterialResource(name, std::move(pIMaterial), isMutable));
+				break;
+			case emberCommon::MaterialPass::shadow:
+				pMaterial.reset(new ShadowMaterialResource(name, std::move(pIMaterial), isMutable));
+				break;
+			case emberCommon::MaterialPass::deferredGeometry:
+				pMaterial.reset(new DeferredMaterialResource(name, std::move(pIMaterial), isMutable));
+				break;
+			case emberCommon::MaterialPass::forward:
+				pMaterial.reset(new ForwardMaterialResource(name, std::move(pIMaterial), isMutable));
+				break;
+			default:
+				pMaterial.reset(new MaterialResource(name, std::move(pIMaterial), isMutable));
+				break;
 		}
-
-		emberCommon::MaterialShaderId materialShaderId = TryGetMaterialShaderId(sourceMaterialId);
-		if (materialShaderId == emberCommon::invalidMaterialShaderId || MaterialShaderManager::TryGetMaterialShaderInterface(materialShaderId) == nullptr)
-			throw std::runtime_error("MaterialManager::CloneMaterial(...) failed. Source material shader is invalid or expired.");
-
-		emberCommon::MaterialCloneInfo materialCloneInfo{ bindingCloneMode, name };
-		std::unique_ptr<emberBackendInterface::IMaterial> pIMaterial(GpuResourceFactory::CloneMaterial(pSourceIMaterial, materialCloneInfo));
-		if (pIMaterial == nullptr)
-			throw std::runtime_error("MaterialManager::CloneMaterial(...) failed. Gpu resource factory returned nullptr for: " + name);
-		if (pIMaterial->GetMaterialPass() != expectedMaterialPass)
-			throw std::runtime_error("MaterialManager::CloneMaterial(...) failed. Gpu resource factory returned a material with the wrong material pass: " + name);
-
-		emberCommon::ResourceAccessRights accessRights{ true, true, true };
-		return AddMaterial(name, accessRights, materialShaderId, std::move(pIMaterial));
-	}
-
-
-
-	// Getters:
-	Material MaterialManager::GetMaterial(emberCommon::MaterialId materialId)
-	{
-		if (TryGetMaterialInterface(materialId) == nullptr)
-			throw std::runtime_error("MaterialManager::GetMaterial(...) failed. Material is invalid or expired.");
-		return Material(materialId);
-	}
-	GizmoMaterial MaterialManager::GetGizmoMaterial(emberCommon::MaterialId materialId)
-	{
-		emberBackendInterface::IMaterial* pIMaterial = TryGetMaterialInterface(materialId);
-		if (pIMaterial == nullptr || pIMaterial->GetMaterialPass() != emberCommon::MaterialPass::gizmo)
-			throw std::runtime_error("MaterialManager::GetGizmoMaterial(...) failed. Material is invalid, expired, or not a gizmo material.");
-		return GizmoMaterial(materialId);
-	}
-	ShadowMaterial MaterialManager::GetShadowMaterial(emberCommon::MaterialId materialId)
-	{
-		emberBackendInterface::IMaterial* pIMaterial = TryGetMaterialInterface(materialId);
-		if (pIMaterial == nullptr || pIMaterial->GetMaterialPass() != emberCommon::MaterialPass::shadow)
-			throw std::runtime_error("MaterialManager::GetShadowMaterial(...) failed. Material is invalid, expired, or not a shadow material.");
-		return ShadowMaterial(materialId);
-	}
-	ShadowMaterial MaterialManager::GetShadowMaterialForSurfaceMaterial(emberCommon::MaterialId surfaceMaterialId)
-	{
-		return GetShadowMaterial(TryGetShadowMaterialIdOfSurfaceMaterial(surfaceMaterialId));
-	}
-	DeferredMaterial MaterialManager::GetDeferredMaterial(emberCommon::MaterialId materialId)
-	{
-		emberBackendInterface::IMaterial* pIMaterial = TryGetMaterialInterface(materialId);
-		if (pIMaterial == nullptr || pIMaterial->GetMaterialPass() != emberCommon::MaterialPass::deferredGeometry)
-			throw std::runtime_error("MaterialManager::GetDeferredMaterial(...) failed. Material is invalid, expired, or not a deferred material.");
-		return DeferredMaterial(materialId);
-	}
-	ForwardMaterial MaterialManager::GetForwardMaterial(emberCommon::MaterialId materialId)
-	{
-		emberBackendInterface::IMaterial* pIMaterial = TryGetMaterialInterface(materialId);
-		if (pIMaterial == nullptr || pIMaterial->GetMaterialPass() != emberCommon::MaterialPass::forward)
-			throw std::runtime_error("MaterialManager::GetForwardMaterial(...) failed. Material is invalid, expired, or not a forward material.");
-		return ForwardMaterial(materialId);
-	}
-	emberCommon::MaterialId MaterialManager::TryGetMaterialId(const std::string& name)
-	{
-		emberCommon::MaterialId materialId = FindMaterialId(name);
-		const ManagedMaterial* pManagedMaterial = s_materialSlotMap.TryGetValue(materialId);
-		if (pManagedMaterial == nullptr || pManagedMaterial->pIMaterial == nullptr || !pManagedMaterial->accessRights.isAccessible)
-			return emberCommon::invalidMaterialId;
-		return materialId;
-	}
-	emberBackendInterface::IMaterial* MaterialManager::TryGetMaterialInterface(emberCommon::MaterialId materialId)
-	{
-		ManagedMaterial* pManagedMaterial = s_materialSlotMap.TryGetValue(materialId);
-		return pManagedMaterial != nullptr ? pManagedMaterial->pIMaterial : nullptr;
-	}
-	std::optional<std::string> MaterialManager::TryGetMaterialName(emberCommon::MaterialId materialId)
-	{
-		if (TryGetMaterialInterface(materialId) == nullptr)
-			return std::nullopt;
-		return s_materialSlotMap.TryGetName(materialId);
-	}
-	emberCommon::MaterialId MaterialManager::TryGetShadowMaterialIdOfSurfaceMaterial(emberCommon::MaterialId surfaceMaterialId)
-	{
-		emberBackendInterface::IMaterial* pSurfaceIMaterial = TryGetMaterialInterface(surfaceMaterialId);
-		if (pSurfaceIMaterial == nullptr || !emberCommon::IsSurfaceMaterialPass(pSurfaceIMaterial->GetMaterialPass()))
-			return emberCommon::invalidMaterialId;
-
-		ManagedMaterial* pManagedMaterial = s_materialSlotMap.TryGetValue(surfaceMaterialId);
-		emberCommon::MaterialId& shadowMaterialId = pManagedMaterial->shadowMaterialId;
-		emberBackendInterface::IMaterial* pShadowIMaterial = TryGetMaterialInterface(shadowMaterialId);
-		if (pShadowIMaterial == nullptr || pShadowIMaterial->GetMaterialPass() != emberCommon::MaterialPass::shadow)
-			shadowMaterialId = s_defaultShadowMaterialId;
-
-		pShadowIMaterial = TryGetMaterialInterface(shadowMaterialId);
-		if (pShadowIMaterial == nullptr || pShadowIMaterial->GetMaterialPass() != emberCommon::MaterialPass::shadow)
-			return emberCommon::invalidMaterialId;
-		return shadowMaterialId;
-	}
-	emberCommon::MaterialShaderId MaterialManager::TryGetMaterialShaderId(emberCommon::MaterialId materialId)
-	{
-		const ManagedMaterial* pManagedMaterial = s_materialSlotMap.TryGetValue(materialId);
-		return pManagedMaterial != nullptr && pManagedMaterial->pIMaterial != nullptr ? pManagedMaterial->materialShaderId : emberCommon::invalidMaterialShaderId;
-	}
-	bool MaterialManager::IsMaterialMutable(emberCommon::MaterialId materialId)
-	{
-		const ManagedMaterial* pManagedMaterial = s_materialSlotMap.TryGetValue(materialId);
-		return pManagedMaterial != nullptr && pManagedMaterial->pIMaterial != nullptr && pManagedMaterial->accessRights.isMutable;
-	}
-
-
-
-	// Setters:
-	void MaterialManager::SetShadowMaterial(emberCommon::MaterialId surfaceMaterialId, emberCommon::MaterialId shadowMaterialId)
-	{
-		emberBackendInterface::IMaterial* pSurfaceIMaterial = TryGetMaterialInterface(surfaceMaterialId);
-		if (pSurfaceIMaterial == nullptr)
-			throw std::runtime_error("MaterialManager::SetShadowMaterial(...) failed. Surface material is invalid or expired.");
-		if (!emberCommon::IsSurfaceMaterialPass(pSurfaceIMaterial->GetMaterialPass()))
-			throw std::runtime_error("MaterialManager::SetShadowMaterial(...) failed. Material is not a deferred or forward material.");
-
-		emberBackendInterface::IMaterial* pShadowIMaterial = TryGetMaterialInterface(shadowMaterialId);
-		if (pShadowIMaterial == nullptr)
-			throw std::runtime_error("MaterialManager::SetShadowMaterial(...) failed. Shadow material is invalid or expired.");
-		if (pShadowIMaterial->GetMaterialPass() != emberCommon::MaterialPass::shadow)
-			throw std::runtime_error("MaterialManager::SetShadowMaterial(...) failed. Material is not a shadow material.");
-
-		s_materialSlotMap.TryGetValue(surfaceMaterialId)->shadowMaterialId = shadowMaterialId;
-	}
-	void MaterialManager::ResetShadowMaterial(emberCommon::MaterialId surfaceMaterialId)
-	{
-		emberBackendInterface::IMaterial* pSurfaceIMaterial = TryGetMaterialInterface(surfaceMaterialId);
-		if (pSurfaceIMaterial == nullptr)
-			throw std::runtime_error("MaterialManager::ResetShadowMaterial(...) failed. Surface material is invalid or expired.");
-		if (!emberCommon::IsSurfaceMaterialPass(pSurfaceIMaterial->GetMaterialPass()))
-			throw std::runtime_error("MaterialManager::ResetShadowMaterial(...) failed. Material is not a deferred or forward material.");
-
-		s_materialSlotMap.TryGetValue(surfaceMaterialId)->shadowMaterialId = s_defaultShadowMaterialId;
-	}
-
-
-
-	// Deleter:
-	void MaterialManager::DeleteMaterial(emberCommon::MaterialId materialId)
-	{
-		ManagedMaterial* pManagedMaterial = s_materialSlotMap.TryGetValue(materialId);
-		if (pManagedMaterial == nullptr || pManagedMaterial->pIMaterial == nullptr)
-			return;
-		if (!pManagedMaterial->accessRights.isDeletable)
-		{
-			LOG_WARN("MaterialManager::DeleteMaterial(...) failed. Material '{}' is pinned until shutdown.", *s_materialSlotMap.TryGetName(materialId));
-			return;
-		}
-
-		std::optional<ManagedMaterial> managedMaterial = s_materialSlotMap.Remove(materialId);
-		RetireMaterial(std::move(managedMaterial->pOwnedIMaterial));
+		StoreMaterial(std::move(pMaterial), materialAsset.accessRights);
 	}
 
 
 
 	// Management:
-	emberCommon::MaterialId MaterialManager::AddMaterial(const std::string& name, const emberCommon::ResourceAccessRights& accessRights, emberCommon::MaterialShaderId materialShaderId, std::unique_ptr<emberBackendInterface::IMaterial> pIMaterial)
+	MaterialResource* MaterialManager::StoreMaterial(std::unique_ptr<MaterialResource> pMaterial, const emberCommon::ResourceAccessRights& accessRights)
 	{
-		if (pIMaterial == nullptr)
-			throw std::runtime_error("MaterialManager::AddMaterial(...) failed. pIMaterial is nullptr.");
-		if (MaterialShaderManager::TryGetMaterialShaderInterface(materialShaderId) == nullptr)
-			throw std::runtime_error("MaterialManager::AddMaterial(...) failed. MaterialShader is invalid or expired.");
-		if (TryGetMaterialInterface(FindMaterialId(name)) != nullptr)
-			throw std::runtime_error("MaterialManager::AddMaterial(...) failed. Material already exists: " + name);
-
-		emberCommon::MaterialId shadowMaterialId = emberCommon::IsSurfaceMaterialPass(pIMaterial->GetMaterialPass()) ? s_defaultShadowMaterialId : emberCommon::invalidMaterialId;
-		return s_materialSlotMap.Add(name, ManagedMaterial(accessRights, materialShaderId, shadowMaterialId, std::move(pIMaterial)));
+		if (!pMaterial->IsValid())
+		{
+			LOG_WARN("MaterialManager::AddMaterial(...) failed. Material '{}' is uninitialized.", pMaterial->GetName());
+			return nullptr;
+		}
+		std::string name = pMaterial->GetName();
+		if (name.empty())
+		{
+			LOG_WARN("MaterialManager::AddMaterial(...) failed. Managed materials require a name.");
+			return nullptr;
+		}
+		if (FindMaterial(name) != nullptr)
+		{
+			LOG_WARN("MaterialManager::AddMaterial(...) failed. Material '{}' already exists.", name);
+			return nullptr;
+		}
+		MaterialResource* pStoredMaterial = pMaterial.get();
+		s_materialSlotMap.Add(name, ManagedMaterial{ accessRights, std::move(pMaterial) });
+		return pStoredMaterial;
 	}
-	std::unique_ptr<emberBackendInterface::IMaterial> MaterialManager::TakeMaterialOwnership(const std::string& name)
+	MaterialResource* MaterialManager::FindMaterial(const std::string& name)
 	{
-		emberCommon::MaterialId materialId = FindMaterialId(name);
-		ManagedMaterial* pManagedMaterial = s_materialSlotMap.TryGetValue(materialId);
-		if (pManagedMaterial == nullptr || pManagedMaterial->pIMaterial == nullptr)
-			throw std::runtime_error("MaterialManager::TakeMaterialOwnership(...) failed. Material not found: " + name);
-		if (pManagedMaterial->pOwnedIMaterial == nullptr)
-			throw std::runtime_error("MaterialManager::TakeMaterialOwnership(...) failed. Material ownership was already transferred: " + name);
-
-		// Keep the slot and its non-owning pIMaterial pointer valid after transferring ownership.
-		// Core handles, especially the default shadow material ids stored by surface materials, continue to reference this slot.
-		return std::move(pManagedMaterial->pOwnedIMaterial);
+		const ManagedMaterial* pManagedMaterial = s_materialSlotMap.TryGetValue(s_materialSlotMap.Find(name));
+		return pManagedMaterial != nullptr ? pManagedMaterial->pMaterial.get() : nullptr;
 	}
-	void MaterialManager::RetireMaterial(std::unique_ptr<emberBackendInterface::IMaterial> pIMaterial)
+	MaterialResource* MaterialManager::FindAccessibleMaterial(const std::string& name)
 	{
-		if (pIMaterial != nullptr)
-			GpuResourceFactory::RetireMaterial(pIMaterial.release());
+		const ManagedMaterial* pManagedMaterial = s_materialSlotMap.TryGetValue(s_materialSlotMap.Find(name));
+		return pManagedMaterial != nullptr && pManagedMaterial->accessRights.isAccessible ? pManagedMaterial->pMaterial.get() : nullptr;
 	}
-	emberCommon::MaterialId MaterialManager::FindMaterialId(const std::string& name)
+	std::unique_ptr<emberBackendInterface::IMaterial> MaterialManager::TakeBackendMaterial(const std::string& name)
 	{
-		return s_materialSlotMap.Find(name);
+		std::optional<ManagedMaterial> managedMaterial = s_materialSlotMap.Remove(s_materialSlotMap.Find(name));
+		if (!managedMaterial)
+			throw std::runtime_error("MaterialManager::TakeBackendMaterial(...) failed. Material not found: " + name);
+		return std::move(managedMaterial->pMaterial->m_pIMaterial);
 	}
 }

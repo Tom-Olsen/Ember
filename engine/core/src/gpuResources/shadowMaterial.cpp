@@ -1,42 +1,42 @@
 #include "shadowMaterial.h"
 #include "iMaterial.h"
-#include "materialManager.h"
-#include <stdexcept>
+#include <utility>
 
 
 
 namespace emberCore
 {
-	// Public methods:
+	// Public Methods:
 	// Constructor/Destructor:
-	ShadowMaterial::ShadowMaterial()
-		: Material()
+	ShadowMaterialResource::ShadowMaterialResource() = default;
+	ShadowMaterialResource::~ShadowMaterialResource() = default;
+
+
+
+	// Movable:
+	ShadowMaterialResource::ShadowMaterialResource(ShadowMaterialResource&& other) noexcept = default;
+	ShadowMaterialResource& ShadowMaterialResource::operator=(ShadowMaterialResource&& other) noexcept = default;
+
+
+
+	// Copy:
+	ShadowMaterialResource ShadowMaterialResource::Copy(const std::string& name) const
+	{
+		return ShadowMaterialResource(*this, emberCommon::MaterialBindingCloneMode::copyBindings, name);
+	}
+
+
+
+	// Private Methods:
+	// Constructors:
+	ShadowMaterialResource::ShadowMaterialResource(const std::string& name, std::unique_ptr<emberBackendInterface::IMaterial> pIMaterial, bool isMutable)
+		: MaterialResource(name, std::move(pIMaterial), isMutable)
 	{
 
 	}
-	ShadowMaterial::~ShadowMaterial()
+	ShadowMaterialResource::ShadowMaterialResource(const ShadowMaterialResource& source, emberCommon::MaterialBindingCloneMode bindingCloneMode, const std::string& name)
+		: MaterialResource(source, bindingCloneMode, name)
 	{
 
-	}
-
-
-
-	// Cloning:
-	ShadowMaterial ShadowMaterial::Clone(const std::string& name) const
-	{
-		return MaterialManager::CloneShadowMaterial(*this, name);
-	}
-
-
-
-	// Private methods:
-	ShadowMaterial::ShadowMaterial(emberCommon::MaterialId materialId)
-		: Material(materialId)
-	{
-		emberBackendInterface::IMaterial* pIMaterial = TryGetInterfaceHandle();
-		if (pIMaterial == nullptr)
-			throw std::runtime_error("ShadowMaterial::ShadowMaterial(...) failed. Material is invalid or expired.");
-		if (pIMaterial->GetMaterialPass() != emberCommon::MaterialPass::shadow)
-			throw std::runtime_error("ShadowMaterial::ShadowMaterial(...) failed. IMaterial is not a shadow material.");
 	}
 }

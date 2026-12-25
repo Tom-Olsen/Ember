@@ -92,7 +92,7 @@ namespace emberEcs
 		m_mesh = mesh;
 		SyncSubmeshProperties();
 	}
-	void MeshRenderer::SetMaterial(const Material& material, uint32_t submeshIndex)
+	void MeshRenderer::SetMaterial(Material material, uint32_t submeshIndex)
 	{
 		SyncSubmeshProperties();
 		if (submeshIndex >= m_submeshProperties.size())
@@ -231,13 +231,13 @@ namespace emberEcs
 			m_submeshProperties[submeshIndex].callProperties = CallProperties(errorMaterial);
 		}
 	}
-	void MeshRenderer::AssignMaterial(uint32_t submeshIndex, const Material& material)
+	void MeshRenderer::AssignMaterial(uint32_t submeshIndex, Material material)
 	{
 		// Invalid materials fall back to the error material.
 		// CallProperties are bound to a material and only rebuilt when it changes:
 		Material resolvedMaterial = material.IsValid() ? material : MaterialManager::TryGetMaterial("errorMaterial");
 		SubmeshProperties& submeshProperties = m_submeshProperties[submeshIndex];
-		if (submeshProperties.material.GetName() == resolvedMaterial.GetName())
+		if (submeshProperties.material == resolvedMaterial)
 			return;
 		submeshProperties.material = resolvedMaterial;
 		submeshProperties.callProperties = CallProperties(resolvedMaterial);

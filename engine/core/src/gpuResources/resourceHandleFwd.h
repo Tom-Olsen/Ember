@@ -12,8 +12,13 @@ namespace emberCore
 	class BufferResource;
 	template<typename T>
 	class BufferTypedResource;
+	class DeferredMaterialResource;
+	class ForwardMaterialResource;
+	class GizmoMaterialResource;
 	class InstanceBufferResource;
+	class MaterialResource;
 	class MeshResource;
+	class ShadowMaterialResource;
 	class Texture2dResource;
 	class Texture3dResource;
 	class TextureCubeResource;
@@ -27,8 +32,13 @@ namespace emberCore
 	using Buffer = ResourceHandle<BufferResource>;
 	template<typename T>
 	using BufferTyped = ResourceHandle<BufferTypedResource<T>>;
+	using DeferredMaterial = ResourceHandle<DeferredMaterialResource>;
+	using ForwardMaterial = ResourceHandle<ForwardMaterialResource>;
+	using GizmoMaterial = ResourceHandle<GizmoMaterialResource>;
 	using InstanceBuffer = ResourceHandle<InstanceBufferResource>;
+	using Material = ResourceHandle<MaterialResource>;
 	using Mesh = ResourceHandle<MeshResource>;
+	using ShadowMaterial = ResourceHandle<ShadowMaterialResource>;
 	using Texture = ResourceHandle<TextureResource>;
 	using Texture2d = ResourceHandle<Texture2dResource>;
 	using Texture3d = ResourceHandle<Texture3dResource>;

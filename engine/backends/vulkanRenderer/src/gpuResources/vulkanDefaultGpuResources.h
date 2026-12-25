@@ -44,7 +44,6 @@ namespace vulkanRendererBackend
 		std::unique_ptr<Sampler> m_pShadowSampler;
 		// Materials:
 		std::unique_ptr<Material> m_pDefaultOutlineMaterial;
-		std::unique_ptr<Material> m_pDefaultShadowMaterial;
 		std::unique_ptr<Material> m_pDefaultDeferredLightingMaterial;
 		std::unique_ptr<Material> m_pDefaultPresentMaterial;
 		// Compute Shaders:
@@ -89,7 +88,6 @@ namespace vulkanRendererBackend
 
 		// Materials:
 		Material* GetDefaultOutlineMaterial();
-		Material* GetDefaultShadowMaterial();
 		Material* GetDefaultDeferredLightingMaterial();
 		Material* GetDefaultPresentMaterial();
 
@@ -114,7 +112,6 @@ namespace vulkanRendererBackend
 		// Built-in materials:
 		void InitializeBuiltInMaterials(
 			std::unique_ptr<emberBackendInterface::IMaterial> pOutlineMaterial,
-			std::unique_ptr<emberBackendInterface::IMaterial> pDefaultShadowMaterial,
 			std::unique_ptr<emberBackendInterface::IMaterial> pDeferredLightingMaterial,
 			std::unique_ptr<emberBackendInterface::IMaterial> pPresentMaterial) override;
 

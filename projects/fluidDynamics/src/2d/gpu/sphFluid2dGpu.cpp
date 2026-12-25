@@ -201,11 +201,11 @@ namespace fluidDynamics
 		Gizmo::DrawBounds(localToWorldMatrix, m_settings.fluidBounds, 0.01f);
 		m_tripleBufferState.MarkRead();
 		uint32_t readDataIndex = m_tripleBufferState.GetReadIndex();
-		m_particleMaterial.SetBuffer("positionBuffer", m_tripleData.positionBuffer.GetBuffer(readDataIndex));
-		m_particleMaterial.SetBuffer("velocityBuffer", m_tripleData.velocityBuffer.GetBuffer(readDataIndex));
-		m_particleMaterial.SetBuffer("densityBuffer", m_tripleData.densityBuffer.GetBuffer(readDataIndex));
-		m_particleMaterial.SetBuffer("normalBuffer", m_tripleData.normalBuffer.GetBuffer(readDataIndex));
-		m_particleMaterial.SetBuffer("curvatureBuffer", m_tripleData.curvatureBuffer.GetBuffer(readDataIndex));
+		m_particleMaterial->SetBuffer("positionBuffer", m_tripleData.positionBuffer.GetBuffer(readDataIndex));
+		m_particleMaterial->SetBuffer("velocityBuffer", m_tripleData.velocityBuffer.GetBuffer(readDataIndex));
+		m_particleMaterial->SetBuffer("densityBuffer", m_tripleData.densityBuffer.GetBuffer(readDataIndex));
+		m_particleMaterial->SetBuffer("normalBuffer", m_tripleData.normalBuffer.GetBuffer(readDataIndex));
+		m_particleMaterial->SetBuffer("curvatureBuffer", m_tripleData.curvatureBuffer.GetBuffer(readDataIndex));
 		DrawData drawData(localToWorldMatrix, m_particleMesh, m_particleMaterial, m_particleCount, InstanceBuffer(), false, false);
 		Renderer::DrawMesh(drawData, m_callProperties);
 	}
@@ -525,16 +525,16 @@ namespace fluidDynamics
 		m_computeShaders.SetSurfaceTension(m_settings.surfaceTension);
 		m_computeShaders.SetCollisionDampening(m_settings.collisionDampening);
 		m_computeShaders.SetTargetDensity(m_settings.targetDensity);
-		m_particleMaterial.SetValue("Values", "targetDensity", m_settings.targetDensity);
+		m_particleMaterial->SetValue("Values", "targetDensity", m_settings.targetDensity);
 		m_computeShaders.SetPressureMultiplier(m_settings.pressureMultiplier);
 		m_computeShaders.SetNearPressureRatio(m_settings.nearPressureRatio);
 		m_computeShaders.SetGravity(m_settings.gravity);
 		m_computeShaders.SetMaxVelocity(m_settings.maxVelocity);
-		m_particleMaterial.SetValue("Values", "maxVelocity", m_settings.maxVelocity);
+		m_particleMaterial->SetValue("Values", "maxVelocity", m_settings.maxVelocity);
 		m_computeShaders.SetFluidBounds(m_settings.fluidBounds);
 		m_computeShaders.SetAttractorRadius(m_attractor.radius);
 		m_computeShaders.SetAttractorStrength(m_attractor.strength);
-		m_particleMaterial.SetValue("Values", "colorMode", m_colorMode);
+		m_particleMaterial->SetValue("Values", "colorMode", m_colorMode);
 		m_gpuSettingsDirty = false;
 	}
 	void SphFluid2dGpu::DispatchReset()

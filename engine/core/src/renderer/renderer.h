@@ -33,7 +33,6 @@ namespace emberCore
 {
 	// Forward declarations:
 	class ComputeShaderManager;
-	class Material;
 	class CallProperties;
 	class RendererTextureResource;
 
@@ -131,8 +130,9 @@ namespace emberCore
 		static void DrawMeshShadow(const DrawData& drawData, emberBackendInterface::IMesh* pIMesh, uint32_t submeshIndex, CallProperties& callProperties);
 
 		// Material resolution:
-		static emberBackendInterface::IMaterial* ResolveSurfaceMaterial(const Material& material);
-		static emberBackendInterface::IMaterial* ResolveGizmoMaterial(const Material& material);
+		static emberBackendInterface::IMaterial* ResolveSurfaceMaterial(Material material);
+		static emberBackendInterface::IMaterial* ResolveGizmoMaterial(Material material);
+		static emberBackendInterface::IMaterial* ResolveShadowMaterial(Material surfaceMaterial);
 
 		// Delete all constructors:
 		Renderer() = delete;

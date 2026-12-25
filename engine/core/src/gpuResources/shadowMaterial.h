@@ -1,43 +1,44 @@
 #pragma once
-#include "emberCoreExport.h"
 #include "material.h"
+#include "emberCoreExport.h"
+#include <memory>
+#include <string>
 
 
 
 namespace emberCore
 {
 	// Forward declarations:
-	class DeferredMaterial;
-	class ForwardMaterial;
-	class MaterialManager;
+	class ShadowMaterialResource;
+	using ShadowMaterial = ResourceHandle<ShadowMaterialResource>;
 
 
 
-	class EMBER_CORE_API ShadowMaterial : public Material
+	// Material used to draw a surface into the shadow maps.
+	class EMBER_CORE_API ShadowMaterialResource : public MaterialResource
 	{
 		// Friends:
-		friend class DeferredMaterial;
-		friend class ForwardMaterial;
-		friend class Material;
 		friend class MaterialManager;
 
 	public: // Methods:
 		// Constructor/Destructor:
-		ShadowMaterial();
-		~ShadowMaterial();
+		ShadowMaterialResource();
+		~ShadowMaterialResource() override;
 
-		// Copyable:
-		ShadowMaterial(const ShadowMaterial&) = default;
-		ShadowMaterial& operator=(const ShadowMaterial&) = default;
+		// Non-copyable:
+		ShadowMaterialResource(const ShadowMaterialResource&) = delete;
+		ShadowMaterialResource& operator=(const ShadowMaterialResource&) = delete;
 
 		// Movable:
-		ShadowMaterial(ShadowMaterial&& other) noexcept = default;
-		ShadowMaterial& operator=(ShadowMaterial&& other) noexcept = default;
+		ShadowMaterialResource(ShadowMaterialResource&& other) noexcept;
+		ShadowMaterialResource& operator=(ShadowMaterialResource&& other) noexcept;
 
-		// Cloning:
-		ShadowMaterial Clone(const std::string& name) const;
+		// Copy:
+		ShadowMaterialResource Copy(const std::string& name = "") const;	// an empty name keeps the name of the source.
 
 	private: // Methods:
-		ShadowMaterial(emberCommon::MaterialId materialId);
+		// Constructors:
+		ShadowMaterialResource(const std::string& name, std::unique_ptr<emberBackendInterface::IMaterial> pIMaterial, bool isMutable);
+		ShadowMaterialResource(const ShadowMaterialResource& source, emberCommon::MaterialBindingCloneMode bindingCloneMode, const std::string& name);
 	};
 }

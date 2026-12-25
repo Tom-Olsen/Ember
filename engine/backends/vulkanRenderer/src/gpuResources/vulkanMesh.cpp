@@ -129,7 +129,7 @@ namespace vulkanRendererBackend
 
 		// Reset staging buffer:
 		m_pVertexStagingBuffer.reset();
-		m_pVertexStagingBuffer = std::make_unique<StagingBuffer>(static_cast<uint32_t>(vertexCount), sizeof(Vertex));
+		m_pVertexStagingBuffer = std::make_unique<StagingBuffer>(static_cast<uint32_t>(vertexCount), static_cast<uint32_t>(sizeof(Vertex)));
 
 		// Copy: meshData -> stagingBuffer
 		if (m_vertexMemoryLayout == emberCommon::VertexMemoryLayout::interleaved)
@@ -283,7 +283,7 @@ namespace vulkanRendererBackend
 		bool reallocationTriggered = false;
 		if (m_pVertexBuffers[frameIndex] == nullptr || m_pVertexBuffers[frameIndex]->GetCount() != vertexCount)
 		{
-			m_pVertexBuffers[frameIndex] = std::make_unique<VertexBuffer>(vertexCount, sizeof(Vertex));
+			m_pVertexBuffers[frameIndex] = std::make_unique<VertexBuffer>(vertexCount, static_cast<uint32_t>(sizeof(Vertex)));
 			reallocationTriggered = true;
 		}
 		if (m_pIndexBuffers[frameIndex] == nullptr || m_pIndexBuffers[frameIndex]->GetCount() != indexCount || m_pIndexBuffers[frameIndex]->GetElementSize() != elemetSize)

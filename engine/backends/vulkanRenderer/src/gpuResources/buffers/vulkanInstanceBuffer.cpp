@@ -15,7 +15,7 @@ namespace vulkanRendererBackend
 	// Constructor/Destructor:
 	InstanceBuffer::InstanceBuffer(uint32_t count)
 		: StorageBuffer(count, sizeof(emberCommon::InstanceData))
-		, m_pHistoryBuffer(std::make_unique<StorageBuffer>(count, sizeof(emberCommon::InstanceData)))
+		, m_pHistoryBuffer(std::make_unique<StorageBuffer>(count, static_cast<uint32_t>(sizeof(emberCommon::InstanceData))))
 		, m_initFrameIndex(UINT64_MAX)
 		, m_lastFrameIndex(UINT64_MAX)
 	{

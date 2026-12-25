@@ -447,8 +447,7 @@ namespace emberCore
 	// Shadow draws calls:
 	CallProperties Renderer::DrawMeshShadow(const DrawData& drawData, emberBackendInterface::IMesh* pIMesh, uint32_t submeshIndex)
 	{
-		ShadowMaterial shadowMaterial = drawData.material.GetShadowMaterial();
-		emberBackendInterface::IMaterial* pIMaterial = shadowMaterial.TryGetInterfaceHandle();
+		emberBackendInterface::IMaterial* pIMaterial = ResolveShadowMaterial(drawData.material);
 		if (pIMaterial == nullptr)
 			return CallProperties::SkippedDraw();
 
@@ -461,8 +460,7 @@ namespace emberCore
 	}
 	void Renderer::DrawMeshShadow(const DrawData& drawData, emberBackendInterface::IMesh* pIMesh, uint32_t submeshIndex, CallProperties& callProperties)
 	{
-		ShadowMaterial shadowMaterial = drawData.material.GetShadowMaterial();
-		emberBackendInterface::IMaterial* pIMaterial = shadowMaterial.TryGetInterfaceHandle();
+		emberBackendInterface::IMaterial* pIMaterial = ResolveShadowMaterial(drawData.material);
 		if (pIMaterial == nullptr)
 			return;
 
@@ -484,24 +482,28 @@ namespace emberCore
 
 
 	// Material resolution:
-	emberBackendInterface::IMaterial* Renderer::ResolveSurfaceMaterial(const Material& material)
+	emberBackendInterface::IMaterial* Renderer::ResolveSurfaceMaterial(Material material)
 	{
 		// Resolve invalid and non-surface materials to the error material:
-		if (emberBackendInterface::IMaterial* pIMaterial = material.TryGetInterfaceHandle())
-		{
-			if (emberCommon::IsSurfaceMaterialPass(pIMaterial->GetMaterialPass()))
-				return pIMaterial;
-		}
+		const MaterialResource* pMaterial = material.Get();
+		if (pMaterial != nullptr && pMaterial->IsValid() && emberCommon::IsSurfaceMaterialPass(pMaterial->GetMaterialPass()))
+			return pMaterial->GetInterfaceHandle();
 		return MaterialManager::s_pIErrorMaterial;
 	}
-	emberBackendInterface::IMaterial* Renderer::ResolveGizmoMaterial(const Material& material)
+	emberBackendInterface::IMaterial* Renderer::ResolveGizmoMaterial(Material material)
 	{
 		// Resolve invalid and non-gizmo materials to the error gizmo material:
-		if (emberBackendInterface::IMaterial* pIMaterial = material.TryGetInterfaceHandle())
-		{
-			if (pIMaterial->GetMaterialPass() == emberCommon::MaterialPass::gizmo)
-				return pIMaterial;
-		}
+		const MaterialResource* pMaterial = material.Get();
+		if (pMaterial != nullptr && pMaterial->IsValid() && pMaterial->GetMaterialPass() == emberCommon::MaterialPass::gizmo)
+			return pMaterial->GetInterfaceHandle();
 		return MaterialManager::s_pIErrorGizmoMaterial;
+	}
+	emberBackendInterface::IMaterial* Renderer::ResolveShadowMaterial(Material surfaceMaterial)
+	{
+		const MaterialResource* pSurfaceMaterial = surfaceMaterial.Get();
+		if (pSurfaceMaterial == nullptr || !pSurfaceMaterial->IsValid())
+			return nullptr;
+		const MaterialResource* pShadowMaterial = pSurfaceMaterial->GetShadowMaterial().Get();
+		return pShadowMaterial != nullptr ? pShadowMaterial->TryGetInterfaceHandle() : nullptr;
 	}
 }

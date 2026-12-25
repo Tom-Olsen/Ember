@@ -1,9 +1,8 @@
 #include "material.h"
+#include "gpuResourceFactory.h"
 #include "iMaterial.h"
-#include "logger.h"
 #include "materialManager.h"
 #include "shadowMaterial.h"
-#include <optional>
 #include <stdexcept>
 #include <utility>
 
@@ -11,112 +10,118 @@
 
 namespace emberCore
 {
-	// Public methods:
-	// Constructor/Destructor:
-	Material::Material()
+	// Public Methods:
+	// Destructor:
+	MaterialResource::~MaterialResource()
 	{
-		m_materialId = emberCommon::invalidMaterialId;
-	}
-	Material::~Material()
-	{
-
-	}
-
-
-
-	// Destruction:
-	void Material::Destroy()
-	{
-		if (!IsValid())
-		{
-			LOG_WARN("Attempting to destroy invalid material");
-			return;
-		}
-		MaterialManager::DeleteMaterial(m_materialId);
+		// Queued draw calls may still reference the backend material:
+		if (m_pIMaterial)
+			GpuResourceFactory::RetireMaterial(m_pIMaterial.release());
 	}
 
 
 
 	// Getters:
-	std::string Material::GetName() const
+	Material MaterialResource::GetHandle() &
 	{
-		std::optional<std::string> materialName = MaterialManager::TryGetMaterialName(m_materialId);
-		if (!materialName)
-		{
-			LOG_WARN("Material::GetName() failed. Material is invalid or expired.");
-			return "invalidOrExpired";
-		}
-		return std::move(*materialName);
+		return m_lifetime.GetHandle(*this);
 	}
-	emberCommon::MaterialPass Material::GetMaterialPass() const
+	const std::string& MaterialResource::GetName() const
 	{
-		emberBackendInterface::IMaterial* pIMaterial = TryGetInterfaceHandle();
-		if (pIMaterial == nullptr)
-		{
-			LOG_WARN("Material::GetMaterialPass() failed. Material is invalid or expired.");
-			pIMaterial = MaterialManager::s_pIErrorMaterial;
-		}
-		return pIMaterial->GetMaterialPass();
+		return m_name;
 	}
-	emberCommon::CullMode Material::GetCullMode() const
+	emberCommon::MaterialPass MaterialResource::GetMaterialPass() const
 	{
-		emberBackendInterface::IMaterial* pIMaterial = TryGetInterfaceHandle();
-		if (pIMaterial == nullptr)
-		{
-			LOG_WARN("Material::GetCullMode() failed. Material is invalid or expired.");
-			pIMaterial = MaterialManager::s_pIErrorMaterial;
-		}
-		return pIMaterial->GetCullMode();
+		return GetInterfaceHandle()->GetMaterialPass();
 	}
-	ShadowMaterial Material::GetShadowMaterial() const
+	emberCommon::CullMode MaterialResource::GetCullMode() const
 	{
-		emberCommon::MaterialId shadowMaterialId = MaterialManager::TryGetShadowMaterialIdOfSurfaceMaterial(m_materialId);
-		if (shadowMaterialId.index == emberCommon::invalidMaterialId.index)
+		return GetInterfaceHandle()->GetCullMode();
+	}
+	ShadowMaterial MaterialResource::GetShadowMaterial() const
+	{
+		if (!emberCommon::IsSurfaceMaterialPass(GetMaterialPass()))
 			return ShadowMaterial();
-		return ShadowMaterial{ shadowMaterialId };
+		return m_shadowMaterial.IsValid() ? m_shadowMaterial : MaterialManager::GetDefaultShadowMaterial();
 	}
-	bool Material::IsValid() const
+	bool MaterialResource::IsValid() const
 	{
-		return TryGetInterfaceHandle() != nullptr;
+		return m_pIMaterial != nullptr;
 	}
 
 
 
 	// Debugging:
-	void Material::Print() const
+	void MaterialResource::Print() const
 	{
-		emberBackendInterface::IMaterial* pIMaterial = TryGetInterfaceHandle();
-		if (pIMaterial == nullptr)
-		{
-			LOG_WARN("Material::Print() failed. Material is invalid or expired.");
-			return;
-		}
-		pIMaterial->Print();
+		GetInterfaceHandle()->Print();
 	}
 
 
 
-	// Protected methods:
-	Material::Material(emberCommon::MaterialId materialId)
-		: Shader()
+	// Protected Methods:
+	// Constructors:
+	MaterialResource::MaterialResource() = default;
+	MaterialResource::MaterialResource(const std::string& name, std::unique_ptr<emberBackendInterface::IMaterial> pIMaterial, bool isMutable)
+		: m_name(name), m_pIMaterial(std::move(pIMaterial)), m_isMutable(isMutable)
 	{
-		m_materialId = materialId;
+
 	}
-	emberBackendInterface::IMaterial* Material::TryGetInterfaceHandle() const
+	MaterialResource::MaterialResource(const MaterialResource& source, emberCommon::MaterialBindingCloneMode bindingCloneMode, const std::string& name)
+		: m_name(name.empty() ? source.m_name : name), m_shadowMaterial(source.m_shadowMaterial)
 	{
-		return MaterialManager::TryGetMaterialInterface(m_materialId);
+		emberCommon::MaterialCloneInfo materialCloneInfo{ bindingCloneMode, m_name };
+		m_pIMaterial.reset(GpuResourceFactory::CloneMaterial(source.GetInterfaceHandle(), materialCloneInfo));
 	}
-	emberBackendInterface::IMaterial* Material::TryGetMutableInterfaceHandle() const
+
+
+
+	// Movable: (protected to prevent slicing)
+	MaterialResource::MaterialResource(MaterialResource&& other) noexcept
+		: Shader(std::move(other))
+		, m_name(std::move(other.m_name))
+		, m_pIMaterial(std::move(other.m_pIMaterial))
+		, m_shadowMaterial(other.m_shadowMaterial)
+		, m_isMutable(other.m_isMutable)
 	{
-		emberBackendInterface::IMaterial* pIMaterial = TryGetInterfaceHandle();
-		if (pIMaterial == nullptr || !MaterialManager::IsMaterialMutable(m_materialId))
-		{
-			LOG_WARN("Material::TryGetMutableInterfaceHandle() failed. Material is invalid or expired.");
-			pIMaterial = MaterialManager::s_pIErrorMaterial;
-		}
-		return pIMaterial;
+		m_lifetime.TransferFrom(other.m_lifetime, *this);
 	}
-	emberBackendInterface::IDescriptorSetBinding* Material::TryGetShaderDescriptorSetBinding() const
+	MaterialResource& MaterialResource::operator=(MaterialResource&& other) noexcept
+	{
+		if (this == &other)
+			return *this;
+
+		// Queued draw calls may still reference the replaced backend material:
+		if (m_pIMaterial)
+			GpuResourceFactory::RetireMaterial(m_pIMaterial.release());
+
+		Shader::operator=(std::move(other));
+		m_name = std::move(other.m_name);
+		m_pIMaterial = std::move(other.m_pIMaterial);
+		m_shadowMaterial = other.m_shadowMaterial;
+		m_isMutable = other.m_isMutable;
+		m_lifetime.TransferFrom(other.m_lifetime, *this);
+		return *this;
+	}
+
+
+
+	// Backend access:
+	emberBackendInterface::IMaterial* MaterialResource::TryGetInterfaceHandle() const
+	{
+		return m_pIMaterial.get();
+	}
+	emberBackendInterface::IMaterial* MaterialResource::TryGetMutableInterfaceHandle() const
+	{
+		return m_isMutable ? m_pIMaterial.get() : nullptr;
+	}
+	emberBackendInterface::IMaterial* MaterialResource::GetInterfaceHandle() const
+	{
+		if (!IsValid())
+			throw std::runtime_error("MaterialResource::GetInterfaceHandle() failed. Material has no backend material.");
+		return m_pIMaterial.get();
+	}
+	emberBackendInterface::IDescriptorSetBinding* MaterialResource::TryGetShaderDescriptorSetBinding() const
 	{
 		if (emberBackendInterface::IMaterial* pIMaterial = TryGetMutableInterfaceHandle())
 			return pIMaterial->GetShaderDescriptorSetBinding();

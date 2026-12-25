@@ -3,6 +3,7 @@
 #include "emberCoreExport.h"
 #include "emberMath.h"
 #include "mesh.h"
+#include "resourceHandleFwd.h"
 
 
 
@@ -10,7 +11,6 @@ namespace emberCore
 {
 	// Forward declarations:
 	class Core;
-	class GizmoMaterial;
 
 
 
@@ -30,7 +30,7 @@ namespace emberCore
 		static Mesh s_halfCubeSphereMesh;
 		static GizmoMaterial s_material;
 		static GizmoMaterial s_opaqueMaterial;
-		static GizmoMaterial s_transparentMaterial;
+		static GizmoMaterialResource s_transparentMaterial;
 		static bool s_isLit;
 		static emberCommon::CullMode s_cullMode;
 		static Float4 s_color;

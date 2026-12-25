@@ -62,7 +62,7 @@ namespace emberBufferLayout
         if (memberEnd > m_size)
             m_size = memberEnd; // size of the buffer is end of last member.
         m_members.push_back(member);
-        m_indexMap.emplace(member.GetName(), m_members.size() - 1);
+        m_indexMap.emplace(member.GetName(), static_cast<uint32_t>(m_members.size() - 1));
     }
     void BufferLayout::ReserveMembers(size_t count)
     {

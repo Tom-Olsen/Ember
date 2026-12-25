@@ -210,9 +210,10 @@ namespace emberEditor
 			const emberCore::MeshResource* pMesh = pMeshHandle->Get();
 			Gui::TextSelectable(metadata.name, pMesh != nullptr ? pMesh->GetName() : "None");
 		}
-		else if (const emberCore::Material* pMaterial = value.try_cast<emberCore::Material>())
+		else if (const emberCore::Material* pMaterialHandle = value.try_cast<emberCore::Material>())
 		{
-			Gui::TextSelectable(metadata.name, pMaterial->IsValid() ? pMaterial->GetName() : "None");
+			const emberCore::MaterialResource* pMaterial = pMaterialHandle->Get();
+			Gui::TextSelectable(metadata.name, pMaterial != nullptr ? pMaterial->GetName() : "None");
 		}
 		else if (const std::vector<emberCore::Material>* pMaterials = value.try_cast<std::vector<emberCore::Material>>())
 		{
@@ -222,9 +223,9 @@ namespace emberEditor
 			{
 				for (size_t index = 0; index < pMaterials->size(); index++)
 				{
-					const emberCore::Material& material = (*pMaterials)[index];
+					const emberCore::MaterialResource* pMaterial = (*pMaterials)[index].Get();
 					const std::string label = metadata.name + "[" + std::to_string(index) + "]";
-					Gui::TextSelectable(label, material.IsValid() ? material.GetName() : "None");
+					Gui::TextSelectable(label, pMaterial != nullptr ? pMaterial->GetName() : "None");
 				}
 			}
 		}

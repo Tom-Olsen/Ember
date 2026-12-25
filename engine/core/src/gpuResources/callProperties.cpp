@@ -22,21 +22,23 @@ namespace emberCore
 	{
 		
 	}
-	CallProperties::CallProperties(const Material& material)
+	CallProperties::CallProperties(Material material)
 	{
-		emberBackendInterface::IMaterial* pIMaterial = material.TryGetInterfaceHandle();
-		m_pICallDescriptorSetBinding = GpuResourceFactory::CreateDrawCallDescriptorSetBinding(pIMaterial);
+		const MaterialResource* pMaterial = material.Get();
+		if (pMaterial == nullptr)
+		{
+			LOG_WARN("CallProperties::CallProperties(...) failed. Material is empty or expired.");
+			return;
+		}
+
+		m_pICallDescriptorSetBinding = GpuResourceFactory::CreateDrawCallDescriptorSetBinding(pMaterial->GetInterfaceHandle());
 		if (m_pICallDescriptorSetBinding)
 			m_bindingState = BindingState::owned;
 
-		// Link shadow callProperties:
-		emberCommon::MaterialPass materialPass = material.GetMaterialPass();
-		if (emberCommon::IsSurfaceMaterialPass(materialPass))
-		{
-			ShadowMaterial shadowMaterial = material.GetShadowMaterial();
-			if (shadowMaterial.IsValid())
-				m_pShadowProperties = std::make_unique<CallProperties>(shadowMaterial);
-		}
+		// Link shadow callProperties (shadowMaterial invalid for none surface materials):
+		ShadowMaterial shadowMaterial = pMaterial->GetShadowMaterial();
+		if (shadowMaterial.IsValid())
+			m_pShadowProperties = std::make_unique<CallProperties>(shadowMaterial);
 	}
 	CallProperties::~CallProperties()
 	{
