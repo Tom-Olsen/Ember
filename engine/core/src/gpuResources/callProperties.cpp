@@ -92,10 +92,15 @@ namespace emberCore
 
 
 	// Setters:
-	void CallProperties::SetTexture(const std::string& name, const Texture& texture)
+	void CallProperties::SetTexture(const std::string& name, Texture texture)
 	{
+		if (!texture.IsValid())
+		{
+			LOG_WARN("CallProperties::SetTexture(...) failed. Texture is empty or expired: name='{}'.", name);
+			return;
+		}
 		if (IDescriptorSetBinding* pBinding = GetWriteBinding())
-			pBinding->SetTexture(name, texture.GetInterfaceHandle());
+			pBinding->SetTexture(name, texture->GetInterfaceHandle());
 	}
 	void CallProperties::SetBuffer(const std::string& name, Buffer& buffer)
 	{

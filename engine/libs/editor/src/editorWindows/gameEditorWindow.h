@@ -36,7 +36,7 @@ namespace emberEditor
             const Float2 windowSize = Gui::GetContentRegionAvail();
 
             // Texture and window aspect ratios:
-            const float textureAspect = (float)finalRenderTexture.GetWidth() / (float)finalRenderTexture.GetHeight();
+            const float textureAspect = (float)finalRenderTexture->GetWidth() / (float)finalRenderTexture->GetHeight();
             const float windowAspect = windowSize.x / windowSize.y;
 
             Float2 imageSize;

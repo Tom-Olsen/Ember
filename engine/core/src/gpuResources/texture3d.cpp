@@ -1,8 +1,7 @@
 #include "texture3d.h"
-#include "commonTextureType.h"
 #include "gpuResourceFactory.h"
+#include "iTexture.h"
 #include "logger.h"
-#include "textureManager.h"
 
 
 
@@ -10,54 +9,51 @@ namespace emberCore
 {
 	// Public methods:
 	// Constructor/Destructor:
-	Texture3d::Texture3d() : Texture()
+	Texture3dResource::Texture3dResource() = default;
+	Texture3dResource::Texture3dResource(const std::string& name, int width, int height, int depth, const emberCommon::TextureFormat& format, emberCommon::TextureUsage usage, emberCommon::TextureImageCountMode imageCountMode)
+		: Texture3dResource(name, GpuResourceFactory::CreateTexture3d(width, height, depth, format, usage, imageCountMode, nullptr))
 	{
 
 	}
-	Texture3d::Texture3d(const std::string& name, int width, int height, int depth, const emberCommon::TextureFormat& format, emberCommon::TextureUsage usage, emberCommon::TextureImageCountMode imageCountMode)
-		: Texture(TextureManager::AddTexture(name, GpuResourceFactory::CreateTexture3d(width, height, depth, format, usage, imageCountMode, nullptr), emberCommon::TextureType::texture3d))
-	{
-
-	}
-	Texture3d::Texture3d(const std::string& name, int width, int height, int depth, const emberCommon::TextureFormat& format, emberCommon::TextureUsage usage, std::span<const float> data, emberCommon::TextureImageCountMode imageCountMode)
-		: Texture3d(name, width, height, depth, format, usage, imageCountMode)
+	Texture3dResource::Texture3dResource(const std::string& name, int width, int height, int depth, const emberCommon::TextureFormat& format, emberCommon::TextureUsage usage, std::span<const float> data, emberCommon::TextureImageCountMode imageCountMode)
+		: Texture3dResource(name, width, height, depth, format, usage, imageCountMode)
 	{
 		if (usage == emberCommon::TextureUsage::renderTarget)
-			LOG_WARN("Texture3d: TextureUsage = 'renderTarget' does not support loading from float data. Ignoring data.");
+			LOG_WARN("Texture3dResource: TextureUsage = 'renderTarget' does not support loading from float data. Ignoring data.");
 		else
 			SetData(data);
 	}
-	Texture3d::Texture3d(const std::string& name, int width, int height, int depth, const emberCommon::TextureFormat& format, emberCommon::TextureUsage usage, std::span<const Float2> data, emberCommon::TextureImageCountMode imageCountMode)
-		: Texture3d(name, width, height, depth, format, usage, imageCountMode)
+	Texture3dResource::Texture3dResource(const std::string& name, int width, int height, int depth, const emberCommon::TextureFormat& format, emberCommon::TextureUsage usage, std::span<const Float2> data, emberCommon::TextureImageCountMode imageCountMode)
+		: Texture3dResource(name, width, height, depth, format, usage, imageCountMode)
 	{
 		if (usage == emberCommon::TextureUsage::renderTarget)
-			LOG_WARN("Texture3d: TextureUsage = 'renderTarget' does not support loading from Float2 data. Ignoring data.");
+			LOG_WARN("Texture3dResource: TextureUsage = 'renderTarget' does not support loading from Float2 data. Ignoring data.");
 		else
 			SetData(data);
 	}
-	Texture3d::Texture3d(const std::string& name, int width, int height, int depth, const emberCommon::TextureFormat& format, emberCommon::TextureUsage usage, std::span<const Float3> data, emberCommon::TextureImageCountMode imageCountMode)
-		: Texture3d(name, width, height, depth, format, usage, imageCountMode)
+	Texture3dResource::Texture3dResource(const std::string& name, int width, int height, int depth, const emberCommon::TextureFormat& format, emberCommon::TextureUsage usage, std::span<const Float3> data, emberCommon::TextureImageCountMode imageCountMode)
+		: Texture3dResource(name, width, height, depth, format, usage, imageCountMode)
 	{
 		if (usage == emberCommon::TextureUsage::renderTarget)
-			LOG_WARN("Texture3d: TextureUsage = 'renderTarget' does not support loading from Float3 data. Ignoring data.");
+			LOG_WARN("Texture3dResource: TextureUsage = 'renderTarget' does not support loading from Float3 data. Ignoring data.");
 		else
 			SetData(data);
 	}
-	Texture3d::Texture3d(const std::string& name, int width, int height, int depth, const emberCommon::TextureFormat& format, emberCommon::TextureUsage usage, std::span<const Float4> data, emberCommon::TextureImageCountMode imageCountMode)
-		: Texture3d(name, width, height, depth, format, usage, imageCountMode)
+	Texture3dResource::Texture3dResource(const std::string& name, int width, int height, int depth, const emberCommon::TextureFormat& format, emberCommon::TextureUsage usage, std::span<const Float4> data, emberCommon::TextureImageCountMode imageCountMode)
+		: Texture3dResource(name, width, height, depth, format, usage, imageCountMode)
 	{
 		if (usage == emberCommon::TextureUsage::renderTarget)
-			LOG_WARN("Texture3d: TextureUsage = 'renderTarget' does not support loading from Float4 data. Ignoring data.");
+			LOG_WARN("Texture3dResource: TextureUsage = 'renderTarget' does not support loading from Float4 data. Ignoring data.");
 		else
 			SetData(data);
 	}
-	Texture3d::~Texture3d() = default;
+	Texture3dResource::~Texture3dResource() = default;
 
 
 
 	// Private methods:
-	Texture3d::Texture3d(const Texture& texture)
-		: Texture(texture)
+	Texture3dResource::Texture3dResource(const std::string& name, emberBackendInterface::ITexture* pITexture)
+		: TextureResource(name, pITexture)
 	{
 
 	}

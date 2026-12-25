@@ -1,7 +1,7 @@
 #pragma once
 #include "computeShader.h"
 #include "emberCoreExport.h"
-#include "texture2DOwner.h"
+#include "texture2d.h"
 #include <array>
 #include <stdint.h>
 
@@ -59,9 +59,9 @@ namespace emberCore
 		ComputeShader m_ssaoTemporalComputeShader;
 		ComputeShader m_ssaoUpsampleBlurComputeShader;
 		// Textures (internal):
-		Texture2DOwner m_ssaoTexture;
-		std::array<Texture2DOwner, 2> m_ambientOcclusionHistoryTextures;
-		std::array<Texture2DOwner, 2> m_normalDepthHistoryTextures;
+		Texture2dResource m_ssaoTexture;
+		std::array<Texture2dResource, 2> m_ambientOcclusionHistoryTextures;
+		std::array<Texture2dResource, 2> m_normalDepthHistoryTextures;
 
 	public: // Methods:
 		// Constructor/Destructor:

@@ -51,18 +51,18 @@ namespace emberCore
 		{
 			ComputeShader& ssaoComputeShader = m_ssaoMode == SsaoMode::bitmaskSampled ? m_ssaoBitmaskSampledComputeShader : m_ssaoKernelSampledComputeShader;
 			CallProperties callProperties = Compute::PostGeometry::DispatchComputeShader(ssaoComputeShader, Uint3(m_aoWidth, m_aoHeight, 1));
-			callProperties.SetTexture("ambientOcclusionMap", m_ssaoTexture.GetTexture());
+			callProperties.SetTexture("ambientOcclusionMap", m_ssaoTexture);
 		}
 		Compute::PostGeometry::DispatchBarrierWaitStorageWriteBeforeReadWrite();
 
 		// Queue SSAO temporal:
 		{
 			CallProperties callProperties = Compute::PostGeometry::DispatchComputeShader(m_ssaoTemporalComputeShader, Uint3(m_aoWidth, m_aoHeight, 1));
-			callProperties.SetTexture("rawAmbientOcclusionMap", m_ssaoTexture.GetTexture());
-			callProperties.SetTexture("previousAmbientOcclusionMap", m_ambientOcclusionHistoryTextures[1 - m_historyWriteIndex].GetTexture());
-			callProperties.SetTexture("previousNormalDepth", m_normalDepthHistoryTextures[1 - m_historyWriteIndex].GetTexture());
-			callProperties.SetTexture("currentAmbientOcclusionMap", m_ambientOcclusionHistoryTextures[m_historyWriteIndex].GetTexture());
-			callProperties.SetTexture("currentNormalDepth", m_normalDepthHistoryTextures[m_historyWriteIndex].GetTexture());
+			callProperties.SetTexture("rawAmbientOcclusionMap", m_ssaoTexture);
+			callProperties.SetTexture("previousAmbientOcclusionMap", m_ambientOcclusionHistoryTextures[1 - m_historyWriteIndex]);
+			callProperties.SetTexture("previousNormalDepth", m_normalDepthHistoryTextures[1 - m_historyWriteIndex]);
+			callProperties.SetTexture("currentAmbientOcclusionMap", m_ambientOcclusionHistoryTextures[m_historyWriteIndex]);
+			callProperties.SetTexture("currentNormalDepth", m_normalDepthHistoryTextures[m_historyWriteIndex]);
 			callProperties.SetValue("SsaoTemporalParameters", "historyValid", m_historyValid);
 			callProperties.SetValue("SsaoTemporalParameters", "historyWeight", m_temporalHistoryWeight);
 			callProperties.SetValue("SsaoTemporalParameters", "minimumDepthTolerance", m_temporalMinimumDepthTolerance);
@@ -72,7 +72,7 @@ namespace emberCore
 		Compute::PostGeometry::DispatchBarrierWaitStorageWriteBeforeRead();
 
 		// Update history:
-		Texture2d currentAmbientOcclusionTexture = m_ambientOcclusionHistoryTextures[m_historyWriteIndex].GetTexture();
+		Texture2d currentAmbientOcclusionTexture = m_ambientOcclusionHistoryTextures[m_historyWriteIndex];
 		m_historyWriteIndex = 1 - m_historyWriteIndex;
 		m_historyValid = true;
 		m_rngSeed = (m_rngSeed + 1) % uint32_t(m_temporalRngSeedModulo);
@@ -301,11 +301,11 @@ namespace emberCore
 		m_aoHeight = aoHeight;
 
 		// AO map resolution changed, reallocate textures:
-		m_ssaoTexture = Texture2DOwner("ssaoTexture", m_aoWidth, m_aoHeight, emberCommon::TextureFormats::r16_sfloat, emberCommon::TextureUsage::storage, emberCommon::TextureImageCountMode::perFrameInFlight);
+		m_ssaoTexture = Texture2dResource("ssaoTexture", m_aoWidth, m_aoHeight, emberCommon::TextureFormats::r16_sfloat, emberCommon::TextureUsage::storage, emberCommon::TextureImageCountMode::perFrameInFlight);
 		for (uint32_t i = 0; i < m_ambientOcclusionHistoryTextures.size(); i++)
 		{
-			m_ambientOcclusionHistoryTextures[i] = Texture2DOwner("ssaoAmbientOcclusionHistory" + std::to_string(i), m_aoWidth, m_aoHeight, emberCommon::TextureFormats::r16_sfloat, emberCommon::TextureUsage::storage);
-			m_normalDepthHistoryTextures[i] = Texture2DOwner("ssaoNormalDepthHistory" + std::to_string(i), m_aoWidth, m_aoHeight, emberCommon::TextureFormats::rgba32_sfloat, emberCommon::TextureUsage::storage);
+			m_ambientOcclusionHistoryTextures[i] = Texture2dResource("ssaoAmbientOcclusionHistory" + std::to_string(i), m_aoWidth, m_aoHeight, emberCommon::TextureFormats::r16_sfloat, emberCommon::TextureUsage::storage);
+			m_normalDepthHistoryTextures[i] = Texture2dResource("ssaoNormalDepthHistory" + std::to_string(i), m_aoWidth, m_aoHeight, emberCommon::TextureFormats::rgba32_sfloat, emberCommon::TextureUsage::storage);
 		}
 		ResetHistory();
 	}

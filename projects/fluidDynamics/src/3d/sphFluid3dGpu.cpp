@@ -335,8 +335,8 @@ namespace fluidDynamics
 				m_volumeRaycastMaterial.SetValue("Values", "absorption", m_volumetricDensityAbsorption);
 				m_volumeRaycastMaterial.SetValue("Values", "fluidToLightMatrix", fluidToLightMatrix);
 				m_volumeRaycastMaterial.SetValue("Values", "renderVolumetricLight", static_cast<int>(renderVolumetricLight));
-				m_volumeRaycastMaterial.SetTexture("densityTexture", m_tripleData.densityTexture3d[readDataIndex].GetTexture());
-				m_volumeRaycastMaterial.SetTexture("opticalDepthTexture", m_tripleData.opticalDepthTexture3d[readDataIndex].GetTexture());
+				m_volumeRaycastMaterial.SetTexture("densityTexture", m_tripleData.densityTexture3d[readDataIndex]);
+				m_volumeRaycastMaterial.SetTexture("opticalDepthTexture", m_tripleData.opticalDepthTexture3d[readDataIndex]);
 
             	// Draw density cube mesh:
 				Float4x4 densityCubeLocalToWorld = localToWorld
@@ -366,7 +366,7 @@ namespace fluidDynamics
 				callProperties.SetValue("CallValues", "refinementStepCount", static_cast<int>(m_waterRefinementStepCount));
 				callProperties.SetValue("CallValues", "stepLength", m_waterStepLength);
 				callProperties.SetValue("CallValues", "surfaceInteractions", static_cast<int>(m_waterSurfaceInteractions));
-				callProperties.SetTexture("densityTexture", m_tripleData.densityTexture3d[readDataIndex].GetTexture());
+				callProperties.SetTexture("densityTexture", m_tripleData.densityTexture3d[readDataIndex]);
 				callProperties.SetTexture("environmentMap", m_environmentMap);
 				break;
 			}
@@ -413,7 +413,7 @@ namespace fluidDynamics
 			SetAttractorPoint(m_settings.fluidBounds.localBounds.center);
 		}
 	}
-	void SphFluid3dGpu::SetEnvironmentMap(const Texture& environmentMap)
+	void SphFluid3dGpu::SetEnvironmentMap(Texture environmentMap)
 	{
 		m_environmentMap = environmentMap;
 	}

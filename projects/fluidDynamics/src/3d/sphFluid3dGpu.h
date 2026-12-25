@@ -126,7 +126,7 @@ namespace fluidDynamics
 		void SetIsRunning(bool isRunning);
 		void SetUseHashGridOptimization(bool useGridOptimization);
 		void SetFluidBounds(const RotatedBounds& bounds);
-		void SetEnvironmentMap(const Texture& environmentMap);
+		void SetEnvironmentMap(Texture environmentMap);
 		// Time:
 		void SetTimeScale(float timeScale);
 		void SetPhysicsTimeScale(float physicsTimeScale);

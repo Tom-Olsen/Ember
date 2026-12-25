@@ -1,6 +1,7 @@
 #pragma once
 #include "emberCoreExport.h"
 #include "emberMath.h"
+#include "resourceHandleFwd.h"
 #include <cstdint>
 #include <memory>
 #include <string>
@@ -23,7 +24,6 @@ namespace emberCore
 	class Compute;
 	class Material;
 	class StorageBuffer;
-	class Texture;
 
 
 
@@ -67,7 +67,7 @@ namespace emberCore
 		CallProperties Copy() const;
 
 		// Setters:
-		void SetTexture(const std::string& name, const Texture& texture);
+		void SetTexture(const std::string& name, Texture texture);
 		void SetBuffer(const std::string& name, Buffer& buffer);
 
 		// Uniform Buffer Setters:

@@ -60,10 +60,15 @@ namespace emberCore
 
 
 	// Setters:
-	void Shader::SetTexture(const std::string& name, const Texture& texture)
+	void Shader::SetTexture(const std::string& name, Texture texture)
 	{
+		if (!texture.IsValid())
+		{
+			LOG_WARN("Shader::SetTexture(...) failed. Texture is empty or expired: name='{}'.", name);
+			return;
+		}
 		if (emberBackendInterface::IDescriptorSetBinding* pDescriptorSetBinding = TryGetShaderDescriptorSetBinding())
-			pDescriptorSetBinding->SetTexture(name, texture.GetInterfaceHandle());
+			pDescriptorSetBinding->SetTexture(name, texture->GetInterfaceHandle());
 		else
 			LOG_WARN("Shader::SetTexture(...) failed. Shader is invalid, expired, or immutable: name='{}'.", name);
 	}

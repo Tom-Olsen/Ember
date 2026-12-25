@@ -36,8 +36,10 @@ namespace emberCore
 	class ComputeShaderManager;
 	class Material;
 	class CallProperties;
+	class RendererTextureResource;
 
-	
+
+
 
 	class EMBER_CORE_API Renderer
 	{
@@ -47,15 +49,14 @@ namespace emberCore
 		friend class MaterialManager;
 		friend class MeshResource;
 		friend class CallProperties;
-		friend class Texture2d;
-		friend class Texture3d;
-		friend class TextureCube;
-		friend class TextureManager;
+		friend class RendererTextureResource;
 
 	private: // Members:
 		static bool s_isInitialized;
 		static emberBackendInterface::IRenderer* s_pIRenderer;
 		static std::array<Float4x4, 6> s_pointLightRotationMatrices;
+		static RendererTextureResource s_finalRenderTexture;
+		static RendererTextureResource s_gizmoTexture;
 		static emberBackendInterface::IRenderer* GetInterfaceHandle();
 
 	public: // Methods:

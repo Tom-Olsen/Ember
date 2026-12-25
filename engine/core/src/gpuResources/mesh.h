@@ -105,7 +105,7 @@ namespace emberCore
 		void ModifyUVs(const std::function<void(std::span<Float4>)>& modifier);
 
 		// Getters:
-		Mesh GetHandle() &;
+		Mesh GetHandle() &;	// only callable by l-value meshes.
 		const emberCommon::AssetId& GetAssetId() const;	// invalid if the mesh is not owned by an AssetLibrary
 		const std::string& GetName() const;
 		bool IsEmpty() const;

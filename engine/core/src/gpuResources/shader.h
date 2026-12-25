@@ -1,6 +1,7 @@
 #pragma once
 #include "emberCoreExport.h"
 #include "emberMath.h"
+#include "resourceHandleFwd.h"
 #include <cstdint>
 #include <string>
 
@@ -18,7 +19,6 @@ namespace emberCore
 {
 	// Forward decleration:
 	class Buffer;
-	class Texture;
 
 
 
@@ -47,7 +47,7 @@ namespace emberCore
 		Shader& operator=(Shader&& other) noexcept;
 
 		// Setters:
-		void SetTexture(const std::string& name, const Texture& texture);
+		void SetTexture(const std::string& name, Texture texture);
 		void SetBuffer(const std::string& name, Buffer& buffer);
 
 		// Uniform Buffer Setters:

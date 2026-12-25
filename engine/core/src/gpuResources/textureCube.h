@@ -11,31 +11,41 @@
 
 namespace emberCore
 {
-	class EMBER_CORE_API TextureCube : public Texture
+	// Forward declarations:
+	class TextureCubeResource;
+	using TextureCube = ResourceHandle<TextureCubeResource>;
+
+
+
+	class EMBER_CORE_API TextureCubeResource : public TextureResource
 	{
 		// Friends:
 		friend class TextureManager;
 
 	public: // methods:
 		// Constructor/Destructor:
-		TextureCube();
-		TextureCube(const std::string& name, int width, int height, const emberCommon::TextureFormat& format, emberCommon::TextureUsage usage, emberCommon::TextureImageCountMode imageCountMode = emberCommon::TextureImageCountMode::single);
-		TextureCube(const std::string& name, int width, int height, const emberCommon::TextureFormat& format, emberCommon::TextureUsage usage, std::span<const float> data, emberCommon::TextureImageCountMode imageCountMode = emberCommon::TextureImageCountMode::single);
-		TextureCube(const std::string& name, int width, int height, const emberCommon::TextureFormat& format, emberCommon::TextureUsage usage, std::span<const Float2> data, emberCommon::TextureImageCountMode imageCountMode = emberCommon::TextureImageCountMode::single);
-		TextureCube(const std::string& name, int width, int height, const emberCommon::TextureFormat& format, emberCommon::TextureUsage usage, std::span<const Float3> data, emberCommon::TextureImageCountMode imageCountMode = emberCommon::TextureImageCountMode::single);
-		TextureCube(const std::string& name, int width, int height, const emberCommon::TextureFormat& format, emberCommon::TextureUsage usage, std::span<const Float4> data, emberCommon::TextureImageCountMode imageCountMode = emberCommon::TextureImageCountMode::single);
-		TextureCube(const std::string& name, const emberCommon::TextureFormat& format, emberCommon::TextureUsage usage, const std::filesystem::path& path, emberCommon::TextureImageCountMode imageCountMode = emberCommon::TextureImageCountMode::single);
-		~TextureCube();
+		TextureCubeResource();
+		TextureCubeResource(const std::string& name, int width, int height, const emberCommon::TextureFormat& format, emberCommon::TextureUsage usage, emberCommon::TextureImageCountMode imageCountMode = emberCommon::TextureImageCountMode::single);
+		TextureCubeResource(const std::string& name, int width, int height, const emberCommon::TextureFormat& format, emberCommon::TextureUsage usage, std::span<const float> data, emberCommon::TextureImageCountMode imageCountMode = emberCommon::TextureImageCountMode::single);
+		TextureCubeResource(const std::string& name, int width, int height, const emberCommon::TextureFormat& format, emberCommon::TextureUsage usage, std::span<const Float2> data, emberCommon::TextureImageCountMode imageCountMode = emberCommon::TextureImageCountMode::single);
+		TextureCubeResource(const std::string& name, int width, int height, const emberCommon::TextureFormat& format, emberCommon::TextureUsage usage, std::span<const Float3> data, emberCommon::TextureImageCountMode imageCountMode = emberCommon::TextureImageCountMode::single);
+		TextureCubeResource(const std::string& name, int width, int height, const emberCommon::TextureFormat& format, emberCommon::TextureUsage usage, std::span<const Float4> data, emberCommon::TextureImageCountMode imageCountMode = emberCommon::TextureImageCountMode::single);
+		TextureCubeResource(const std::string& name, const emberCommon::TextureFormat& format, emberCommon::TextureUsage usage, const std::filesystem::path& path, emberCommon::TextureImageCountMode imageCountMode = emberCommon::TextureImageCountMode::single);
+		~TextureCubeResource();
 
-		// Copyable:
-		TextureCube(const TextureCube&) = default;
-		TextureCube& operator=(const TextureCube&) = default;
+		// Non-copyable:
+		TextureCubeResource(const TextureCubeResource&) = delete;
+		TextureCubeResource& operator=(const TextureCubeResource&) = delete;
 
 		// Movable:
-		TextureCube(TextureCube&& other) noexcept = default;
-		TextureCube& operator=(TextureCube&& other) noexcept = default;
+		TextureCubeResource(TextureCubeResource&& other) noexcept = default;
+		TextureCubeResource& operator=(TextureCubeResource&& other) noexcept = default;
 
 	private: // Methods:
-		explicit TextureCube(const Texture& texture);
+		// Data conversion:
+		uint64_t GetTexelCount() const override;	// counts all six faces
+
+		// Constructor:
+		TextureCubeResource(const std::string& name, emberBackendInterface::ITexture* pITexture);	// takes ownership of pITexture
 	};
 }

@@ -39,10 +39,11 @@ namespace emberCore
 	class MaterialShaderManager;
 	class MeshResource;
 	class Renderer;
-	class Texture2d;
-	class Texture3d;
-	class TextureCube;
+	class Texture2dResource;
+	class Texture3dResource;
+	class TextureCubeResource;
 	class TextureManager;
+	class TextureResource;
 
 
 
@@ -58,10 +59,11 @@ namespace emberCore
 		friend class MaterialShaderManager;
 		friend class MeshResource;
 		friend class Renderer;
-		friend class Texture2d;
-		friend class Texture3d;
-		friend class TextureCube;
+		friend class Texture2dResource;
+		friend class Texture3dResource;
+		friend class TextureCubeResource;
 		friend class TextureManager;
+		friend class TextureResource;
 
 	private: // Members:
 		static bool s_isInitialized;

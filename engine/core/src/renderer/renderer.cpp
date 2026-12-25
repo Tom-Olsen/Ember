@@ -15,10 +15,9 @@
 #include "material.h"
 #include "materialManager.h"
 #include "mesh.h"
+#include "rendererTextureResource.h"
 #include "shadowMaterial.h"
-#include "texture.h"
 #include "texture2d.h"
-#include "textureManager.h"
 #include "window.h"
 #include <cassert>
 #include <stdexcept>
@@ -31,6 +30,8 @@ namespace emberCore
 	bool Renderer::s_isInitialized = false;
 	emberBackendInterface::IRenderer* Renderer::s_pIRenderer = nullptr;
 	std::array<Float4x4, 6> Renderer::s_pointLightRotationMatrices;
+	RendererTextureResource Renderer::s_finalRenderTexture(RendererTextureResource::Target::finalRender);
+	RendererTextureResource Renderer::s_gizmoTexture(RendererTextureResource::Target::gizmo);
 	emberBackendInterface::IRenderer* Renderer::GetInterfaceHandle()
 	{
 		return s_pIRenderer;
@@ -262,11 +263,11 @@ namespace emberCore
 	}
 	Texture2d Renderer::GetFinalRenderTexture()
 	{
-		return TextureManager::GetTexture<Texture2d>(TextureManager::s_finalRenderTextureName);
+		return s_finalRenderTexture;
 	}
 	Texture2d Renderer::GetGizmoTexture()
 	{
-		return TextureManager::GetTexture<Texture2d>(TextureManager::s_gizmoTextureName);
+		return s_gizmoTexture;
 	}
 	float Renderer::GetDepthBiasConstantFactor()
 	{

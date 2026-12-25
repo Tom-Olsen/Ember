@@ -75,7 +75,7 @@ namespace fluidDynamics
 		{
 			densityTexture3dResolution = resolution;
 			for (uint32_t i = 0; i < PhysicsTripleBufferState::bufferCount; i++)
-				densityTexture3d[i] = Texture3DOwner("densityTexture3d[" + std::to_string(i) + "]", resolution.x, resolution.y, resolution.z, emberCommon::TextureFormats::r32_sfloat, emberCommon::TextureUsage::storageSample);
+				densityTexture3d[i] = Texture3dResource("densityTexture3d[" + std::to_string(i) + "]", resolution.x, resolution.y, resolution.z, emberCommon::TextureFormats::r32_sfloat, emberCommon::TextureUsage::storageSample);
 		}
 	}
 	void SphFluid3dGpuSolver::TripleData::ReallocateOpticalDepthTexture3d(Uint3 resolution)
@@ -97,7 +97,7 @@ namespace fluidDynamics
 			opticalDepthTexture3dResolution = resolution;
 			for (uint32_t i = 0; i < PhysicsTripleBufferState::bufferCount; i++)
 			{
-				opticalDepthTexture3d[i] = Texture3DOwner("opticalDepthTexture3d[" + std::to_string(i) + "]", resolution.x, resolution.y, resolution.z, emberCommon::TextureFormats::rgba16_sfloat, emberCommon::TextureUsage::storageSample);
+				opticalDepthTexture3d[i] = Texture3dResource("opticalDepthTexture3d[" + std::to_string(i) + "]", resolution.x, resolution.y, resolution.z, emberCommon::TextureFormats::rgba16_sfloat, emberCommon::TextureUsage::storageSample);
 				hasOpticalDepthTexture3d[i] = false;
 			}
 		}
@@ -555,7 +555,7 @@ namespace fluidDynamics
 		BufferView<uint32_t>& sortPermutationBufferView = scratchData.sortPermutationBuffer.GetBufferView();
 		BufferView<Float3>& positionBufferView = tripleData.positionBuffer.GetBufferView(dataIndex);
 		BufferView<Float3>& sortedPositionBufferView = scratchData.tempBuffer0.GetBufferView();
-		Texture3d densityTexture = tripleData.densityTexture3d[dataIndex].GetTexture();
+		Texture3d densityTexture = tripleData.densityTexture3d[dataIndex];
 		const RotatedBounds& fluidBounds = tripleData.fluidBounds[dataIndex];
 
 		// Build hash grid:
@@ -568,7 +568,7 @@ namespace fluidDynamics
 		Compute::DispatchBarrierWaitStorageWriteBeforeRead(computeShaders.computeType, computeShaders.sessionID);
 
         // Compute density texture3d:
-		Uint3 threadCount(densityTexture.GetWidth(), densityTexture.GetHeight(), densityTexture.GetDepth());
+		Uint3 threadCount(densityTexture->GetWidth(), densityTexture->GetHeight(), densityTexture->GetDepth());
 		CallProperties callProperties = Compute::DispatchComputeShader(computeShaders.computeType, computeShaders.densityTexture3dComputeShader, threadCount, computeShaders.sessionID);
 		callProperties.SetValue("CallValues", "particleCount", (int)positionBufferView.GetCount());
 		callProperties.SetValue("CallValues", "boundsMin", fluidBounds.localBounds.GetMin());
@@ -582,12 +582,12 @@ namespace fluidDynamics
 
 	void SphFluid3dGpuSolver::ComputeOpticalDepthTexture3d(ComputeShaders& computeShaders, TripleData& tripleData, uint32_t dataIndex)
 	{
-		Texture3d densityTexture = tripleData.densityTexture3d[dataIndex].GetTexture();
-		Texture3d opticalDepthTexture = tripleData.opticalDepthTexture3d[dataIndex].GetTexture();
+		Texture3d densityTexture = tripleData.densityTexture3d[dataIndex];
+		Texture3d opticalDepthTexture = tripleData.opticalDepthTexture3d[dataIndex];
 		const RotatedBounds& fluidBounds = tripleData.fluidBounds[dataIndex];
 		const RotatedBounds& lightBounds = tripleData.opticalDepthBounds[dataIndex];
 
-		Uint3 threadCount(opticalDepthTexture.GetWidth(), opticalDepthTexture.GetHeight(), 1);
+		Uint3 threadCount(opticalDepthTexture->GetWidth(), opticalDepthTexture->GetHeight(), 1);
 		CallProperties callProperties = Compute::DispatchComputeShader(computeShaders.computeType, computeShaders.opticalDepthTexture3dComputeShader, threadCount, computeShaders.sessionID);
 		callProperties.SetValue("CallValues", "lightBoundsMin", lightBounds.localBounds.GetMin());
 		callProperties.SetValue("CallValues", "lightBoundsMax", lightBounds.localBounds.GetMax());
@@ -596,7 +596,7 @@ namespace fluidDynamics
 		callProperties.SetValue("CallValues", "fluidBoundsMax", fluidBounds.localBounds.GetMax());
 		callProperties.SetValue("CallValues", "simulationToFluidRotation", fluidBounds.GetRotation4x4().Inverse());
 		callProperties.SetValue("CallValues", "extinction", tripleData.extinctionCoefficients[dataIndex]);
-		callProperties.SetValue("CallValues", "opticalDepthTextureDepth", static_cast<int>(opticalDepthTexture.GetDepth()));
+		callProperties.SetValue("CallValues", "opticalDepthTextureDepth", static_cast<int>(opticalDepthTexture->GetDepth()));
 		callProperties.SetTexture("densityTexture", densityTexture);
 		callProperties.SetTexture("opticalDepthTexture", opticalDepthTexture);
 	}

@@ -1,67 +1,58 @@
 #include "texture.h"
-#include "commonTextureType.h"
+#include "gpuResourceFactory.h"
 #include "iTexture.h"
-#include "textureManager.h"
 #include <algorithm>
 #include <cmath>
 #include <cstring>
 #include <limits>
 #include <stdexcept>
+#include <utility>
 
 
 
 namespace emberCore
 {
 	// Public methods:
-	// Constructor/Destructor:
-	Texture::Texture()
-		: m_textureId(emberCommon::invalidTextureId)
+	// Destructor:
+	TextureResource::~TextureResource()
 	{
-
-	}
-	Texture::~Texture() = default;
-
-
-
-	// Deleter:
-	void Texture::Destroy()
-	{
-		TextureManager::DeleteTexture(m_textureId);
-		m_textureId = emberCommon::invalidTextureId;
+		// Queued draw calls may still reference the backend texture:
+		if (m_pITexture)
+			GpuResourceFactory::RetireTexture(m_pITexture.release());
 	}
 
 
 
 	// Getters:
-	std::string Texture::GetName() const
+	Texture TextureResource::GetHandle() &
 	{
-		return TextureManager::GetTextureName(m_textureId);
+		return m_lifetime.GetHandle(*this);
 	}
-	bool Texture::IsValid() const
+	const std::string& TextureResource::GetName() const
 	{
-		return TextureManager::TryGetTextureInterface(m_textureId) != nullptr;
+		return m_name;
 	}
-	uint32_t Texture::GetWidth() const
+	uint32_t TextureResource::GetWidth() const
 	{
 		return GetInterfaceHandle()->GetWidth();
 	}
-	uint32_t Texture::GetHeight() const
+	uint32_t TextureResource::GetHeight() const
 	{
 		return GetInterfaceHandle()->GetHeight();
 	}
-	uint32_t Texture::GetDepth() const
+	uint32_t TextureResource::GetDepth() const
 	{
 		return GetInterfaceHandle()->GetDepth();
 	}
-	uint32_t Texture::GetChannels() const
+	uint32_t TextureResource::GetChannels() const
 	{
 		return GetInterfaceHandle()->GetChannels();
 	}
-	const emberCommon::TextureFormat Texture::GetFormat() const
+	const emberCommon::TextureFormat TextureResource::GetFormat() const
 	{
 		return GetInterfaceHandle()->GetTextureFormat();
 	}
-	emberCommon::TextureImageCountMode Texture::GetImageCountMode() const
+	emberCommon::TextureImageCountMode TextureResource::GetImageCountMode() const
 	{
 		return GetInterfaceHandle()->GetImageCountMode();
 	}
@@ -69,37 +60,37 @@ namespace emberCore
 
 
 	// Setters:
-	void Texture::SetData(std::span<const float> data)
+	void TextureResource::SetData(std::span<const float> data)
 	{
 		std::vector<std::byte> bytes = ConvertToTextureFormat(data, 1);
 		SetRawData(bytes);
 	}
-	void Texture::SetData(std::span<const Float2> data)
+	void TextureResource::SetData(std::span<const Float2> data)
 	{
 		static_assert(sizeof(Float2) == 2 * sizeof(float));
 		std::span<const float> floatData(reinterpret_cast<const float*>(data.data()), 2 * data.size());
 		std::vector<std::byte> bytes = ConvertToTextureFormat(floatData, 2);
 		SetRawData(bytes);
 	}
-	void Texture::SetData(std::span<const Float3> data)
+	void TextureResource::SetData(std::span<const Float3> data)
 	{
 		static_assert(sizeof(Float3) == 3 * sizeof(float));
 		std::span<const float> floatData(reinterpret_cast<const float*>(data.data()), 3 * data.size());
 		std::vector<std::byte> bytes = ConvertToTextureFormat(floatData, 3);
 		SetRawData(bytes);
 	}
-	void Texture::SetData(std::span<const Float4> data)
+	void TextureResource::SetData(std::span<const Float4> data)
 	{
 		static_assert(sizeof(Float4) == 4 * sizeof(float));
 		std::span<const float> floatData(reinterpret_cast<const float*>(data.data()), 4 * data.size());
 		std::vector<std::byte> bytes = ConvertToTextureFormat(floatData, 4);
 		SetRawData(bytes);
 	}
-	void Texture::SetRawData(std::span<const std::byte> data)
+	void TextureResource::SetRawData(std::span<const std::byte> data)
 	{
-		uint64_t expectedByteCount = GetExpectedTexelCount() * GetChannels() * GetFormat().bytesPerChannel;
-		std::vector<std::byte> bytes(expectedByteCount);
-		uint64_t copyByteCount = std::min<uint64_t>(expectedByteCount, data.size());
+		uint64_t byteCount = GetTexelCount() * GetChannels() * GetFormat().bytesPerChannel;
+		std::vector<std::byte> bytes(byteCount);
+		uint64_t copyByteCount = std::min<uint64_t>(byteCount, data.size());
 		if (copyByteCount > 0)
 			std::memcpy(bytes.data(), data.data(), copyByteCount);
 		GetInterfaceHandle()->SetData(bytes.data());
@@ -108,20 +99,47 @@ namespace emberCore
 
 
 	// Protected methods:
-	Texture::Texture(emberCommon::TextureId textureId)
-		: m_textureId(textureId)
+	// Constructors:
+	TextureResource::TextureResource() = default;
+	TextureResource::TextureResource(const std::string& name, emberBackendInterface::ITexture* pITexture)
+		: m_name(name), m_pITexture(pITexture)
 	{
+		if (m_pITexture)
+			m_pITexture->SetDebugName(name);
+	}
 
-	}
-	uint64_t Texture::GetExpectedTexelCount() const
+
+
+	// Movable: (protected to prevent slicing)
+	TextureResource::TextureResource(TextureResource&& other) noexcept
+		: m_name(std::move(other.m_name)), m_pITexture(std::move(other.m_pITexture))
 	{
-		uint32_t faceCount = TextureManager::GetTextureType(m_textureId) == emberCommon::TextureType::textureCube ? 6 : 1;
-		return static_cast<uint64_t>(GetWidth()) * GetHeight() * GetDepth() * faceCount;
+		m_lifetime.TransferFrom(other.m_lifetime, *this);
 	}
-	std::vector<std::byte> Texture::ConvertToTextureFormat(std::span<const float> data, uint32_t sourceChannels) const
+	TextureResource& TextureResource::operator=(TextureResource&& other) noexcept
+	{
+		if (this == &other)
+			return *this;
+
+		if (m_pITexture)
+			GpuResourceFactory::RetireTexture(m_pITexture.release());
+		m_name = std::move(other.m_name);
+		m_pITexture = std::move(other.m_pITexture);
+		m_lifetime.TransferFrom(other.m_lifetime, *this);
+		return *this;
+	}
+
+
+
+	// Data conversion:
+	uint64_t TextureResource::GetTexelCount() const
+	{
+		return static_cast<uint64_t>(GetWidth()) * GetHeight() * GetDepth();
+	}
+	std::vector<std::byte> TextureResource::ConvertToTextureFormat(std::span<const float> data, uint32_t sourceChannels) const
 	{
 		emberCommon::TextureFormat format = GetFormat();
-		uint64_t texelCount = GetExpectedTexelCount();
+		uint64_t texelCount = GetTexelCount();
 		std::vector<std::byte> bytes(texelCount * format.channels * format.bytesPerChannel);
 		uint64_t offset = 0;
 
@@ -197,20 +215,29 @@ namespace emberCore
 			}
 			return bytes;
 		}
-		throw std::runtime_error("Texture::ConvertToTextureFormat(...) failed. Unsupported texture format: " + std::string(emberCommon::FormatFlagToString(format.flag)));
+		throw std::runtime_error("TextureResource::ConvertToTextureFormat(...) failed. Unsupported texture format: " + std::string(emberCommon::FormatFlagToString(format.flag)));
 	}
 
 
 
     // Private methods:
-	emberBackendInterface::ITexture* Texture::GetInterfaceHandle() const
+	// Backend access:
+	emberBackendInterface::ITexture* TextureResource::TryGetInterfaceHandle() const
 	{
-		emberBackendInterface::ITexture* pITexture = TextureManager::TryGetTextureInterface(m_textureId);
+		return m_pITexture.get();
+	}
+	emberBackendInterface::ITexture* TextureResource::GetInterfaceHandle() const
+	{
+		emberBackendInterface::ITexture* pITexture = TryGetInterfaceHandle();
 		if (pITexture == nullptr)
-			throw std::runtime_error("Texture::GetInterfaceHandle() failed. Texture is invalid or expired.");
+			throw std::runtime_error("TextureResource::GetInterfaceHandle() failed. Texture has no backend texture.");
 		return pITexture;
 	}
-	double Texture::MaxUnsignedValue(uint32_t bytesPerChannel)
+
+
+
+	// Data conversion helpers:
+	double TextureResource::MaxUnsignedValue(uint32_t bytesPerChannel)
 	{
 		switch (bytesPerChannel)
 		{
@@ -218,10 +245,10 @@ namespace emberCore
 			case 2: return static_cast<double>(std::numeric_limits<uint16_t>::max());
 			case 4: return static_cast<double>(std::numeric_limits<uint32_t>::max());
 			case 8: return static_cast<double>(std::numeric_limits<uint64_t>::max());
-			default: throw std::runtime_error("Texture::MaxUnsignedValue(...) failed. Unsupported unsigned texture format channel size.");
+			default: throw std::runtime_error("TextureResource::MaxUnsignedValue(...) failed. Unsupported unsigned texture format channel size.");
 		}
 	}
-	int64_t Texture::MinSignedValue(uint32_t bytesPerChannel)
+	int64_t TextureResource::MinSignedValue(uint32_t bytesPerChannel)
 	{
 		switch (bytesPerChannel)
 		{
@@ -229,10 +256,10 @@ namespace emberCore
 			case 2: return static_cast<int64_t>(std::numeric_limits<int16_t>::min());
 			case 4: return static_cast<int64_t>(std::numeric_limits<int32_t>::min());
 			case 8: return static_cast<int64_t>(std::numeric_limits<int64_t>::min());
-			default: throw std::runtime_error("Texture::MinSignedValue(...) failed. Unsupported signed texture format channel size.");
+			default: throw std::runtime_error("TextureResource::MinSignedValue(...) failed. Unsupported signed texture format channel size.");
 		}
 	}
-	int64_t Texture::MaxSignedValue(uint32_t bytesPerChannel)
+	int64_t TextureResource::MaxSignedValue(uint32_t bytesPerChannel)
 	{
 		switch (bytesPerChannel)
 		{
@@ -240,17 +267,17 @@ namespace emberCore
 			case 2: return static_cast<int64_t>(std::numeric_limits<int16_t>::max());
 			case 4: return static_cast<int64_t>(std::numeric_limits<int32_t>::max());
 			case 8: return static_cast<int64_t>(std::numeric_limits<int64_t>::max());
-			default: throw std::runtime_error("Texture::MaxSignedValue(...) failed. Unsupported signed texture format channel size.");
+			default: throw std::runtime_error("TextureResource::MaxSignedValue(...) failed. Unsupported signed texture format channel size.");
 		}
 	}
-	float Texture::LinearToSrgb(float value)
+	float TextureResource::LinearToSrgb(float value)
 	{
 		value = std::clamp(value, 0.0f, 1.0f);
         float sRGBLo = 12.92f * value;
         float sRGBHi = 1.055f * math::Pow(value, 1.0f / 2.4f) - 0.055f;
         return (value <= 0.0031308f) ? sRGBLo : sRGBHi;
 	}
-	float Texture::GetSourceValue(std::span<const float> data, uint64_t texel, uint32_t channel, uint32_t sourceChannels)
+	float TextureResource::GetSourceValue(std::span<const float> data, uint64_t texel, uint32_t channel, uint32_t sourceChannels)
 	{
 		uint64_t sourceIndex = texel * sourceChannels + channel;
 		if (channel < sourceChannels && sourceIndex < data.size())
@@ -258,12 +285,12 @@ namespace emberCore
 		return channel == 3 ? 1.0f : 0.0f;
 	}
 	template<typename T>
-	void Texture::WriteValue(std::vector<std::byte>& bytes, uint64_t& offset, T value)
+	void TextureResource::WriteValue(std::vector<std::byte>& bytes, uint64_t& offset, T value)
 	{
 		std::memcpy(bytes.data() + offset, &value, sizeof(T));
 		offset += sizeof(T);
 	}
-    uint16_t Texture::FloatToHalf(float value)
+    uint16_t TextureResource::FloatToHalf(float value)
     {
         uint32_t bits;
         std::memcpy(&bits, &value, sizeof(bits));

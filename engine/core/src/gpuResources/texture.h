@@ -1,10 +1,12 @@
 #pragma once
 #include "commonTextureFormat.h"
-#include "commonTextureId.h"
 #include "commonTextureImageCountMode.h"
 #include "emberCoreExport.h"
 #include "emberMath.h"
+#include "resourceHandle.h"
+#include "resourceRegistry.h"
 #include <cstddef>
+#include <memory>
 #include <span>
 #include <string>
 #include <vector>
@@ -21,36 +23,39 @@ namespace emberBackendInterface
 
 namespace emberCore
 {
-	class EMBER_CORE_API Texture
+	// Forward declarations:
+	class TextureResource;
+	using Texture = ResourceHandle<TextureResource>;
+
+
+
+	// Base class of all texture owners. Derived textures share its resource registry.
+	class EMBER_CORE_API TextureResource
 	{
 		// Friends:
+		friend class CallProperties;
 		friend class Gui;
 		friend class Shader;
-		friend class CallProperties;
-		friend class TextureManager;
 
-    protected: // Members:
-		emberCommon::TextureId m_textureId;
+	public: // Types:
+		using ResourceFamily = TextureResource;
+
+	private: // Members:
+		std::string m_name;
+		std::unique_ptr<emberBackendInterface::ITexture> m_pITexture;
+		ResourceRegistry<TextureResource>::Lifetime m_lifetime;
 
 	public: // Methods:
-		// Constructor/Destructor:
-		Texture();
-		virtual ~Texture();
+		// Destructor:
+		virtual ~TextureResource();
 
-		// Copyable:
-		Texture(const Texture&) = default;
-		Texture& operator=(const Texture&) = default;
-
-		// Movable:
-		Texture(Texture&& other) noexcept = default;
-		Texture& operator=(Texture&& other) noexcept = default;
-
-		// Deleter:
-		void Destroy();
+		// Non-copyable:
+		TextureResource(const TextureResource&) = delete;
+		TextureResource& operator=(const TextureResource&) = delete;
 
 		// Getters:
-		std::string GetName() const;
-		bool IsValid() const;
+		Texture GetHandle() &;	// only callable by l-value texture.
+		const std::string& GetName() const;
 		uint32_t GetWidth() const;
 		uint32_t GetHeight() const;
 		uint32_t GetDepth() const;
@@ -66,12 +71,24 @@ namespace emberCore
 		void SetRawData(std::span<const std::byte> data);
 
 	protected: // Methods:
-		explicit Texture(emberCommon::TextureId textureId);
-		virtual uint64_t GetExpectedTexelCount() const;
+		// Constructors:
+		TextureResource();
+		TextureResource(const std::string& name, emberBackendInterface::ITexture* pITexture);	// takes ownership of pITexture
+
+		// Movable: (protected to prevent slicing)
+		TextureResource(TextureResource&& other) noexcept;
+		TextureResource& operator=(TextureResource&& other) noexcept;
+
+		// Data conversion:
+		virtual uint64_t GetTexelCount() const;
 		std::vector<std::byte> ConvertToTextureFormat(std::span<const float> data, uint32_t sourceChannels) const;
 
     private: // Methods:
-        emberBackendInterface::ITexture* GetInterfaceHandle() const;
+		// Backend access:
+		virtual emberBackendInterface::ITexture* TryGetInterfaceHandle() const;
+		emberBackendInterface::ITexture* GetInterfaceHandle() const;
+
+		// Data conversion helpers:
         static double MaxUnsignedValue(uint32_t bytesPerChannel);
         static int64_t MinSignedValue(uint32_t bytesPerChannel);
         static int64_t MaxSignedValue(uint32_t bytesPerChannel);

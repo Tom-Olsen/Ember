@@ -1,6 +1,7 @@
 #include "resourceRegistry.h"
 #include "mesh.h"
 #include "resourceHandle.h"
+#include "texture.h"
 #include <limits>
 #include <utility>
 
@@ -111,4 +112,5 @@ namespace emberCore
 
 	// Explicit template instantiations:
 	template class ResourceRegistry<MeshResource>;
+	template class ResourceRegistry<TextureResource>;
 }

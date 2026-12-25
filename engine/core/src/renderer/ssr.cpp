@@ -46,14 +46,14 @@ namespace emberCore
 			{
 				CallProperties callProperties = Compute::PostLighting::DispatchComputeShader(m_ssrReflectionMapComputeShader, Uint3(m_reflectionWidth, m_reflectionHeight, 1));
 				callProperties.SetTexture("environmentMap", m_environmentMap);
-				callProperties.SetTexture("reflectionMap", m_ssrReflectionTexture.GetTexture());
+				callProperties.SetTexture("reflectionMap", m_ssrReflectionTexture);
 			}
 			// finish write before read barrier
 			Compute::PostLighting::DispatchBarrierWaitStorageWriteBeforeRead();
 			// reflectionTexture -> sceneColorA (write)
 			{
 				CallProperties callProperties = Compute::PostLighting::DispatchComputeShader(m_ssrCompositComputeShader, Uint3(renderWidth, renderHeight, 1));
-				callProperties.SetTexture("reflectionMap", m_ssrReflectionTexture.GetTexture());
+				callProperties.SetTexture("reflectionMap", m_ssrReflectionTexture);
 			}
 		}
 		else if (m_ssrMode == SsrMode::reflectionUVMap)
@@ -61,7 +61,7 @@ namespace emberCore
 			// sceneColorA metadata -> reflectionUvTexture
 			{
 				CallProperties callProperties = Compute::PostLighting::DispatchComputeShader(m_ssrReflectionUvMapComputeShader, Uint3(m_reflectionWidth, m_reflectionHeight, 1));
-				callProperties.SetTexture("reflectionUvMap", m_ssrReflectionUvTexture.GetTexture());
+				callProperties.SetTexture("reflectionUvMap", m_ssrReflectionUvTexture);
 			}
 			// finish write before read barrier
 			Compute::PostLighting::DispatchBarrierWaitStorageWriteBeforeRead();
@@ -69,7 +69,7 @@ namespace emberCore
 			{
 				CallProperties callProperties = Compute::PostLighting::DispatchComputeShader(m_ssrUvCompositComputeShader, Uint3(renderWidth, renderHeight, 1));
 				callProperties.SetTexture("environmentMap", m_environmentMap);
-				callProperties.SetTexture("reflectionUvMap", m_ssrReflectionUvTexture.GetTexture());
+				callProperties.SetTexture("reflectionUvMap", m_ssrReflectionUvTexture);
 			}
 		}
 	}
@@ -77,7 +77,7 @@ namespace emberCore
 
 
 	// Setters:
-	void Ssr::SetEnvironmentMap(const TextureCube& environmentMap)
+	void Ssr::SetEnvironmentMap(TextureCube environmentMap)
 	{
 		m_environmentMap = environmentMap;
 	}
@@ -109,8 +109,8 @@ namespace emberCore
 		if (reflectionWidth == m_reflectionWidth && reflectionHeight == m_reflectionHeight)
 			return;
 
-		Texture2DOwner reflectionTexture("ssrReflectionTexture", reflectionWidth, reflectionHeight, emberCommon::TextureFormats::rgba16_sfloat, emberCommon::TextureUsage::storage, emberCommon::TextureImageCountMode::perFrameInFlight);
-		Texture2DOwner reflectionUvTexture("ssrReflectionUvTexture", reflectionWidth, reflectionHeight, emberCommon::TextureFormats::rgba16_unorm, emberCommon::TextureUsage::storage, emberCommon::TextureImageCountMode::perFrameInFlight);
+		Texture2dResource reflectionTexture("ssrReflectionTexture", reflectionWidth, reflectionHeight, emberCommon::TextureFormats::rgba16_sfloat, emberCommon::TextureUsage::storage, emberCommon::TextureImageCountMode::perFrameInFlight);
+		Texture2dResource reflectionUvTexture("ssrReflectionUvTexture", reflectionWidth, reflectionHeight, emberCommon::TextureFormats::rgba16_unorm, emberCommon::TextureUsage::storage, emberCommon::TextureImageCountMode::perFrameInFlight);
 		m_ssrReflectionTexture = std::move(reflectionTexture);
 		m_ssrReflectionUvTexture = std::move(reflectionUvTexture);
 		m_reflectionWidth = reflectionWidth;
