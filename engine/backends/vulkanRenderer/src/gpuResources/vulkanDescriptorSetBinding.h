@@ -192,6 +192,7 @@ namespace vulkanRendererBackend
 
 		// Getters:
 		Shader* GetShader() const;
+		const ShaderHandle& GetShaderHandle() const;
 		uint32_t GetSetIndex() const;
 		uint64_t GetGeneration() const override;
 		bool HasBinding(const std::string& name) const override;

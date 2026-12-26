@@ -8,7 +8,7 @@ namespace fluidDynamics
 	// ScratchData struct:
 	int SphFluid2dGpuSolver::ScratchData::ParticleCount()
 	{
-		return forceDensityBuffer.IsValid() ? forceDensityBuffer.GetCount() : 0;
+		return forceDensityBuffer.IsEmpty() ? 0 : forceDensityBuffer.GetCount();
 	}
 	void SphFluid2dGpuSolver::ScratchData::Reallocate(int particleCount)
 	{
@@ -42,7 +42,7 @@ namespace fluidDynamics
 	// TripleData struct:
 	int SphFluid2dGpuSolver::TripleData::ParticleCount()
 	{
-		return positionBuffer.IsValid() ? positionBuffer.GetCount() : 0;
+		return positionBuffer.IsEmpty() ? 0 : positionBuffer.GetCount();
 	}
 	void SphFluid2dGpuSolver::TripleData::Reallocate(int particleCount)
 	{

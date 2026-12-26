@@ -51,5 +51,9 @@ namespace emberEcs
 		// Overrides:
 		void OnCreate() override;
 		void Update() override;
+
+	private: // Methods:
+		// Call properties:
+		void SyncCallProperties();
 	};
 }

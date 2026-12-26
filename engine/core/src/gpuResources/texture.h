@@ -68,6 +68,7 @@ namespace emberCore
 		uint32_t GetChannels() const;
 		const emberCommon::TextureFormat GetFormat() const;
 		emberCommon::TextureImageCountMode GetImageCountMode() const;
+		bool IsEmpty() const;
 
 		// Setters:
 		void SetName(const std::string& name);	// keeps the old name if the owning AssetLibrary rejects the new one

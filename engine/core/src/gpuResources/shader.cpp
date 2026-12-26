@@ -62,7 +62,7 @@ namespace emberCore
 	// Setters:
 	void Shader::SetTexture(const std::string& name, Texture texture)
 	{
-		if (!texture.IsValid())
+		if (!texture.IsValidAndNotEmpty())
 		{
 			LOG_WARN("Shader::SetTexture(...) failed. Texture is empty or expired: name='{}'.", name);
 			return;
@@ -74,7 +74,7 @@ namespace emberCore
 	}
 	void Shader::SetBuffer(const std::string& name, Buffer buffer)
 	{
-		if (!buffer.IsValid())
+		if (!buffer.IsValidAndNotEmpty())
 		{
 			LOG_WARN("Shader::SetBuffer(...) failed. Buffer is empty or expired: name='{}'.", name);
 			return;

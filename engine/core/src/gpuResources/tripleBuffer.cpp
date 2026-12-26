@@ -63,13 +63,13 @@ namespace emberCore
 	uint64_t TripleBufferResource<T>::GetSize(uint32_t bufferIndex) const
 	{
 		uint32_t wrappedIndex = bufferIndex % bufferCount;
-		return m_buffers[wrappedIndex].IsValid() ? m_buffers[wrappedIndex].GetSize() : 0;
+		return m_buffers[wrappedIndex].IsEmpty() ? 0 : m_buffers[wrappedIndex].GetSize();
 	}
 	template<typename T>
 	uint32_t TripleBufferResource<T>::GetCount(uint32_t bufferIndex) const
 	{
 		uint32_t wrappedIndex = bufferIndex % bufferCount;
-		return m_buffers[wrappedIndex].IsValid() ? m_buffers[wrappedIndex].GetCount() : 0;
+		return m_buffers[wrappedIndex].IsEmpty() ? 0 : m_buffers[wrappedIndex].GetCount();
 	}
 	template<typename T>
 	uint32_t TripleBufferResource<T>::GetElementSize() const
@@ -77,12 +77,12 @@ namespace emberCore
 		return sizeof(T);
 	}
 	template<typename T>
-	bool TripleBufferResource<T>::IsValid() const
+	bool TripleBufferResource<T>::IsEmpty() const
 	{
 		for (uint32_t i = 0; i < bufferCount; i++)
-			if (!m_buffers[i].IsValid())
-				return false;
-		return true;
+			if (m_buffers[i].IsEmpty())
+				return true;
+		return false;
 	}
 	template<typename T>
 	BufferTyped<T> TripleBufferResource<T>::GetBuffer(uint32_t bufferIndex)

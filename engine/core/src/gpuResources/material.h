@@ -68,7 +68,7 @@ namespace emberCore
 		emberCommon::MaterialPass GetMaterialPass() const;
 		emberCommon::CullMode GetCullMode() const;
 		ShadowMaterial GetShadowMaterial() const;	// empty for materials that are not drawn on surfaces.
-		bool IsValid() const;
+		bool IsEmpty() const;
 
 		// Debugging:
 		void Print() const;

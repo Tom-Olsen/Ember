@@ -57,19 +57,19 @@ namespace emberCore
 	}
 	uint64_t BufferResource::GetSize() const
 	{
-		return IsValid() ? m_pIBuffer->GetSize() : 0;
+		return m_pIBuffer != nullptr ? m_pIBuffer->GetSize() : 0;
 	}
 	uint32_t BufferResource::GetCount() const
 	{
-		return IsValid() ? m_pIBuffer->GetCount() : 0;
+		return m_pIBuffer != nullptr ? m_pIBuffer->GetCount() : 0;
 	}
 	uint32_t BufferResource::GetElementSize() const
 	{
-		return IsValid() ? m_pIBuffer->GetElementSize() : 0;
+		return m_pIBuffer != nullptr ? m_pIBuffer->GetElementSize() : 0;
 	}
-	bool BufferResource::IsValid() const
+	bool BufferResource::IsEmpty() const
 	{
-		return m_pIBuffer != nullptr;
+		return GetCount() == 0;
 	}
 
 
@@ -103,7 +103,7 @@ namespace emberCore
 	// Backend access:
 	emberBackendInterface::IBuffer* BufferResource::GetInterfaceHandle() const
 	{
-		if (!IsValid())
+		if (m_pIBuffer == nullptr)
 			throw std::runtime_error("BufferResource::GetInterfaceHandle() failed. Buffer has no backend buffer.");
 		return m_pIBuffer.get();
 	}

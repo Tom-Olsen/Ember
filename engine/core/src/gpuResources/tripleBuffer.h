@@ -55,7 +55,7 @@ namespace emberCore
 		uint64_t GetSize(uint32_t bufferIndex = 0) const;
 		uint32_t GetCount(uint32_t bufferIndex = 0) const;
 		uint32_t GetElementSize() const;
-		bool IsValid() const;
+		bool IsEmpty() const;
 		BufferTyped<T> GetBuffer(uint32_t bufferIndex);
 
 		// Upload/Download:

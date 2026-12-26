@@ -34,7 +34,7 @@ namespace emberCore
 	// Copy:
 	InstanceBufferResource InstanceBufferResource::Copy() const
 	{
-		if (!IsValid())
+		if (IsEmpty())
 			return {};
 
 		InstanceBufferResource copy(GetCount(), GetName());
@@ -48,13 +48,13 @@ namespace emberCore
 	// History:
 	bool InstanceBufferResource::HasHistory() const
 	{
-		if (!IsValid())
+		if (IsEmpty())
 			return false;
 		return dynamic_cast<emberBackendInterface::IInstanceBuffer&>(*m_pIBuffer).HasHistory();
 	}
 	void InstanceBufferResource::ResetHistory()
 	{
-		if (!IsValid())
+		if (IsEmpty())
 			return;
 		dynamic_cast<emberBackendInterface::IInstanceBuffer&>(*m_pIBuffer).ResetHistory();
 	}

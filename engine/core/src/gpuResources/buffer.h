@@ -62,7 +62,7 @@ namespace emberCore
 		uint64_t GetSize() const;
 		uint32_t GetCount() const;
 		uint32_t GetElementSize() const;
-		bool IsValid() const;	// false if no backend buffer was created or it was moved to another owner.
+		bool IsEmpty() const;
 
 		// Upload/Download:
 		void Upload(const void* pSrc, uint64_t size);

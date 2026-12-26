@@ -155,7 +155,7 @@ namespace emberCore
 
 		// Invalid callProperties fallback:
 		emberBackendInterface::IDescriptorSetBinding* pICallDescriptorSetBinding = callProperties.GetCallInterfaceHandle();
-		if (pICallDescriptorSetBinding == nullptr)
+		if (pICallDescriptorSetBinding == nullptr || !pIMaterial->IsCompatible(pICallDescriptorSetBinding))
 		{
 			LOG_WARN("Renderer::DrawMesh(...) received invalid CallProperties. Drawing with default call properties. Reassign CallProperties before reusing it for another draw call.");
 			CallProperties fallbackCallProperties(s_pIRenderer->DrawMesh(drawData.localToWorldMatrix.GetTranslation(), pIMesh, pIMaterial, cullMode, drawData.receiveShadows, drawData.instanceCount, submeshIndex));
@@ -216,7 +216,7 @@ namespace emberCore
 
 		// Invalid callProperties fallback:
 		emberBackendInterface::IDescriptorSetBinding* pICallDescriptorSetBinding = callProperties.GetCallInterfaceHandle();
-		if (pICallDescriptorSetBinding == nullptr)
+		if (pICallDescriptorSetBinding == nullptr || !pIMaterial->IsCompatible(pICallDescriptorSetBinding))
 		{
 			LOG_WARN("Renderer::DrawGizmo(...) received invalid CallProperties. Drawing with default call properties. Reassign CallProperties before reusing it for another draw call.");
 			CallProperties fallbackCallProperties(s_pIRenderer->DrawGizmo(drawData.localToWorldMatrix.GetTranslation(), pIMesh, pIMaterial, cullMode, drawData.instanceCount));
@@ -426,9 +426,9 @@ namespace emberCore
 	{
 		if (drawData.instanceCount == 0 || drawData.instanceBuffer == InstanceBuffer())
 			return;
-		if (!drawData.instanceBuffer.IsValid())
+		if (!drawData.instanceBuffer.IsValidAndNotEmpty())
 		{
-			LOG_WARN("Renderer received an expired instance buffer. Drawing without the instance buffer.");
+			LOG_WARN("Renderer received an empty or expired instance buffer. Drawing without the instance buffer.");
 			return;
 		}
 		if (!callProperties.HasBinding("instanceBuffer"))
@@ -467,7 +467,7 @@ namespace emberCore
 
 		// Invalid callProperties fallback:
 		emberBackendInterface::IDescriptorSetBinding* pICallDescriptorSetBinding = callProperties.GetCallInterfaceHandle();
-		if (pICallDescriptorSetBinding == nullptr)
+		if (pICallDescriptorSetBinding == nullptr || !pIMaterial->IsCompatible(pICallDescriptorSetBinding))
 		{
 			LOG_WARN("Renderer::DrawMesh(...) received invalid shadow CallProperties. Drawing the shadow with default call properties.");
 			CallProperties fallbackCallProperties = DrawMeshShadow(drawData, pIMesh, submeshIndex);
@@ -486,25 +486,22 @@ namespace emberCore
 	emberBackendInterface::IMaterial* Renderer::ResolveSurfaceMaterial(Material material)
 	{
 		// Resolve invalid and non-surface materials to the error material:
-		const MaterialResource* pMaterial = material.Get();
-		if (pMaterial != nullptr && pMaterial->IsValid() && emberCommon::IsSurfaceMaterialPass(pMaterial->GetMaterialPass()))
-			return pMaterial->GetInterfaceHandle();
+		if (material.IsValidAndNotEmpty() && emberCommon::IsSurfaceMaterialPass(material->GetMaterialPass()))
+			return material->GetInterfaceHandle();
 		return AssetManager::GetErrorMaterial()->GetInterfaceHandle();
 	}
 	emberBackendInterface::IMaterial* Renderer::ResolveGizmoMaterial(Material material)
 	{
 		// Resolve invalid and non-gizmo materials to the error gizmo material:
-		const MaterialResource* pMaterial = material.Get();
-		if (pMaterial != nullptr && pMaterial->IsValid() && pMaterial->GetMaterialPass() == emberCommon::MaterialPass::gizmo)
-			return pMaterial->GetInterfaceHandle();
+		if (material.IsValidAndNotEmpty() && material->GetMaterialPass() == emberCommon::MaterialPass::gizmo)
+			return material->GetInterfaceHandle();
 		return AssetManager::GetErrorGizmoMaterial()->GetInterfaceHandle();
 	}
 	emberBackendInterface::IMaterial* Renderer::ResolveShadowMaterial(Material surfaceMaterial)
 	{
-		const MaterialResource* pSurfaceMaterial = surfaceMaterial.Get();
-		if (pSurfaceMaterial == nullptr || !pSurfaceMaterial->IsValid())
+		if (!surfaceMaterial.IsValidAndNotEmpty())
 			return nullptr;
-		const MaterialResource* pShadowMaterial = pSurfaceMaterial->GetShadowMaterial().Get();
+		const MaterialResource* pShadowMaterial = surfaceMaterial->GetShadowMaterial().Get();
 		return pShadowMaterial != nullptr ? pShadowMaterial->TryGetInterfaceHandle() : nullptr;
 	}
 }

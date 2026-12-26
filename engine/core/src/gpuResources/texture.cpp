@@ -61,6 +61,12 @@ namespace emberCore
 	{
 		return GetInterfaceHandle()->GetImageCountMode();
 	}
+	bool TextureResource::IsEmpty() const
+	{
+		// Backend pointer must be looked up via method, as it can be overloaded, e.g:
+		// Renderer textures are owned by the backend, so m_pITexture is null for them.
+		return TryGetInterfaceHandle() == nullptr;
+	}
 
 
 

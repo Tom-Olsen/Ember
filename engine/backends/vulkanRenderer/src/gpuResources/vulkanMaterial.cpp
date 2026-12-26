@@ -336,6 +336,11 @@ namespace vulkanRendererBackend
 	{
 		return m_debugName;
 	}
+	bool Material::IsCompatible(const emberBackendInterface::IDescriptorSetBinding* pICallDescriptorSetBinding) const
+	{
+		const DescriptorSetBinding* pDescriptorSetBinding = static_cast<const DescriptorSetBinding*>(pICallDescriptorSetBinding);
+		return pDescriptorSetBinding != nullptr && pDescriptorSetBinding->GetShaderHandle() == m_materialShaderHandle;
+	}
 
 
 

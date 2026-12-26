@@ -103,6 +103,7 @@ namespace emberCore
 		void SetValue(const std::string& bufferName, const std::string& arrayName, uint32_t arrayIndex, const std::string& subArrayName, uint32_t subArrayIndex, const Float4x4& value);
 
 		// Getters:
+		bool IsCompatible(Material material) const;
 		bool HasBinding(const std::string& name);
 		bool HasShadowProperties();
 		CallProperties& GetShadowProperties();

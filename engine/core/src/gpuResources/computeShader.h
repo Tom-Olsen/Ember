@@ -64,7 +64,7 @@ namespace emberCore
 		const emberCommon::AssetId& GetAssetId() const;	// invalid if the compute shader is not owned by an AssetLibrary
 		const std::string& GetName() const;
 		Uint3 GetBlockSize() const;
-		bool IsValid() const;
+		bool IsEmpty() const;
 
 		// Debugging:
 		void Print() const;

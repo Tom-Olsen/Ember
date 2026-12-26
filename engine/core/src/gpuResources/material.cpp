@@ -46,11 +46,11 @@ namespace emberCore
 	{
 		if (!emberCommon::IsSurfaceMaterialPass(GetMaterialPass()))
 			return ShadowMaterial();
-		return m_shadowMaterial.IsValid() ? m_shadowMaterial : AssetManager::GetDefaultShadowMaterial();
+		return m_shadowMaterial.IsValidAndNotEmpty() ? m_shadowMaterial : AssetManager::GetDefaultShadowMaterial();
 	}
-	bool MaterialResource::IsValid() const
+	bool MaterialResource::IsEmpty() const
 	{
-		return m_pIMaterial != nullptr;
+		return m_pIMaterial == nullptr;
 	}
 
 
@@ -122,7 +122,7 @@ namespace emberCore
 	}
 	emberBackendInterface::IMaterial* MaterialResource::GetInterfaceHandle() const
 	{
-		if (!IsValid())
+		if (IsEmpty())
 			throw std::runtime_error("MaterialResource::GetInterfaceHandle() failed. Material has no backend material.");
 		return m_pIMaterial.get();
 	}

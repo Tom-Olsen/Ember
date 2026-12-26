@@ -40,6 +40,9 @@ namespace emberBackendInterface
         virtual const emberCommon::DeferredLightingRenderState& GetDeferredLightingRenderState() const = 0;
         virtual const emberCommon::ForwardRenderState& GetForwardRenderState() const = 0;
 
+        // Call properties:
+        virtual bool IsCompatible(const IDescriptorSetBinding* pICallDescriptorSetBinding) const = 0;	// true if the binding was created for the shader of this material.
+
         // Debugging:
         virtual void Print() const = 0;
     };

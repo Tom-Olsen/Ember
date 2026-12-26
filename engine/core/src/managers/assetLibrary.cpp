@@ -641,7 +641,7 @@ namespace emberCore
 			throw std::runtime_error("AssetLibrary::AddMaterial(...) failed. Invalid asset id for material '" + name + "'.");
 		if (m_materials.contains(id))
 			throw std::runtime_error("AssetLibrary::AddMaterial(...) failed. Asset id of material '" + name + "' already exists: " + id.ToString());
-		if (!material.IsValid())
+		if (material.IsEmpty())
 		{
 			LOG_WARN("AssetLibrary::AddMaterial(...) material '{}' was not added. It is uninitialized.", name);
 			return {};

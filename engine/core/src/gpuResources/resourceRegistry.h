@@ -34,6 +34,7 @@ namespace emberCore
 		// Each resource contains a Lifetime object initialized with an invalid slot index.
 		// The first call to GetHandle() registers the resource and stores its slot index.
 		// Moving a resource transfers its registration and updates its address in the registry.
+		// Assigning a resource that has no handles, e.g. a newly created one, keeps the handles to the destination valid.
 		// Destruction unregisters the resource and invalidates all existing handles.
 		// The slot is recycled unless incrementing its generation would cause overflow.
 		class EMBER_CORE_API Lifetime

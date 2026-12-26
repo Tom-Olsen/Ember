@@ -213,8 +213,20 @@ namespace emberEcs
 	// Submesh properties:
 	void MeshRenderer::SyncSubmeshProperties() const
 	{
-		// Slot count follows the submesh count of the mesh. New slots use the error material until a material is assigned:
+		// The material behind a handle can be replaced by one with another shader.
+		// If it isnt compatible, create new callProperties:
+		for (SubmeshProperties& submeshProperties : m_submeshProperties)
+		{
+			if (submeshProperties.material.IsValidAndNotEmpty() && !submeshProperties.callProperties.IsCompatible(submeshProperties.material))
+				submeshProperties.callProperties = CallProperties(submeshProperties.material);
+		}
+
+		// An empty mesh may still receive its geometry. Keep the assigned materials until then:
 		const MeshResource* pMesh = m_mesh.Get();
+		if (pMesh != nullptr && pMesh->IsEmpty() && !m_submeshProperties.empty())
+			return;
+
+		// Slot count follows the submesh count of the mesh. New slots use the error material until a material is assigned:
 		size_t submeshCount = pMesh != nullptr ? pMesh->GetSubmeshCount() : 0;
 		size_t oldCount = m_submeshProperties.size();
 		if (submeshCount == oldCount)

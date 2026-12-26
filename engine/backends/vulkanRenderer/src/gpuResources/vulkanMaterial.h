@@ -128,6 +128,7 @@ namespace vulkanRendererBackend
 		{
 			return GetMaterialShader()->GetFullscreenPipeline<stage>();
 		}
+		bool IsCompatible(const emberBackendInterface::IDescriptorSetBinding* pICallDescriptorSetBinding) const override;
 
 		// Debugging:
 		void Print() const override;

@@ -60,7 +60,7 @@ namespace emberEcs
 	// Setter:
 	void InstancedMeshRenderer::SetInstanceCount(uint32_t instanceCount)
 	{
-		if (!m_instanceBuffer.IsValid() || instanceCount != m_instanceBuffer.GetCount())
+		if (m_instanceBuffer.IsEmpty() || instanceCount != m_instanceBuffer.GetCount())
 			m_instanceBuffer = InstanceBufferResource(instanceCount);
 	}
 	void InstancedMeshRenderer::SetCastShadows(bool castShadows)
@@ -121,6 +121,7 @@ namespace emberEcs
 	}
 	CallProperties& InstancedMeshRenderer::GetCallProperties()
 	{
+		SyncCallProperties();
 		return m_callProperties;
 	}
 
@@ -129,13 +130,26 @@ namespace emberEcs
 	// Overrides:
 	void InstancedMeshRenderer::OnCreate()
 	{
-		if (!m_instanceBuffer.IsValid())
+		if (m_instanceBuffer.IsEmpty())
 			m_instanceBuffer = InstanceBufferResource(1);
 	}
 	void InstancedMeshRenderer::Update()
 	{
+		SyncCallProperties();
 		Float4x4 localToWorldMatrix = GetTransform()->GetLocalToWorldMatrix();
 		DrawData drawData(localToWorldMatrix, m_mesh, m_material, GetInstanceCount(), m_instanceBuffer, m_receiveShadows, m_castShadows, m_cullMode);
 		Renderer::DrawMesh(drawData, m_callProperties);
+	}
+
+
+
+	// Private Methods:
+	// Call properties:
+	void InstancedMeshRenderer::SyncCallProperties()
+	{
+		// The material behind the handle can be replaced by one with another shader.
+		// If it isnt compatible, create new callProperties:
+		if (m_material.IsValidAndNotEmpty() && !m_callProperties.IsCompatible(m_material))
+			m_callProperties = CallProperties(m_material);
 	}
 }

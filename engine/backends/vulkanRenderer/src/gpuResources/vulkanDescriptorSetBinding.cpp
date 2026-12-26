@@ -440,6 +440,10 @@ namespace vulkanRendererBackend
 	{
 		return m_shaderHandle.Get();
 	}
+	const ShaderHandle& DescriptorSetBinding::GetShaderHandle() const
+	{
+		return m_shaderHandle;
+	}
 	uint32_t DescriptorSetBinding::GetSetIndex() const
 	{
 		return m_setIndex;

@@ -9,7 +9,6 @@
 #include "tripleBuffer.h"
 #include <concepts>
 #include <limits>
-#include <utility>
 
 
 
@@ -43,14 +42,16 @@ namespace emberCore
 	template<typename T>
 	void ResourceRegistry<T>::Lifetime::TransferFrom(Lifetime& other, T& resource) noexcept
 	{
-		if (s_isDestroyed || this == &other)
+		// A source without handles only provides new content, so handles to the destination stay valid:
+		if (s_isDestroyed || this == &other || other.m_index == s_invalidIndex)
 			return;
 
+		// Handles to the source follow it to its new address and replace those of the destination:
 		if (m_index != s_invalidIndex)
 			GetInstance().Unregister(m_index);
-		m_index = std::exchange(other.m_index, s_invalidIndex);
-		if (m_index != s_invalidIndex)
-			GetInstance().Relocate(m_index, resource);
+		m_index = other.m_index;
+		other.m_index = s_invalidIndex;
+		GetInstance().Relocate(m_index, resource);
 	}
 
 

@@ -3,6 +3,7 @@
 #include "commonMaterialPass.h"
 #include "gpuResourceFactory.h"
 #include "iDescriptorSetBinding.h"
+#include "iMaterial.h"
 #include "logger.h"
 #include "material.h"
 #include "shadowMaterial.h"
@@ -24,19 +25,18 @@ namespace emberCore
 	}
 	CallProperties::CallProperties(Material material)
 	{
-		const MaterialResource* pMaterial = material.Get();
-		if (pMaterial == nullptr)
+		if (!material.IsValidAndNotEmpty())
 		{
 			LOG_WARN("CallProperties::CallProperties(...) failed. Material is empty or expired.");
 			return;
 		}
 
-		m_pICallDescriptorSetBinding = GpuResourceFactory::CreateDrawCallDescriptorSetBinding(pMaterial->GetInterfaceHandle());
+		m_pICallDescriptorSetBinding = GpuResourceFactory::CreateDrawCallDescriptorSetBinding(material->GetInterfaceHandle());
 		if (m_pICallDescriptorSetBinding)
 			m_bindingState = BindingState::owned;
 
 		// Link shadow callProperties (shadowMaterial invalid for none surface materials):
-		ShadowMaterial shadowMaterial = pMaterial->GetShadowMaterial();
+		ShadowMaterial shadowMaterial = material->GetShadowMaterial();
 		if (shadowMaterial.IsValid())
 			m_pShadowProperties = std::make_unique<CallProperties>(shadowMaterial);
 	}
@@ -96,7 +96,7 @@ namespace emberCore
 	// Setters:
 	void CallProperties::SetTexture(const std::string& name, Texture texture)
 	{
-		if (!texture.IsValid())
+		if (!texture.IsValidAndNotEmpty())
 		{
 			LOG_WARN("CallProperties::SetTexture(...) failed. Texture is empty or expired: name='{}'.", name);
 			return;
@@ -106,7 +106,7 @@ namespace emberCore
 	}
 	void CallProperties::SetBuffer(const std::string& name, Buffer buffer)
 	{
-		if (!buffer.IsValid())
+		if (!buffer.IsValidAndNotEmpty())
 		{
 			LOG_WARN("CallProperties::SetBuffer(...) failed. Buffer is empty or expired: name='{}'.", name);
 			return;
@@ -266,6 +266,12 @@ namespace emberCore
 
 
 	// Getters:
+	bool CallProperties::IsCompatible(Material material) const
+	{
+		ValidateCallDescriptorSetBinding();
+		return m_pICallDescriptorSetBinding != nullptr && material.IsValidAndNotEmpty()
+			&& material->GetInterfaceHandle()->IsCompatible(m_pICallDescriptorSetBinding);
+	}
 	bool CallProperties::HasBinding(const std::string& name)
 	{
 		ValidateCallDescriptorSetBinding();

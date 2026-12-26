@@ -51,6 +51,11 @@ namespace emberCore
 		{
 			return Get() != nullptr;
 		}
+		bool IsValidAndNotEmpty() const
+		{
+			const T* pResource = Get();
+			return pResource != nullptr && !pResource->IsEmpty();
+		}
 		T* Get() const noexcept
 		{
 			using Family = typename T::ResourceFamily;

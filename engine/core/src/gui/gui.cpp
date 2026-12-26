@@ -239,7 +239,7 @@ namespace emberCore
 	}
 	void Gui::Image(Texture texture, const Float2& imageSize, const Float2& uv0, const Float2& uv1)
 	{
-		if (!texture.IsValid())
+		if (!texture.IsValidAndNotEmpty())
 		{
 			LOG_WARN("Gui::Image(...) failed. Texture is empty or expired.");
 			return;

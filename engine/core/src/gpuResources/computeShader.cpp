@@ -66,9 +66,9 @@ namespace emberCore
 	{
 		return GetInterfaceHandle()->GetBlockSize();
 	}
-	bool ComputeShaderResource::IsValid() const
+	bool ComputeShaderResource::IsEmpty() const
 	{
-		return m_pIComputeShader != nullptr;
+		return m_pIComputeShader == nullptr;
 	}
 
 
@@ -98,7 +98,7 @@ namespace emberCore
 	}
 	emberBackendInterface::IComputeShader* ComputeShaderResource::GetInterfaceHandle() const
 	{
-		if (!IsValid())
+		if (IsEmpty())
 			throw std::runtime_error("ComputeShaderResource::GetInterfaceHandle() failed. Compute shader has no backend compute shader.");
 		return m_pIComputeShader.get();
 	}
