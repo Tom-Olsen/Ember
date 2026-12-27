@@ -3,8 +3,10 @@
 #include <array>
 #include <concepts>
 #include <cstddef>
+#include <memory>
 #include <optional>
 #include <type_traits>
+#include <utility>
 #include <vector>
 
 
@@ -20,7 +22,15 @@ namespace emberEcs
 		static constexpr bool s_hasCopy = requires(const T& value) { { value.Copy() } -> std::same_as<T>; };
 
 	public: // Methods:
-		static T Copy(const T& source, const CopyContext& context) requires (s_hasContextCopy || s_hasCopy || std::is_copy_constructible_v<T>);
+		static T Copy(const T& source, const CopyContext& context) requires (s_hasContextCopy || s_hasCopy || std::is_copy_constructible_v<T>)
+		{
+			if constexpr (s_hasContextCopy)
+				return source.Copy(context);
+			else if constexpr (s_hasCopy)
+				return source.Copy();
+			else
+				return source;
+		}
 	};
 
 
@@ -31,16 +41,21 @@ namespace emberEcs
 	{
 	public: // Methods:
 		// Reference remapping: an EntityHandle to an entity inside the copy is redirected to that entity's copy.
-		static EntityHandle Copy(EntityHandle source, const CopyContext& context);
+		static EntityHandle Copy(EntityHandle source, const CopyContext& context)
+		{
+			return context.Remap(source);
+		}
 	};
 	template<typename T>
 	class PropertyCopier<ComponentHandle<T>>
 	{
 	public: // Methods:
 		// Reference remapping: a ComponentHandle<T> to a component inside the copy is redirected to that component's copy.
-		static ComponentHandle<T> Copy(ComponentHandle<T> source, const CopyContext& context);
+		static ComponentHandle<T> Copy(ComponentHandle<T> source, const CopyContext& context)
+		{
+			return context.Remap(source);
+		}
 	};
-
 
 
 
@@ -50,7 +65,10 @@ namespace emberEcs
 	{
 	public: // Methods:
 		// Reference remapping: a handle to a resource owned inside the copy is redirected to that resource's copy.
-		static emberCore::ResourceHandle<T> Copy(emberCore::ResourceHandle<T> source, const CopyContext& context);
+		static emberCore::ResourceHandle<T> Copy(emberCore::ResourceHandle<T> source, const CopyContext& context)
+		{
+			return context.Remap(source);
+		}
 	};
 
 
@@ -69,7 +87,14 @@ namespace emberEcs
 	class PropertyCopier<std::vector<T, Allocator>>
 	{
 	public: // Methods:
-		static std::vector<T, Allocator> Copy(const std::vector<T, Allocator>& source, const CopyContext& context) requires CopyableProperty<T>;
+		static std::vector<T, Allocator> Copy(const std::vector<T, Allocator>& source, const CopyContext& context) requires CopyableProperty<T>
+		{
+			std::vector<T, Allocator> copy(std::allocator_traits<Allocator>::select_on_container_copy_construction(source.get_allocator()));
+			copy.reserve(source.size());
+			for (const T& element : source)
+				copy.push_back(PropertyCopier<T>::Copy(element, context));
+			return copy;
+		}
 	};
 
 
@@ -79,7 +104,13 @@ namespace emberEcs
 	class PropertyCopier<std::array<T, N>>
 	{
 	public: // Methods:
-		static std::array<T, N> Copy(const std::array<T, N>& source, const CopyContext& context) requires CopyableProperty<T>;
+		static std::array<T, N> Copy(const std::array<T, N>& source, const CopyContext& context) requires CopyableProperty<T>
+		{
+			std::array<T, N> copy;
+			for (std::size_t i = 0; i < N; i++)
+				copy[i] = PropertyCopier<T>::Copy(source[i], context);
+			return copy;
+		}
 	};
 
 
@@ -89,7 +120,11 @@ namespace emberEcs
 	class PropertyCopier<std::optional<T>>
 	{
 	public: // Methods:
-		static std::optional<T> Copy(const std::optional<T>& source, const CopyContext& context) requires CopyableProperty<T>;
+		static std::optional<T> Copy(const std::optional<T>& source, const CopyContext& context) requires CopyableProperty<T>
+		{
+			if (!source)
+				return std::nullopt;
+			return std::optional<T>(std::in_place, PropertyCopier<T>::Copy(*source, context));
+		}
 	};
 }
-#include "propertyCopier.inl"
