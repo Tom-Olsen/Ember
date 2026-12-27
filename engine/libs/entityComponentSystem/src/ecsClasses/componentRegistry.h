@@ -106,6 +106,7 @@ namespace emberEcs
 		template<typename T>
 		ComponentEntry Construct();
 		void AssignIdentity(Component& component, std::string_view name);
+		static bool CopyOwnedResources(entt::meta_any& source, entt::meta_any& destination, CopyContext& context);
 		static bool CopySerializableProperties(const entt::meta_any& source, entt::meta_any& destination, const CopyContext& context);
 		Component* AttachComponent(EntityHandle owner, const ComponentEntry& componentEntry);
 		void AttachComponent(Entity& entity, const ComponentEntry& componentEntry);

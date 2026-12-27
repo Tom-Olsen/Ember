@@ -133,7 +133,16 @@ namespace emberEcs
 	}
 	bool CopyOperation::CopyProperties()
 	{
-		// Copy all Serializable() properties with their reflected copy methods.
+		// Copy owned resources of all components first, so every copy is known before any handle gets remapped:
+		for (const ComponentEntry& entry : m_components)
+		{
+			entt::meta_any source = entry.source.GetComponentAsMeta();
+			entt::meta_any destination = entry.copy.pGetComponentAsMeta(*entry.copy.pComponent);
+			if (!source || !ComponentRegistry::CopyOwnedResources(source, destination, m_context))
+				return false;
+		}
+
+		// Copy all other Serializable() properties with their reflected copy methods.
 		// Handles are remapped via m_context: targets inside the copy point to their copies.
 		for (const ComponentEntry& entry : m_components)
 		{

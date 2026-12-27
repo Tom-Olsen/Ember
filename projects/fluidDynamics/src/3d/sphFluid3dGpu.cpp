@@ -124,7 +124,11 @@ namespace fluidDynamics
 			.Property<&SphFluid3dGpu::GetWaterStepCount, &SphFluid3dGpu::SetWaterStepCount>("waterStepCount").Serializable().Inspectable()
 			.Property<&SphFluid3dGpu::GetWaterRefinementStepCount, &SphFluid3dGpu::SetWaterRefinementStepCount>("waterRefinementStepCount").Serializable().Inspectable()
 			.Property<&SphFluid3dGpu::GetWaterStepLength, &SphFluid3dGpu::SetWaterStepLength>("waterStepLength").Serializable().Inspectable()
-			.Property<&SphFluid3dGpu::GetWaterSurfaceInteractions, &SphFluid3dGpu::SetWaterSurfaceInteractions>("waterSurfaceInteractions").Serializable().Inspectable();
+			.Property<&SphFluid3dGpu::GetWaterSurfaceInteractions, &SphFluid3dGpu::SetWaterSurfaceInteractions>("waterSurfaceInteractions").Serializable().Inspectable()
+			// Owned resources. Not serialized, as OnCreate() creates them. Registered so handles to them get redirected when copying:
+			.Property<&SphFluid3dGpu::m_particleMesh>("particleMesh")
+			.Property<&SphFluid3dGpu::m_attractorSphereMesh>("attractorSphereMesh")
+			.Property<&SphFluid3dGpu::m_volumetricDensityCube>("volumetricDensityCube");
 
 		Reflection::Register<SphFluid3dGpuSolver::SolverType>()
 			.EnumValue<SphFluid3dGpuSolver::SolverType::leapFrog>("Leapfrog")

@@ -17,6 +17,11 @@ namespace emberEcs
 			return {};
 		return ComponentHandle<T>(it->second.m_componentId, it->second.m_runtimeId);
 	}
+	template<typename T>
+	inline emberCore::ResourceHandle<T> CopyContext::FindCopy(emberCore::ResourceHandle<T> source) const
+	{
+		return m_resources.FindCopy(source);
+	}
 
 
 
@@ -28,5 +33,10 @@ namespace emberEcs
 		if (copy == ComponentHandle<T>())
 			return source.IsValid() ? source : ComponentHandle<T>();
 		return copy;
+	}
+	template<typename T>
+	inline emberCore::ResourceHandle<T> CopyContext::Remap(emberCore::ResourceHandle<T> source) const
+	{
+		return m_resources.Remap(source);
 	}
 }

@@ -9,6 +9,7 @@
 namespace emberCore
 {
 	// Forward declarations:
+	class ResourceMap;
 	template<typename T>
 	class ResourceRegistry;
 
@@ -20,6 +21,7 @@ namespace emberCore
 		// Friends:
 		template<typename U>
 		friend class ResourceHandle;
+		friend class ResourceMap;
 		friend class ResourceRegistry<T>;
 		friend struct std::hash<ResourceHandle<T>>;
 

@@ -279,9 +279,9 @@ namespace emberCore
 	{
 		return geometry3d::IntersectRayMesh(localRay, m_positions, m_triangles, m_bounds);
 	}
-	MeshResource MeshResource::GetCopy(const std::string& newName) const
+	MeshResource MeshResource::Copy(const std::string& name) const
 	{
-		MeshResource copy(newName.empty() ? m_name : newName);
+		MeshResource copy(name.empty() ? m_name : name);
 		copy.MoveGeometry(GetGeometry());
 		return copy;
 	}

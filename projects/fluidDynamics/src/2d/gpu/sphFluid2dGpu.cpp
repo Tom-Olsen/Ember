@@ -74,7 +74,11 @@ namespace fluidDynamics
 			.Property<&SphFluid2dGpu::GetAttractorStrength, &SphFluid2dGpu::SetAttractorStrength>("attractorStrength").Serializable().Inspectable()
 			.Property<&SphFluid2dGpu::GetColorMode, &SphFluid2dGpu::SetColorMode>("colorMode").Serializable().Inspectable()
 			.Property<&SphFluid2dGpu::GetInitialDistributionRadius, &SphFluid2dGpu::SetInitialDistributionRadius>("initialDistributionRadius").Serializable().Inspectable()
-			.Property<&SphFluid2dGpu::GetVisualRadius, &SphFluid2dGpu::SetVisualRadius>("visualRadius").Serializable().Inspectable();
+			.Property<&SphFluid2dGpu::GetVisualRadius, &SphFluid2dGpu::SetVisualRadius>("visualRadius").Serializable().Inspectable()
+			// Owned resources. Not serialized, as OnCreate() creates them. Registered so handles to them get redirected when copying:
+			.Property<&SphFluid2dGpu::m_particleMesh>("particleMesh")
+			.Property<&SphFluid2dGpu::m_ringMesh>("ringMesh")
+			.Property<&SphFluid2dGpu::m_ringMaterial>("ringMaterial");
 	}
 
 

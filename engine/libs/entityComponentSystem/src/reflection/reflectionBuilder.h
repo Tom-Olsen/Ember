@@ -67,6 +67,10 @@ namespace emberEcs
 		static bool CopyProperty(const entt::meta_any& source, entt::meta_any& destination, const CopyContext& context);
 		template<auto Method>
 		static bool InvokeCopyMethod(const entt::meta_any& source, entt::meta_any& destination, const CopyContext& context);
+		template<auto Member>
+		void RegisterResourceMapping();
+		template<auto Member>
+		static bool MapMemberResources(entt::meta_any& source, entt::meta_any& destination, emberCore::ResourceMap& resourceMap);
 	};
 }
 #include "reflectionBuilder.inl"

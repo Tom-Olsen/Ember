@@ -231,7 +231,7 @@ namespace emberEditor
             emberCore::MeshResource baseFrame = emberCore::MeshGenerator::TranslateHandleFrame(frameWidth, frameLength, TransformHandle::GetColorX(), TransformHandle::GetColorY(), TransformHandle::GetColorZ());
 			for (uint32_t octantIndex = 0; octantIndex < 8; octantIndex++)
 			{
-				m_frameMeshes[octantIndex] = baseFrame.GetCopy();
+				m_frameMeshes[octantIndex] = baseFrame.Copy();
 		        Float3 signs = OctantSigns(octantIndex);
 		        if (signs.x < 0.0f)
 		        	m_frameMeshes[octantIndex].Mirror(Float3::zero, Float3::right);

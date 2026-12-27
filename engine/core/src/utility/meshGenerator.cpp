@@ -755,7 +755,7 @@ namespace emberCore
 			meshes.reserve(3);
 			meshes.emplace_back(std::move(ZylinderMantleSmooth(radius, height, cornerCount, "zylinderSmooth0")));
 			meshes.emplace_back(std::move(Disk(radius, cornerCount, "zylinderSmooth1").Translate(0.5f * height * Float3::up)));
-			meshes.emplace_back(std::move(meshes[1].GetCopy("zylinderSmooth2").Rotate(Float3x3::rot180x)));
+			meshes.emplace_back(std::move(meshes[1].Copy("zylinderSmooth2").Rotate(Float3x3::rot180x)));
 			return MeshResource::Merge(meshes, name, true);
 		}
 		MeshResource ZylinderFlat(float radius, float height, int cornerCount, const std::string& name)
@@ -764,7 +764,7 @@ namespace emberCore
 			meshes.reserve(3);
 			meshes.emplace_back(std::move(ZylinderMantleFlat(radius, height, cornerCount, "zylinderFlat0")));
 			meshes.emplace_back(std::move(Disk(radius, cornerCount, "zylinderFlat1").Translate(0.5f * height * Float3::up)));
-			meshes.emplace_back(std::move(meshes[1].GetCopy("zylinderFlat2").Rotate(Float3x3::rot180x)));
+			meshes.emplace_back(std::move(meshes[1].Copy("zylinderFlat2").Rotate(Float3x3::rot180x)));
 			return MeshResource::Merge(meshes, name, true);
 		}
 
@@ -967,8 +967,8 @@ namespace emberCore
             // Merge all meshes together and copy+rotate the entire thing twice:
 			std::vector<MeshResource> meshes2;
             meshes2.emplace_back(MeshResource::Merge(meshes, "", true));
-			meshes2.emplace_back(meshes2[0].GetCopy().Rotate(Float4x4::Rotate(Float3::one.Normalize(), Radians(2.0f * math::pi / 3.0f))));
-			meshes2.emplace_back(meshes2[0].GetCopy().Rotate(Float4x4::Rotate(Float3::one.Normalize(), Radians(4.0f * math::pi / 3.0f))).GetCopy());
+			meshes2.emplace_back(meshes2[0].Copy().Rotate(Float4x4::Rotate(Float3::one.Normalize(), Radians(2.0f * math::pi / 3.0f))));
+			meshes2.emplace_back(meshes2[0].Copy().Rotate(Float4x4::Rotate(Float3::one.Normalize(), Radians(4.0f * math::pi / 3.0f))).Copy());
             // Give each copy its own color:
             meshes2[0].AddColor(colorZ);    // orthogonal to z.
             meshes2[1].AddColor(colorX);    // orthogonal to x.

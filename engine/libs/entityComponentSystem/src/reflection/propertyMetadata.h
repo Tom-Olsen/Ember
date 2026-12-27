@@ -6,6 +6,14 @@
 
 
 
+// Forward declarations:
+namespace emberCore
+{
+	class ResourceMap;
+}
+
+
+
 namespace emberEcs
 {
 	// Forward declarations:
@@ -25,5 +33,6 @@ namespace emberEcs
 		// Optional properties:
 	    std::optional<RangeProperty> range{};
 		bool (*pCopy)(const entt::meta_any& source, entt::meta_any& destination, const CopyContext& context) = nullptr;
+		bool (*pMapResources)(entt::meta_any& source, entt::meta_any& destination, emberCore::ResourceMap& resourceMap) = nullptr;	// only set for properties that own resources.
 	};
 }

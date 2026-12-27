@@ -74,6 +74,38 @@ namespace emberEcs
 		component.m_componentId = World::s_nextComponentId++;
 		component.m_runtimeId = World::s_nextComponentRuntimeId++;
 	}
+	bool ComponentRegistry::CopyOwnedResources(entt::meta_any& source, entt::meta_any& destination, CopyContext& context)
+	{
+		// Source type must be registered:
+		const ReflectionType type = Reflection::GetType(source.type().info());
+		if (!type.IsValid())
+		{
+			LOG_ERROR("Cannot copy unregistered component type '{}'.", source.type().info().name());
+			return false;
+		}
+
+		for (const ReflectionProperty& property : type.GetProperties())
+		{
+			const PropertyMetadata* pMetadata = property.GetMetadata();
+			if (pMetadata == nullptr || pMetadata->pMapResources == nullptr)
+				continue;	// property owns no resources, nothing to do (custom structs that contain resources get misidentified as not owning any).
+
+			// Copy serializable properties. Non-serializable resources start empty and the copied component has to populate them itself:
+			if (pMetadata->serializable && !property.Copy(source, destination, context))
+			{
+				LOG_ERROR("Cannot copy owned resource '{}.{}'.", type.GetName(), pMetadata->name);
+				return false;
+			}
+			// Record the mapping from source->destination so handles can be reassigned in CopySerializableProperties().
+			// Also done for non-serializable properties, as handles must point to the empty resource of the copy and not to the original one:
+			if (!property.MapResources(source, destination, context.m_resources))
+			{
+				LOG_ERROR("Cannot map owned resource '{}.{}'.", type.GetName(), pMetadata->name);
+				return false;
+			}
+		}
+		return true;
+	}
 	bool ComponentRegistry::CopySerializableProperties(const entt::meta_any& source, entt::meta_any& destination, const CopyContext& context)
 	{
 		const ReflectionType type = Reflection::GetType(source.type().info());
@@ -84,12 +116,14 @@ namespace emberEcs
 		}
 
 		// GetProperties also includes serializable properties inherited from base classes.
+		// Owned resources are already copied by CopyOwnedResources().
 		for (const ReflectionProperty& property : type.GetProperties())
 		{
 			const PropertyMetadata* pMetadata = property.GetMetadata();
-			if (pMetadata == nullptr || !pMetadata->serializable)
+			if (pMetadata == nullptr || !pMetadata->serializable || pMetadata->pMapResources != nullptr)
 				continue;
 
+			// Copies the value. Handles are redirected here via context.Remap(), see PropertyCopier:
 			if (!property.Copy(source, destination, context))
 			{
 				LOG_ERROR("Cannot copy serializable property '{}.{}'.", type.GetName(), pMetadata->name);

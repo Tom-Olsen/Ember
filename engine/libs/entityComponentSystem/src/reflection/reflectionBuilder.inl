@@ -1,6 +1,7 @@
 #pragma once
 #include "reflectionBuilder.h"
 #include "propertyCopier.h"
+#include "resourceMapper.h"
 #include <cassert>
 #include <entt/core/hashed_string.hpp>
 #include <functional>
@@ -57,6 +58,7 @@ namespace emberEcs
 		// Register CopyMember<Member>() as copy method if applicable:
 		if constexpr (std::is_assignable_v<Result, Value> && CopyableProperty<Value>)
 			m_pCurrentProperty->pCopy = &CopyMember<Member>;
+		RegisterResourceMapping<Member>();
 
 		// Return the builder for method chaining: .Property<..>("...").Serializable().Inspectable()...
 		return *this;
@@ -144,7 +146,10 @@ namespace emberEcs
 	{
 		assert(m_pCurrentProperty);
 		if constexpr (std::is_member_object_pointer_v<decltype(Copy)>)
+		{
 			m_pCurrentProperty->pCopy = &CopyMember<Copy>;
+			RegisterResourceMapping<Copy>();
+		}
 		else
 			m_pCurrentProperty->pCopy = &InvokeCopyMethod<Copy>;
 		return *this;
@@ -262,6 +267,28 @@ namespace emberEcs
 			(pDestination->*Method)(*pSource, context);
 		else
 			(pDestination->*Method)(*pSource);
+		return true;
+	}
+	template<typename T>
+	template<auto Member>
+	inline void ReflectionBuilder<T>::RegisterResourceMapping()
+	{
+		using Value = std::remove_cvref_t<std::invoke_result_t<decltype(Member), T&>>;
+		if constexpr (ResourceMapper<Value>::s_ownsResources)
+			m_pCurrentProperty->pMapResources = &MapMemberResources<Member>;
+	}
+	template<typename T>
+	template<auto Member>
+	inline bool ReflectionBuilder<T>::MapMemberResources(entt::meta_any& source, entt::meta_any& destination, emberCore::ResourceMap& resourceMap)
+	{
+		// Retrieve typed component pointers from the type-erased meta_any wrappers:
+		T* pSource = source.try_cast<T>();
+		T* pDestination = destination.try_cast<T>();
+		if (pSource == nullptr || pDestination == nullptr)
+			return false;
+
+		using Value = std::remove_cvref_t<decltype(pSource->*Member)>;
+		ResourceMapper<Value>::Map(pSource->*Member, pDestination->*Member, resourceMap);
 		return true;
 	}
 }

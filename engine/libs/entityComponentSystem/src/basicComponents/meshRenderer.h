@@ -19,7 +19,7 @@ namespace emberEcs
 		{
 			emberCore::Material material;
 			emberCore::CallProperties callProperties;
-			SubmeshProperties Copy() const;
+			SubmeshProperties Copy(const CopyContext& context) const;
 		};
 
 	private: // Members:

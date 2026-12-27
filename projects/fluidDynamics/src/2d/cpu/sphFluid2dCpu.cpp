@@ -74,7 +74,11 @@ namespace fluidDynamics
 			.Property<&SphFluid2dCpu::GetFluidBounds, &SphFluid2dCpu::SetFluidBounds>("fluidBounds").Serializable().Inspectable()
 			.Property<&SphFluid2dCpu::GetColorMode, &SphFluid2dCpu::SetColorMode>("colorMode").Serializable().Inspectable()
 			.Property<&SphFluid2dCpu::GetInitialDistributionRadius, &SphFluid2dCpu::SetInitialDistributionRadius>("initialDistributionRadius").Serializable().Inspectable()
-			.Property<&SphFluid2dCpu::GetVisualRadius, &SphFluid2dCpu::SetVisualRadius>("visualRadius").Serializable().Inspectable();
+			.Property<&SphFluid2dCpu::GetVisualRadius, &SphFluid2dCpu::SetVisualRadius>("visualRadius").Serializable().Inspectable()
+			// Owned resources. Not serialized, as OnCreate() creates them. Registered so handles to them get redirected when copying:
+			.Property<&SphFluid2dCpu::m_particleMesh>("particleMesh")
+			.Property<&SphFluid2dCpu::m_ringMesh>("ringMesh")
+			.Property<&SphFluid2dCpu::m_ringMaterial>("ringMaterial");
 	}
 
 

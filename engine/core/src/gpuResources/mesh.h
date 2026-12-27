@@ -123,7 +123,7 @@ namespace emberCore
 		emberCommon::MeshGeometry GetGeometry() const;
         Bounds GetBounds() const;
 		RayMeshHit IntersectRay(const Ray& localRay) const;
-		MeshResource GetCopy(const std::string& newName = "") const;
+		MeshResource Copy(const std::string& name = "") const;
 
 		// Mesh transformations (changes *this):
 		MeshResource& Translate(const Float3& translation) &;

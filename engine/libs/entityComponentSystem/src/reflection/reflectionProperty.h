@@ -28,5 +28,6 @@ namespace emberEcs
         entt::meta_any Getter(entt::meta_handle instance) const;
         bool Setter(entt::meta_handle instance, entt::meta_any value) const;
 		bool Copy(const entt::meta_any& source, entt::meta_any& destination, const CopyContext& context) const;
+		bool MapResources(entt::meta_any& source, entt::meta_any& destination, emberCore::ResourceMap& resourceMap) const;
     };
 }

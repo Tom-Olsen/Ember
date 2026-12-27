@@ -43,6 +43,18 @@ namespace emberEcs
 
 
 
+
+	// Resource handles:
+	template<typename T>
+	class PropertyCopier<emberCore::ResourceHandle<T>>
+	{
+	public: // Methods:
+		// Reference remapping: a handle to a resource owned inside the copy is redirected to that resource's copy.
+		static emberCore::ResourceHandle<T> Copy(emberCore::ResourceHandle<T> source, const CopyContext& context);
+	};
+
+
+
 	// Concept that checks if T is copyable at all, be it via .Copy(context), .Copy() or default copy construction:
 	template<typename T>
 	concept CopyableProperty = requires(const T& value, const CopyContext& context)

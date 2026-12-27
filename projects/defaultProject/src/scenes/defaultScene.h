@@ -334,8 +334,8 @@ inline void DefaultScene()
 
 			std::vector<MeshResource> subMeshes;
 			subMeshes.reserve(2);
-			subMeshes.emplace_back(pCube->GetCopy());
-			subMeshes.emplace_back(pHalfCubeSphere->GetCopy().Translate(0.5f * Float3::up));
+			subMeshes.emplace_back(pCube->Copy());
+			subMeshes.emplace_back(pHalfCubeSphere->Copy().Translate(0.5f * Float3::up));
 			Mesh submeshTest = AssetManager::AddMesh(MeshResource::Merge(subMeshes, "submeshTest", false));
 
 			MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();

@@ -1,5 +1,6 @@
 #include "meshRenderer.h"
 #include "assetManager.h"
+#include "copyContext.h"
 #include "gizmo.h"
 #include "reflection.h"
 #include "renderer.h"
@@ -13,9 +14,9 @@ namespace emberEcs
 {
 	// SubmeshProperties:
 	// Public Methods:
-	MeshRenderer::SubmeshProperties MeshRenderer::SubmeshProperties::Copy() const
+	MeshRenderer::SubmeshProperties MeshRenderer::SubmeshProperties::Copy(const CopyContext& context) const
 	{
-		return {material, callProperties.Copy()};
+		return {context.Remap(material), callProperties.Copy()};
 	}
 
 

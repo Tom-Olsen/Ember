@@ -74,6 +74,9 @@ namespace emberCore
 	MaterialResource::MaterialResource(const MaterialResource& source, emberCommon::MaterialBindingCloneMode bindingCloneMode, const std::string& name)
 		: m_name(name.empty() ? source.m_name : name), m_shadowMaterial(source.m_shadowMaterial)
 	{
+		// The copy of an empty material is empty:
+		if (source.IsEmpty())
+			return;
 		emberCommon::MaterialCloneInfo materialCloneInfo{ bindingCloneMode, m_name };
 		m_pIMaterial.reset(GpuResourceFactory::CloneMaterial(source.GetInterfaceHandle(), materialCloneInfo));
 	}

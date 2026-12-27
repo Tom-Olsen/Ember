@@ -34,6 +34,15 @@ namespace emberEcs
 
 
 
+	// Resource handles:
+	template<typename T>
+	inline emberCore::ResourceHandle<T> PropertyCopier<emberCore::ResourceHandle<T>>::Copy(emberCore::ResourceHandle<T> source, const CopyContext& context)
+	{
+		return context.Remap(source);
+	}
+
+
+
 	// PropertyCopier specialization for std::vector with recursive element copy:
 	template<typename T, typename Allocator>
 	inline std::vector<T, Allocator> PropertyCopier<std::vector<T, Allocator>>::Copy(const std::vector<T, Allocator>& source, const CopyContext& context) requires CopyableProperty<T>
