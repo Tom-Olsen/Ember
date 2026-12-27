@@ -28,6 +28,20 @@ namespace emberCore
 
 
 
+	// Copy:
+	template<typename T>
+	BufferTypedResource<T> BufferTypedResource<T>::Copy() const
+	{
+		if (IsEmpty())
+			return {};
+
+		BufferTypedResource copy(GetCount(), GetName(), GetUsage());
+		CopyContentTo(copy);
+		return copy;
+	}
+
+
+
 	// Upload/Download:
 	template<typename T>
 	void BufferTypedResource<T>::Upload(const T* pSrc, uint64_t count)

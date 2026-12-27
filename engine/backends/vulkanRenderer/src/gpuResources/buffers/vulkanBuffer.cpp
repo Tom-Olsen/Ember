@@ -5,6 +5,7 @@
 #include "vulkanDeviceQueue.h"
 #include "vulkanGpuResourceRegistry.h"
 #include "vulkanLogicalDevice.h"
+#include "vulkanSingleTimeCommand.h"
 #include "vulkanStagingBuffer.h"
 #include <algorithm>
 #include <assert.h>
@@ -110,6 +111,47 @@ namespace vulkanRendererBackend
 		StagingBuffer stagingBuffer(size);
 		stagingBuffer.DownloadFromBuffer(this, Context::GetLogicalDevice()->GetTransferQueue());
 		stagingBuffer.GetData(pDst, size);
+	}
+	void Buffer::CopyTo(emberBackendInterface::IBuffer& destination) const
+	{
+		// Validate destination buffer:
+		Buffer& destinationBuffer = dynamic_cast<Buffer&>(destination);
+		if (&destinationBuffer == this || destinationBuffer.GetSize() != GetSize())
+			throw std::invalid_argument("Buffer::CopyTo(...) requires a separate buffer with the same size.");
+
+		// Begin single time command on graphics queue:
+		const DeviceQueue& graphicsQueue = Context::GetLogicalDevice()->GetGraphicsQueue();
+		const VkCommandBuffer commandBuffer = SingleTimeCommand::BeginCommand(graphicsQueue);
+
+		// Make earlier graphics queue writes visible to the copy:
+		VkBufferMemoryBarrier2 barrier{VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER_2};
+		barrier.srcStageMask = VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT;
+		barrier.srcAccessMask = VK_ACCESS_2_MEMORY_WRITE_BIT;
+		barrier.dstStageMask = VK_PIPELINE_STAGE_2_COPY_BIT;
+		barrier.dstAccessMask = VK_ACCESS_2_TRANSFER_READ_BIT;
+		barrier.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+		barrier.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+		barrier.buffer = m_pBuffer->GetVkBuffer();
+		barrier.size = m_size;
+		VkDependencyInfo dependency{VK_STRUCTURE_TYPE_DEPENDENCY_INFO};
+		dependency.bufferMemoryBarrierCount = 1;
+		dependency.pBufferMemoryBarriers = &barrier;
+		vkCmdPipelineBarrier2(commandBuffer, &dependency);
+
+		// Copy command:
+		const VkBufferCopy region{0, 0, m_size};
+		vkCmdCopyBuffer(commandBuffer, m_pBuffer->GetVkBuffer(), destinationBuffer.m_pBuffer->GetVkBuffer(), 1, &region);
+
+		// Make the copied data visible to later graphics queue work.
+		barrier.srcStageMask = VK_PIPELINE_STAGE_2_COPY_BIT;
+		barrier.srcAccessMask = VK_ACCESS_2_TRANSFER_WRITE_BIT;
+		barrier.dstStageMask = VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT;
+		barrier.dstAccessMask = VK_ACCESS_2_MEMORY_READ_BIT | VK_ACCESS_2_MEMORY_WRITE_BIT;
+		barrier.buffer = destinationBuffer.m_pBuffer->GetVkBuffer();
+		vkCmdPipelineBarrier2(commandBuffer, &dependency);
+
+		// End single time command:
+		SingleTimeCommand::EndCommandAndSynchronizeQueues(graphicsQueue, VK_PIPELINE_STAGE_2_COPY_BIT);
 	}
 
 

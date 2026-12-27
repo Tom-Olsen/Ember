@@ -14,7 +14,7 @@ namespace emberCore
 		
 	}
 	InstanceBufferResource::InstanceBufferResource(uint32_t count, const std::string& name)
-		: BufferResource(GpuResourceFactory::CreateInstanceBuffer(count), name)
+		: BufferResource(GpuResourceFactory::CreateInstanceBuffer(count), name, emberCommon::BufferUsage::storage)
 	{
 
 	}
@@ -38,8 +38,7 @@ namespace emberCore
 			return {};
 
 		InstanceBufferResource copy(GetCount(), GetName());
-		const emberBackendInterface::IInstanceBuffer& source = dynamic_cast<const emberBackendInterface::IInstanceBuffer&>(*m_pIBuffer);
-		source.Copy(dynamic_cast<emberBackendInterface::IInstanceBuffer&>(*copy.m_pIBuffer));
+		CopyContentTo(copy);
 		return copy;
 	}
 

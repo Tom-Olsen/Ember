@@ -67,6 +67,7 @@ namespace vulkanRendererBackend
 		// Data transfer:
 		void Upload(const void* pSrc, uint64_t size) override;
 		void Download(void* pDst, uint64_t size) override;
+		void CopyTo(emberBackendInterface::IBuffer& destination) const override;
 
 		// Debugging:
 		void SetDebugName(const std::string& name) override;

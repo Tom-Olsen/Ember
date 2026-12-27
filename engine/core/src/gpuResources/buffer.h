@@ -39,6 +39,7 @@ namespace emberCore
 
 	private: // Members:
 		std::string m_name;
+		emberCommon::BufferUsage m_usage = emberCommon::BufferUsage::storage;
 		std::unique_ptr<emberBackendInterface::IBuffer> m_pIBuffer;
 		ResourceRegistry<BufferResource>::Lifetime m_lifetime;
 
@@ -56,12 +57,16 @@ namespace emberCore
 		BufferResource(BufferResource&& other) noexcept;
 		BufferResource& operator=(BufferResource&& other) noexcept;
 
+		// Copy:
+		BufferResource Copy() const;
+
 		// Getters:
 		Buffer GetHandle() &;	// only callable by l-value buffers.
 		std::string GetName() const;
 		uint64_t GetSize() const;
 		uint32_t GetCount() const;
 		uint32_t GetElementSize() const;
+		emberCommon::BufferUsage GetUsage() const;
 		bool IsEmpty() const;
 
 		// Upload/Download:
@@ -70,7 +75,10 @@ namespace emberCore
 
 	protected: // Methods:
 		// Constructor:
-		BufferResource(emberBackendInterface::IBuffer* pIBuffer, const std::string& name);	// takes ownership of pIBuffer
+		BufferResource(emberBackendInterface::IBuffer* pIBuffer, const std::string& name, emberCommon::BufferUsage usage);	// takes ownership of pIBuffer
+
+		// Copy:
+		void CopyContentTo(BufferResource& destination) const;
 
 	private: // Methods:
 		// Backend access:

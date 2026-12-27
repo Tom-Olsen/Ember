@@ -34,7 +34,7 @@ namespace emberCore
 		InstanceBufferResource(InstanceBufferResource&& other) noexcept;
 		InstanceBufferResource& operator=(InstanceBufferResource&& other) noexcept;
 
-		// Copy:
+		// Copy: (does not maintain history)
 		InstanceBufferResource Copy() const;
 
 		// History:

@@ -49,6 +49,9 @@ namespace emberCore
 		TripleBufferResource(TripleBufferResource&& other) noexcept;
 		TripleBufferResource& operator=(TripleBufferResource&& other) noexcept;
 
+		// Copy: (all three buffers)
+		TripleBufferResource Copy() const;
+
 		// Getters:
 		TripleBuffer<T> GetHandle() &;	// only callable by l-value triple buffers.
 		std::string GetName(uint32_t bufferIndex = 0) const;

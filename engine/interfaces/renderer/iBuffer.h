@@ -20,6 +20,7 @@ namespace emberBackendInterface
         // Data transfer:
         virtual void Upload(const void* pSrc, uint64_t size) = 0;
         virtual void Download(void* pDst, uint64_t size) = 0;
+        virtual void CopyTo(IBuffer& destination) const = 0;
 
         // Debugging:
         virtual void SetDebugName(const std::string& name) = 0;

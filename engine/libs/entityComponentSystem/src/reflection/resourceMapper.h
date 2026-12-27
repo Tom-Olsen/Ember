@@ -1,7 +1,9 @@
 #pragma once
 #include "resourceMap.h"
+#include "tripleBuffer.h"
 #include <array>
 #include <cstddef>
+#include <cstdint>
 #include <optional>
 #include <vector>
 
@@ -17,7 +19,7 @@ namespace emberEcs
 	// Resources inside custom structs are not found and must be registered as their own property.
 
 	// Single resource, e.g. MeshResource:
-	// This is the only version that adds to the ResourceMap. The container versions below unpack their elements and end up here.
+	// The container versions below unpack their elements and end up here.
 	template<typename T>
 	class ResourceMapper
 	{
@@ -30,6 +32,26 @@ namespace emberEcs
 		static void Map(T& source, T& destination, emberCore::ResourceMap& resourceMap) requires s_ownsResources
 		{
 			resourceMap.Add(source, destination);
+		}
+	};
+
+
+
+
+	// TripleBufferResource, which owns three buffers that have handles of their own:
+	// Component A may hold a TripleBuffer<T> or only a BufferTyped<T> to one of the three buffers. Both must be redirected.
+	template<typename T>
+	class ResourceMapper<emberCore::TripleBufferResource<T>>
+	{
+	public: // Members:
+		static constexpr bool s_ownsResources = true;
+
+	public: // Methods:
+		static void Map(emberCore::TripleBufferResource<T>& source, emberCore::TripleBufferResource<T>& destination, emberCore::ResourceMap& resourceMap)
+		{
+			resourceMap.Add(source, destination);
+			for (uint32_t i = 0; i < emberCore::TripleBufferResource<T>::bufferCount; i++)
+				resourceMap.Add(*source.GetBuffer(i).Get(), *destination.GetBuffer(i).Get());
 		}
 	};
 

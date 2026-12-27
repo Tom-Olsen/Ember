@@ -48,6 +48,18 @@ namespace emberCore
 
 
 
+	// Copy:
+	template<typename T>
+	TripleBufferResource<T> TripleBufferResource<T>::Copy() const
+	{
+		TripleBufferResource copy;
+		for (uint32_t i = 0; i < bufferCount; i++)
+			copy.m_buffers[i] = m_buffers[i].Copy();
+		return copy;
+	}
+
+
+
 	// Getters:
 	template<typename T>
 	TripleBuffer<T> TripleBufferResource<T>::GetHandle() &

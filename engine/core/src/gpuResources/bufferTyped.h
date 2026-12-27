@@ -35,6 +35,9 @@ namespace emberCore
 		BufferTypedResource(BufferTypedResource&& other) noexcept;
 		BufferTypedResource& operator=(BufferTypedResource&& other) noexcept;
 
+		// Copy:
+		BufferTypedResource Copy() const;
+
 		// Upload/Download:
 		void Upload(const T* pSrc, uint64_t count);
 		void Upload(const std::vector<T>& src);

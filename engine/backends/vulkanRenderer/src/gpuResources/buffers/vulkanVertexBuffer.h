@@ -8,7 +8,7 @@ namespace vulkanRendererBackend
 {
 	/// <summary>
 	/// Buffer specialization: <para/>
-	/// -VkBufferUsageFlags			= vertex, transfer dst <para/>
+	/// -VkBufferUsageFlags			= vertex, transfer src/dst <para/>
 	/// -VmaMemoryUsage				= prefer device <para/>
 	/// -VmaAllocationCreateFlags	= 0
 	/// </summary>

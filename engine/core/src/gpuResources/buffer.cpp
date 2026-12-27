@@ -12,7 +12,7 @@ namespace emberCore
 	// Constructor/Destructor:
 	BufferResource::BufferResource() = default;
 	BufferResource::BufferResource(uint32_t count, uint32_t elementSize, const std::string& name, emberCommon::BufferUsage usage)
-		: BufferResource(GpuResourceFactory::CreateBuffer(count, elementSize, usage), name)
+		: BufferResource(GpuResourceFactory::CreateBuffer(count, elementSize, usage), name, usage)
 	{
 
 	}
@@ -27,7 +27,7 @@ namespace emberCore
 
 	// Movable:
 	BufferResource::BufferResource(BufferResource&& other) noexcept
-		: m_name(other.m_name), m_pIBuffer(std::move(other.m_pIBuffer))
+		: m_name(other.m_name), m_usage(other.m_usage), m_pIBuffer(std::move(other.m_pIBuffer))
 	{
 		m_lifetime.TransferFrom(other.m_lifetime, *this);
 	}
@@ -39,9 +39,23 @@ namespace emberCore
 		if (m_pIBuffer)
 			GpuResourceFactory::RetireBuffer(m_pIBuffer.release());
 		m_name = other.m_name;
+		m_usage = other.m_usage;
 		m_pIBuffer = std::move(other.m_pIBuffer);
 		m_lifetime.TransferFrom(other.m_lifetime, *this);
 		return *this;
+	}
+
+
+
+	// Copy:
+	BufferResource BufferResource::Copy() const
+	{
+		if (IsEmpty())
+			return {};
+
+		BufferResource copy(GetCount(), GetElementSize(), GetName(), m_usage);
+		CopyContentTo(copy);
+		return copy;
 	}
 
 
@@ -67,6 +81,10 @@ namespace emberCore
 	{
 		return m_pIBuffer != nullptr ? m_pIBuffer->GetElementSize() : 0;
 	}
+	emberCommon::BufferUsage BufferResource::GetUsage() const
+	{
+		return m_usage;
+	}
 	bool BufferResource::IsEmpty() const
 	{
 		return GetCount() == 0;
@@ -88,13 +106,21 @@ namespace emberCore
 
 	// Protected Methods:
 	// Constructor:
-	BufferResource::BufferResource(emberBackendInterface::IBuffer* pIBuffer, const std::string& name)
-		: m_name(name), m_pIBuffer(pIBuffer)
+	BufferResource::BufferResource(emberBackendInterface::IBuffer* pIBuffer, const std::string& name, emberCommon::BufferUsage usage)
+		: m_name(name), m_usage(usage), m_pIBuffer(pIBuffer)
 	{
 		if (!m_pIBuffer)
 			throw std::runtime_error("BufferResource constructor failed. Backend buffer is nullptr.");
 		if (!m_name.empty())
 			m_pIBuffer->SetDebugName(m_name);
+	}
+
+
+
+	// Copy:
+	void BufferResource::CopyContentTo(BufferResource& destination) const
+	{
+		GetInterfaceHandle()->CopyTo(*destination.GetInterfaceHandle());
 	}
 
 
