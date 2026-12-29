@@ -10,7 +10,9 @@
 #include "vulkanMemoryAllocator.h"
 #include "vulkanSingleTimeCommand.h"
 #include "vulkanStagingBuffer.h"
+#include <algorithm>
 #include <stdexcept>
+#include <vector>
 #include <vulkan/vulkan.h>
 
 
@@ -360,20 +362,21 @@ namespace vulkanRendererBackend
 	{
 		VkImageSubresourceLayers srcSubresource = srcImage->GetImageSubresourceLayers();
 		VkImageSubresourceLayers dstSubresource = dstImage->GetImageSubresourceLayers();
-		VkImageCopy copyRegion = {};
-		copyRegion.srcOffset = { 0, 0, 0 };
-		copyRegion.dstOffset = { 0, 0, 0 };
-		copyRegion.srcSubresource.aspectMask = srcSubresource.aspectMask;
-		copyRegion.srcSubresource.baseArrayLayer = srcSubresource.baseArrayLayer;
-		copyRegion.srcSubresource.layerCount = srcSubresource.layerCount;
-		copyRegion.srcSubresource.mipLevel = srcSubresource.mipLevel;
-		copyRegion.dstSubresource.aspectMask = dstSubresource.aspectMask;
-		copyRegion.dstSubresource.baseArrayLayer = dstSubresource.baseArrayLayer;
-		copyRegion.dstSubresource.layerCount = dstSubresource.layerCount;
-		copyRegion.dstSubresource.mipLevel = dstSubresource.mipLevel;
 		Uint3 extent = srcImage->GetExtent();
-		copyRegion.extent = VkExtent3D{ extent.x,extent.y,extent.z };
-		vkCmdCopyImage(commandBuffer, srcImage->GetVkImage(), srcImage->GetImageLayout(), dstImage->GetVkImage(), dstImage->GetImageLayout(), 1, &copyRegion);
+
+		// One region per mip level, each half the size of the previous one:
+		uint32_t levelCount = srcImage->GetImageSubresourceRange().levelCount;
+		std::vector<VkImageCopy> copyRegions(levelCount);
+		for (uint32_t level = 0; level < levelCount; level++)
+		{
+			VkImageCopy& copyRegion = copyRegions[level];
+			copyRegion.srcSubresource = srcSubresource;
+			copyRegion.srcSubresource.mipLevel += level;
+			copyRegion.dstSubresource = dstSubresource;
+			copyRegion.dstSubresource.mipLevel += level;
+			copyRegion.extent = VkExtent3D{ std::max(1u, extent.x >> level), std::max(1u, extent.y >> level), std::max(1u, extent.z >> level) };
+		}
+		vkCmdCopyImage(commandBuffer, srcImage->GetVkImage(), srcImage->GetImageLayout(), dstImage->GetVkImage(), dstImage->GetImageLayout(), levelCount, copyRegions.data());
 	}
 	void VmaImage::CopyImageToImage(VmaImage* srcImage, VmaImage* dstImage, const DeviceQueue& queue)
 	{

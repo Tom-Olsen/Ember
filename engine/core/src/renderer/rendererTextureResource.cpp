@@ -9,7 +9,7 @@ namespace emberCore
 	// Public Methods:
 	// Constructor/Destructor:
 	RendererTextureResource::RendererTextureResource(Target target)
-		: m_target(target)
+		: Texture2dResource("", nullptr, emberCommon::TextureUsage::renderTarget), m_target(target)
 	{
 
 	}

@@ -97,6 +97,9 @@ namespace vulkanRendererBackend
 		VkImageView GetVkImageView(uint32_t frameIndex) const override;
 		VkImageLayout GetVkImageLayout(uint32_t frameIndex) const override;
 
+		// Data transfer:
+		void CopyTo(emberBackendInterface::ITexture& destination) const override;
+
         // Debugging:
         void SetDebugName(const std::string& name) override;
 

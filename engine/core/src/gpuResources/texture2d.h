@@ -42,7 +42,11 @@ namespace emberCore
 		Texture2dResource(Texture2dResource&& other) noexcept = default;
 		Texture2dResource& operator=(Texture2dResource&& other) noexcept = default;
 
-	private: // Methods:
-		Texture2dResource(const std::string& name, emberBackendInterface::ITexture* pITexture);	// takes ownership of pITexture
+		// Copy:
+		Texture2dResource Copy(const std::string& name = "") const;
+
+	protected: // Methods:
+		// Constructor:
+		Texture2dResource(const std::string& name, emberBackendInterface::ITexture* pITexture, emberCommon::TextureUsage usage);	// takes ownership of pITexture
 	};
 }

@@ -11,7 +11,7 @@ namespace emberCore
 	// Constructor/Destructor:
 	Texture3dResource::Texture3dResource() = default;
 	Texture3dResource::Texture3dResource(const std::string& name, int width, int height, int depth, const emberCommon::TextureFormat& format, emberCommon::TextureUsage usage, emberCommon::TextureImageCountMode imageCountMode)
-		: Texture3dResource(name, GpuResourceFactory::CreateTexture3d(width, height, depth, format, usage, imageCountMode, nullptr))
+		: Texture3dResource(name, GpuResourceFactory::CreateTexture3d(width, height, depth, format, usage, imageCountMode, nullptr), usage)
 	{
 
 	}
@@ -51,9 +51,22 @@ namespace emberCore
 
 
 
+	// Copy: (gpu copy of the content into a new texture)
+	Texture3dResource Texture3dResource::Copy(const std::string& name) const
+	{
+		if (IsEmpty())
+			return {};
+
+		Texture3dResource copy(name.empty() ? GetName() : name, GetWidth(), GetHeight(), GetDepth(), GetFormat(), GetUsage(), GetImageCountMode());
+		CopyContentTo(copy);
+		return copy;
+	}
+
+
+
 	// Private methods:
-	Texture3dResource::Texture3dResource(const std::string& name, emberBackendInterface::ITexture* pITexture)
-		: TextureResource(name, pITexture)
+	Texture3dResource::Texture3dResource(const std::string& name, emberBackendInterface::ITexture* pITexture, emberCommon::TextureUsage usage)
+		: TextureResource(name, pITexture, usage)
 	{
 
 	}

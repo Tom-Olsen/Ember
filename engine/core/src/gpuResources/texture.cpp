@@ -61,6 +61,10 @@ namespace emberCore
 	{
 		return GetInterfaceHandle()->GetImageCountMode();
 	}
+	emberCommon::TextureUsage TextureResource::GetUsage() const
+	{
+		return m_usage;
+	}
 	bool TextureResource::IsEmpty() const
 	{
 		// Backend pointer must be looked up via method, as it can be overloaded, e.g:
@@ -120,8 +124,8 @@ namespace emberCore
 	// Protected methods:
 	// Constructors:
 	TextureResource::TextureResource() = default;
-	TextureResource::TextureResource(const std::string& name, emberBackendInterface::ITexture* pITexture)
-		: m_name(name), m_pITexture(pITexture)
+	TextureResource::TextureResource(const std::string& name, emberBackendInterface::ITexture* pITexture, emberCommon::TextureUsage usage)
+		: m_name(name), m_usage(usage), m_pITexture(pITexture)
 	{
 		if (m_pITexture)
 			m_pITexture->SetDebugName(name);
@@ -131,7 +135,7 @@ namespace emberCore
 
 	// Movable: (protected to prevent slicing)
 	TextureResource::TextureResource(TextureResource&& other) noexcept
-		: m_name(other.m_name), m_pITexture(std::move(other.m_pITexture))
+		: m_name(other.m_name), m_usage(other.m_usage), m_pITexture(std::move(other.m_pITexture))
 	{
 		m_lifetime.TransferFrom(other.m_lifetime, *this);
 	}
@@ -142,10 +146,19 @@ namespace emberCore
 
 		if (m_pITexture)
 			GpuResourceFactory::RetireTexture(m_pITexture.release());
+		m_usage = other.m_usage;
 		m_pITexture = std::move(other.m_pITexture);
 		ApplyName(m_pAssetLibrary != nullptr ? m_name : other.m_name);	// assets keep the name their library knows
 		m_lifetime.TransferFrom(other.m_lifetime, *this);
 		return *this;
+	}
+
+
+
+	// Copy:
+	void TextureResource::CopyContentTo(TextureResource& destination) const
+	{
+		GetInterfaceHandle()->CopyTo(*destination.GetInterfaceHandle());
 	}
 
 

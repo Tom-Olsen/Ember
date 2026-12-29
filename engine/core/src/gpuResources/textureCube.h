@@ -42,11 +42,14 @@ namespace emberCore
 		TextureCubeResource(TextureCubeResource&& other) noexcept = default;
 		TextureCubeResource& operator=(TextureCubeResource&& other) noexcept = default;
 
+		// Copy:
+		TextureCubeResource Copy(const std::string& name = "") const;
+
 	private: // Methods:
 		// Data conversion:
 		uint64_t GetTexelCount() const override;	// counts all six faces
 
 		// Constructor:
-		TextureCubeResource(const std::string& name, emberBackendInterface::ITexture* pITexture);	// takes ownership of pITexture
+		TextureCubeResource(const std::string& name, emberBackendInterface::ITexture* pITexture, emberCommon::TextureUsage usage);	// takes ownership of pITexture
 	};
 }

@@ -15,7 +15,7 @@ namespace emberCore
 	// Constructor/Destructor:
 	Texture2dResource::Texture2dResource() = default;
 	Texture2dResource::Texture2dResource(const std::string& name, int width, int height, const emberCommon::TextureFormat& format, emberCommon::TextureUsage usage, emberCommon::TextureImageCountMode imageCountMode)
-		: Texture2dResource(name, GpuResourceFactory::CreateTexture2d(width, height, format, usage, imageCountMode, nullptr))
+		: Texture2dResource(name, GpuResourceFactory::CreateTexture2d(width, height, format, usage, imageCountMode, nullptr), usage)
 	{
 
 	}
@@ -57,16 +57,30 @@ namespace emberCore
 			throw std::runtime_error("Texture2dResource: TextureUsage = 'renderTarget' does not support loading from path.");
 
 		emberAssetLoader::ImageData imageData = emberAssetLoader::ImageLoader::LoadFile(path, format.channels);
-		*this = Texture2dResource(name, GpuResourceFactory::CreateTexture2d(imageData.width, imageData.height, format, usage, imageCountMode, nullptr));
+		*this = Texture2dResource(name, GpuResourceFactory::CreateTexture2d(imageData.width, imageData.height, format, usage, imageCountMode, nullptr), usage);
 		SetRawData(std::as_bytes(std::span(imageData.pixels)));
 	}
 	Texture2dResource::~Texture2dResource() = default;
 
 
 
-	// Private methods:
-	Texture2dResource::Texture2dResource(const std::string& name, emberBackendInterface::ITexture* pITexture)
-		: TextureResource(name, pITexture)
+	// Copy: (gpu copy of the content into a new texture)
+	Texture2dResource Texture2dResource::Copy(const std::string& name) const
+	{
+		if (IsEmpty())
+			return {};
+
+		Texture2dResource copy(name.empty() ? GetName() : name, GetWidth(), GetHeight(), GetFormat(), GetUsage(), GetImageCountMode());
+		CopyContentTo(copy);
+		return copy;
+	}
+
+
+
+	// Protected methods:
+	// Constructor:
+	Texture2dResource::Texture2dResource(const std::string& name, emberBackendInterface::ITexture* pITexture, emberCommon::TextureUsage usage)
+		: TextureResource(name, pITexture, usage)
 	{
 
 	}

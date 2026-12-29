@@ -38,7 +38,9 @@ namespace emberCore
 		Texture3dResource(Texture3dResource&& other) noexcept = default;
 		Texture3dResource& operator=(Texture3dResource&& other) noexcept = default;
 
+		// Copy:
+		Texture3dResource Copy(const std::string& name = "") const;
 	private: // Methods:
-		Texture3dResource(const std::string& name, emberBackendInterface::ITexture* pITexture);	// takes ownership of pITexture
+		Texture3dResource(const std::string& name, emberBackendInterface::ITexture* pITexture, emberCommon::TextureUsage usage);	// takes ownership of pITexture
 	};
 }

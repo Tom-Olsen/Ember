@@ -212,6 +212,66 @@ namespace vulkanRendererBackend
 
 
 
+	// Data transfer:
+	void Texture::CopyTo(emberBackendInterface::ITexture& destination) const
+	{
+		// Validate destination texture:
+		Texture& destinationTexture = dynamic_cast<Texture&>(destination);
+		if (&destinationTexture == this || destinationTexture.m_format != m_format || destinationTexture.m_pImages.size() != m_pImages.size())
+			throw std::invalid_argument("Texture::CopyTo(...) requires a separate texture with the same format and image count.");
+		for (size_t imageIndex = 0; imageIndex < m_pImages.size(); imageIndex++)
+		{
+			const VmaImage& sourceImage = *m_pImages[imageIndex];
+			const VmaImage& destinationImage = *destinationTexture.m_pImages[imageIndex];
+			const VkImageSubresourceRange& sourceRange = sourceImage.GetImageSubresourceRange();
+			const VkImageSubresourceRange& destinationRange = destinationImage.GetImageSubresourceRange();
+			if (sourceImage.GetExtent() != destinationImage.GetExtent() || sourceRange.levelCount != destinationRange.levelCount || sourceRange.layerCount != destinationRange.layerCount)
+				throw std::invalid_argument("Texture::CopyTo(...) requires a texture with the same size, mip levels and layers.");
+		}
+
+		// Begin single time command on graphics queue:
+		const DeviceQueue& graphicsQueue = Context::GetLogicalDevice()->GetGraphicsQueue();
+		const VkCommandBuffer commandBuffer = SingleTimeCommand::BeginCommand(graphicsQueue);
+
+		for (size_t imageIndex = 0; imageIndex < m_pImages.size(); imageIndex++)
+		{
+			VmaImage* pSourceImage = m_pImages[imageIndex].get();
+			VmaImage* pDestinationImage = destinationTexture.m_pImages[imageIndex].get();
+
+			// An undefined layout means nothing was written to the image yet, e.g. a new render texture. There is no content to copy:
+			VkImageLayout originalLayout = pSourceImage->GetImageLayout();
+			if (originalLayout == VK_IMAGE_LAYOUT_UNDEFINED)
+				continue;
+
+			// Transition 0: Layout: original->transfer, makes earlier writes visible to the copy:
+			{
+				VkPipelineStageFlags2 srcStage = VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT;
+				VkPipelineStageFlags2 dstStage = VK_PIPELINE_STAGE_2_COPY_BIT;
+				AccessMask srcAccessMask = VK_ACCESS_2_MEMORY_WRITE_BIT;
+				pSourceImage->TransitionLayout(commandBuffer, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, srcStage, dstStage, srcAccessMask, VK_ACCESS_2_TRANSFER_READ_BIT);
+				pDestinationImage->TransitionLayout(commandBuffer, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, srcStage, dstStage, srcAccessMask, VK_ACCESS_2_TRANSFER_WRITE_BIT);
+			}
+
+			// Copy: source -> destination
+			VmaImage::CopyImageToImage(commandBuffer, pSourceImage, pDestinationImage, graphicsQueue);
+
+			// Transition 1: Layout: transfer->original, makes the copied data visible to later work.
+			// The destination is used the same way as the source, so it gets the same layout:
+			{
+				VkPipelineStageFlags2 srcStage = VK_PIPELINE_STAGE_2_COPY_BIT;
+				VkPipelineStageFlags2 dstStage = VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT;
+				AccessMask dstAccessMask = VK_ACCESS_2_MEMORY_READ_BIT | VK_ACCESS_2_MEMORY_WRITE_BIT;
+				pSourceImage->TransitionLayout(commandBuffer, originalLayout, srcStage, dstStage, VK_ACCESS_2_NONE, dstAccessMask);
+				pDestinationImage->TransitionLayout(commandBuffer, originalLayout, srcStage, dstStage, VK_ACCESS_2_TRANSFER_WRITE_BIT, dstAccessMask);
+			}
+		}
+
+		// End single time command:
+		SingleTimeCommand::EndCommandAndSynchronizeQueues(graphicsQueue, VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT);
+	}
+
+
+
     // Debugging:
     void Texture::SetDebugName(const std::string& name)
     {

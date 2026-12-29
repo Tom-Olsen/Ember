@@ -12,7 +12,7 @@ namespace emberCore
 	// Constructor/Destructor:
 	TextureCubeResource::TextureCubeResource() = default;
 	TextureCubeResource::TextureCubeResource(const std::string& name, int width, int height, const emberCommon::TextureFormat& format, emberCommon::TextureUsage usage, emberCommon::TextureImageCountMode imageCountMode)
-		: TextureCubeResource(name, GpuResourceFactory::CreateTextureCube(width, height, format, usage, imageCountMode, nullptr))
+		: TextureCubeResource(name, GpuResourceFactory::CreateTextureCube(width, height, format, usage, imageCountMode, nullptr), usage)
 	{
 
 	}
@@ -39,10 +39,23 @@ namespace emberCore
 	TextureCubeResource::TextureCubeResource(const std::string& name, const emberCommon::TextureFormat& format, emberCommon::TextureUsage usage, const std::filesystem::path& path, emberCommon::TextureImageCountMode imageCountMode)
 	{
 		emberAssetLoader::ImageData imageData = emberAssetLoader::ImageLoader::LoadCubeFiles(path, format.channels, false);
-		*this = TextureCubeResource(name, GpuResourceFactory::CreateTextureCube(imageData.width, imageData.height, format, usage, imageCountMode, nullptr));
+		*this = TextureCubeResource(name, GpuResourceFactory::CreateTextureCube(imageData.width, imageData.height, format, usage, imageCountMode, nullptr), usage);
 		SetRawData(std::as_bytes(std::span(imageData.pixels)));
 	}
 	TextureCubeResource::~TextureCubeResource() = default;
+
+
+
+	// Copy:
+	TextureCubeResource TextureCubeResource::Copy(const std::string& name) const
+	{
+		if (IsEmpty())
+			return {};
+
+		TextureCubeResource copy(name.empty() ? GetName() : name, GetWidth(), GetHeight(), GetFormat(), GetUsage(), GetImageCountMode());
+		CopyContentTo(copy);
+		return copy;
+	}
 
 
 
@@ -56,8 +69,8 @@ namespace emberCore
 
 
 	// Constructor:
-	TextureCubeResource::TextureCubeResource(const std::string& name, emberBackendInterface::ITexture* pITexture)
-		: TextureResource(name, pITexture)
+	TextureCubeResource::TextureCubeResource(const std::string& name, emberBackendInterface::ITexture* pITexture, emberCommon::TextureUsage usage)
+		: TextureResource(name, pITexture, usage)
 	{
 
 	}

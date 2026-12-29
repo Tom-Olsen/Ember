@@ -24,6 +24,9 @@ namespace emberBackendInterface
         // Setters:
         virtual void SetData(void* data) = 0;
 
+        // Data transfer:
+        virtual void CopyTo(ITexture& destination) const = 0;
+
         // Debugging:
         virtual void SetDebugName(const std::string& name) = 0;
     };

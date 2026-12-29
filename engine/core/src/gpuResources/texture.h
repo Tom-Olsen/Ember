@@ -2,6 +2,7 @@
 #include "commonAssetId.h"
 #include "commonTextureFormat.h"
 #include "commonTextureImageCountMode.h"
+#include "commonTextureUsage.h"
 #include "emberCoreExport.h"
 #include "emberMath.h"
 #include "resourceHandle.h"
@@ -45,6 +46,7 @@ namespace emberCore
 
 	private: // Members:
 		std::string m_name;
+		emberCommon::TextureUsage m_usage = emberCommon::TextureUsage::sample;
 		std::unique_ptr<emberBackendInterface::ITexture> m_pITexture;
 		ResourceRegistry<TextureResource>::Lifetime m_lifetime;
 		AssetLibrary* m_pAssetLibrary = nullptr;	// owning library or nullptr, stays with the library slot on move
@@ -68,6 +70,7 @@ namespace emberCore
 		uint32_t GetChannels() const;
 		const emberCommon::TextureFormat GetFormat() const;
 		emberCommon::TextureImageCountMode GetImageCountMode() const;
+		emberCommon::TextureUsage GetUsage() const;
 		bool IsEmpty() const;
 
 		// Setters:
@@ -81,12 +84,14 @@ namespace emberCore
 	protected: // Methods:
 		// Constructors:
 		TextureResource();
-		TextureResource(const std::string& name, emberBackendInterface::ITexture* pITexture);	// takes ownership of pITexture
+		TextureResource(const std::string& name, emberBackendInterface::ITexture* pITexture, emberCommon::TextureUsage usage);	// takes ownership of pITexture
 
 		// Movable: (protected to prevent slicing)
 		TextureResource(TextureResource&& other) noexcept;
 		TextureResource& operator=(TextureResource&& other) noexcept;
 
+		// Copy:
+		void CopyContentTo(TextureResource& destination) const;	
 		// Data conversion:
 		virtual uint64_t GetTexelCount() const;
 		std::vector<std::byte> ConvertToTextureFormat(std::span<const float> data, uint32_t sourceChannels) const;

@@ -599,12 +599,12 @@ namespace emberCore
 		if (textureAsset.textureType == emberCommon::TextureType::texture2d)
 		{
 			emberBackendInterface::ITexture* pITexture = GpuResourceFactory::CreateTexture2d(imageData.width, imageData.height, textureAsset.format, textureAsset.usage, emberCommon::TextureImageCountMode::single, imageData.pixels.data());
-			AddTexture(textureAsset.assetId, Texture2dResource(textureAsset.textureName, pITexture));
+			AddTexture(textureAsset.assetId, Texture2dResource(textureAsset.textureName, pITexture, textureAsset.usage));
 		}
 		else
 		{
 			emberBackendInterface::ITexture* pITexture = GpuResourceFactory::CreateTextureCube(imageData.width, imageData.height, textureAsset.format, textureAsset.usage, emberCommon::TextureImageCountMode::single, imageData.pixels.data());
-			AddTexture(textureAsset.assetId, TextureCubeResource(textureAsset.textureName, pITexture));
+			AddTexture(textureAsset.assetId, TextureCubeResource(textureAsset.textureName, pITexture, textureAsset.usage));
 		}
 	}
 	void AssetLibrary::RenameTexture(TextureResource& texture, const std::string& name)
