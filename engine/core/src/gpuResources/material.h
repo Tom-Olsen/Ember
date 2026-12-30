@@ -25,6 +25,7 @@ namespace emberCore
 	// Forward declarations:
 	class AssetLibrary;
 	class MaterialResource;
+	class ResourceMap;
 	class ShadowMaterialResource;
 	using Material = ResourceHandle<MaterialResource>;
 	using ShadowMaterial = ResourceHandle<ShadowMaterialResource>;
@@ -40,6 +41,7 @@ namespace emberCore
 		friend class DeferredMaterialResource;
 		friend class ForwardMaterialResource;
 		friend class Renderer;
+		friend class ResourceMap;
 
 	public: // Types:
 		using ResourceFamily = MaterialResource;
@@ -88,5 +90,9 @@ namespace emberCore
 		emberBackendInterface::IMaterial* TryGetMutableInterfaceHandle() const;
 		emberBackendInterface::IMaterial* GetInterfaceHandle() const;
 		emberBackendInterface::IDescriptorSetBinding* TryGetShaderDescriptorSetBinding() const override;
+
+	private: // Methods:
+		// Copy:
+		void RemapReferences(const ResourceMap& resourceMap);
 	};
 }

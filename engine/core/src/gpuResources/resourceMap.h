@@ -1,6 +1,7 @@
 #pragma once
 #include "buffer.h"
 #include "iDescriptorSetBinding.h"
+#include "material.h"
 #include "resourceHandle.h"
 #include "texture.h"
 #include <concepts>
@@ -10,6 +11,7 @@
 #include <typeindex>
 #include <typeinfo>
 #include <unordered_map>
+#include <vector>
 
 
 
@@ -52,6 +54,7 @@ namespace emberCore
 		std::unordered_map<Key, Key, KeyHash> m_sourceToCopyMap;
 		std::unordered_map<Texture, Texture> m_textures;	// source to copy, used by RemapBindings().
 		std::unordered_map<Buffer, Buffer> m_buffers;		// source to copy, used by RemapBindings().
+		std::vector<Material> m_materialCopies;				// used by RemapMaterials().
 
 	public: // Methods:
 		// Setters:
@@ -63,6 +66,8 @@ namespace emberCore
 				m_textures.insert_or_assign(ResourceHandle<T>(source), ResourceHandle<T>(copy));
 			else if constexpr (std::same_as<typename T::ResourceFamily, BufferResource>)
 				m_buffers.insert_or_assign(ResourceHandle<T>(source), ResourceHandle<T>(copy));
+			else if constexpr (std::same_as<typename T::ResourceFamily, MaterialResource>)
+				m_materialCopies.push_back(ResourceHandle<T>(copy));
 		}
 
 		// Lookup:
@@ -81,6 +86,15 @@ namespace emberCore
 			if (copy == ResourceHandle<T>())
 				return source.IsValid() ? source : ResourceHandle<T>();
 			return copy;
+		}
+
+		// Material resources:
+		// Redirects the shadow material handle and bindings of all copied MaterialResources. Call once all resources are added.
+		void RemapMaterials() const
+		{
+			for (Material material : m_materialCopies)
+				if (material.IsValid())
+					material->RemapReferences(*this);
 		}
 
 		// Shader bindings:

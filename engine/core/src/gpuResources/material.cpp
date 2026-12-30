@@ -2,6 +2,7 @@
 #include "assetManager.h"
 #include "gpuResourceFactory.h"
 #include "iMaterial.h"
+#include "resourceMap.h"
 #include "shadowMaterial.h"
 #include <stdexcept>
 #include <utility>
@@ -134,5 +135,17 @@ namespace emberCore
 		if (emberBackendInterface::IMaterial* pIMaterial = TryGetMutableInterfaceHandle())
 			return pIMaterial->GetShaderDescriptorSetBinding();
 		return nullptr;
+	}
+
+
+
+	// Private Methods:
+	// Copy:
+	void MaterialResource::RemapReferences(const ResourceMap& resourceMap)
+	{
+		// redirects the shadow material handle and the bindings of a copied MaterialResource.
+		m_shadowMaterial = resourceMap.Remap(m_shadowMaterial);
+		if (m_pIMaterial)
+			resourceMap.RemapBindings(*m_pIMaterial->GetShaderDescriptorSetBinding());
 	}
 }

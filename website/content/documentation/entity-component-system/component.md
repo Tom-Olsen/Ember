@@ -74,16 +74,14 @@ The registry default-constructs each component and copies the properties marked 
 If you register a member variable directly, the registry copies its value.
 A property marked with `ReadOnly()` can still be copied through its setter.
 
-`PropertyCopier<T>` calls `T Copy() const` if the type provides it. Otherwise it uses the C++ copy constructor.
-For example, `Material` only holds the ID of a material and has no `Copy()` method, so the copy constructor copies the ID and both renderers share the same material.
-`InstanceBufferResource` provides `Copy()`, so the copied renderer gets a separate buffer with the same contents.
+`PropertyCopier<T>` calls the type's `Copy()` method if it provides one. Otherwise it uses the C++ copy constructor.
 
 When copying a `std::vector<T>` or `std::array<T, N>`, the registry calls `PropertyCopier<T>::Copy()` for each element.
 For `std::optional<T>`, it calls `PropertyCopier<T>::Copy()` only if the optional contains a value.
 An empty optional stays empty.
 
-Entity and component handles are a special case.
-If a handle points to an entity or component that is copied in the same operation, the copied handle points to its new counterpart. Otherwise it keeps pointing to the original.
+Handles to entities, components and resources are a special case.
+If a handle points to a target that is copied in the same operation, the copied handle points to its new counterpart. Otherwise it keeps pointing to the original.
 See [copying entities](entity.md#copying-entities) for details.
 If your own type contains handles, give it a `T Copy(const CopyContext& context) const` method instead and pass each handle through `context.Remap(handle)`.
 
@@ -102,6 +100,54 @@ The only difference is the order: every copy receives `OnCreate()` before any co
 In `OnCreate()` you can therefore already read the copied values of other components, but their own `OnCreate()` might not have run yet.
 If you depend on resources another component creates in its `OnCreate()`, use `OnActivate()` instead.
 C++ copy construction and assignment are deleted.
+
+### Copying resources
+Your component can either refer to a resource or own it.
+A handle like `Material`, `Mesh` or `Texture2d` only refers to a resource, while `MaterialResource`, `MeshResource` or `Texture2dResource` is the resource itself.
+Copying a handle does not create anything new, so the original and the copy keep sharing the same resource.
+This is usually what you want for assets.
+
+If your component owns a resource, the copied component gets its own one.
+Register it just like any other property, and use `Serializable()` to also copy its contents.
+This example shows a component with its own material:
+
+```cpp
+class Highlight : public Component
+{
+private:
+	ForwardMaterialResource m_material;
+
+public:
+	void RegisterReflection() override
+	{
+		if (Reflection::IsRegistered<Highlight>())
+			return;
+
+		Component::RegisterReflection();
+		Reflection::Register<Highlight>()
+			.Base<Component>()
+			.Property<&Highlight::m_material>("material")
+				.Serializable();
+	}
+	void OnCreate() override
+	{
+		// A copied component already has its material:
+		if (m_material.IsEmpty())
+			m_material = AssetManager::GetMaterial<ForwardMaterial>("pbrForward")->Copy();
+	}
+};
+```
+
+Without `Serializable()` the `ForwardMaterialResource` of the copy starts empty, and you have to fill it yourself, for example in `OnCreate()`.
+You can also own resources in a `std::vector`, `std::array` or `std::optional`.
+In a copied vector the elements already exist, even without `Serializable()`, so assign to them instead of adding new ones.
+Resources inside your own types are not found, so register each of them as a separate property.
+
+You do not have to reconnect anything yourself.
+Handles to a copied resource point to the new one, and so do the textures and buffers bound in your `CallProperties` and copied `MaterialResource`s.
+The same goes for the shadow material, if you own that too.
+If a texture or buffer starts empty, its binding falls back to the default, so bind it again once you have filled it.
+A `MaterialResource` that is not copied, like a shared asset, stays as it is.
 
 ## Public native API
 | Methods {: .nowrap-first-column } | Explanation |

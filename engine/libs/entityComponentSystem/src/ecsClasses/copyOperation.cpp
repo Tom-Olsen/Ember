@@ -142,6 +142,9 @@ namespace emberEcs
 				return false;
 		}
 
+		// Redirect the shadow material handle and bindings of copied MaterialResources to the copied resources:
+		m_context.m_resources.RemapMaterials();
+
 		// Copy all other Serializable() properties with their reflected copy methods.
 		// Handles are remapped via m_context: targets inside the copy point to their copies.
 		for (const ComponentEntry& entry : m_components)
