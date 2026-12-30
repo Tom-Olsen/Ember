@@ -47,17 +47,15 @@ namespace emberCore
 		ResourceRegistry<ComputeShaderResource>::Lifetime m_lifetime;
 
 	public: // Methods:
-		// Constructor/Destructor:
-		ComputeShaderResource();
+		// Destructor:
 		~ComputeShaderResource();
 
 		// Non-copyable:
 		ComputeShaderResource(const ComputeShaderResource&) = delete;
 		ComputeShaderResource& operator=(const ComputeShaderResource&) = delete;
 
-		// Movable:
-		ComputeShaderResource(ComputeShaderResource&& other) noexcept;
-		ComputeShaderResource& operator=(ComputeShaderResource&& other) noexcept;
+		// No move assignment:
+		ComputeShaderResource& operator=(ComputeShaderResource&& other) = delete;
 
 		// Getters:
 		ComputeShader GetHandle() &;	// only callable by l-value compute shaders.
@@ -70,8 +68,11 @@ namespace emberCore
 		void Print() const;
 
 	private: // Methods:
-		// Constructor:
+		// Constructor: (only constructable by AssetLibrary)
 		ComputeShaderResource(const std::string& name, std::unique_ptr<emberBackendInterface::IComputeShader> pIComputeShader, bool isMutable);
+
+		// Movable: (only movable by AssetLibrary)
+		ComputeShaderResource(ComputeShaderResource&& other) noexcept;
 
 		// Backend access:
 		emberBackendInterface::IComputeShader* TryGetInterfaceHandle() const;

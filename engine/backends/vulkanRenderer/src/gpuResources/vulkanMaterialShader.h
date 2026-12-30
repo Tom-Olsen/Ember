@@ -25,6 +25,10 @@ namespace vulkanRendererBackend
 
 
 
+	/// <summary>
+	/// The part of a material that never changes: compiled code, layouts and pipelines.
+	/// All Materials using the same shader share one MaterialShader.
+	/// </summary>
 	class VULKAN_RENDERER_API MaterialShader : public emberBackendInterface::IMaterialShader, public Shader
 	{
 		// Friends:

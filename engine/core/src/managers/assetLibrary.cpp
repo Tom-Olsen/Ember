@@ -756,6 +756,20 @@ namespace emberCore
 		const emberCommon::ResourceAccessRights& accessRights = computeShaderAsset.accessRights;
 		AddComputeShader(computeShaderAsset.assetId, ComputeShaderResource(name, std::move(pIComputeShader), accessRights.isMutable), accessRights);
 	}
+	ComputeShader AssetLibrary::CopyComputeShader(const AssetLibrary& sourceLibrary, const emberCommon::AssetId& id)
+	{
+		auto it = sourceLibrary.m_computeShaders.find(id);
+		if (it == sourceLibrary.m_computeShaders.end())
+			throw std::runtime_error("AssetLibrary::CopyComputeShader(...) failed. Compute shader not found in the source library: " + id.ToString());
+
+		const ComputeShaderResource& source = it->second.computeShader;
+		std::unique_ptr<emberBackendInterface::IComputeShader> pIComputeShader(GpuResourceFactory::CloneComputeShader(source.GetInterfaceHandle()));
+		if (pIComputeShader == nullptr)
+			throw std::runtime_error("AssetLibrary::CopyComputeShader(...) failed. Gpu resource factory returned nullptr for: " + source.m_name);
+
+		const emberCommon::ResourceAccessRights& accessRights = it->second.accessRights;
+		return AddComputeShader(id, ComputeShaderResource(source.m_name, std::move(pIComputeShader), accessRights.isMutable), accessRights);
+	}
 
 
 

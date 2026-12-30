@@ -33,6 +33,7 @@ namespace vulkanRendererBackend
 
 		// Creation:
 		emberBackendInterface::IComputeShader* CreateComputeShader(const emberCommon::ComputeShaderCreateInfo& createInfo) override;
+		emberBackendInterface::IComputeShader* CloneComputeShader(emberBackendInterface::IComputeShader* pSourceComputeShader) override;
 		emberBackendInterface::IMaterialShader* CreateMaterialShader(const emberCommon::MaterialShaderCreateInfo& createInfo) override;
 		emberBackendInterface::IMaterial* CreateMaterial(emberBackendInterface::IMaterialShader* pMaterialShader, const emberCommon::MaterialCreateInfo& createInfo) override;
 		emberBackendInterface::IMaterial* CloneMaterial(emberBackendInterface::IMaterial* pSourceMaterial, const emberCommon::MaterialCloneInfo& cloneInfo) override;

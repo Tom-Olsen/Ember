@@ -8,7 +8,7 @@ namespace vulkanRendererBackend
 	// Getters:
 	bool ComputeCall::IsDispatch() const
 	{
-		return !computeShaderHandle.IsEmpty();
+		return pComputeShader != nullptr;
 	}
 	bool ComputeCall::IsBarrier() const
 	{
@@ -21,10 +21,6 @@ namespace vulkanRendererBackend
 	bool ComputeCall::IsBufferBarrier() const
 	{
 		return std::holds_alternative<BufferBarrier>(bufferCommand);
-	}
-	ComputeShader* ComputeCall::GetComputeShader() const
-	{
-		return static_cast<ComputeShader*>(computeShaderHandle.Get());
 	}
 	const ComputeCall::BufferCopy& ComputeCall::GetBufferCopy() const
 	{
@@ -51,6 +47,6 @@ namespace vulkanRendererBackend
 			return "ComputeBarrier: dstAccessMask=" + dstName + ", srcAccessMask=" + srcName;
 		}
 		else
-			return "ComputeShader: " + GetComputeShader()->GetDebugName();
+			return "ComputeShader: " + pComputeShader->GetDebugName();
 	}
 }

@@ -4,6 +4,7 @@
 #include "vulkanAccessMask.h"
 #include "vulkanBuffer.h"
 #include "vulkanComputeCall.h"
+#include "vulkanComputeKernel.h"
 #include "vulkanComputeShader.h"
 #include "vulkanConvertComputeAccessMask.h"
 #include "vulkanConvertPipelineStage.h"
@@ -76,13 +77,13 @@ namespace vulkanRendererBackend
 		}
 
 		// Check out call descriptor set binding:
-		DescriptorSetBindingHandle bindingHandle = PoolManager::CheckOutCallDescriptorSetBindingHandle(pComputeShader);
+		DescriptorSetBindingHandle bindingHandle = PoolManager::CheckOutCallDescriptorSetBindingHandle(pComputeShader->GetKernel());
 		DescriptorSetBinding* pBinding = bindingHandle.Get();
 		if (!pBinding)
 			return nullptr;
 
 		// Dispatch compute shader call:
-		ComputeCall computeCall = { threadCount, ShaderHandle(*pComputeShader), bindingHandle, AccessMasks::None::none, AccessMasks::None::none, pComputeShader->GetFeatures().FlipsSceneColor() };
+		ComputeCall computeCall = { threadCount, pComputeShader, bindingHandle, AccessMasks::None::none, AccessMasks::None::none, pComputeShader->GetFeatures().FlipsSceneColor() };
 		m_computeCalls.push_back(computeCall);
 		pComputeShader->AddPendingUse();
 		return pBinding;
@@ -131,7 +132,7 @@ namespace vulkanRendererBackend
 	void ComputeQueue::DispatchBarrier(emberCommon::ComputeBarrierFlag srcBarrierFlags, emberCommon::ComputeBarrierFlag dstBarrierFlags)
 	{
 		ValidateQueuing();
-		ComputeCall computeCall = { Uint3::zero, ShaderHandle(), DescriptorSetBindingHandle(), ComputeBarrierFlagsToVulkanAccessMask(srcBarrierFlags), ComputeBarrierFlagsToVulkanAccessMask(dstBarrierFlags) };
+		ComputeCall computeCall = { Uint3::zero, nullptr, DescriptorSetBindingHandle(), ComputeBarrierFlagsToVulkanAccessMask(srcBarrierFlags), ComputeBarrierFlagsToVulkanAccessMask(dstBarrierFlags) };
 		m_computeCalls.push_back(computeCall);
 	}
 
@@ -149,7 +150,7 @@ namespace vulkanRendererBackend
 			if (!computeCall.IsDispatch())
 				continue;
 			PoolManager::ReturnCallDescriptorSetBinding(computeCall.callDescriptorSetBindingHandle);
-			computeCall.GetComputeShader()->RemovePendingUse();
+			computeCall.pComputeShader->RemovePendingUse();
 		}
 		m_computeCalls.clear();
 		m_isQueuing = true;
@@ -162,7 +163,7 @@ namespace vulkanRendererBackend
 				continue;
 
 			// Error on required but missing scene color texture:
-			ComputeShader* pComputeShader = computeCall.GetComputeShader();
+			ComputeShader* pComputeShader = computeCall.pComputeShader;
 			if (pComputeShader->GetFeatures().ReadsSceneColor() || pComputeShader->GetFeatures().WritesSceneColor())
 			{
 				if (!pSceneColorPair)

@@ -36,6 +36,10 @@ namespace emberCore
 	{
 		return s_pIGpuResourceFactory->CreateComputeShader(createInfo);
 	}
+	emberBackendInterface::IComputeShader* GpuResourceFactory::CloneComputeShader(emberBackendInterface::IComputeShader* pSourceComputeShader)
+	{
+		return s_pIGpuResourceFactory->CloneComputeShader(pSourceComputeShader);
+	}
 	emberBackendInterface::IMaterialShader* GpuResourceFactory::CreateMaterialShader(const emberCommon::MaterialShaderCreateInfo& createInfo)
 	{
 		return s_pIGpuResourceFactory->CreateMaterialShader(createInfo);

@@ -2,12 +2,12 @@
 The resource subsystem turns Ember's backend-independent resource interfaces into Vulkan buffers, images, samplers, meshes, shaders, and materials. It also manages how those resources are made visible to shaders.
 
 ## Creation and ownership
-The GPU resource factory is the public construction boundary. It creates buffers, textures, meshes, and per-call descriptor bindings and provides access to the material and compute-shader managers.
+The GPU resource factory is the public construction boundary. It creates buffers, textures, meshes, materials, compute shaders, and per-call descriptor bindings.
 
 Within the backend, responsibilities are divided between:
 
 - **Resource objects**, which wrap Vulkan buffers, images, views, samplers, shader modules, and related state.
-- **Managers**, which own and identify material shaders, materials, and compute shaders.
+- **Managers**, which own and identify material shaders. Materials and compute shaders are assets and belong to an asset library.
 - **Default resources**, which provide built-in samplers, textures, buffers, materials, and compute shaders required by renderer-owned stages.
 - **Registries and handles**, which allow non-owning references to detect whether a resource still exists.
 - **Pools**, which reuse command buffers, staging buffers, and per-call descriptor bindings.
@@ -20,6 +20,10 @@ The backend supports several broad resource groups:
 - Meshes composed from vertex and index data.
 - Material and compute shaders, including their pipelines and reflected resource layouts.
 - Materials and descriptor bindings that supply resources to shader declarations.
+
+A `ComputeShader` is split in two, much like a `Material` and its `MaterialShader`.
+The `ComputeKernel` holds everything that never changes: the compiled code, its layouts and the pipeline.
+The `ComputeShader` adds its own shader bindings, so each asset library can have its own values while sharing one kernel.
 
 ## Descriptor-set hierarchy
 Descriptor sets are ordered by how broadly their data is shared and how often it changes:

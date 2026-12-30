@@ -9,42 +9,12 @@
 namespace emberCore
 {
 	// Public Methods:
-	// Constructor/Destructor:
-	ComputeShaderResource::ComputeShaderResource() = default;
+	// Destructor:
 	ComputeShaderResource::~ComputeShaderResource()
 	{
 		// Queued dispatches may still reference the backend compute shader:
 		if (m_pIComputeShader)
 			GpuResourceFactory::RetireComputeShader(m_pIComputeShader.release());
-	}
-
-
-
-	// Movable:
-	ComputeShaderResource::ComputeShaderResource(ComputeShaderResource&& other) noexcept
-		: Shader(std::move(other))
-		, m_name(other.m_name)	// copied, the library still needs the name of a moved-from asset
-		, m_pIComputeShader(std::move(other.m_pIComputeShader))
-		, m_isMutable(other.m_isMutable)
-	{
-		m_lifetime.TransferFrom(other.m_lifetime, *this);
-	}
-	ComputeShaderResource& ComputeShaderResource::operator=(ComputeShaderResource&& other) noexcept
-	{
-		if (this == &other)
-			return *this;
-
-		// Queued dispatches may still reference the replaced backend compute shader:
-		if (m_pIComputeShader)
-			GpuResourceFactory::RetireComputeShader(m_pIComputeShader.release());
-
-		Shader::operator=(std::move(other));
-		if (m_pAssetLibrary == nullptr)	// assets keep the name their library knows
-			m_name = other.m_name;
-		m_pIComputeShader = std::move(other.m_pIComputeShader);
-		m_isMutable = other.m_isMutable;
-		m_lifetime.TransferFrom(other.m_lifetime, *this);
-		return *this;
 	}
 
 
@@ -87,6 +57,18 @@ namespace emberCore
 		: m_name(name), m_pIComputeShader(std::move(pIComputeShader)), m_isMutable(isMutable)
 	{
 
+	}
+
+
+
+	// Movable:
+	ComputeShaderResource::ComputeShaderResource(ComputeShaderResource&& other) noexcept
+		: Shader(std::move(other))
+		, m_name(other.m_name)	// copied, the library still reads the name of the moved-from compute shader
+		, m_pIComputeShader(std::move(other.m_pIComputeShader))
+		, m_isMutable(other.m_isMutable)
+	{
+		m_lifetime.TransferFrom(other.m_lifetime, *this);
 	}
 
 

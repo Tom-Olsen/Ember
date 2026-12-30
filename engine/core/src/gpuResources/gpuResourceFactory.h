@@ -76,6 +76,7 @@ namespace emberCore
 
 		// Creation:
 		static emberBackendInterface::IComputeShader* CreateComputeShader(const emberCommon::ComputeShaderCreateInfo& createInfo);
+		static emberBackendInterface::IComputeShader* CloneComputeShader(emberBackendInterface::IComputeShader* pSourceComputeShader);
 		static emberBackendInterface::IMaterialShader* CreateMaterialShader(const emberCommon::MaterialShaderCreateInfo& createInfo);
 		static emberBackendInterface::IMaterial* CreateMaterial(emberBackendInterface::IMaterialShader* pMaterialShader, const emberCommon::MaterialCreateInfo& createInfo);
 		static emberBackendInterface::IMaterial* CloneMaterial(emberBackendInterface::IMaterial* pSourceMaterial, const emberCommon::MaterialCloneInfo& cloneInfo);

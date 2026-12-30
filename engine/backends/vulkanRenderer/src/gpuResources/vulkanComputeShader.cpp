@@ -1,12 +1,8 @@
 #include "vulkanComputeShader.h"
 #include "descriptorSetMacros.h"
-#include "vulkanComputePipeline.h"
-#include "vulkanComputePushConstant.h"
-#include "vulkanContext.h"
+#include "vulkanComputeKernel.h"
 #include "vulkanDescriptorSetBinding.h"
-#include "vulkanMacros.h"
 #include <stdexcept>
-#include <utility>
 
 
 
@@ -24,11 +20,11 @@ namespace vulkanRendererBackend
 	// Getters:
 	Uint3 ComputeShader::GetBlockSize() const
 	{
-		return m_blockSize;
+		return m_pKernel->GetBlockSize();
 	}
 	const emberCommon::ComputeShaderFeatures& ComputeShader::GetFeatures() const
 	{
-		return m_features;
+		return m_pKernel->GetFeatures();
 	}
 	emberBackendInterface::IDescriptorSetBinding* ComputeShader::GetShaderDescriptorSetBinding() const
 	{
@@ -38,9 +34,21 @@ namespace vulkanRendererBackend
 	{
 		return m_pShaderDescriptorSetBinding.get();
 	}
+	ComputeKernel* ComputeShader::GetKernel() const
+	{
+		return m_pKernel.get();
+	}
 	const Pipeline* ComputeShader::GetPipeline() const
 	{
-		return m_pPipeline.get();
+		return m_pKernel->GetPipeline();
+	}
+	const VkPipelineLayout& ComputeShader::GetVkPipelineLayout() const
+	{
+		return m_pKernel->GetVkPipelineLayout();
+	}
+	const std::string& ComputeShader::GetDebugName() const
+	{
+		return m_pKernel->GetDebugName();
 	}
 
 
@@ -48,47 +56,23 @@ namespace vulkanRendererBackend
 	// Debugging:
 	void ComputeShader::Print() const
 	{
-		PrintShaderInfo();
+		m_pKernel->PrintShaderInfo();
 	}
 
 
 
 	// Private methods:
-	// Constructor:
+	// Constructors:
 	ComputeShader::ComputeShader(const std::filesystem::path& computeSpv, const emberCommon::ComputeShaderFeatures& features, const std::string& debugName)
-		: Shader(debugName)
-		, m_features(features)
+		: m_pKernel(new ComputeKernel(computeSpv, features, debugName))
 	{
-		// Load compute shader:
-		std::vector<char> computeCode = emberSpirvReflect::ShaderReflection::ReadShaderCode(computeSpv);
-		m_shaderReflection.AddShaderStage(VK_SHADER_STAGE_COMPUTE_BIT, computeCode);
+		m_pShaderDescriptorSetBinding = std::make_unique<DescriptorSetBinding>(static_cast<Shader*>(m_pKernel.get()), SHADER_SET_INDEX, debugName);
+	}
+	ComputeShader::ComputeShader(const ComputeShader* pSource)
+		: m_pKernel(pSource->m_pKernel)
+		, m_pShaderDescriptorSetBinding(std::make_unique<DescriptorSetBinding>(*pSource->m_pShaderDescriptorSetBinding, pSource->GetDebugName()))
+	{
 
-		// Prepare pipeline data:
-		CreateDescriptorSetLayout();
-
-		// Push constants layout:
-		VkPushConstantRange pushConstantRange = {};
-		pushConstantRange.stageFlags = VK_SHADER_STAGE_COMPUTE_BIT;
-		pushConstantRange.offset = 0;
-		pushConstantRange.size = sizeof(ComputePushConstant);
-
-		// Pipeline layout:
-		VkPipelineLayoutCreateInfo pipelineLayoutCreateInfo = { VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO };
-		pipelineLayoutCreateInfo.setLayoutCount = static_cast<uint32_t>(m_vkDescriptorSetLayouts.size());
-		pipelineLayoutCreateInfo.pSetLayouts = m_vkDescriptorSetLayouts.data();
-		pipelineLayoutCreateInfo.pushConstantRangeCount = 1;
-		pipelineLayoutCreateInfo.pPushConstantRanges = &pushConstantRange;
-		VKA(vkCreatePipelineLayout(Context::GetVkDevice(), &pipelineLayoutCreateInfo,nullptr, &m_vkPipelineLayout));
-		NAME_VK_OBJECT(m_vkPipelineLayout, "PipelineLayout_Compute_" + debugName);
-
-		// Get block size:
-		m_blockSize = m_shaderReflection.GetComputeStageInfo()->blockSize;
-
-		// Create pipeline:
-		m_pPipeline = std::make_unique<ComputePipeline>(m_vkPipelineLayout, computeCode, debugName);
-
-		// Create shader descriptorSetBinding:
-		m_pShaderDescriptorSetBinding = std::make_unique<DescriptorSetBinding>(static_cast<Shader*>(this), SHADER_SET_INDEX, debugName);
 	}
 
 

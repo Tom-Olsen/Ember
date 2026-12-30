@@ -19,7 +19,7 @@ namespace vulkanRendererBackend
 
 
 	/// <summary>
-	/// Polymorphic parent class for Material and ComputeShader.
+	/// Polymorphic parent class for MaterialShader and ComputeKernel.
 	/// The core owns published shader interface pointers. The backend registry only provides stable,
 	/// non-owning identity for internal borrowers when a shader value is moved.
 	/// </summary>

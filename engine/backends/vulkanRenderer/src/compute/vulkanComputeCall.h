@@ -3,7 +3,6 @@
 #include "vulkanAccessMask.h"
 #include "vulkanBufferHandle.h"
 #include "vulkanDescriptorSetBindingHandle.h"
-#include "vulkanShaderHandle.h"
 #include <cstdint>
 #include <string>
 #include <variant>
@@ -44,7 +43,7 @@ namespace vulkanRendererBackend
 
 	public: // Members:
 		Uint3 threadCount;											// Total thread count in each dimension. GroupCount is automatically computed from blockSize of the ComputeShader.
-		ShaderHandle computeShaderHandle;							// Empty for barrier and copy calls.
+		ComputeShader* pComputeShader;								// nullptr for barrier and copy calls. Kept alive by its pending use count.
 		DescriptorSetBindingHandle callDescriptorSetBindingHandle;	// Borrowed from pool for dispatch calls, empty for barriers and copies.
 		AccessMask srcAccessMask;									// Only applies to barriers.
 		AccessMask dstAccessMask;									// Only applies to barriers.
@@ -58,7 +57,6 @@ namespace vulkanRendererBackend
 		bool IsBarrier() const;
 		bool IsBufferCopy() const;
 		bool IsBufferBarrier() const;
-		ComputeShader* GetComputeShader() const;
 		const BufferCopy& GetBufferCopy() const;
 		const BufferBarrier& GetBufferBarrier() const;
 

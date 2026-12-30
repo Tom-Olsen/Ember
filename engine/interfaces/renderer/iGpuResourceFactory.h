@@ -32,6 +32,7 @@ namespace emberBackendInterface
 
 		// Creation:
 		virtual IComputeShader* CreateComputeShader(const emberCommon::ComputeShaderCreateInfo& createInfo) = 0;
+		virtual IComputeShader* CloneComputeShader(IComputeShader* pSourceComputeShader) = 0;
 		virtual IMaterialShader* CreateMaterialShader(const emberCommon::MaterialShaderCreateInfo& createInfo) = 0;
 		virtual IMaterial* CreateMaterial(IMaterialShader* pMaterialShader, const emberCommon::MaterialCreateInfo& createInfo) = 0;
 		virtual IMaterial* CloneMaterial(IMaterial* pSourceMaterial, const emberCommon::MaterialCloneInfo& cloneInfo) = 0;

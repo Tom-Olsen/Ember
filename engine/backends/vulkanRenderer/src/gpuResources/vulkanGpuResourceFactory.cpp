@@ -44,6 +44,13 @@ namespace vulkanRendererBackend
 	{
 		return new ComputeShader(createInfo.binaryPath, createInfo.features, createInfo.name);
 	}
+	emberBackendInterface::IComputeShader* GpuResourceFactory::CloneComputeShader(emberBackendInterface::IComputeShader* pSourceComputeShader)
+	{
+		ComputeShader* pVulkanComputeShader = static_cast<ComputeShader*>(pSourceComputeShader);
+		if (pVulkanComputeShader == nullptr)
+			throw std::runtime_error("vulkanRendererBackend::GpuResourceFactory::CloneComputeShader(...) failed. pSourceComputeShader is nullptr.");
+		return new ComputeShader(pVulkanComputeShader);
+	}
 	emberBackendInterface::IMaterialShader* GpuResourceFactory::CreateMaterialShader(const emberCommon::MaterialShaderCreateInfo& createInfo)
 	{
 		switch (createInfo.materialPass)

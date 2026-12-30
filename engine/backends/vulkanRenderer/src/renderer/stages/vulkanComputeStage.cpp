@@ -177,6 +177,7 @@ namespace vulkanRendererBackend
 		VkPipeline pipeline = VK_NULL_HANDLE;
 		VkPipelineLayout pipelineLayout = VK_NULL_HANDLE;
 		bool staticDescriptorSetsBound = false;
+		VkDescriptorSet shaderDescriptorSet = VK_NULL_HANDLE;
 
 		// Compute calls:
 		for (size_t computeCallIndex = 0; computeCallIndex < computeCalls.size(); computeCallIndex++)
@@ -199,7 +200,7 @@ namespace vulkanRendererBackend
 			}
 
 			// Pipeline change:
-			ComputeShader* pComputeShader = computeCall.GetComputeShader();
+			ComputeShader* pComputeShader = computeCall.pComputeShader;
 			VkPipeline newPipeline = pComputeShader->GetPipeline()->GetVkPipeline();
 			if (pipeline != newPipeline)
 			{
@@ -207,6 +208,7 @@ namespace vulkanRendererBackend
 				pipeline = newPipeline;
 				pipelineLayout = pComputeShader->GetVkPipelineLayout();
 				vkCmdBindPipeline(commandBuffer, VK_PIPELINE_BIND_POINT_COMPUTE, pipeline);
+				shaderDescriptorSet = VK_NULL_HANDLE;	// a new pipeline layout can disturb the bound set.
 
 				// Bind static descriptor sets:
 				if (!staticDescriptorSetsBound && !staticDescriptorSets.empty())
@@ -214,10 +216,13 @@ namespace vulkanRendererBackend
 					vkCmdBindDescriptorSets(commandBuffer, VK_PIPELINE_BIND_POINT_COMPUTE, pipelineLayout, 0, static_cast<uint32_t>(staticDescriptorSets.size()), staticDescriptorSets.data(), 0, nullptr);
 					staticDescriptorSetsBound = true;
 				}
+			}
 
-				// Bind per shader descriptor set:
-				if (VkDescriptorSet descriptorSet = pComputeShader->GetDescriptorSetBinding()->GetVkDescriptorSet(frameIndex); descriptorSet != VK_NULL_HANDLE)
-					vkCmdBindDescriptorSets(commandBuffer, VK_PIPELINE_BIND_POINT_COMPUTE, pipelineLayout, SHADER_SET_INDEX, 1, &descriptorSet, 0, nullptr);
+			// Bind per ComputeShader descriptor set:
+			if (VkDescriptorSet descriptorSet = pComputeShader->GetDescriptorSetBinding()->GetVkDescriptorSet(frameIndex); descriptorSet != VK_NULL_HANDLE && descriptorSet != shaderDescriptorSet)
+			{
+				shaderDescriptorSet = descriptorSet;
+				vkCmdBindDescriptorSets(commandBuffer, VK_PIPELINE_BIND_POINT_COMPUTE, pipelineLayout, SHADER_SET_INDEX, 1, &descriptorSet, 0, nullptr);
 			}
 
 			// Bind per compute call descriptor set:

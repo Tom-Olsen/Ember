@@ -41,7 +41,7 @@ namespace emberCore
 		struct MaterialEntry
 		{
 			emberCommon::ResourceAccessRights accessRights;
-			std::unique_ptr<MaterialResource> pMaterial;
+			std::unique_ptr<MaterialResource> pMaterial;	// ptr as MaterialResource can be a derived class. Prevents slicing.
 		};
 		struct ComputeShaderEntry
 		{
@@ -148,5 +148,6 @@ namespace emberCore
 		// Compute shaders:
 		ComputeShader AddComputeShader(const emberCommon::AssetId& id, ComputeShaderResource&& computeShader, const emberCommon::ResourceAccessRights& accessRights);
 		void AddComputeShaderAsset(const emberAssetLoader::ComputeShaderAsset& computeShaderAsset);
+		ComputeShader CopyComputeShader(const AssetLibrary& sourceLibrary, const emberCommon::AssetId& id);
 	};
 }

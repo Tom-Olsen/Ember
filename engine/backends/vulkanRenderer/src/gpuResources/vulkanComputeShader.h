@@ -3,8 +3,8 @@
 #include "commonComputeShaderFeatures.h"
 #include "emberMath.h"
 #include "vulkanRendererExport.h"
-#include "vulkanShader.h"
 #include <cstdint>
+#include <filesystem>
 #include <memory>
 #include <string>
 #include <vulkan/vulkan.h>
@@ -14,6 +14,7 @@
 namespace vulkanRendererBackend
 {
 	// Forward declarations:
+	class ComputeKernel;
 	class ComputeQueue;
 	class DescriptorSetBinding;
 	class GpuResourceFactory;
@@ -22,7 +23,10 @@ namespace vulkanRendererBackend
 
 
 
-	class VULKAN_RENDERER_API ComputeShader : public Shader, public emberBackendInterface::IComputeShader
+	/// <summary>
+	/// A ComputeKernel together with its own SHADER_SET bindings.
+	/// </summary>
+	class VULKAN_RENDERER_API ComputeShader : public emberBackendInterface::IComputeShader
 	{
 		// Friends:
 		friend class ComputeQueue;
@@ -30,10 +34,8 @@ namespace vulkanRendererBackend
 		friend class Renderer;
 
 	private: // Members:
-		Uint3 m_blockSize;
-		emberCommon::ComputeShaderFeatures m_features;
+		std::shared_ptr<ComputeKernel> m_pKernel;
 		std::unique_ptr<DescriptorSetBinding> m_pShaderDescriptorSetBinding;
-		std::unique_ptr<Pipeline> m_pPipeline;
 		uint32_t m_pendingUseCount = 0;
 
 	public: // Methods:
@@ -53,15 +55,19 @@ namespace vulkanRendererBackend
 		const emberCommon::ComputeShaderFeatures& GetFeatures() const;
 		emberBackendInterface::IDescriptorSetBinding* GetShaderDescriptorSetBinding() const override;
 		DescriptorSetBinding* GetDescriptorSetBinding() const;
+		ComputeKernel* GetKernel() const;
 		const Pipeline* GetPipeline() const;
+		const VkPipelineLayout& GetVkPipelineLayout() const;
+		const std::string& GetDebugName() const;
 
 		// Debugging:
 		void Print() const override;
 
 	private: // Methods:
-		// Constructor:
+		// Constructors:
 		ComputeShader(const std::filesystem::path& computeSpv, const emberCommon::ComputeShaderFeatures& features, const std::string& debugName);
-		
+		explicit ComputeShader(const ComputeShader* pSource);	// shares the kernel of the source and copies its bindings.
+
 		// Use management:
 		void AddPendingUse();
 		void RemovePendingUse();
