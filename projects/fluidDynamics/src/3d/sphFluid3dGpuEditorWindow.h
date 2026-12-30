@@ -25,6 +25,7 @@ namespace emberEditor
 		float m_physicsTimeScale;
 		fluidDynamics::SphFluid3dGpuSolver::SolverType m_solverType;
 		// Fluid:
+		bool m_useGridOptimization;
 		int m_particleCount;
 		RotatedBounds m_fluidBounds;
 		float m_initialDistributionRadius;
@@ -109,6 +110,7 @@ namespace emberEditor
 				m_solverType = fluidDynamics::SphFluid3dGpuSolver::SolverType::rungeKutta2;
 			// Fluid:
 			Gui::SeparatorText("Fluid");
+			Gui::Checkbox("Use Grid Optimization:", &m_useGridOptimization);
 			Gui::DragInt("Particle Count:", &m_particleCount);
 			Gui::DragFloat3("Bounds Position:", &m_fluidBounds.localBounds.center);
 			Gui::DragFloat("Initial Distribution Radius:", &m_initialDistributionRadius, 0.1f, 1.0f);
@@ -221,6 +223,7 @@ namespace emberEditor
 			m_physicsTimeScale = m_pScript->GetPhysicsTimeScale();
 			m_solverType = m_pScript->GetSolverType();
 			// Fluid:
+			m_useGridOptimization = m_pScript->GetUseGridOptimization();
 			m_particleCount = m_pScript->GetParticleCount();
 			m_fluidBounds = m_pScript->GetFluidBounds();
 			m_initialDistributionRadius = m_pScript->GetInitialDistributionRadius();
@@ -268,6 +271,7 @@ namespace emberEditor
 			m_pScript->SetPhysicsTimeScale(m_physicsTimeScale);
 			m_pScript->SetSolverType(m_solverType);
 			// Fluid:
+			m_pScript->SetUseHashGridOptimization(m_useGridOptimization);
 			m_pScript->SetParticleCount(m_particleCount);
 			m_pScript->SetFluidBounds(m_fluidBounds);
 			m_pScript->SetInitialDistributionRadius(m_initialDistributionRadius);

@@ -3,7 +3,7 @@
 
 
 
-cbuffer Values : register(b300, SHADER_SET)
+cbuffer Values : register(b301, CALL_SET)
 {
     float targetDensity;
     float maxVelocity;

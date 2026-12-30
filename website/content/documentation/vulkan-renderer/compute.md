@@ -27,5 +27,17 @@ This model is intended for workloads whose lifetime is controlled explicitly by 
 
 Physics work uses `Compute::Physics::BeginSession()` and `EndSession()` to collect and submit a workload. `GetActiveSessionID()` returns the current physics session ID while a session is active.
 
+## Shader values
+There is only one `ComputeShader` per asset, so everyone who dispatches it shares its values.
+Put a value into `SHADER_SET` only if all of them should see it.
+If it differs from user to user, like the gravity of a fluid, put it into `CALL_SET` and set it on every dispatch:
+
+```cpp
+CallProperties callProperties = Compute::DispatchComputeShader(ComputeType::physics, computeShader, threadCount, sessionID);
+callProperties.SetValue("Values", "gravity", m_gravity);
+```
+
+Setting a `SHADER_SET` value again before each dispatch does not help, as the queue uploads it only once and the last value wins.
+
 ## Shared compute resources
 Both execution models use the compute-shader manager, reflected descriptor bindings, compute pipelines, per-dispatch descriptor sets, and push constants. The distinction is scheduling and lifetime: render-graph queues participate in frame dependencies, while asynchronous sessions manage their own completion.

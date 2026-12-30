@@ -4,18 +4,15 @@
 
 
 
-cbuffer Values : register(b300, SHADER_SET)
-{
-    uint hashGridSize;
-    float effectRadius;
-    float mass;
-};
-cbuffer CallValues : register(b301, CALL_SET)
+cbuffer Values : register(b300, CALL_SET)
 {
     uint particleCount;
     float3 boundsMin;
     float3 boundsMax;
     float4x4 boundsRotation;
+    uint hashGridSize;
+    float effectRadius;
+    float mass;
 };
 StructuredBuffer<uint> cellKeyBuffer : register(t100, CALL_SET);
 StructuredBuffer<uint> startIndexBuffer : register(t101, CALL_SET);

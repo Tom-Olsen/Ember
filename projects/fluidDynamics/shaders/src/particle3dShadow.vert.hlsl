@@ -3,14 +3,14 @@
 
 
 
-cbuffer Values : register(b300, SHADER_SET)
+cbuffer Values : register(b300, CALL_SET)
 {
     float renderWidth;
 };
 
 
 
-StructuredBuffer<float3> positionBuffer : register(t100, SHADER_SET);
+StructuredBuffer<float3> positionBuffer : register(t100, CALL_SET);
 
 
 

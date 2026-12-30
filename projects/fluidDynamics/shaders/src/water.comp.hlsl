@@ -4,7 +4,7 @@
 
 
 // Bindings:
-cbuffer CallValues : register(b300, CALL_SET)
+cbuffer Values : register(b300, CALL_SET)
 {
 	float4x4 worldToFluidMatrix;	// given by fluid simulation.
 	float3 fluidBoundsMin;			// given by fluid simulation.
@@ -172,7 +172,7 @@ float3 ClampSurfaceNormalToBounds(float3 densityNormal, float3 position_Fluid, f
 
 	// Correction strength fades with distance and normal misalignment:
 	float distanceWeight = 1.0f - smoothstep(1.0f, 2.0f, boundaryDistance);
-	float alignmentWeight = smoothstep(0.70710678f/*cos(45)*/, 0.86602540f/*cos(30)*/, boundsAlignment);
+	float alignmentWeight = smoothstep(math_SQRT2_INV/*cos(45)*/, 0.5f * math_SQRT3/*cos(30)*/, boundsAlignment);
 	float boundsWeight = distanceWeight * alignmentWeight;
 
 	// Blend toward the selected boundary normal:

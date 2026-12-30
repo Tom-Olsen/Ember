@@ -1,0 +1,10 @@
+{
+    "assetId": "f985fb91-37d4-4524-a991-7a5025a30a5d",
+    "sourcePath": "../src/leapFrogStep1_2d.comp.hlsl",
+    "binaryPath": "../bin/leapFrogStep1_2d.comp.spv",
+    "accessRights": {
+        "isAccessible": true,
+        "isDeletable": true,
+        "isMutable": true
+    }
+}

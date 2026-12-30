@@ -2,11 +2,13 @@
 
 
 
-cbuffer Values : register(b300, SHADER_SET)
+cbuffer Values : register(b300, CALL_SET)
 {
-    float collisionDampening;
     float3 boundsMin;
+    float collisionDampening;
     float3 boundsMax;
+    float4x4 rotation;
+    float4x4 inverseRotation;
 };
 RWStructuredBuffer<float2> positionBuffer : register(u200, CALL_SET);
 RWStructuredBuffer<float2> velocityBuffer : register(u201, CALL_SET);
@@ -21,25 +23,43 @@ void main(uint3 threadID : SV_DispatchThreadID)
     
     if (index < pc.threadCount.x)
     {
-        if (positionBuffer[index].x < boundsMin.x)
+        // Transform simulation to bounds-local space:
+        float3 center = 0.5f * (boundsMin + boundsMax);
+        float3 positionFluid = center + mul(inverseRotation, float4(float3(positionBuffer[index], 0.0f) - center, 0.0f)).xyz;
+        float3 velocityFluid = mul(inverseRotation, float4(velocityBuffer[index], 0.0f, 0.0f)).xyz;
+
+        // Resolve collisions in local frame (abs ensures inward movement):
+        bool collided = false;
+        if (positionFluid.x < boundsMin.x)
         {
-            positionBuffer[index].x = boundsMin.x + boundaryOffset;
-            velocityBuffer[index].x *= -collisionDampening;
+            positionFluid.x = boundsMin.x + boundaryOffset;
+            velocityFluid.x = abs(velocityFluid.x) * collisionDampening;
+            collided = true;
         }
-        if (positionBuffer[index].x > boundsMax.x)
+        if (positionFluid.x > boundsMax.x)
         {
-            positionBuffer[index].x = boundsMax.x - boundaryOffset;
-            velocityBuffer[index].x *= -collisionDampening;
+            positionFluid.x = boundsMax.x - boundaryOffset;
+            velocityFluid.x = -abs(velocityFluid.x) * collisionDampening;
+            collided = true;
         }
-        if (positionBuffer[index].y < boundsMin.y)
+        if (positionFluid.y < boundsMin.y)
         {
-            positionBuffer[index].y = boundsMin.y + boundaryOffset;
-            velocityBuffer[index].y *= -collisionDampening;
+            positionFluid.y = boundsMin.y + boundaryOffset;
+            velocityFluid.y = abs(velocityFluid.y) * collisionDampening;
+            collided = true;
         }
-        if (positionBuffer[index].y > boundsMax.y)
+        if (positionFluid.y > boundsMax.y)
         {
-            positionBuffer[index].y = boundsMax.y - boundaryOffset;
-            velocityBuffer[index].y *= -collisionDampening;
+            positionFluid.y = boundsMax.y - boundaryOffset;
+            velocityFluid.y = -abs(velocityFluid.y) * collisionDampening;
+            collided = true;
+        }
+
+        // Transform bounds-local to simulation space and write back:
+        if (collided)
+        {
+            positionBuffer[index] = (center + mul(rotation, float4(positionFluid - center, 0.0f)).xyz).xy;
+            velocityBuffer[index] = mul(rotation, float4(velocityFluid, 0.0f)).xy;
         }
     }
 }

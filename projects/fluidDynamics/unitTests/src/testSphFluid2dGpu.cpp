@@ -162,36 +162,24 @@ TEST_F(TEST_SphFluid2dGpu, WithoutHashGrid)
 		gpuSettings.gravity = 0.5f;
 		gpuSettings.maxVelocity = 5.0f;
 		gpuSettings.fluidBounds = Bounds(Float3::zero, Float3(16.0f, 9.0f, 0.01f));
+		fluidDynamics::SphFluid2dGpuSolver::Attractor gpuAttractor = {};
 
 		fluidDynamics::SphFluid2dGpuSolver::ComputeShaders computeShaders;
 		computeShaders.Init();
 		computeShaders.computeType = ComputeType::async;
-		computeShaders.SetUseHashGridOptimization(gpuSettings.useHashGridOptimization);
-		computeShaders.SetEffectRadius(gpuSettings.effectRadius);
-		computeShaders.SetHashGridSize(hashGridSize);
-		computeShaders.SetMass(gpuSettings.mass);
-		computeShaders.SetViscosity(gpuSettings.viscosity);
-		computeShaders.SetSurfaceTension(gpuSettings.surfaceTension);
-		computeShaders.SetCollisionDampening(gpuSettings.collisionDampening);
-		computeShaders.SetTargetDensity(gpuSettings.targetDensity);
-		computeShaders.SetPressureMultiplier(gpuSettings.pressureMultiplier);
-		computeShaders.SetNearPressureRatio(gpuSettings.nearPressureRatio);
-		computeShaders.SetGravity(gpuSettings.gravity);
-		computeShaders.SetMaxVelocity(gpuSettings.maxVelocity);
-		computeShaders.SetFluidBounds(gpuSettings.fluidBounds);
 
         // Single simulation step:
         computeShaders.sessionID = Compute::Async::CreateComputeSession();
-		fluidDynamics::SphFluid2dGpuSolver::ComputeDensities(computeShaders, densityBuffer, nearDensityBuffer, positionBuffer, startIndexBuffer, cellKeyBuffer);
+		fluidDynamics::SphFluid2dGpuSolver::ComputeDensities(computeShaders, gpuSettings, densityBuffer, nearDensityBuffer, positionBuffer, startIndexBuffer, cellKeyBuffer);
 		Compute::Async::SubmitComputeSessionAndWait(computeShaders.sessionID);
 		computeShaders.sessionID = Compute::Async::CreateComputeSession();
-		fluidDynamics::SphFluid2dGpuSolver::ComputeNormalsAndCurvatures(computeShaders, normalBuffer, curvatureBuffer, densityBuffer, positionBuffer, startIndexBuffer, cellKeyBuffer);
+		fluidDynamics::SphFluid2dGpuSolver::ComputeNormalsAndCurvatures(computeShaders, gpuSettings, normalBuffer, curvatureBuffer, densityBuffer, positionBuffer, startIndexBuffer, cellKeyBuffer);
 		Compute::Async::SubmitComputeSessionAndWait(computeShaders.sessionID);
 		computeShaders.sessionID = Compute::Async::CreateComputeSession();
-		fluidDynamics::SphFluid2dGpuSolver::ComputeForceDensities(computeShaders, forceDensityBuffer, densityBuffer, nearDensityBuffer, positionBuffer, velocityBuffer, normalBuffer, curvatureBuffer, startIndexBuffer, cellKeyBuffer);
+		fluidDynamics::SphFluid2dGpuSolver::ComputeForceDensities(computeShaders, gpuSettings, gpuAttractor, forceDensityBuffer, densityBuffer, nearDensityBuffer, positionBuffer, velocityBuffer, normalBuffer, curvatureBuffer, startIndexBuffer, cellKeyBuffer);
 		Compute::Async::SubmitComputeSessionAndWait(computeShaders.sessionID);
 		computeShaders.sessionID = Compute::Async::CreateComputeSession();
-		fluidDynamics::SphFluid2dGpuSolver::ComputeRungeKutta2Step1(computeShaders, dt, forceDensityBuffer, densityBuffer, positionBuffer, velocityBuffer, kp1Buffer, kv1Buffer, tempPositionBuffer, tempVelocityBuffer);
+		fluidDynamics::SphFluid2dGpuSolver::ComputeRungeKutta2Step1(computeShaders, gpuSettings, dt, forceDensityBuffer, densityBuffer, positionBuffer, velocityBuffer, kp1Buffer, kv1Buffer, tempPositionBuffer, tempVelocityBuffer);
 		Compute::Async::SubmitComputeSessionAndWait(computeShaders.sessionID);
 
 		positionBuffer.Download(positionsGpu);
@@ -389,27 +377,15 @@ TEST_F(TEST_SphFluid2dGpu, WithHashGrid)
 		gpuSettings.gravity = 0.5f;
 		gpuSettings.maxVelocity = 5.0f;
 		gpuSettings.fluidBounds = Bounds(Float3::zero, Float3(16.0f, 9.0f, 0.01f));
+		fluidDynamics::SphFluid2dGpuSolver::Attractor gpuAttractor = {};
 
 		fluidDynamics::SphFluid2dGpuSolver::ComputeShaders computeShaders;
 		computeShaders.Init();
 		computeShaders.computeType = ComputeType::async;
-		computeShaders.SetUseHashGridOptimization(gpuSettings.useHashGridOptimization);
-		computeShaders.SetEffectRadius(gpuSettings.effectRadius);
-		computeShaders.SetHashGridSize(hashGridSize);
-		computeShaders.SetMass(gpuSettings.mass);
-		computeShaders.SetViscosity(gpuSettings.viscosity);
-		computeShaders.SetSurfaceTension(gpuSettings.surfaceTension);
-		computeShaders.SetCollisionDampening(gpuSettings.collisionDampening);
-		computeShaders.SetTargetDensity(gpuSettings.targetDensity);
-		computeShaders.SetPressureMultiplier(gpuSettings.pressureMultiplier);
-		computeShaders.SetNearPressureRatio(gpuSettings.nearPressureRatio);
-		computeShaders.SetGravity(gpuSettings.gravity);
-		computeShaders.SetMaxVelocity(gpuSettings.maxVelocity);
-		computeShaders.SetFluidBounds(gpuSettings.fluidBounds);
 
 		// Hash grid setup:
 		computeShaders.sessionID = Compute::Async::CreateComputeSession();
-		fluidDynamics::SphFluid2dGpuSolver::ComputeCellKeys(computeShaders, cellKeyBuffer, positionBuffer);
+		fluidDynamics::SphFluid2dGpuSolver::ComputeCellKeys(computeShaders, gpuSettings, hashGridSize, cellKeyBuffer, positionBuffer);
 		Compute::Async::SubmitComputeSessionAndWait(computeShaders.sessionID);
         GpuSort<uint32_t>::SortPermutationAndWait(cellKeyBuffer, sortPermutationBuffer);
 		computeShaders.sessionID = Compute::Async::CreateComputeSession();
@@ -422,16 +398,16 @@ TEST_F(TEST_SphFluid2dGpu, WithHashGrid)
 
         // Single simulation step:
 		computeShaders.sessionID = Compute::Async::CreateComputeSession();
-		fluidDynamics::SphFluid2dGpuSolver::ComputeDensities(computeShaders, densityBuffer, nearDensityBuffer, positionBuffer, startIndexBuffer, cellKeyBuffer);
+		fluidDynamics::SphFluid2dGpuSolver::ComputeDensities(computeShaders, gpuSettings, densityBuffer, nearDensityBuffer, positionBuffer, startIndexBuffer, cellKeyBuffer);
 		Compute::Async::SubmitComputeSessionAndWait(computeShaders.sessionID);
 		computeShaders.sessionID = Compute::Async::CreateComputeSession();
-		fluidDynamics::SphFluid2dGpuSolver::ComputeNormalsAndCurvatures(computeShaders, normalBuffer, curvatureBuffer, densityBuffer, positionBuffer, startIndexBuffer, cellKeyBuffer);
+		fluidDynamics::SphFluid2dGpuSolver::ComputeNormalsAndCurvatures(computeShaders, gpuSettings, normalBuffer, curvatureBuffer, densityBuffer, positionBuffer, startIndexBuffer, cellKeyBuffer);
 		Compute::Async::SubmitComputeSessionAndWait(computeShaders.sessionID);
 		computeShaders.sessionID = Compute::Async::CreateComputeSession();
-		fluidDynamics::SphFluid2dGpuSolver::ComputeForceDensities(computeShaders, forceDensityBuffer, densityBuffer, nearDensityBuffer, positionBuffer, velocityBuffer, normalBuffer, curvatureBuffer, startIndexBuffer, cellKeyBuffer);
+		fluidDynamics::SphFluid2dGpuSolver::ComputeForceDensities(computeShaders, gpuSettings, gpuAttractor, forceDensityBuffer, densityBuffer, nearDensityBuffer, positionBuffer, velocityBuffer, normalBuffer, curvatureBuffer, startIndexBuffer, cellKeyBuffer);
 		Compute::Async::SubmitComputeSessionAndWait(computeShaders.sessionID);
 		computeShaders.sessionID = Compute::Async::CreateComputeSession();
-		fluidDynamics::SphFluid2dGpuSolver::ComputeRungeKutta2Step1(computeShaders, dt, forceDensityBuffer, densityBuffer, positionBuffer, velocityBuffer, kp1Buffer, kv1Buffer, tempPositionBuffer, tempVelocityBuffer);
+		fluidDynamics::SphFluid2dGpuSolver::ComputeRungeKutta2Step1(computeShaders, gpuSettings, dt, forceDensityBuffer, densityBuffer, positionBuffer, velocityBuffer, kp1Buffer, kv1Buffer, tempPositionBuffer, tempVelocityBuffer);
 		Compute::Async::SubmitComputeSessionAndWait(computeShaders.sessionID);
 
 		// Undo sorting (for comparison):	

@@ -132,107 +132,30 @@ namespace fluidDynamics
 		densityTexture3dComputeShader = AssetManager::GetComputeShader("densityTexture3d");
 		opticalDepthTexture3dComputeShader = AssetManager::GetComputeShader("opticalDepthTexture3d");
 	}
-	void SphFluid3dGpuSolver::ComputeShaders::SetUseHashGridOptimization(bool useHashGridOptimization)
-	{
-		densityComputeShader->SetValue("Values", "useHashGridOptimization", (int)useHashGridOptimization);
-		normalAndCurvatureComputeShader->SetValue("Values", "useHashGridOptimization", (int)useHashGridOptimization);
-		forceDensityComputeShader->SetValue("Values", "useHashGridOptimization", (int)useHashGridOptimization);
-	}
-	void SphFluid3dGpuSolver::ComputeShaders::SetEffectRadius(float effectRadius)
-	{
-		cellKeysComputeShader->SetValue("Values", "effectRadius", effectRadius);
-		densityComputeShader->SetValue("Values", "effectRadius", effectRadius);
-		normalAndCurvatureComputeShader->SetValue("Values", "effectRadius", effectRadius);
-		forceDensityComputeShader->SetValue("Values", "effectRadius", effectRadius);
-		densityTexture3dComputeShader->SetValue("Values", "effectRadius", effectRadius);
-	}
-	void SphFluid3dGpuSolver::ComputeShaders::SetHashGridSize(int hashGridSize)
-	{
-		cellKeysComputeShader->SetValue("Values", "hashGridSize", hashGridSize);
-		densityComputeShader->SetValue("Values", "hashGridSize", hashGridSize);
-		normalAndCurvatureComputeShader->SetValue("Values", "hashGridSize", hashGridSize);
-		forceDensityComputeShader->SetValue("Values", "hashGridSize", hashGridSize);
-		densityTexture3dComputeShader->SetValue("Values", "hashGridSize", hashGridSize);
-	}
-	void SphFluid3dGpuSolver::ComputeShaders::SetMass(float mass)
-	{
-		densityComputeShader->SetValue("Values", "mass", mass);
-		normalAndCurvatureComputeShader->SetValue("Values", "mass", mass);
-		forceDensityComputeShader->SetValue("Values", "mass", mass);
-		densityTexture3dComputeShader->SetValue("Values", "mass", mass);
-	}
-	void SphFluid3dGpuSolver::ComputeShaders::SetViscosity(float viscosity)
-	{
-		forceDensityComputeShader->SetValue("Values", "viscosity", viscosity);
-	}
-	void SphFluid3dGpuSolver::ComputeShaders::SetSurfaceTension(float surfaceTension)
-	{
-		forceDensityComputeShader->SetValue("Values", "surfaceTension", surfaceTension);
-	}
-	void SphFluid3dGpuSolver::ComputeShaders::SetTargetDensity(float targetDensity)
-	{
-		forceDensityComputeShader->SetValue("Values", "targetDensity", targetDensity);
-	}
-	void SphFluid3dGpuSolver::ComputeShaders::SetPressureMultiplier(float pressureMultiplier)
-	{
-		forceDensityComputeShader->SetValue("Values", "pressureMultiplier", pressureMultiplier);
-	}
-	void SphFluid3dGpuSolver::ComputeShaders::SetNearPressureRatio(float nearPressureRatio)
-	{
-		forceDensityComputeShader->SetValue("Values", "nearPressureRatio", nearPressureRatio);
-	}
-	void SphFluid3dGpuSolver::ComputeShaders::SetGravity(float gravity)
-	{
-		forceDensityComputeShader->SetValue("Values", "gravity", gravity);
-	}
-	void SphFluid3dGpuSolver::ComputeShaders::SetMaxVelocity(float maxVelocity)
-	{
-		leapFrogStep2ComputeShader->SetValue("ShaderValues", "maxVelocity", maxVelocity);
-		velocityVerletStep1ComputeShader->SetValue("ShaderValues", "maxVelocity", maxVelocity);
-		velocityVerletStep2ComputeShader->SetValue("ShaderValues", "maxVelocity", maxVelocity);
-		rungeKutta2Step1ComputeShader->SetValue("ShaderValues", "maxVelocity", maxVelocity);
-		rungeKutta2Step2ComputeShader->SetValue("ShaderValues", "maxVelocity", maxVelocity);
-	}
-	void SphFluid3dGpuSolver::ComputeShaders::SetAttractorRadius(float attractorRadius)
-	{
-		forceDensityComputeShader->SetValue("Values", "attractorRadius", attractorRadius);
-	}
-	void SphFluid3dGpuSolver::ComputeShaders::SetAttractorStrength(float attractorStrength)
-	{
-		forceDensityComputeShader->SetValue("Values", "attractorStrength", attractorStrength);
-	}
-	void SphFluid3dGpuSolver::ComputeShaders::SetAttractorState(int attractorState)
-	{
-		forceDensityComputeShader->SetValue("Values", "attractorState", attractorState);
-	}
-	void SphFluid3dGpuSolver::ComputeShaders::SetAttractorPoint(const Float3& attractorPoint)
-	{
-		forceDensityComputeShader->SetValue("Values", "attractorPoint", attractorPoint);
-	}
 
 
 
 
 	// Public methods:
 	// Ordinary Differential Equation Solvers:
-	void SphFluid3dGpuSolver::TimeStep(float dt, const Settings& settings, ComputeShaders& computeShaders, ScratchData& scratchData, TripleData& tripleData, uint32_t sourceDataIndex, uint32_t destinationDataIndex)
+	void SphFluid3dGpuSolver::TimeStep(float dt, const Settings& settings, const Attractor& attractor, ComputeShaders& computeShaders, ScratchData& scratchData, TripleData& tripleData, uint32_t sourceDataIndex, uint32_t destinationDataIndex)
 	{
 		switch (settings.solverType)
 		{
 		case SolverType::leapFrog:
-			TimeStepLeapFrog(dt, settings, computeShaders, scratchData, tripleData, sourceDataIndex, destinationDataIndex);
+			TimeStepLeapFrog(dt, settings, attractor, computeShaders, scratchData, tripleData, sourceDataIndex, destinationDataIndex);
 			break;
 		case SolverType::velocityVerlet:
-			TimeStepVelocityVerlet(dt, settings, computeShaders, scratchData, tripleData, sourceDataIndex, destinationDataIndex);
+			TimeStepVelocityVerlet(dt, settings, attractor, computeShaders, scratchData, tripleData, sourceDataIndex, destinationDataIndex);
 			break;
 		case SolverType::rungeKutta2:
-			TimeStepRungeKutta2(dt, settings, computeShaders, scratchData, tripleData, sourceDataIndex, destinationDataIndex);
+			TimeStepRungeKutta2(dt, settings, attractor, computeShaders, scratchData, tripleData, sourceDataIndex, destinationDataIndex);
 			break;
 		default:
 			throw std::invalid_argument("Invalid SPH solver type.");
 		}
 	}
-	void SphFluid3dGpuSolver::TimeStepLeapFrog(float dt, const Settings& settings, ComputeShaders& computeShaders, ScratchData& scratchData, TripleData& tripleData, uint32_t sourceDataIndex, uint32_t destinationDataIndex)
+	void SphFluid3dGpuSolver::TimeStepLeapFrog(float dt, const Settings& settings, const Attractor& attractor, ComputeShaders& computeShaders, ScratchData& scratchData, TripleData& tripleData, uint32_t sourceDataIndex, uint32_t destinationDataIndex)
 	{
 		// Buffers:
 		BufferTyped<Float3> sourcePositionBuffer = tripleData.positionBuffer.GetBuffer(sourceDataIndex);
@@ -250,20 +173,20 @@ namespace fluidDynamics
 		Compute::DispatchBarrierWaitStorageWriteBeforeReadWrite(computeShaders.computeType, computeShaders.sessionID);
 
 		// Resolve boundary collisions:
-		ComputeBoundaryCollisions(computeShaders, tempPositionBuffer, tempVelocityBuffer, settings.fluidBounds, settings.collisionDampening);
+		ComputeBoundaryCollisions(computeShaders, settings, tempPositionBuffer, tempVelocityBuffer);
 
 		// Build hash grid for second Leap Frog step:
 		BuildHashGrid(settings, computeShaders, scratchData, tempPositionBuffer, tempVelocityBuffer, orderedPositionBuffer, orderedVelocityBuffer);
 		
 		// Second Leap Frog step:
-		ComputeNeighborFields(computeShaders, scratchData, tripleData, destinationDataIndex, orderedPositionBuffer, orderedVelocityBuffer);
-		ComputeLeapFrogStep2(computeShaders, dt, scratchData.forceDensityBuffer, tripleData.densityBuffer.GetBuffer(destinationDataIndex), orderedPositionBuffer, orderedVelocityBuffer, destinationPositionBuffer, destinationVelocityBuffer);
+		ComputeNeighborFields(settings, attractor, computeShaders, scratchData, tripleData, destinationDataIndex, orderedPositionBuffer, orderedVelocityBuffer);
+		ComputeLeapFrogStep2(computeShaders, settings, dt, scratchData.forceDensityBuffer, tripleData.densityBuffer.GetBuffer(destinationDataIndex), orderedPositionBuffer, orderedVelocityBuffer, destinationPositionBuffer, destinationVelocityBuffer);
 
 		// Resolve boundary collisions:
 		Compute::DispatchBarrierWaitStorageWriteBeforeReadWrite(computeShaders.computeType, computeShaders.sessionID);
-		ComputeBoundaryCollisions(computeShaders, destinationPositionBuffer, destinationVelocityBuffer, settings.fluidBounds, settings.collisionDampening);
+		ComputeBoundaryCollisions(computeShaders, settings, destinationPositionBuffer, destinationVelocityBuffer);
 	}
-	void SphFluid3dGpuSolver::TimeStepVelocityVerlet(float dt, const Settings& settings, ComputeShaders& computeShaders, ScratchData& scratchData, TripleData& tripleData, uint32_t sourceDataIndex, uint32_t destinationDataIndex)
+	void SphFluid3dGpuSolver::TimeStepVelocityVerlet(float dt, const Settings& settings, const Attractor& attractor, ComputeShaders& computeShaders, ScratchData& scratchData, TripleData& tripleData, uint32_t sourceDataIndex, uint32_t destinationDataIndex)
 	{
 		// Buffers:
 		BufferTyped<Float3> sourcePositionBuffer = tripleData.positionBuffer.GetBuffer(sourceDataIndex);
@@ -281,25 +204,25 @@ namespace fluidDynamics
 		BuildHashGrid(settings, computeShaders, scratchData, sourcePositionBuffer, sourceVelocityBuffer, currentPositionBuffer, currentVelocityBuffer);
 		
 		// First Velocity Verlet step:
-		ComputeNeighborFields(computeShaders, scratchData, tripleData, destinationDataIndex, currentPositionBuffer, currentVelocityBuffer);
-		ComputeVelocityVerletStep1(computeShaders, dt, scratchData.forceDensityBuffer, tripleData.densityBuffer.GetBuffer(destinationDataIndex), currentPositionBuffer, currentVelocityBuffer, tempPositionBuffer, tempVelocityBuffer);
+		ComputeNeighborFields(settings, attractor, computeShaders, scratchData, tripleData, destinationDataIndex, currentPositionBuffer, currentVelocityBuffer);
+		ComputeVelocityVerletStep1(computeShaders, settings, dt, scratchData.forceDensityBuffer, tripleData.densityBuffer.GetBuffer(destinationDataIndex), currentPositionBuffer, currentVelocityBuffer, tempPositionBuffer, tempVelocityBuffer);
 		Compute::DispatchBarrierWaitStorageWriteBeforeReadWrite(computeShaders.computeType, computeShaders.sessionID);
 
 		// Resolve boundary collisions:
-		ComputeBoundaryCollisions(computeShaders, tempPositionBuffer, tempVelocityBuffer, settings.fluidBounds, settings.collisionDampening);
+		ComputeBoundaryCollisions(computeShaders, settings, tempPositionBuffer, tempVelocityBuffer);
 
 		// Build hash grid for second Velocity Verlet step:
 		BuildHashGrid(settings, computeShaders, scratchData, tempPositionBuffer, tempVelocityBuffer, orderedPositionBuffer, orderedVelocityBuffer);
 
 		// Second Velocity Verlet step:
-		ComputeNeighborFields(computeShaders, scratchData, tripleData, destinationDataIndex, orderedPositionBuffer, orderedVelocityBuffer);
-		ComputeVelocityVerletStep2(computeShaders, dt, scratchData.forceDensityBuffer, tripleData.densityBuffer.GetBuffer(destinationDataIndex), orderedPositionBuffer, orderedVelocityBuffer, destinationPositionBuffer, destinationVelocityBuffer);
+		ComputeNeighborFields(settings, attractor, computeShaders, scratchData, tripleData, destinationDataIndex, orderedPositionBuffer, orderedVelocityBuffer);
+		ComputeVelocityVerletStep2(computeShaders, settings, dt, scratchData.forceDensityBuffer, tripleData.densityBuffer.GetBuffer(destinationDataIndex), orderedPositionBuffer, orderedVelocityBuffer, destinationPositionBuffer, destinationVelocityBuffer);
 
 		// Resolve boundary collisions:
 		Compute::DispatchBarrierWaitStorageWriteBeforeReadWrite(computeShaders.computeType, computeShaders.sessionID);
-		ComputeBoundaryCollisions(computeShaders, destinationPositionBuffer, destinationVelocityBuffer, settings.fluidBounds, settings.collisionDampening);
+		ComputeBoundaryCollisions(computeShaders, settings, destinationPositionBuffer, destinationVelocityBuffer);
 	}
-	void SphFluid3dGpuSolver::TimeStepRungeKutta2(float dt, const Settings& settings, ComputeShaders& computeShaders, ScratchData& scratchData, TripleData& tripleData, uint32_t sourceDataIndex, uint32_t destinationDataIndex)
+	void SphFluid3dGpuSolver::TimeStepRungeKutta2(float dt, const Settings& settings, const Attractor& attractor, ComputeShaders& computeShaders, ScratchData& scratchData, TripleData& tripleData, uint32_t sourceDataIndex, uint32_t destinationDataIndex)
 	{
 		// Scratch data buffers:
 		BufferTyped<uint32_t> sortPermutationBuffer = scratchData.sortPermutationBuffer;
@@ -329,12 +252,12 @@ namespace fluidDynamics
 		BuildHashGrid(settings, computeShaders, scratchData, sourcePositionBuffer, sourceVelocityBuffer, currentPositionBuffer, currentVelocityBuffer);
 
 		// First Runge-Kutta step:
-		ComputeNeighborFields(computeShaders, scratchData, tripleData, destinationDataIndex, currentPositionBuffer, currentVelocityBuffer);
-		ComputeRungeKutta2Step1(computeShaders, dt, forceDensityBuffer, destinationDensityBuffer, currentPositionBuffer, currentVelocityBuffer, kp1Buffer, kv1Buffer, tempPositionBuffer, tempVelocityBuffer);
+		ComputeNeighborFields(settings, attractor, computeShaders, scratchData, tripleData, destinationDataIndex, currentPositionBuffer, currentVelocityBuffer);
+		ComputeRungeKutta2Step1(computeShaders, settings, dt, forceDensityBuffer, destinationDensityBuffer, currentPositionBuffer, currentVelocityBuffer, kp1Buffer, kv1Buffer, tempPositionBuffer, tempVelocityBuffer);
 		Compute::DispatchBarrierWaitStorageWriteBeforeRead(computeShaders.computeType, computeShaders.sessionID);
 
 		// Resolve boundary collisions for the intermediate Runge-Kutta state:
-		ComputeBoundaryCollisions(computeShaders, tempPositionBuffer, tempVelocityBuffer, settings.fluidBounds, settings.collisionDampening);
+		ComputeBoundaryCollisions(computeShaders, settings, tempPositionBuffer, tempVelocityBuffer);
 		Compute::DispatchBarrierWaitStorageWriteBeforeRead(computeShaders.computeType, computeShaders.sessionID);
 
 		// Build hash grid for second Runge-Kutta step and align first steps data:
@@ -355,12 +278,12 @@ namespace fluidDynamics
 		BufferTyped<Float3> orderedSourceVelocityBuffer = settings.useHashGridOptimization ? tempBuffer7 : sourceVelocityBuffer;
 
 		// Second Runge-Kutta step:
-		ComputeNeighborFields(computeShaders, scratchData, tripleData, destinationDataIndex, secondStepPositionBuffer, secondStepVelocityBuffer);
-		ComputeRungeKutta2Step2(computeShaders, dt, forceDensityBuffer, destinationDensityBuffer, secondStepKp1Buffer, secondStepKv1Buffer, secondStepVelocityBuffer, orderedSourcePositionBuffer, orderedSourceVelocityBuffer, destinationPositionBuffer, destinationVelocityBuffer);
+		ComputeNeighborFields(settings, attractor, computeShaders, scratchData, tripleData, destinationDataIndex, secondStepPositionBuffer, secondStepVelocityBuffer);
+		ComputeRungeKutta2Step2(computeShaders, settings, dt, forceDensityBuffer, destinationDensityBuffer, secondStepKp1Buffer, secondStepKv1Buffer, secondStepVelocityBuffer, orderedSourcePositionBuffer, orderedSourceVelocityBuffer, destinationPositionBuffer, destinationVelocityBuffer);
 		Compute::DispatchBarrierWaitStorageWriteBeforeRead(computeShaders.computeType, computeShaders.sessionID);
 
 		// Resolve boundary collisions:
-		ComputeBoundaryCollisions(computeShaders, destinationPositionBuffer, destinationVelocityBuffer, settings.fluidBounds, settings.collisionDampening);
+		ComputeBoundaryCollisions(computeShaders, settings, destinationPositionBuffer, destinationVelocityBuffer);
 	}
 
 
@@ -371,9 +294,9 @@ namespace fluidDynamics
 		int hashGridSize = math::NextPrimeAbove(2 * tripleData.ParticleCount());
 		Uint3 threadCount(tripleData.ParticleCount(), 1, 1);
 		CallProperties callProperties = Compute::DispatchComputeShader(computeShaders.computeType, computeShaders.resetDataComputeShader, threadCount, computeShaders.sessionID);
-		callProperties.SetValue("CallValues", "hashGridSize", hashGridSize);
-		callProperties.SetValue("CallValues", "initialDistributionRadius", initialDistributionRadius);
-		callProperties.SetValue("CallValues", "initialDistributionPosition", initialDistributionPosition);
+		callProperties.SetValue("Values", "hashGridSize", hashGridSize);
+		callProperties.SetValue("Values", "initialDistributionRadius", initialDistributionRadius);
+		callProperties.SetValue("Values", "initialDistributionPosition", initialDistributionPosition);
 		callProperties.SetBuffer("cellKeyBuffer", scratchData.cellKeyBuffer);
 		callProperties.SetBuffer("startIndexBuffer", scratchData.startIndexBuffer);
 		callProperties.SetBuffer("sortPermutationBuffer", scratchData.sortPermutationBuffer);
@@ -400,10 +323,12 @@ namespace fluidDynamics
 		rungeKuttaCallProperties.SetBuffer("tempVelocityBuffer", scratchData.tempVelocityBuffer);
 	}
 	// Field computations:
-	void SphFluid3dGpuSolver::ComputeCellKeys(ComputeShaders& computeShaders, BufferTyped<uint32_t> cellKeyBuffer, BufferTyped<Float3> positionBuffer)
+	void SphFluid3dGpuSolver::ComputeCellKeys(ComputeShaders& computeShaders, const Settings& settings, uint32_t hashGridSize, BufferTyped<uint32_t> cellKeyBuffer, BufferTyped<Float3> positionBuffer)
 	{
 		Uint3 threadCount(cellKeyBuffer->GetCount(), 1, 1);
 		CallProperties callProperties = Compute::DispatchComputeShader(computeShaders.computeType, computeShaders.cellKeysComputeShader, threadCount, computeShaders.sessionID);
+		callProperties.SetValue("Values", "effectRadius", settings.effectRadius);
+		callProperties.SetValue("Values", "hashGridSize", (int)hashGridSize);
 		callProperties.SetBuffer("cellKeyBuffer", cellKeyBuffer);
 		callProperties.SetBuffer("positionBuffer", positionBuffer);
 	}
@@ -424,20 +349,28 @@ namespace fluidDynamics
 			callProperties.SetBuffer("cellKeyBuffer", cellKeyBuffer);
 		}
 	}
-	void SphFluid3dGpuSolver::ComputeDensities(ComputeShaders& computeShaders, BufferTyped<float> densityBuffer, BufferTyped<float> nearDensityBuffer, BufferTyped<Float3> positionBuffer, BufferTyped<uint32_t> startIndexBuffer, BufferTyped<uint32_t> cellKeyBuffer)
+	void SphFluid3dGpuSolver::ComputeDensities(ComputeShaders& computeShaders, const Settings& settings, BufferTyped<float> densityBuffer, BufferTyped<float> nearDensityBuffer, BufferTyped<Float3> positionBuffer, BufferTyped<uint32_t> startIndexBuffer, BufferTyped<uint32_t> cellKeyBuffer)
 	{
 		Uint3 threadCount(densityBuffer->GetCount(), 1, 1);
 		CallProperties callProperties = Compute::DispatchComputeShader(computeShaders.computeType, computeShaders.densityComputeShader, threadCount, computeShaders.sessionID);
+		callProperties.SetValue("Values", "useHashGridOptimization", (int)settings.useHashGridOptimization);
+		callProperties.SetValue("Values", "effectRadius", settings.effectRadius);
+		callProperties.SetValue("Values", "hashGridSize", (int)startIndexBuffer->GetCount());
+		callProperties.SetValue("Values", "mass", settings.mass);
 		callProperties.SetBuffer("densityBuffer", densityBuffer);
 		callProperties.SetBuffer("nearDensityBuffer", nearDensityBuffer);
 		callProperties.SetBuffer("positionBuffer", positionBuffer);
 		callProperties.SetBuffer("startIndexBuffer", startIndexBuffer);
 		callProperties.SetBuffer("cellKeyBuffer", cellKeyBuffer);
 	}
-	void SphFluid3dGpuSolver::ComputeNormalsAndCurvatures(ComputeShaders& computeShaders, BufferTyped<Float3> normalBuffer, BufferTyped<float> curvatureBuffer, BufferTyped<float> densityBuffer, BufferTyped<Float3> positionBuffer, BufferTyped<uint32_t> startIndexBuffer, BufferTyped<uint32_t> cellKeyBuffer)
+	void SphFluid3dGpuSolver::ComputeNormalsAndCurvatures(ComputeShaders& computeShaders, const Settings& settings, BufferTyped<Float3> normalBuffer, BufferTyped<float> curvatureBuffer, BufferTyped<float> densityBuffer, BufferTyped<Float3> positionBuffer, BufferTyped<uint32_t> startIndexBuffer, BufferTyped<uint32_t> cellKeyBuffer)
 	{
 		Uint3 threadCount(normalBuffer->GetCount(), 1, 1);
 		CallProperties callProperties = Compute::DispatchComputeShader(computeShaders.computeType, computeShaders.normalAndCurvatureComputeShader, threadCount, computeShaders.sessionID);
+		callProperties.SetValue("Values", "useHashGridOptimization", (int)settings.useHashGridOptimization);
+		callProperties.SetValue("Values", "effectRadius", settings.effectRadius);
+		callProperties.SetValue("Values", "hashGridSize", (int)startIndexBuffer->GetCount());
+		callProperties.SetValue("Values", "mass", settings.mass);
 		callProperties.SetBuffer("normalBuffer", normalBuffer);
 		callProperties.SetBuffer("curvatureBuffer", curvatureBuffer);
 		callProperties.SetBuffer("densityBuffer", densityBuffer);
@@ -445,10 +378,24 @@ namespace fluidDynamics
 		callProperties.SetBuffer("startIndexBuffer", startIndexBuffer);
 		callProperties.SetBuffer("cellKeyBuffer", cellKeyBuffer);
 	}
-	void SphFluid3dGpuSolver::ComputeForceDensities(ComputeShaders& computeShaders, BufferTyped<Float3> forceDensityBuffer, BufferTyped<float> densityBuffer, BufferTyped<float> nearDensityBuffer, BufferTyped<Float3> positionBuffer, BufferTyped<Float3> velocityBuffer, BufferTyped<Float3> normalBuffer, BufferTyped<float> curvatureBuffer, BufferTyped<uint32_t> startIndexBuffer, BufferTyped<uint32_t> cellKeyBuffer)
+	void SphFluid3dGpuSolver::ComputeForceDensities(ComputeShaders& computeShaders, const Settings& settings, const Attractor& attractor, BufferTyped<Float3> forceDensityBuffer, BufferTyped<float> densityBuffer, BufferTyped<float> nearDensityBuffer, BufferTyped<Float3> positionBuffer, BufferTyped<Float3> velocityBuffer, BufferTyped<Float3> normalBuffer, BufferTyped<float> curvatureBuffer, BufferTyped<uint32_t> startIndexBuffer, BufferTyped<uint32_t> cellKeyBuffer)
 	{
 		Uint3 threadCount(forceDensityBuffer->GetCount(), 1, 1);
 		CallProperties callProperties = Compute::DispatchComputeShader(computeShaders.computeType, computeShaders.forceDensityComputeShader, threadCount, computeShaders.sessionID);
+		callProperties.SetValue("Values", "useHashGridOptimization", (int)settings.useHashGridOptimization);
+		callProperties.SetValue("Values", "effectRadius", settings.effectRadius);
+		callProperties.SetValue("Values", "hashGridSize", (int)startIndexBuffer->GetCount());
+		callProperties.SetValue("Values", "mass", settings.mass);
+		callProperties.SetValue("Values", "viscosity", settings.viscosity);
+		callProperties.SetValue("Values", "surfaceTension", settings.surfaceTension);
+		callProperties.SetValue("Values", "targetDensity", settings.targetDensity);
+		callProperties.SetValue("Values", "pressureMultiplier", settings.pressureMultiplier);
+		callProperties.SetValue("Values", "nearPressureRatio", settings.nearPressureRatio);
+		callProperties.SetValue("Values", "gravity", settings.gravity);
+		callProperties.SetValue("Values", "attractorRadius", attractor.radius);
+		callProperties.SetValue("Values", "attractorStrength", attractor.strength);
+		callProperties.SetValue("Values", "attractorState", attractor.state);
+		callProperties.SetValue("Values", "attractorPoint", attractor.point);
 		callProperties.SetBuffer("cellKeyBuffer", cellKeyBuffer);
 		callProperties.SetBuffer("startIndexBuffer", startIndexBuffer);
 		callProperties.SetBuffer("positionBuffer", positionBuffer);
@@ -463,17 +410,18 @@ namespace fluidDynamics
 	{
 		Uint3 threadCount(positionBuffer->GetCount(), 1, 1);
 		CallProperties callProperties = Compute::DispatchComputeShader(computeShaders.computeType, computeShaders.leapFrogStep1ComputeShader, threadCount, computeShaders.sessionID);
-		callProperties.SetValue("CallValues", "dt", dt);
+		callProperties.SetValue("Values", "dt", dt);
 		callProperties.SetBuffer("sourcePositionBuffer", sourcePositionBuffer);
 		callProperties.SetBuffer("sourceVelocityBuffer", sourceVelocityBuffer);
 		callProperties.SetBuffer("positionBuffer", positionBuffer);
 		callProperties.SetBuffer("velocityBuffer", velocityBuffer);
 	}
-	void SphFluid3dGpuSolver::ComputeLeapFrogStep2(ComputeShaders& computeShaders, float dt, BufferTyped<Float3> forceDensityBuffer, BufferTyped<float> densityBuffer, BufferTyped<Float3> sourcePositionBuffer, BufferTyped<Float3> sourceVelocityBuffer, BufferTyped<Float3> positionBuffer, BufferTyped<Float3> velocityBuffer)
+	void SphFluid3dGpuSolver::ComputeLeapFrogStep2(ComputeShaders& computeShaders, const Settings& settings, float dt, BufferTyped<Float3> forceDensityBuffer, BufferTyped<float> densityBuffer, BufferTyped<Float3> sourcePositionBuffer, BufferTyped<Float3> sourceVelocityBuffer, BufferTyped<Float3> positionBuffer, BufferTyped<Float3> velocityBuffer)
 	{
 		Uint3 threadCount(positionBuffer->GetCount(), 1, 1);
 		CallProperties callProperties = Compute::DispatchComputeShader(computeShaders.computeType, computeShaders.leapFrogStep2ComputeShader, threadCount, computeShaders.sessionID);
-		callProperties.SetValue("CallValues", "dt", dt);
+		callProperties.SetValue("Values", "maxVelocity", settings.maxVelocity);
+		callProperties.SetValue("Values", "dt", dt);
 		callProperties.SetBuffer("forceDensityBuffer", forceDensityBuffer);
 		callProperties.SetBuffer("densityBuffer", densityBuffer);
 		callProperties.SetBuffer("sourcePositionBuffer", sourcePositionBuffer);
@@ -481,11 +429,12 @@ namespace fluidDynamics
 		callProperties.SetBuffer("positionBuffer", positionBuffer);
 		callProperties.SetBuffer("velocityBuffer", velocityBuffer);
 	}
-	void SphFluid3dGpuSolver::ComputeVelocityVerletStep1(ComputeShaders& computeShaders, float dt, BufferTyped<Float3> forceDensityBuffer, BufferTyped<float> densityBuffer, BufferTyped<Float3> sourcePositionBuffer, BufferTyped<Float3> sourceVelocityBuffer, BufferTyped<Float3> positionBuffer, BufferTyped<Float3> velocityBuffer)
+	void SphFluid3dGpuSolver::ComputeVelocityVerletStep1(ComputeShaders& computeShaders, const Settings& settings, float dt, BufferTyped<Float3> forceDensityBuffer, BufferTyped<float> densityBuffer, BufferTyped<Float3> sourcePositionBuffer, BufferTyped<Float3> sourceVelocityBuffer, BufferTyped<Float3> positionBuffer, BufferTyped<Float3> velocityBuffer)
 	{
 		Uint3 threadCount(positionBuffer->GetCount(), 1, 1);
 		CallProperties callProperties = Compute::DispatchComputeShader(computeShaders.computeType, computeShaders.velocityVerletStep1ComputeShader, threadCount, computeShaders.sessionID);
-		callProperties.SetValue("CallValues", "dt", dt);
+		callProperties.SetValue("Values", "maxVelocity", settings.maxVelocity);
+		callProperties.SetValue("Values", "dt", dt);
 		callProperties.SetBuffer("forceDensityBuffer", forceDensityBuffer);
 		callProperties.SetBuffer("densityBuffer", densityBuffer);
 		callProperties.SetBuffer("sourcePositionBuffer", sourcePositionBuffer);
@@ -493,11 +442,12 @@ namespace fluidDynamics
 		callProperties.SetBuffer("positionBuffer", positionBuffer);
 		callProperties.SetBuffer("velocityBuffer", velocityBuffer);
 	}
-	void SphFluid3dGpuSolver::ComputeVelocityVerletStep2(ComputeShaders& computeShaders, float dt, BufferTyped<Float3> forceDensityBuffer, BufferTyped<float> densityBuffer, BufferTyped<Float3> sourcePositionBuffer, BufferTyped<Float3> sourceVelocityBuffer, BufferTyped<Float3> positionBuffer, BufferTyped<Float3> velocityBuffer)
+	void SphFluid3dGpuSolver::ComputeVelocityVerletStep2(ComputeShaders& computeShaders, const Settings& settings, float dt, BufferTyped<Float3> forceDensityBuffer, BufferTyped<float> densityBuffer, BufferTyped<Float3> sourcePositionBuffer, BufferTyped<Float3> sourceVelocityBuffer, BufferTyped<Float3> positionBuffer, BufferTyped<Float3> velocityBuffer)
 	{
 		Uint3 threadCount(positionBuffer->GetCount(), 1, 1);
 		CallProperties callProperties = Compute::DispatchComputeShader(computeShaders.computeType, computeShaders.velocityVerletStep2ComputeShader, threadCount, computeShaders.sessionID);
-		callProperties.SetValue("CallValues", "dt", dt);
+		callProperties.SetValue("Values", "maxVelocity", settings.maxVelocity);
+		callProperties.SetValue("Values", "dt", dt);
 		callProperties.SetBuffer("forceDensityBuffer", forceDensityBuffer);
 		callProperties.SetBuffer("densityBuffer", densityBuffer);
 		callProperties.SetBuffer("sourcePositionBuffer", sourcePositionBuffer);
@@ -505,11 +455,12 @@ namespace fluidDynamics
 		callProperties.SetBuffer("positionBuffer", positionBuffer);
 		callProperties.SetBuffer("velocityBuffer", velocityBuffer);
 	}
-	void SphFluid3dGpuSolver::ComputeRungeKutta2Step1(ComputeShaders& computeShaders, float dt, BufferTyped<Float3> forceDensityBuffer, BufferTyped<float> densityBuffer, BufferTyped<Float3> positionBuffer, BufferTyped<Float3> velocityBuffer, BufferTyped<Float3> kp1Buffer, BufferTyped<Float3> kv1Buffer, BufferTyped<Float3> tempPositionBuffer, BufferTyped<Float3> tempVelocityBuffer)
+	void SphFluid3dGpuSolver::ComputeRungeKutta2Step1(ComputeShaders& computeShaders, const Settings& settings, float dt, BufferTyped<Float3> forceDensityBuffer, BufferTyped<float> densityBuffer, BufferTyped<Float3> positionBuffer, BufferTyped<Float3> velocityBuffer, BufferTyped<Float3> kp1Buffer, BufferTyped<Float3> kv1Buffer, BufferTyped<Float3> tempPositionBuffer, BufferTyped<Float3> tempVelocityBuffer)
 	{
 		Uint3 threadCount(positionBuffer->GetCount(), 1, 1);
 		CallProperties callProperties = Compute::DispatchComputeShader(computeShaders.computeType, computeShaders.rungeKutta2Step1ComputeShader, threadCount, computeShaders.sessionID);
-		callProperties.SetValue("CallValues", "dt", dt);
+		callProperties.SetValue("Values", "maxVelocity", settings.maxVelocity);
+		callProperties.SetValue("Values", "dt", dt);
 		callProperties.SetBuffer("forceDensityBuffer", forceDensityBuffer);
 		callProperties.SetBuffer("densityBuffer", densityBuffer);
 		callProperties.SetBuffer("positionBuffer", positionBuffer);
@@ -519,11 +470,12 @@ namespace fluidDynamics
 		callProperties.SetBuffer("tempPositionBuffer", tempPositionBuffer);
 		callProperties.SetBuffer("tempVelocityBuffer", tempVelocityBuffer);
 	}
-	void SphFluid3dGpuSolver::ComputeRungeKutta2Step2(ComputeShaders& computeShaders, float dt, BufferTyped<Float3> forceDensityBuffer, BufferTyped<float> densityBuffer, BufferTyped<Float3> kp1Buffer, BufferTyped<Float3> kv1Buffer, BufferTyped<Float3> tempVelocityBuffer, BufferTyped<Float3> sourcePositionBuffer, BufferTyped<Float3> sourceVelocityBuffer, BufferTyped<Float3> positionBuffer, BufferTyped<Float3> velocityBuffer)
+	void SphFluid3dGpuSolver::ComputeRungeKutta2Step2(ComputeShaders& computeShaders, const Settings& settings, float dt, BufferTyped<Float3> forceDensityBuffer, BufferTyped<float> densityBuffer, BufferTyped<Float3> kp1Buffer, BufferTyped<Float3> kv1Buffer, BufferTyped<Float3> tempVelocityBuffer, BufferTyped<Float3> sourcePositionBuffer, BufferTyped<Float3> sourceVelocityBuffer, BufferTyped<Float3> positionBuffer, BufferTyped<Float3> velocityBuffer)
 	{
 		Uint3 threadCount(positionBuffer->GetCount(), 1, 1);
 		CallProperties callProperties = Compute::DispatchComputeShader(computeShaders.computeType, computeShaders.rungeKutta2Step2ComputeShader, threadCount, computeShaders.sessionID);
-		callProperties.SetValue("CallValues", "dt", dt);
+		callProperties.SetValue("Values", "maxVelocity", settings.maxVelocity);
+		callProperties.SetValue("Values", "dt", dt);
 		callProperties.SetBuffer("forceDensityBuffer", forceDensityBuffer);
 		callProperties.SetBuffer("densityBuffer", densityBuffer);
 		callProperties.SetBuffer("kp1Buffer", kp1Buffer);
@@ -534,20 +486,20 @@ namespace fluidDynamics
 		callProperties.SetBuffer("positionBuffer", positionBuffer);
 		callProperties.SetBuffer("velocityBuffer", velocityBuffer);
 	}
-	void SphFluid3dGpuSolver::ComputeBoundaryCollisions(ComputeShaders& computeShaders, BufferTyped<Float3> positionBuffer, BufferTyped<Float3> velocityBuffer, const RotatedBounds& fluidBounds, float collisionDampening)
+	void SphFluid3dGpuSolver::ComputeBoundaryCollisions(ComputeShaders& computeShaders, const Settings& settings, BufferTyped<Float3> positionBuffer, BufferTyped<Float3> velocityBuffer)
 	{
 		Uint3 threadCount(positionBuffer->GetCount(), 1, 1);
 		CallProperties callProperties = Compute::DispatchComputeShader(computeShaders.computeType, computeShaders.boundaryCollisionsComputeShader, threadCount, computeShaders.sessionID);
-		callProperties.SetValue("CallValues", "boundsMin", fluidBounds.localBounds.GetMin());
-		callProperties.SetValue("CallValues", "boundsMax", fluidBounds.localBounds.GetMax());
-		callProperties.SetValue("CallValues", "collisionDampening", collisionDampening);
-		callProperties.SetValue("CallValues", "rotation", fluidBounds.GetRotation4x4());
-		callProperties.SetValue("CallValues", "inverseRotation", fluidBounds.GetRotation4x4().Inverse());
+		callProperties.SetValue("Values", "boundsMin", settings.fluidBounds.localBounds.GetMin());
+		callProperties.SetValue("Values", "boundsMax", settings.fluidBounds.localBounds.GetMax());
+		callProperties.SetValue("Values", "collisionDampening", settings.collisionDampening);
+		callProperties.SetValue("Values", "rotation", settings.fluidBounds.GetRotation4x4());
+		callProperties.SetValue("Values", "inverseRotation", settings.fluidBounds.GetRotation4x4().Inverse());
 		callProperties.SetBuffer("positionBuffer", positionBuffer);
 		callProperties.SetBuffer("velocityBuffer", velocityBuffer);
 	}
 
-	void SphFluid3dGpuSolver::ComputeDensityTexture3d(ComputeShaders& computeShaders, ScratchData& scratchData, TripleData& tripleData, uint32_t dataIndex)
+	void SphFluid3dGpuSolver::ComputeDensityTexture3d(ComputeShaders& computeShaders, const Settings& settings, ScratchData& scratchData, TripleData& tripleData, uint32_t dataIndex)
 	{
         // Reference to needed buffers:
 		BufferTyped<uint32_t> cellKeyBuffer = scratchData.cellKeyBuffer;
@@ -559,7 +511,7 @@ namespace fluidDynamics
 		const RotatedBounds& fluidBounds = tripleData.fluidBounds[dataIndex];
 
 		// Build hash grid:
-		ComputeCellKeys(computeShaders, cellKeyBuffer, positionBuffer);
+		ComputeCellKeys(computeShaders, settings, startIndexBuffer->GetCount(), cellKeyBuffer, positionBuffer);
 		Compute::DispatchBarrierWaitStorageWriteBeforeRead(computeShaders.computeType, computeShaders.sessionID);
 		GpuSort<uint32_t>::SortPermutation(computeShaders.computeType, cellKeyBuffer, sortPermutationBuffer, computeShaders.sessionID);
 		Compute::DispatchBarrierWaitStorageWriteBeforeRead(computeShaders.computeType, computeShaders.sessionID);
@@ -570,10 +522,13 @@ namespace fluidDynamics
         // Compute density texture3d:
 		Uint3 threadCount(densityTexture->GetWidth(), densityTexture->GetHeight(), densityTexture->GetDepth());
 		CallProperties callProperties = Compute::DispatchComputeShader(computeShaders.computeType, computeShaders.densityTexture3dComputeShader, threadCount, computeShaders.sessionID);
-		callProperties.SetValue("CallValues", "particleCount", (int)positionBuffer->GetCount());
-		callProperties.SetValue("CallValues", "boundsMin", fluidBounds.localBounds.GetMin());
-		callProperties.SetValue("CallValues", "boundsMax", fluidBounds.localBounds.GetMax());
-		callProperties.SetValue("CallValues", "boundsRotation", fluidBounds.GetRotation4x4());
+		callProperties.SetValue("Values", "effectRadius", settings.effectRadius);
+		callProperties.SetValue("Values", "hashGridSize", (int)startIndexBuffer->GetCount());
+		callProperties.SetValue("Values", "mass", settings.mass);
+		callProperties.SetValue("Values", "particleCount", (int)positionBuffer->GetCount());
+		callProperties.SetValue("Values", "boundsMin", fluidBounds.localBounds.GetMin());
+		callProperties.SetValue("Values", "boundsMax", fluidBounds.localBounds.GetMax());
+		callProperties.SetValue("Values", "boundsRotation", fluidBounds.GetRotation4x4());
 		callProperties.SetTexture("densityTexture", densityTexture);
 		callProperties.SetBuffer("cellKeyBuffer", cellKeyBuffer);
 		callProperties.SetBuffer("startIndexBuffer", startIndexBuffer);
@@ -589,14 +544,14 @@ namespace fluidDynamics
 
 		Uint3 threadCount(opticalDepthTexture->GetWidth(), opticalDepthTexture->GetHeight(), 1);
 		CallProperties callProperties = Compute::DispatchComputeShader(computeShaders.computeType, computeShaders.opticalDepthTexture3dComputeShader, threadCount, computeShaders.sessionID);
-		callProperties.SetValue("CallValues", "lightBoundsMin", lightBounds.localBounds.GetMin());
-		callProperties.SetValue("CallValues", "lightBoundsMax", lightBounds.localBounds.GetMax());
-		callProperties.SetValue("CallValues", "lightToSimulationRotation", lightBounds.GetRotation4x4());
-		callProperties.SetValue("CallValues", "fluidBoundsMin", fluidBounds.localBounds.GetMin());
-		callProperties.SetValue("CallValues", "fluidBoundsMax", fluidBounds.localBounds.GetMax());
-		callProperties.SetValue("CallValues", "simulationToFluidRotation", fluidBounds.GetRotation4x4().Inverse());
-		callProperties.SetValue("CallValues", "extinction", tripleData.extinctionCoefficients[dataIndex]);
-		callProperties.SetValue("CallValues", "opticalDepthTextureDepth", static_cast<int>(opticalDepthTexture->GetDepth()));
+		callProperties.SetValue("Values", "lightBoundsMin", lightBounds.localBounds.GetMin());
+		callProperties.SetValue("Values", "lightBoundsMax", lightBounds.localBounds.GetMax());
+		callProperties.SetValue("Values", "lightToSimulationRotation", lightBounds.GetRotation4x4());
+		callProperties.SetValue("Values", "fluidBoundsMin", fluidBounds.localBounds.GetMin());
+		callProperties.SetValue("Values", "fluidBoundsMax", fluidBounds.localBounds.GetMax());
+		callProperties.SetValue("Values", "simulationToFluidRotation", fluidBounds.GetRotation4x4().Inverse());
+		callProperties.SetValue("Values", "extinction", tripleData.extinctionCoefficients[dataIndex]);
+		callProperties.SetValue("Values", "opticalDepthTextureDepth", static_cast<int>(opticalDepthTexture->GetDepth()));
 		callProperties.SetTexture("densityTexture", densityTexture);
 		callProperties.SetTexture("opticalDepthTexture", opticalDepthTexture);
 	}
@@ -613,7 +568,7 @@ namespace fluidDynamics
 		Compute::DispatchBarrier(computeShaders.computeType, emberCommon::ComputeBarrierFlag::storageRead | emberCommon::ComputeBarrierFlag::storageWrite, emberCommon::ComputeBarrierFlag::storageRead | emberCommon::ComputeBarrierFlag::storageWrite, computeShaders.sessionID);
 		if (settings.useHashGridOptimization)
 		{
-			ComputeCellKeys(computeShaders, cellKeyBuffer, positionBuffer);
+			ComputeCellKeys(computeShaders, settings, startIndexBuffer->GetCount(), cellKeyBuffer, positionBuffer);
 			Compute::DispatchBarrierWaitStorageWriteBeforeRead(computeShaders.computeType, computeShaders.sessionID);
 			GpuSort<uint32_t>::SortPermutation(computeShaders.computeType, cellKeyBuffer, sortPermutationBuffer, computeShaders.sessionID);
 			Compute::DispatchBarrierWaitStorageWriteBeforeRead(computeShaders.computeType, computeShaders.sessionID);
@@ -623,7 +578,7 @@ namespace fluidDynamics
 			Compute::DispatchBarrierWaitStorageWriteBeforeRead(computeShaders.computeType, computeShaders.sessionID);
 		}
 	}
-	void SphFluid3dGpuSolver::ComputeNeighborFields(ComputeShaders& computeShaders, ScratchData& scratchData, TripleData& tripleData, uint32_t dataIndex, BufferTyped<Float3> positionBuffer, BufferTyped<Float3> velocityBuffer)
+	void SphFluid3dGpuSolver::ComputeNeighborFields(const Settings& settings, const Attractor& attractor, ComputeShaders& computeShaders, ScratchData& scratchData, TripleData& tripleData, uint32_t dataIndex, BufferTyped<Float3> positionBuffer, BufferTyped<Float3> velocityBuffer)
 	{
 		BufferTyped<uint32_t> cellKeyBuffer = scratchData.cellKeyBuffer;
 		BufferTyped<uint32_t> startIndexBuffer = scratchData.startIndexBuffer;
@@ -631,11 +586,11 @@ namespace fluidDynamics
 		BufferTyped<Float3> normalBuffer = tripleData.normalBuffer.GetBuffer(dataIndex);
 		BufferTyped<float> curvatureBuffer = tripleData.curvatureBuffer.GetBuffer(dataIndex);
 
-		ComputeDensities(computeShaders, densityBuffer, scratchData.nearDensityBuffer, positionBuffer, startIndexBuffer, cellKeyBuffer);
+		ComputeDensities(computeShaders, settings, densityBuffer, scratchData.nearDensityBuffer, positionBuffer, startIndexBuffer, cellKeyBuffer);
 		Compute::DispatchBarrierWaitStorageWriteBeforeRead(computeShaders.computeType, computeShaders.sessionID);
-		ComputeNormalsAndCurvatures(computeShaders, normalBuffer, curvatureBuffer, densityBuffer, positionBuffer, startIndexBuffer, cellKeyBuffer);
+		ComputeNormalsAndCurvatures(computeShaders, settings, normalBuffer, curvatureBuffer, densityBuffer, positionBuffer, startIndexBuffer, cellKeyBuffer);
 		Compute::DispatchBarrierWaitStorageWriteBeforeRead(computeShaders.computeType, computeShaders.sessionID);
-		ComputeForceDensities(computeShaders, scratchData.forceDensityBuffer, densityBuffer, scratchData.nearDensityBuffer, positionBuffer, velocityBuffer, normalBuffer, curvatureBuffer, startIndexBuffer, cellKeyBuffer);
+		ComputeForceDensities(computeShaders, settings, attractor, scratchData.forceDensityBuffer, densityBuffer, scratchData.nearDensityBuffer, positionBuffer, velocityBuffer, normalBuffer, curvatureBuffer, startIndexBuffer, cellKeyBuffer);
 		Compute::DispatchBarrierWaitStorageWriteBeforeRead(computeShaders.computeType, computeShaders.sessionID);
 	}
 }

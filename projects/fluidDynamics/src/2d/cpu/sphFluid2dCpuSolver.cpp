@@ -1,6 +1,7 @@
 #include "sphFluid2dCpuSolver.h"
 #include "hashGrid2d.h"
 #include "smoothingKernals2d.h"
+#include <stdexcept>
 
 
 
@@ -60,135 +61,140 @@ namespace fluidDynamics
 
 	// Public methods:
 	// Ordinary Differential Equation Solvers:
-	void SphFluid2dCpuSolver::TimeStepLeapFrog(float dt, int timeStep, const Settings& settings, Data& data, const Attractor& attractor)
+	void SphFluid2dCpuSolver::TimeStep(float dt, const Settings& settings, const Attractor& attractor, Data& data, RungeKutta& rungeKutta)
 	{
-		// Update grid for fast nearest neighbor particle look up:
-		if (settings.pHashGrid != nullptr)
+		switch (settings.solverType)
 		{
-			settings.pHashGrid->UpdateGrid(data.positions, settings.effectRadius);
-			settings.pHashGrid->ApplySort(data.positions);
-			settings.pHashGrid->ApplySort(data.velocities);
+		case SolverType::leapFrog:
+			TimeStepLeapFrog(dt, settings, attractor, data);
+			break;
+		case SolverType::velocityVerlet:
+			TimeStepVelocityVerlet(dt, settings, attractor, data);
+			break;
+		case SolverType::rungeKutta2:
+			TimeStepRungeKutta2(dt, settings, attractor, data, rungeKutta);
+			break;
+		default:
+			throw std::invalid_argument("Invalid SPH solver type.");
 		}
-
-		// Compute force densities:
-		ComputeDensities(settings, data.densities, data.nearDensities, data.positions);
-		ComputeNormals(settings, data.normals, data.positions, data.densities);
-		ComputeCurvatures(settings, data.curvatures, data.positions, data.densities, data.normals);
-		ComputeForceDensities(settings, attractor, data.forceDensities, data.positions, data.densities, data.nearDensities, data.velocities, data.normals, data.curvatures);
-
-		// Step:
-		if (timeStep == 0)
-		{
-			for (int i = 0; i < data.ParticleCount(); i++)
-			{
-				Float2 acceleration = data.forceDensities[i] / data.densities[i];
-				data.velocities[i] += 0.5f * acceleration * dt;
-			}
-		}
+	}
+	void SphFluid2dCpuSolver::TimeStepLeapFrog(float dt, const Settings& settings, const Attractor& attractor, Data& data)
+	{
+		// First Leap Frog step:
 		for (int i = 0; i < data.ParticleCount(); i++)
 		{
-			Float2 acceleration = data.forceDensities[i] / data.densities[i];
-			data.positions[i] += data.velocities[i] * dt;
-			data.velocities[i] += acceleration * dt;
-			float speed = data.velocities[i].Length();
-			if (speed > settings.maxVelocity)
-				data.velocities[i] *= (settings.maxVelocity / speed);
+			data.positions[i] += 0.5f * dt * data.velocities[i];
+			BoundaryCollisions(data.positions[i], data.velocities[i], settings);
+		}
+
+		// Second Leap Frog step:
+		BuildHashGrid(settings, data.positions, data.velocities);
+		ComputeNeighborFields(settings, attractor, data, data.positions, data.velocities);
+		for (int i = 0; i < data.ParticleCount(); i++)
+		{
+			Float2 acceleration = data.forceDensities[i] / math::Max(data.densities[i], 1e-8f);
+			data.velocities[i] += dt * acceleration;
+			ClampVelocity(data.velocities[i], settings.maxVelocity);
+			data.positions[i] += 0.5f * dt * data.velocities[i];
 			BoundaryCollisions(data.positions[i], data.velocities[i], settings);
 		}
 	}
-	void SphFluid2dCpuSolver::TimeStepVelocityVerlet(float dt, const Settings& settings, Data& data, const Attractor& attractor)
+	void SphFluid2dCpuSolver::TimeStepVelocityVerlet(float dt, const Settings& settings, const Attractor& attractor, Data& data)
 	{
-		// Update grid for fast nearest neighbor particle look up:
-		if (settings.pHashGrid != nullptr)
-		{
-			settings.pHashGrid->UpdateGrid(data.positions, settings.effectRadius);
-			settings.pHashGrid->ApplySort(data.positions);
-			settings.pHashGrid->ApplySort(data.velocities);
-		}
-
-		// Compute force densities:
-		ComputeDensities(settings, data.densities, data.nearDensities, data.positions);
-		ComputeNormals(settings, data.normals, data.positions, data.densities);
-		ComputeCurvatures(settings, data.curvatures, data.positions, data.densities, data.normals);
-		ComputeForceDensities(settings, attractor, data.forceDensities, data.positions, data.densities, data.nearDensities, data.velocities, data.normals, data.curvatures);
-
-		// Step:
+		// First Velocity Verlet step:
+		BuildHashGrid(settings, data.positions, data.velocities);
+		ComputeNeighborFields(settings, attractor, data, data.positions, data.velocities);
 		for (int i = 0; i < data.ParticleCount(); i++)
 		{
-			Float2 acceleration = data.forceDensities[i] / data.densities[i];
-			Float2 velocityHalfStep = data.velocities[i] + 0.5f * acceleration * dt;
-			data.positions[i] += velocityHalfStep * dt;
-			data.velocities[i] = velocityHalfStep + 0.5f * acceleration * dt;
-			float speed = data.velocities[i].Length();
-			if (speed > settings.maxVelocity)
-				data.velocities[i] *= (settings.maxVelocity / speed);
+			Float2 acceleration = data.forceDensities[i] / math::Max(data.densities[i], 1e-8f);
+			data.velocities[i] += 0.5f * dt * acceleration;
+			ClampVelocity(data.velocities[i], settings.maxVelocity);
+			data.positions[i] += dt * data.velocities[i];
+			BoundaryCollisions(data.positions[i], data.velocities[i], settings);
+		}
+
+		// Second Velocity Verlet step:
+		BuildHashGrid(settings, data.positions, data.velocities);
+		ComputeNeighborFields(settings, attractor, data, data.positions, data.velocities);
+		for (int i = 0; i < data.ParticleCount(); i++)
+		{
+			Float2 acceleration = data.forceDensities[i] / math::Max(data.densities[i], 1e-8f);
+			data.velocities[i] += 0.5f * dt * acceleration;
+			ClampVelocity(data.velocities[i], settings.maxVelocity);
 			BoundaryCollisions(data.positions[i], data.velocities[i], settings);
 		}
 	}
-	void SphFluid2dCpuSolver::TimeStepRungeKutta2(float dt, const Settings& settings, Data& data, const Attractor& attractor, RungeKutta& rungeKutta)
+	void SphFluid2dCpuSolver::TimeStepRungeKutta2(float dt, const Settings& settings, const Attractor& attractor, Data& data, RungeKutta& rungeKutta)
 	{
 		// Runge Kutta coefficients:
 		constexpr float a1 = 1.0f / 3.0f;
 		constexpr float a2 = 2.0f / 3.0f;
 		constexpr float q = 3.0f / 4.0f;
 
-		// Update hash grid for fast nearest neighbor particle look up:
-		if (settings.pHashGrid != nullptr)
-		{
-			settings.pHashGrid->UpdateGrid(data.positions, settings.effectRadius);
-			settings.pHashGrid->ApplySort(data.positions);
-			settings.pHashGrid->ApplySort(data.velocities);
-		}
-
-		// Compute force densities:
-		ComputeDensities(settings, data.densities, data.nearDensities, data.positions);
-		ComputeNormals(settings, data.normals, data.positions, data.densities);
-		ComputeCurvatures(settings, data.curvatures, data.positions, data.densities, data.normals);
-		ComputeForceDensities(settings, attractor, data.forceDensities, data.positions, data.densities, data.nearDensities, data.velocities, data.normals, data.curvatures);
-
 		// First Runge-Kutta step:
+		BuildHashGrid(settings, data.positions, data.velocities);
+		ComputeNeighborFields(settings, attractor, data, data.positions, data.velocities);
 		for (int i = 0; i < data.ParticleCount(); i++)
 		{
-			Float2 acceleration = data.forceDensities[i] / data.densities[i];
+			Float2 acceleration = data.forceDensities[i] / math::Max(data.densities[i], 1e-8f);
 			rungeKutta.kp1[i] = data.velocities[i];
 			rungeKutta.kv1[i] = acceleration;
 			rungeKutta.tempPositions[i] = data.positions[i] + q * rungeKutta.kp1[i] * dt;
 			rungeKutta.tempVelocities[i] = data.velocities[i] + q * rungeKutta.kv1[i] * dt;
-			float speed = rungeKutta.tempVelocities[i].Length();
-			if (speed > settings.maxVelocity)
-				rungeKutta.tempVelocities[i] *= (settings.maxVelocity / speed);
+			ClampVelocity(rungeKutta.tempVelocities[i], settings.maxVelocity);
+
+			// Resolve boundary collisions for the intermediate Runge-Kutta state:
+			BoundaryCollisions(rungeKutta.tempPositions[i], rungeKutta.tempVelocities[i], settings);
 		}
 
-		// Update hash grid for fast nearest neighbor particle look up:
+		// Build hash grid for second Runge-Kutta step and align first steps data:
 		if (settings.pHashGrid != nullptr)
 		{
-			settings.pHashGrid->UpdateGrid(rungeKutta.tempPositions, settings.effectRadius);
-			settings.pHashGrid->ApplySort(rungeKutta.tempPositions);
-			settings.pHashGrid->ApplySort(rungeKutta.tempVelocities);
+			BuildHashGrid(settings, rungeKutta.tempPositions, rungeKutta.tempVelocities);
 			settings.pHashGrid->ApplySort(rungeKutta.kp1);
 			settings.pHashGrid->ApplySort(rungeKutta.kv1);
 			settings.pHashGrid->ApplySort(data.positions);
 			settings.pHashGrid->ApplySort(data.velocities);
 		}
 
-		// Compute force densities:
-		ComputeDensities(settings, data.densities, data.nearDensities, rungeKutta.tempPositions);
-		ComputeNormals(settings, data.normals, rungeKutta.tempPositions, data.densities);
-		ComputeCurvatures(settings, data.curvatures, rungeKutta.tempPositions, data.densities, data.normals);
-		ComputeForceDensities(settings, attractor, data.forceDensities, rungeKutta.tempPositions, data.densities, data.nearDensities, rungeKutta.tempVelocities, data.normals, data.curvatures);
-
 		// Second Runge-Kutta step:
+		ComputeNeighborFields(settings, attractor, data, rungeKutta.tempPositions, rungeKutta.tempVelocities);
 		for (int i = 0; i < data.ParticleCount(); i++)
 		{
-			Float2 acceleration = data.forceDensities[i] / data.densities[i];
+			Float2 acceleration = data.forceDensities[i] / math::Max(data.densities[i], 1e-8f);
 			Float2 kp2 = rungeKutta.tempVelocities[i];
 			Float2 kv2 = acceleration;
 			data.positions[i] += (a1 * rungeKutta.kp1[i] + a2 * kp2) * dt;
 			data.velocities[i] += (a1 * rungeKutta.kv1[i] + a2 * kv2) * dt;
-			float speed = data.velocities[i].Length();
-			if (speed > settings.maxVelocity)
-				data.velocities[i] *= (settings.maxVelocity / speed);
+			ClampVelocity(data.velocities[i], settings.maxVelocity);
 			BoundaryCollisions(data.positions[i], data.velocities[i], settings);
+		}
+	}
+
+
+
+	// Data management:
+	void SphFluid2dCpuSolver::ResetData(Data& data, float initialDistributionRadius, const Float2& initialDistributionPosition)
+	{
+		// Place the particles on a square lattice, one shell after the other:
+		int outerShellRadius = 0;
+		while ((2 * outerShellRadius + 1) * (2 * outerShellRadius + 1) < data.ParticleCount())
+			outerShellRadius++;
+		float spacing = (outerShellRadius > 0) ? initialDistributionRadius / outerShellRadius : 0.0f;
+
+		int index = 0;
+		for (int shellRadius = 0; index < data.ParticleCount(); shellRadius++)
+		{
+			for (int y = -shellRadius; y <= shellRadius; y++)
+			{
+				for (int x = -shellRadius; x <= shellRadius && index < data.ParticleCount(); x++)
+				{
+					if (math::Max(math::Abs(x), math::Abs(y)) != shellRadius)
+						continue;
+					data.positions[index] = initialDistributionPosition + spacing * Float2(x, y);
+					index++;
+				}
+			}
 		}
 	}
 
@@ -491,29 +497,49 @@ namespace fluidDynamics
 	}
 	void SphFluid2dCpuSolver::BoundaryCollisions(Float2& position, Float2& velocity, const Settings& settings)
 	{
-		float boundaryOffset = 1e-4f;
-		Float3 min = settings.fluidBounds.GetMin();
-		Float3 max = settings.fluidBounds.GetMax();
+		const float boundaryOffset = 1e-4f;
+		Float3 boundsMin = settings.fluidBounds.localBounds.GetMin();
+		Float3 boundsMax = settings.fluidBounds.localBounds.GetMax();
+		Float3 center = settings.fluidBounds.localBounds.center;
+		Float3x3 rotation = settings.fluidBounds.GetRotation3x3();
+		Float3x3 inverseRotation = rotation.Inverse();
 
-		if (position.x < min.x)
+		// Transform simulation to bounds-local space:
+		Float3 positionFluid = center + inverseRotation * (Float3(position, 0.0f) - center);
+		Float3 velocityFluid = inverseRotation * Float3(velocity, 0.0f);
+
+		// Resolve collisions in local frame (abs ensures inward movement):
+		bool collided = false;
+		if (positionFluid.x < boundsMin.x)
 		{
-			position.x = min.x + boundaryOffset;
-			velocity.x *= -settings.collisionDampening;
+			positionFluid.x = boundsMin.x + boundaryOffset;
+			velocityFluid.x = math::Abs(velocityFluid.x) * settings.collisionDampening;
+			collided = true;
 		}
-		if (position.x > max.x)
+		if (positionFluid.x > boundsMax.x)
 		{
-			position.x = max.x - boundaryOffset;
-			velocity.x *= -settings.collisionDampening;
+			positionFluid.x = boundsMax.x - boundaryOffset;
+			velocityFluid.x = -math::Abs(velocityFluid.x) * settings.collisionDampening;
+			collided = true;
 		}
-		if (position.y < min.y)
+		if (positionFluid.y < boundsMin.y)
 		{
-			position.y = min.y + boundaryOffset;
-			velocity.y *= -settings.collisionDampening;
+			positionFluid.y = boundsMin.y + boundaryOffset;
+			velocityFluid.y = math::Abs(velocityFluid.y) * settings.collisionDampening;
+			collided = true;
 		}
-		if (position.y > max.y)
+		if (positionFluid.y > boundsMax.y)
 		{
-			position.y = max.y - boundaryOffset;
-			velocity.y *= -settings.collisionDampening;
+			positionFluid.y = boundsMax.y - boundaryOffset;
+			velocityFluid.y = -math::Abs(velocityFluid.y) * settings.collisionDampening;
+			collided = true;
+		}
+
+		// Transform bounds-local to simulation space and write back:
+		if (collided)
+		{
+			position = Float2(center + rotation * (positionFluid - center));
+			velocity = Float2(rotation * velocityFluid);
 		}
 	}
 
@@ -583,5 +609,30 @@ namespace fluidDynamics
 				forceDensities[i] += ExternalForceDensity(i, settings, attractor, positions, densities, normals, curvatures);
 			}
 		}
+	}
+
+
+
+	// Private methods:
+	void SphFluid2dCpuSolver::BuildHashGrid(const Settings& settings, std::vector<Float2>& positions, std::vector<Float2>& velocities)
+	{
+		if (settings.pHashGrid == nullptr)
+			return;
+		settings.pHashGrid->UpdateGrid(positions, settings.effectRadius);
+		settings.pHashGrid->ApplySort(positions);
+		settings.pHashGrid->ApplySort(velocities);
+	}
+	void SphFluid2dCpuSolver::ComputeNeighborFields(const Settings& settings, const Attractor& attractor, Data& data, const std::vector<Float2>& positions, const std::vector<Float2>& velocities)
+	{
+		ComputeDensities(settings, data.densities, data.nearDensities, positions);
+		ComputeNormals(settings, data.normals, positions, data.densities);
+		ComputeCurvatures(settings, data.curvatures, positions, data.densities, data.normals);
+		ComputeForceDensities(settings, attractor, data.forceDensities, positions, data.densities, data.nearDensities, velocities, data.normals, data.curvatures);
+	}
+	void SphFluid2dCpuSolver::ClampVelocity(Float2& velocity, float maxVelocity)
+	{
+		float speed = velocity.Length();
+		if (speed > maxVelocity)
+			velocity *= maxVelocity / speed;
 	}
 }

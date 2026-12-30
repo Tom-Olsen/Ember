@@ -9,7 +9,13 @@ namespace fluidDynamics
 {
 	class SphFluid2dGpuSolver
 	{
-	public: // Structs:
+	public: // Enums/Structs:
+		enum class SolverType
+		{
+			leapFrog,
+			velocityVerlet,
+			rungeKutta2
+		};
 		struct ComputeShaders
 		{
 			ComputeType computeType;
@@ -22,32 +28,20 @@ namespace fluidDynamics
 			ComputeShader densityComputeShader;
 			ComputeShader normalAndCurvatureComputeShader;
 			ComputeShader forceDensityComputeShader;
+			ComputeShader leapFrogStep1ComputeShader;
+			ComputeShader leapFrogStep2ComputeShader;
+			ComputeShader velocityVerletStep1ComputeShader;
+			ComputeShader velocityVerletStep2ComputeShader;
 			ComputeShader rungeKutta2Step1ComputeShader;
 			ComputeShader rungeKutta2Step2ComputeShader;
 			ComputeShader boundaryCollisionsComputeShader;
 
 			ComputeShaders();
 			void Init();
-			void SetUseHashGridOptimization(bool useHashGridOptimization);
-			void SetEffectRadius(float effectRadius);
-			void SetHashGridSize(int hashGridSize);
-			void SetMass(float mass);
-			void SetViscosity(float viscosity);
-			void SetSurfaceTension(float surfaceTension);
-			void SetCollisionDampening(float collisionDampening);
-			void SetTargetDensity(float targetDensity);
-			void SetPressureMultiplier(float pressureMultiplier);
-			void SetNearPressureRatio(float nearPressureRatio);
-			void SetGravity(float gravity);
-			void SetMaxVelocity(float maxVelocity);
-			void SetFluidBounds(const Bounds& bounds);
-			void SetAttractorRadius(float attractorRadius);
-			void SetAttractorStrength(float attractorStrength);
-			void SetAttractorState(int attractorState);
-			void SetAttractorPoint(const Float2& attractorPoint);
 		};
 		struct Settings
 		{
+			SolverType solverType = SolverType::rungeKutta2;
 			bool useHashGridOptimization;
 			float effectRadius;
 			float mass;
@@ -59,7 +53,7 @@ namespace fluidDynamics
 			float nearPressureRatio;
 			float gravity;
 			float maxVelocity;
-			Bounds fluidBounds;
+			RotatedBounds fluidBounds;
 		};
 		struct ScratchData
 		{
@@ -105,21 +99,30 @@ namespace fluidDynamics
 
 	public: // Methods:
 		// Ordinary Differential Equation Solvers:
-		//static void TimeStepLeapFrog(float dt, int timeStep, const Settings& settings, Data& data, const Attractor& attractor);
-		//static void TimeStepVelocityVerlet(float dt, const Settings& settings, Data& data, const Attractor& attractor);
+		static void TimeStep(float dt, const Settings& settings, const Attractor& attractor, ComputeShaders& computeShaders, ScratchData& scratchData, TripleData& tripleData, uint32_t sourceDataIndex, uint32_t destinationDataIndex);
+		static void TimeStepLeapFrog(float dt, const Settings& settings, const Attractor& attractor, ComputeShaders& computeShaders, ScratchData& scratchData, TripleData& tripleData, uint32_t sourceDataIndex, uint32_t destinationDataIndex);
+		static void TimeStepVelocityVerlet(float dt, const Settings& settings, const Attractor& attractor, ComputeShaders& computeShaders, ScratchData& scratchData, TripleData& tripleData, uint32_t sourceDataIndex, uint32_t destinationDataIndex);
 		static void TimeStepRungeKutta2(float dt, const Settings& settings, const Attractor& attractor, ComputeShaders& computeShaders, ScratchData& scratchData, TripleData& tripleData, uint32_t sourceDataIndex, uint32_t destinationDataIndex);
 
 		// Data management:
-		static void ResetData(ComputeShaders& computeShaders, ScratchData& scratchData, TripleData& tripleData, uint32_t dataIndex, float initialDistributionRadius);
+		static void ResetData(ComputeShaders& computeShaders, ScratchData& scratchData, TripleData& tripleData, uint32_t dataIndex, float initialDistributionRadius, const Float2& initialDistributionPosition);
 
 		// Field computations:
-		static void ComputeCellKeys(ComputeShaders& computeShaders, BufferTyped<uint32_t> cellKeyBuffer, BufferTyped<Float2> positionBuffer);
+		static void ComputeCellKeys(ComputeShaders& computeShaders, const Settings& settings, uint32_t hashGridSize, BufferTyped<uint32_t> cellKeyBuffer, BufferTyped<Float2> positionBuffer);
 		static void ComputeStartIndices(ComputeShaders& computeShaders, BufferTyped<uint32_t> startIndexBuffer, BufferTyped<uint32_t> cellKeyBuffer);
-		static void ComputeDensities(ComputeShaders& computeShaders, BufferTyped<float> densityBuffer, BufferTyped<float> nearDensityBuffer, BufferTyped<Float2> positionBuffer, BufferTyped<uint32_t> startIndexBuffer, BufferTyped<uint32_t> cellKeyBuffer);
-		static void ComputeNormalsAndCurvatures(ComputeShaders& computeShaders, BufferTyped<Float2> normalBuffer, BufferTyped<float> curvatureBuffer, BufferTyped<float> densityBuffer, BufferTyped<Float2> positionBuffer, BufferTyped<uint32_t> startIndexBuffer, BufferTyped<uint32_t> cellKeyBuffer);
-		static void ComputeForceDensities(ComputeShaders& computeShaders, BufferTyped<Float2> forceDensityBuffer, BufferTyped<float> densityBuffer, BufferTyped<float> nearDensityBuffer, BufferTyped<Float2> positionBuffer, BufferTyped<Float2> velocityBuffer, BufferTyped<Float2> normalBuffer, BufferTyped<float> curvatureBuffer, BufferTyped<uint32_t> startIndexBuffer, BufferTyped<uint32_t> cellKeyBuffer);
-		static void ComputeRungeKutta2Step1(ComputeShaders& computeShaders, float dt, BufferTyped<Float2> forceDensityBuffer, BufferTyped<float> densityBuffer, BufferTyped<Float2> positionBuffer, BufferTyped<Float2> velocityBuffer, BufferTyped<Float2> kp1Buffer, BufferTyped<Float2> kv1Buffer, BufferTyped<Float2> tempPositionBuffer, BufferTyped<Float2> tempVelocityBuffer);
-		static void ComputeRungeKutta2Step2(ComputeShaders& computeShaders, float dt, BufferTyped<Float2> forceDensityBuffer, BufferTyped<float> densityBuffer, BufferTyped<Float2> kp1Buffer, BufferTyped<Float2> kv1Buffer, BufferTyped<Float2> tempVelocityBuffer, BufferTyped<Float2> sourcePositionBuffer, BufferTyped<Float2> sourceVelocityBuffer, BufferTyped<Float2> positionBuffer, BufferTyped<Float2> velocityBuffer);
-		static void ComputeBoundaryCollisions(ComputeShaders& computeShaders, BufferTyped<Float2> positionBuffer, BufferTyped<Float2> velocityBuffer);
+		static void ComputeDensities(ComputeShaders& computeShaders, const Settings& settings, BufferTyped<float> densityBuffer, BufferTyped<float> nearDensityBuffer, BufferTyped<Float2> positionBuffer, BufferTyped<uint32_t> startIndexBuffer, BufferTyped<uint32_t> cellKeyBuffer);
+		static void ComputeNormalsAndCurvatures(ComputeShaders& computeShaders, const Settings& settings, BufferTyped<Float2> normalBuffer, BufferTyped<float> curvatureBuffer, BufferTyped<float> densityBuffer, BufferTyped<Float2> positionBuffer, BufferTyped<uint32_t> startIndexBuffer, BufferTyped<uint32_t> cellKeyBuffer);
+		static void ComputeForceDensities(ComputeShaders& computeShaders, const Settings& settings, const Attractor& attractor, BufferTyped<Float2> forceDensityBuffer, BufferTyped<float> densityBuffer, BufferTyped<float> nearDensityBuffer, BufferTyped<Float2> positionBuffer, BufferTyped<Float2> velocityBuffer, BufferTyped<Float2> normalBuffer, BufferTyped<float> curvatureBuffer, BufferTyped<uint32_t> startIndexBuffer, BufferTyped<uint32_t> cellKeyBuffer);
+		static void ComputeLeapFrogStep1(ComputeShaders& computeShaders, float dt, BufferTyped<Float2> sourcePositionBuffer, BufferTyped<Float2> sourceVelocityBuffer, BufferTyped<Float2> positionBuffer, BufferTyped<Float2> velocityBuffer);
+		static void ComputeLeapFrogStep2(ComputeShaders& computeShaders, const Settings& settings, float dt, BufferTyped<Float2> forceDensityBuffer, BufferTyped<float> densityBuffer, BufferTyped<Float2> sourcePositionBuffer, BufferTyped<Float2> sourceVelocityBuffer, BufferTyped<Float2> positionBuffer, BufferTyped<Float2> velocityBuffer);
+		static void ComputeVelocityVerletStep1(ComputeShaders& computeShaders, const Settings& settings, float dt, BufferTyped<Float2> forceDensityBuffer, BufferTyped<float> densityBuffer, BufferTyped<Float2> sourcePositionBuffer, BufferTyped<Float2> sourceVelocityBuffer, BufferTyped<Float2> positionBuffer, BufferTyped<Float2> velocityBuffer);
+		static void ComputeVelocityVerletStep2(ComputeShaders& computeShaders, const Settings& settings, float dt, BufferTyped<Float2> forceDensityBuffer, BufferTyped<float> densityBuffer, BufferTyped<Float2> sourcePositionBuffer, BufferTyped<Float2> sourceVelocityBuffer, BufferTyped<Float2> positionBuffer, BufferTyped<Float2> velocityBuffer);
+		static void ComputeRungeKutta2Step1(ComputeShaders& computeShaders, const Settings& settings, float dt, BufferTyped<Float2> forceDensityBuffer, BufferTyped<float> densityBuffer, BufferTyped<Float2> positionBuffer, BufferTyped<Float2> velocityBuffer, BufferTyped<Float2> kp1Buffer, BufferTyped<Float2> kv1Buffer, BufferTyped<Float2> tempPositionBuffer, BufferTyped<Float2> tempVelocityBuffer);
+		static void ComputeRungeKutta2Step2(ComputeShaders& computeShaders, const Settings& settings, float dt, BufferTyped<Float2> forceDensityBuffer, BufferTyped<float> densityBuffer, BufferTyped<Float2> kp1Buffer, BufferTyped<Float2> kv1Buffer, BufferTyped<Float2> tempVelocityBuffer, BufferTyped<Float2> sourcePositionBuffer, BufferTyped<Float2> sourceVelocityBuffer, BufferTyped<Float2> positionBuffer, BufferTyped<Float2> velocityBuffer);
+		static void ComputeBoundaryCollisions(ComputeShaders& computeShaders, const Settings& settings, BufferTyped<Float2> positionBuffer, BufferTyped<Float2> velocityBuffer);
+
+	private: // Methods:
+		static void BuildHashGrid(const Settings& settings, ComputeShaders& computeShaders, ScratchData& scratchData, BufferTyped<Float2> positionBuffer, BufferTyped<Float2> velocityBuffer, BufferTyped<Float2> orderedPositionBuffer, BufferTyped<Float2> orderedVelocityBuffer);
+		static void ComputeNeighborFields(const Settings& settings, const Attractor& attractor, ComputeShaders& computeShaders, ScratchData& scratchData, TripleData& tripleData, uint32_t dataIndex, BufferTyped<Float2> positionBuffer, BufferTyped<Float2> velocityBuffer);
 	};
 }

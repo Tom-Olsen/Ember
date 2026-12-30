@@ -10,9 +10,16 @@ namespace fluidDynamics
 {
 	class SphFluid2dCpuSolver
 	{
-	public: // Structs:
+	public: // Enums/Structs:
+		enum class SolverType
+		{
+			leapFrog,
+			velocityVerlet,
+			rungeKutta2
+		};
 		struct Settings
 		{
+			SolverType solverType = SolverType::rungeKutta2;
 			HashGrid2d* pHashGrid = nullptr;	// optional, but recommended.
 			float effectRadius = 0.5f;
 			float mass = 1.0f;
@@ -24,7 +31,7 @@ namespace fluidDynamics
 			float nearPressureRatio = 0.1f;
 			float gravity = 0.5f;
 			float maxVelocity = 5.0f;
-			Bounds fluidBounds = Bounds(Float3::zero, Float3(16.0f, 9.0f, 0.01f));
+			RotatedBounds fluidBounds = RotatedBounds(Float3::zero, Float3(16.0f, 9.0f, 0.01f));
 		};
 		struct Data
 		{
@@ -58,9 +65,13 @@ namespace fluidDynamics
 
 	public: // Methods:
 		// Ordinary Differential Equation Solvers:
-		static void TimeStepLeapFrog(float dt, int timeStep, const Settings& settings, Data& data, const Attractor& attractor);
-		static void TimeStepVelocityVerlet(float dt, const Settings& settings, Data& data, const Attractor& attractor);
-		static void TimeStepRungeKutta2(float dt, const Settings& settings, Data& data, const Attractor& attractor, RungeKutta& rungeKutta);
+		static void TimeStep(float dt, const Settings& settings, const Attractor& attractor, Data& data, RungeKutta& rungeKutta);
+		static void TimeStepLeapFrog(float dt, const Settings& settings, const Attractor& attractor, Data& data);
+		static void TimeStepVelocityVerlet(float dt, const Settings& settings, const Attractor& attractor, Data& data);
+		static void TimeStepRungeKutta2(float dt, const Settings& settings, const Attractor& attractor, Data& data, RungeKutta& rungeKutta);
+
+		// Data management:
+		static void ResetData(Data& data, float initialDistributionRadius, const Float2& initialDistributionPosition);
 
 		// Particle computations:
 		static float Density(int particleIndex, const Settings& settings, const std::vector<Float2>& positions);
@@ -81,5 +92,10 @@ namespace fluidDynamics
 		static void ComputeNormals(const Settings& settings, std::vector<Float2>& normals, const std::vector<Float2>& positions, const std::vector<float>& densities);
 		static void ComputeCurvatures(const Settings& settings, std::vector<float>& curvatures, const std::vector<Float2>& positions, const std::vector<float>& densities, const std::vector<Float2>& normals);
 		static void ComputeForceDensities(const Settings& settings, const Attractor& attractor, std::vector<Float2>& forceDensities, const std::vector<Float2>& positions, const std::vector<float>& densities, const std::vector<float>& nearDensities, const std::vector<Float2>& velocities, const std::vector<Float2>& normals, const std::vector<float>& curvatures);
+
+	private: // Methods:
+		static void BuildHashGrid(const Settings& settings, std::vector<Float2>& positions, std::vector<Float2>& velocities);
+		static void ComputeNeighborFields(const Settings& settings, const Attractor& attractor, Data& data, const std::vector<Float2>& positions, const std::vector<Float2>& velocities);
+		static void ClampVelocity(Float2& velocity, float maxVelocity);
 	};
 }

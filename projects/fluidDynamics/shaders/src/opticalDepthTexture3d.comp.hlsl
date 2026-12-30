@@ -3,7 +3,7 @@
 
 
 
-cbuffer CallValues : register(b300, CALL_SET)
+cbuffer Values : register(b300, CALL_SET)
 {
     float3 lightBoundsMin;
     float3 lightBoundsMax;

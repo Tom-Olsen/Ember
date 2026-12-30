@@ -2,7 +2,7 @@
 
 
 
-cbuffer Values : register(b300, SHADER_SET)
+cbuffer Values : register(b301, CALL_SET)
 {
     float targetDensity;
     float maxVelocity;
@@ -12,11 +12,11 @@ cbuffer Values : register(b300, SHADER_SET)
 
 
 
-StructuredBuffer<float3> positionBuffer : register(t100, SHADER_SET);
-StructuredBuffer<float3> velocityBuffer : register(t101, SHADER_SET);
-StructuredBuffer<float> densityBuffer : register(t102, SHADER_SET);
-StructuredBuffer<float3> normalBuffer : register(t103, SHADER_SET);
-StructuredBuffer<float> curvatureBuffer : register(t104, SHADER_SET);
+StructuredBuffer<float3> positionBuffer : register(t100, CALL_SET);
+StructuredBuffer<float3> velocityBuffer : register(t101, CALL_SET);
+StructuredBuffer<float> densityBuffer : register(t102, CALL_SET);
+StructuredBuffer<float3> normalBuffer : register(t103, CALL_SET);
+StructuredBuffer<float> curvatureBuffer : register(t104, CALL_SET);
 
 
 

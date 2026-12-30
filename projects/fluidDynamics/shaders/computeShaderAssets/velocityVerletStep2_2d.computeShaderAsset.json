@@ -1,0 +1,10 @@
+{
+    "assetId": "7fb7a79f-9f8a-497c-8a16-f99614f25628",
+    "sourcePath": "../src/velocityVerletStep2_2d.comp.hlsl",
+    "binaryPath": "../bin/velocityVerletStep2_2d.comp.spv",
+    "accessRights": {
+        "isAccessible": true,
+        "isDeletable": true,
+        "isMutable": true
+    }
+}

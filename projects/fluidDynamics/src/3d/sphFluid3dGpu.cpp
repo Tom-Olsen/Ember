@@ -164,7 +164,6 @@ namespace fluidDynamics
 	}
 	void SphFluid3dGpu::FixedUpdate()
 	{
-		ApplyGpuSettings();
 		if (m_reset)
 		{
 			DispatchReset();
@@ -183,8 +182,6 @@ namespace fluidDynamics
 		}
 		if (!m_isRunning)
 			return;
-		m_computeShaders.SetAttractorState(m_attractor.state);
-		m_computeShaders.SetAttractorPoint(m_attractor.point);
 		m_tripleBufferState.PublishFinishedWrites();
 
 		// Do multiple iterations of deltaT<=dt if timeScale is bigger 1. Otherwise 1 iteration per FixedUpdate().
@@ -194,10 +191,12 @@ namespace fluidDynamics
 		uint32_t sourceDataIndex = m_tripleBufferState.GetSrcIndex();
 		uint32_t destinationDataIndex = m_tripleBufferState.GetDstIndex();
 		bool physicsDataWritten = false;
+		SphFluid3dGpuSolver::Settings simulationSettings = GetSimulationSettings();
+		SphFluid3dGpuSolver::Attractor simulationAttractor = GetSimulationAttractor();
 		while (restTime > 0.0f)
 		{
 			float deltaT = math::Min(dt, restTime);
-			SphFluid3dGpuSolver::TimeStep(deltaT, m_settings, m_computeShaders, m_scratchData, m_tripleData, sourceDataIndex, destinationDataIndex);
+			SphFluid3dGpuSolver::TimeStep(deltaT, simulationSettings, simulationAttractor, m_computeShaders, m_scratchData, m_tripleData, sourceDataIndex, destinationDataIndex);
 			m_tripleBufferState.CommitWrite(Compute::Physics::GetActiveSessionID());
 			physicsDataWritten = true;
 			sourceDataIndex = m_tripleBufferState.GetSrcIndex();
@@ -242,7 +241,7 @@ namespace fluidDynamics
 		// Reset:
 		if (m_reset)
 			return;
-		ApplyGpuSettings();
+
 		m_tripleBufferState.PublishFinishedWrites();
 
 		// Light color and intensity are read by the shader each frame; optical depth caches the light bounds.
@@ -299,14 +298,24 @@ namespace fluidDynamics
 		{
 			case RenderMode::particles:
 			{
-				m_particleMaterial->SetBuffer("positionBuffer", m_tripleData.positionBuffer.GetBuffer(readDataIndex));
-				m_particleMaterial->SetBuffer("velocityBuffer", m_tripleData.velocityBuffer.GetBuffer(readDataIndex));
-				m_particleMaterial->SetBuffer("densityBuffer", m_tripleData.densityBuffer.GetBuffer(readDataIndex));
-				m_particleMaterial->SetBuffer("normalBuffer", m_tripleData.normalBuffer.GetBuffer(readDataIndex));
-				m_particleMaterial->SetBuffer("curvatureBuffer", m_tripleData.curvatureBuffer.GetBuffer(readDataIndex));
-				ShadowMaterial shadowMaterial = m_particleMaterial->GetShadowMaterial();
-				if (shadowMaterial.IsValid())
-					shadowMaterial->SetBuffer("positionBuffer", m_tripleData.positionBuffer.GetBuffer(readDataIndex));
+				// Passes changed settings on to the particle draw call.
+				if (m_gpuSettingsDirty)
+				{
+					m_callProperties.SetValue("Values", "targetDensity", m_settings.targetDensity);
+					m_callProperties.SetValue("Values", "maxVelocity", m_physicsTimeScale * m_settings.maxVelocity);
+					m_callProperties.SetValue("Values", "colorMode", m_colorMode);
+					m_callProperties.SetValue("Values", "renderWidth", 2.0f * m_visualRadius);
+					if (m_callProperties.HasShadowProperties())
+						m_callProperties.GetShadowProperties().SetValue("Values", "renderWidth", 2.0f * m_visualRadius);
+					m_gpuSettingsDirty = false;
+				}
+				m_callProperties.SetBuffer("positionBuffer", m_tripleData.positionBuffer.GetBuffer(readDataIndex));
+				m_callProperties.SetBuffer("velocityBuffer", m_tripleData.velocityBuffer.GetBuffer(readDataIndex));
+				m_callProperties.SetBuffer("densityBuffer", m_tripleData.densityBuffer.GetBuffer(readDataIndex));
+				m_callProperties.SetBuffer("normalBuffer", m_tripleData.normalBuffer.GetBuffer(readDataIndex));
+				m_callProperties.SetBuffer("curvatureBuffer", m_tripleData.curvatureBuffer.GetBuffer(readDataIndex));
+				if (m_callProperties.HasShadowProperties())
+					m_callProperties.GetShadowProperties().SetBuffer("positionBuffer", m_tripleData.positionBuffer.GetBuffer(readDataIndex));
 				DrawData drawData(localToWorld, m_particleMesh, m_particleMaterial, m_particleCount, InstanceBuffer(), true, true);
 				Renderer::DrawMesh(drawData, m_callProperties);
 				break;
@@ -334,21 +343,24 @@ namespace fluidDynamics
 					fluidToLightMatrix = simulationToLightMatrix * fluidToSimulationMatrix;
 				}
 
-            	// Set shader values and bind textures:
-				m_volumeRaycastMaterial->SetValue("Values", "fluidSize", fluidBounds.localBounds.GetSize());
-				m_volumeRaycastMaterial->SetValue("Values", "absorption", m_volumetricDensityAbsorption);
-				m_volumeRaycastMaterial->SetValue("Values", "fluidToLightMatrix", fluidToLightMatrix);
-				m_volumeRaycastMaterial->SetValue("Values", "renderVolumetricLight", static_cast<int>(renderVolumetricLight));
-				m_volumeRaycastMaterial->SetTexture("densityTexture", m_tripleData.densityTexture3d[readDataIndex]);
-				m_volumeRaycastMaterial->SetTexture("opticalDepthTexture", m_tripleData.opticalDepthTexture3d[readDataIndex]);
-
             	// Draw density cube mesh:
 				Float4x4 densityCubeLocalToWorld = localToWorld
 					* Float4x4::Translate(fluidBounds.localBounds.center)
 					* fluidBounds.GetRotation4x4()
 					* Float4x4::Scale(fluidBounds.localBounds.GetSize());
 				DrawData drawData(densityCubeLocalToWorld, m_volumetricDensityCube, m_volumeRaycastMaterial, false, false);
-				Renderer::DrawMesh(drawData);
+				CallProperties callProperties = Renderer::DrawMesh(drawData);
+
+				// Set shader values and bind textures:
+				callProperties.SetValue("Values", "fluidSize", fluidBounds.localBounds.GetSize());
+				callProperties.SetValue("Values", "absorption", m_volumetricDensityAbsorption);
+				callProperties.SetValue("Values", "fluidToLightMatrix", fluidToLightMatrix);
+				callProperties.SetValue("Values", "renderVolumetricLight", static_cast<int>(renderVolumetricLight));
+				callProperties.SetValue("Values", "rayStepLengthSimulation", m_volumetricDensityRayStepLength);
+				callProperties.SetValue("Values", "scattering", m_volumetricScattering);
+				callProperties.SetValue("Values", "volumetricLightMultiplier", m_volumetricLightMultiplier);
+				callProperties.SetTexture("densityTexture", m_tripleData.densityTexture3d[readDataIndex]);
+				callProperties.SetTexture("opticalDepthTexture", m_tripleData.opticalDepthTexture3d[readDataIndex]);
 				break;
 			}
 			case RenderMode::water:
@@ -360,16 +372,16 @@ namespace fluidDynamics
 				Float3 fluidHalfSize = 0.5f * fluidBounds.localBounds.GetSize();
 
 				CallProperties callProperties = Compute::PostRender::DispatchPostProcessingShader(m_waterComputeShader, Uint3(emberCore::Renderer::GetRenderWidth(), emberCore::Renderer::GetRenderHeight(), 1));
-				callProperties.SetValue("CallValues", "worldToFluidMatrix", fluidToWorld.Inverse());
-				callProperties.SetValue("CallValues", "fluidBoundsMin", -fluidHalfSize);
-				callProperties.SetValue("CallValues", "fluidBoundsMax", fluidHalfSize);
-				callProperties.SetValue("CallValues", "surfaceDensity", m_waterSurfaceDensity);
-				callProperties.SetValue("CallValues", "indexOfRefraction", m_waterIndexOfRefraction);
-				callProperties.SetValue("CallValues", "absorption", m_waterAbsorption);
-				callProperties.SetValue("CallValues", "stepCount", static_cast<int>(m_waterStepCount));
-				callProperties.SetValue("CallValues", "refinementStepCount", static_cast<int>(m_waterRefinementStepCount));
-				callProperties.SetValue("CallValues", "stepLength", m_waterStepLength);
-				callProperties.SetValue("CallValues", "surfaceInteractions", static_cast<int>(m_waterSurfaceInteractions));
+				callProperties.SetValue("Values", "worldToFluidMatrix", fluidToWorld.Inverse());
+				callProperties.SetValue("Values", "fluidBoundsMin", -fluidHalfSize);
+				callProperties.SetValue("Values", "fluidBoundsMax", fluidHalfSize);
+				callProperties.SetValue("Values", "surfaceDensity", m_waterSurfaceDensity);
+				callProperties.SetValue("Values", "indexOfRefraction", m_waterIndexOfRefraction);
+				callProperties.SetValue("Values", "absorption", m_waterAbsorption);
+				callProperties.SetValue("Values", "stepCount", static_cast<int>(m_waterStepCount));
+				callProperties.SetValue("Values", "refinementStepCount", static_cast<int>(m_waterRefinementStepCount));
+				callProperties.SetValue("Values", "stepLength", m_waterStepLength);
+				callProperties.SetValue("Values", "surfaceInteractions", static_cast<int>(m_waterSurfaceInteractions));
 				callProperties.SetTexture("densityTexture", m_tripleData.densityTexture3d[readDataIndex]);
 				callProperties.SetTexture("environmentMap", m_environmentMap);
 				break;
@@ -403,11 +415,7 @@ namespace fluidDynamics
 	}
 	void SphFluid3dGpu::SetUseHashGridOptimization(bool useGridOptimization)
 	{
-		if (m_settings.useHashGridOptimization != useGridOptimization)
-		{
-			m_settings.useHashGridOptimization = useGridOptimization;
-			m_gpuSettingsDirty = true;
-		}
+		m_settings.useHashGridOptimization = useGridOptimization;
 	}
 	void SphFluid3dGpu::SetFluidBounds(const RotatedBounds& bounds)
 	{
@@ -455,7 +463,6 @@ namespace fluidDynamics
 		if (m_particleCount != particleCount)
 		{
 			m_particleCount = particleCount;
-			m_gpuSettingsDirty = true;
 			m_reset = true;
 		}
 	}
@@ -479,41 +486,24 @@ namespace fluidDynamics
 	void SphFluid3dGpu::SetEffectRadius(float effectRadius)
 	{
 		effectRadius = math::Max(1e-4f, effectRadius);
-		if (m_settings.effectRadius != effectRadius)
-		{
-			m_settings.effectRadius = effectRadius;
-			m_gpuSettingsDirty = true;
-		}
+		m_settings.effectRadius = effectRadius;
 	}
 	void SphFluid3dGpu::SetMass(float mass)
 	{
 		mass = math::Max(1e-4f, mass);
-		if (m_settings.mass != mass)
-		{
-			m_settings.mass = mass;
-			m_gpuSettingsDirty = true;
-		}
+		m_settings.mass = mass;
 	}
 	void SphFluid3dGpu::SetViscosity(float viscosity)
 	{
-		if (m_settings.viscosity != viscosity)
-		{
-			m_settings.viscosity = viscosity;
-			m_gpuSettingsDirty = true;
-		}
+		m_settings.viscosity = viscosity;
 	}
 	void SphFluid3dGpu::SetSurfaceTension(float surfaceTension)
 	{
-		if (m_settings.surfaceTension != surfaceTension)
-		{
-			m_settings.surfaceTension = surfaceTension;
-			m_gpuSettingsDirty = true;
-		}
+		m_settings.surfaceTension = surfaceTension;
 	}
 	void SphFluid3dGpu::SetCollisionDampening(float collisionDampening)
 	{
-		if (m_settings.collisionDampening != collisionDampening)
-			m_settings.collisionDampening = collisionDampening;
+		m_settings.collisionDampening = collisionDampening;
 	}
 	void SphFluid3dGpu::SetTargetDensity(float targetDensity)
 	{
@@ -526,20 +516,12 @@ namespace fluidDynamics
 	}
 	void SphFluid3dGpu::SetPressureMultiplier(float pressureMultiplier)
 	{
-		if (m_settings.pressureMultiplier != pressureMultiplier)
-		{
-			m_settings.pressureMultiplier = pressureMultiplier;
-			m_gpuSettingsDirty = true;
-		}
+		m_settings.pressureMultiplier = pressureMultiplier;
 	}
 	void SphFluid3dGpu::SetNearPressureRatio(float nearPressureRatio)
 	{
 		nearPressureRatio = math::Max(0.0f, nearPressureRatio);
-		if (m_settings.nearPressureRatio != nearPressureRatio)
-		{
-			m_settings.nearPressureRatio = nearPressureRatio;
-			m_gpuSettingsDirty = true;
-		}
+		m_settings.nearPressureRatio = nearPressureRatio;
 	}
 	void SphFluid3dGpu::SetMaxVelocity(float maxVelocity)
 	{
@@ -553,11 +535,7 @@ namespace fluidDynamics
     // Forces:
 	void SphFluid3dGpu::SetGravity(float gravity)
 	{
-		if (m_settings.gravity != gravity)
-		{
-			m_settings.gravity = gravity;
-			m_gpuSettingsDirty = true;
-		}
+		m_settings.gravity = gravity;
 	}
 	void SphFluid3dGpu::SetAttractorRadius(float attractorRadius)
 	{
@@ -567,17 +545,12 @@ namespace fluidDynamics
 			m_attractor.radius = attractorRadius;
 			if (!m_attractorSphereMesh.IsEmpty())
 				UpdateAttractorSphereMesh();
-			m_gpuSettingsDirty = true;
 		}
 	}
 	void SphFluid3dGpu::SetAttractorStrength(float attractorStrength)
 	{
 		attractorStrength = math::Max(1e-4f, attractorStrength);
-		if (m_attractor.strength != attractorStrength)
-		{
-			m_attractor.strength = attractorStrength;
-			m_gpuSettingsDirty = true;
-		}
+		m_attractor.strength = attractorStrength;
 	}
 	void SphFluid3dGpu::SetAttractorState(int attractorState)
 	{
@@ -628,11 +601,7 @@ namespace fluidDynamics
 	void SphFluid3dGpu::SetVolumetricDensityRayStepLength(float volumetricDensityRayStepLength)
 	{
 		volumetricDensityRayStepLength = math::Max(1e-4f, volumetricDensityRayStepLength);
-		if (m_volumetricDensityRayStepLength != volumetricDensityRayStepLength)
-		{
-			m_volumetricDensityRayStepLength = volumetricDensityRayStepLength;
-			m_gpuSettingsDirty = true;
-		}
+		m_volumetricDensityRayStepLength = volumetricDensityRayStepLength;
 	}
 	void SphFluid3dGpu::SetVolumetricDensityAbsorption(float volumetricDensityAbsorption)
 	{
@@ -649,18 +618,13 @@ namespace fluidDynamics
 		if (m_volumetricScattering != scattering)
 		{
 			m_volumetricScattering = scattering;
-			m_gpuSettingsDirty = true;
 			m_pendingRenderRefresh = true;
 		}
 	}
 	void SphFluid3dGpu::SetVolumetricLightMultiplier(float volumetricLightMultiplier)
 	{
 		volumetricLightMultiplier = math::Max(0.0f, volumetricLightMultiplier);
-		if (m_volumetricLightMultiplier != volumetricLightMultiplier)
-		{
-			m_volumetricLightMultiplier = volumetricLightMultiplier;
-			m_gpuSettingsDirty = true;
-		}
+		m_volumetricLightMultiplier = volumetricLightMultiplier;
 	}
 	void SphFluid3dGpu::SetRenderVolumetricLight(bool renderVolumetricLight)
 	{
@@ -1010,40 +974,28 @@ namespace fluidDynamics
 		}
 	}
 
+	// Simulation:
+	SphFluid3dGpuSolver::Settings SphFluid3dGpu::GetSimulationSettings() const
+	{
+		SphFluid3dGpuSolver::Settings settings = m_settings;
+		settings.viscosity *= m_physicsTimeScale;
+		settings.surfaceTension *= m_physicsTimeScale * m_physicsTimeScale;
+		settings.pressureMultiplier *= m_physicsTimeScale * m_physicsTimeScale;
+		settings.gravity *= m_physicsTimeScale * m_physicsTimeScale;
+		settings.maxVelocity *= m_physicsTimeScale;
+		return settings;
+	}
+	SphFluid3dGpuSolver::Attractor SphFluid3dGpu::GetSimulationAttractor() const
+	{
+		SphFluid3dGpuSolver::Attractor attractor = m_attractor;
+		attractor.strength *= m_physicsTimeScale * m_physicsTimeScale;
+		return attractor;
+	}
+
 	// Reset and rendering:
 	void SphFluid3dGpu::UpdateAttractorSphereMesh()
 	{
 		m_attractorSphereMesh = MeshGenerator::CubeSphere(m_attractor.radius, 3, "attractorSphere");
-	}
-	void SphFluid3dGpu::ApplyGpuSettings()
-	{
-		// Copying settings must not write to borrowed shader and material bindings.
-		if (!m_gpuSettingsDirty)
-			return;
-
-		m_computeShaders.SetUseHashGridOptimization(m_settings.useHashGridOptimization);
-		const int hashGridSize = math::NextPrimeAbove(2 * m_particleCount);
-		m_computeShaders.SetHashGridSize(hashGridSize);
-		m_computeShaders.SetEffectRadius(m_settings.effectRadius);
-		m_computeShaders.SetMass(m_settings.mass);
-		m_computeShaders.SetViscosity(m_physicsTimeScale * m_settings.viscosity);
-		m_computeShaders.SetSurfaceTension(m_physicsTimeScale * m_physicsTimeScale * m_settings.surfaceTension);
-		m_computeShaders.SetTargetDensity(m_settings.targetDensity);
-		m_particleMaterial->SetValue("Values", "targetDensity", m_settings.targetDensity);
-		m_computeShaders.SetPressureMultiplier(m_physicsTimeScale * m_physicsTimeScale * m_settings.pressureMultiplier);
-		m_computeShaders.SetNearPressureRatio(m_settings.nearPressureRatio);
-		m_computeShaders.SetMaxVelocity(m_physicsTimeScale * m_settings.maxVelocity);
-		m_particleMaterial->SetValue("Values", "maxVelocity", m_physicsTimeScale * m_settings.maxVelocity);
-		m_computeShaders.SetGravity(m_physicsTimeScale * m_physicsTimeScale * m_settings.gravity);
-		m_computeShaders.SetAttractorRadius(m_attractor.radius);
-		m_computeShaders.SetAttractorStrength(m_physicsTimeScale * m_physicsTimeScale * m_attractor.strength);
-		m_particleMaterial->SetValue("Values", "colorMode", m_colorMode);
-		m_particleMaterial->SetValue("Values", "renderWidth", 2.0f * m_visualRadius);
-		m_particleMaterial->GetShadowMaterial()->SetValue("Values", "renderWidth", 2.0f * m_visualRadius);
-		m_volumeRaycastMaterial->SetValue("Values", "rayStepLengthSimulation", m_volumetricDensityRayStepLength);
-		m_volumeRaycastMaterial->SetValue("Values", "scattering", m_volumetricScattering);
-		m_volumeRaycastMaterial->SetValue("Values", "volumetricLightMultiplier", m_volumetricLightMultiplier);
-		m_gpuSettingsDirty = false;
 	}
 	void SphFluid3dGpu::DispatchReset()
 	{
@@ -1104,7 +1056,7 @@ namespace fluidDynamics
 		Compute::DispatchBarrierWaitStorageWriteBeforeReadWrite(computeShaders.computeType, computeShaders.sessionID);
 		m_tripleData.fluidBounds[dataIndex] = m_settings.fluidBounds;
 		m_tripleData.extinctionCoefficients[dataIndex] = Float3(m_volumetricDensityAbsorption) + m_volumetricScattering;
-		SphFluid3dGpuSolver::ComputeDensityTexture3d(computeShaders, m_scratchData, m_tripleData, dataIndex);
+		SphFluid3dGpuSolver::ComputeDensityTexture3d(computeShaders, m_settings, m_scratchData, m_tripleData, dataIndex);
 		RotatedBounds lightBounds;
 		if (m_renderVolumetricLight && TryGetDirectionalLightBounds(lightBounds))
 		{

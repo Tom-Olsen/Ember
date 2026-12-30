@@ -237,9 +237,12 @@ namespace fluidDynamics
 		void UpdateBenchmark();
 		void EndBenchmark();
 
+		// Simulation:
+		SphFluid3dGpuSolver::Settings GetSimulationSettings() const;	// settings scaled by the physics time scale.
+		SphFluid3dGpuSolver::Attractor GetSimulationAttractor() const;
+
 		// Reset and rendering:
 		void UpdateAttractorSphereMesh();
-		void ApplyGpuSettings();
 		void DispatchReset();
 		void RefreshRenderData();
 		void DispatchVolumetricRenderData(SphFluid3dGpuSolver::ComputeShaders& computeShaders, uint32_t dataIndex);

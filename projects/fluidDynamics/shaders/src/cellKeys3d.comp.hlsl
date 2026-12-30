@@ -3,7 +3,7 @@
 
 
 
-cbuffer Values : register(b300, SHADER_SET)
+cbuffer Values : register(b300, CALL_SET)
 {
     float effectRadius;
     uint hashGridSize; // ~2*particleCount

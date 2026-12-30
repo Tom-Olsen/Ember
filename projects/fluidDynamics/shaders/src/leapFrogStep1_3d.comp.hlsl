@@ -2,7 +2,7 @@
 
 
 
-cbuffer CallValues : register(b301, CALL_SET)
+cbuffer Values : register(b300, CALL_SET)
 {
     float dt;
 };

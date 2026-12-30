@@ -1,11 +1,11 @@
 #include "fragmentShaderCommon.hlsli"
 #include "vertexShaderCommon.hlsli"
-Texture3D<float> densityTexture : register(t100, SHADER_SET);
-Texture3D<float4> opticalDepthTexture : register(t101, SHADER_SET);
+Texture3D<float> densityTexture : register(t100, CALL_SET);
+Texture3D<float4> opticalDepthTexture : register(t101, CALL_SET);
 
 
 
-cbuffer Values : register(b300, SHADER_SET)
+cbuffer Values : register(b300, CALL_SET)
 {
     float3 fluidSize;
     float absorption;

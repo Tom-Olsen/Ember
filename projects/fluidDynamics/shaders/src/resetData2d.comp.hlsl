@@ -2,10 +2,11 @@
 
 
 
-cbuffer CallValues : register(b300, CALL_SET)
+cbuffer Values : register(b300, CALL_SET)
 {
     uint hashGridSize; // 2 * particleCount rounded up to next prime.
     float initialDistributionRadius;
+    float2 initialDistributionPosition;
 };
 RWStructuredBuffer<uint> cellKeyBuffer : register(u200, CALL_SET);
 RWStructuredBuffer<uint> startIndexBuffer : register(u201, CALL_SET);
@@ -28,11 +29,41 @@ RWStructuredBuffer<float2> tempBuffer7 : register(u217, CALL_SET);
 
 
 
+uint SquareParticleCount(uint shellRadius)
+{
+    uint width = 2 * shellRadius + 1;
+    return width * width;
+}
+int2 SquareShellPosition(uint index)
+{
+    uint shellRadius = 0;
+    while (SquareParticleCount(shellRadius) <= index)
+        shellRadius++;
+
+    if (shellRadius == 0)
+        return int2(0, 0);
+
+    uint width = 2 * shellRadius + 1;
+    uint localIndex = index - SquareParticleCount(shellRadius - 1);
+    int radius = int(shellRadius);
+
+    if (localIndex < 2 * width)
+    {
+        int y = (localIndex < width) ? -radius : radius;
+        return int2(int(localIndex % width) - radius, y);
+    }
+
+    localIndex -= 2 * width;
+    uint edgeWidth = width - 2;
+    int x = (localIndex < edgeWidth) ? -radius : radius;
+    return int2(x, int(localIndex % edgeWidth) - radius + 1);
+}
+
+
+
 [numthreads(128, 1, 1)]
 void main(uint3 threadID : SV_DispatchThreadID)
 {
-    float goldenAngleRadians = math_PI * (sqrt(5.0f) - 1.0f);
-    
     uint index = threadID.x;
     if (index < pc.threadCount.x)
     {
@@ -43,10 +74,12 @@ void main(uint3 threadID : SV_DispatchThreadID)
             startIndexBuffer[index + 2 * pc.threadCount.x] = -1;
         sortPermutationBuffer[index] = -1;
         
-        float r = index / (pc.threadCount.x - 1.0f) * initialDistributionRadius;
-        float angleRadians = goldenAngleRadians * index;
-        positionBuffer[index] = r * float2(cos(angleRadians), sin(angleRadians));
-        
+        uint outerShellRadius = 0;
+        while (SquareParticleCount(outerShellRadius) < pc.threadCount.x)
+            outerShellRadius++;
+        float spacing = (outerShellRadius > 0) ? initialDistributionRadius / outerShellRadius : 0.0f;
+        positionBuffer[index] = initialDistributionPosition + spacing * float2(SquareShellPosition(index));
+
         velocityBuffer[index] = float2(0, 0);
         densityBuffer[index] = 0.0f;
         normalBuffer[index] = float2(0, 0);

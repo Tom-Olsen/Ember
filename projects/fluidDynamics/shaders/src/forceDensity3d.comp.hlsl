@@ -4,7 +4,7 @@
 
 
 
-cbuffer Values : register(b300, SHADER_SET)
+cbuffer Values : register(b300, CALL_SET)
 {
     // General parameters:
     // particleCount = pc.threadCount.x
