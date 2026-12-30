@@ -34,6 +34,7 @@ namespace emberEcs
 		ComponentHandle<T> FindCopy(ComponentHandle<T> source) const;
 		template<typename T>
 		emberCore::ResourceHandle<T> FindCopy(emberCore::ResourceHandle<T> source) const;
+		const emberCore::ResourceMap& GetResourceMap() const;
 
 		// Property copying:
 		EntityHandle Remap(EntityHandle source) const;

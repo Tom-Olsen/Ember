@@ -21,6 +21,7 @@ namespace emberCore
 {
 	// Forward declarations:
 	class Compute;
+	class ResourceMap;
 	class StorageBuffer;
 
 
@@ -63,6 +64,7 @@ namespace emberCore
 
 		// Copy:
 		CallProperties Copy() const;
+		CallProperties Copy(const ResourceMap& resourceMap) const;	// bound textures and buffers are redirected to their copies.
 
 		// Setters:
 		void SetTexture(const std::string& name, Texture texture);
@@ -157,6 +159,7 @@ namespace emberCore
 		// Binding access:
 		void ValidateCallDescriptorSetBinding() const;
 		void SetShadowProperties(CallProperties&& shadowProperties);
+		void RemapBindings(const ResourceMap& resourceMap);
 		emberBackendInterface::IDescriptorSetBinding* GetCallInterfaceHandle();
 		emberBackendInterface::IDescriptorSetBinding* GetValidCallInterfaceHandle() const;
 		emberBackendInterface::IDescriptorSetBinding* GetWriteBinding() const;

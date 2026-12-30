@@ -121,7 +121,12 @@ namespace vulkanRendererBackend
 		// Descriptor layout at shader execution time; does not transition the image.
 		void SetTexture(const std::string& name, emberBackendInterface::ITexture* pTexture, VkImageLayout descriptorLayout);
 		void SetBuffer(const std::string& name, emberBackendInterface::IBuffer* pBuffer) override;
-		
+
+		// Resource replacement:
+		// Replaces each bound resource that is a key by its value. A nullptr value restores the default binding.
+		void ReplaceTextures(const std::unordered_map<emberBackendInterface::ITexture*, emberBackendInterface::ITexture*>& replacements) override;
+		void ReplaceBuffers(const std::unordered_map<emberBackendInterface::IBuffer*, emberBackendInterface::IBuffer*>& replacements) override;
+
 		// Uniform Buffer Setters:
 		// Simple members:
 		void SetInt(const std::string& bufferName, const std::string& memberName, int value) override;
@@ -223,6 +228,8 @@ namespace vulkanRendererBackend
 		void InitDefaultState();
 		Texture* ResolveTextureBinding(uint32_t binding);
 		Buffer* ResolveBufferBinding(uint32_t binding);
+		Texture* StageDefaultTexture(uint32_t binding);
+		Buffer* StageDefaultBuffer(uint32_t binding);
 
 		// Descriptor Set management:
 		void CreateDescriptorSets();

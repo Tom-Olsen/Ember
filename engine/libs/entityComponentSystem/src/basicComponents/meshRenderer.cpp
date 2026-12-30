@@ -16,7 +16,7 @@ namespace emberEcs
 	// Public Methods:
 	MeshRenderer::SubmeshProperties MeshRenderer::SubmeshProperties::Copy(const CopyContext& context) const
 	{
-		return {context.Remap(material), callProperties.Copy()};
+		return {context.Remap(material), callProperties.Copy(context.GetResourceMap())};
 	}
 
 

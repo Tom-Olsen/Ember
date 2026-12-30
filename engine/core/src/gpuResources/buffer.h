@@ -32,6 +32,7 @@ namespace emberCore
 		friend class Compute;
 		friend class InstanceBufferResource;
 		friend class Renderer;
+		friend class ResourceMap;
 		friend class Shader;
 
 	public: // Types:

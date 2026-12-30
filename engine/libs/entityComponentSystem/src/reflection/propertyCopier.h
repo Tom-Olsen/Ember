@@ -19,13 +19,17 @@ namespace emberEcs
 	private: // Members:
 		// These bools determine which copy path gets taken by a property:
 		static constexpr bool s_hasContextCopy = requires(const T& value, const CopyContext& context) { { value.Copy(context) } -> std::same_as<T>; };
+		static constexpr bool s_hasResourceMapCopy = requires(const T& value, const emberCore::ResourceMap& resourceMap) { { value.Copy(resourceMap) } -> std::same_as<T>; };
 		static constexpr bool s_hasCopy = requires(const T& value) { { value.Copy() } -> std::same_as<T>; };
 
 	public: // Methods:
-		static T Copy(const T& source, const CopyContext& context) requires (s_hasContextCopy || s_hasCopy || std::is_copy_constructible_v<T>)
+		static T Copy(const T& source, const CopyContext& context)
+		requires (s_hasContextCopy || s_hasResourceMapCopy || s_hasCopy || std::is_copy_constructible_v<T>)
 		{
 			if constexpr (s_hasContextCopy)
 				return source.Copy(context);
+			else if constexpr (s_hasResourceMapCopy)
+				return source.Copy(context.GetResourceMap());
 			else if constexpr (s_hasCopy)
 				return source.Copy();
 			else
@@ -73,7 +77,7 @@ namespace emberEcs
 
 
 
-	// Concept that checks if T is copyable at all, be it via .Copy(context), .Copy() or default copy construction:
+	// Concept that checks if T is copyable at all, be it via .Copy(context), .Copy(resourceMap), .Copy() or default copy construction:
 	template<typename T>
 	concept CopyableProperty = requires(const T& value, const CopyContext& context)
 	{

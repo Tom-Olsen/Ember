@@ -6,6 +6,7 @@
 #include "iMaterial.h"
 #include "logger.h"
 #include "material.h"
+#include "resourceMap.h"
 #include "shadowMaterial.h"
 #include "texture.h"
 #include <stdexcept>
@@ -88,6 +89,12 @@ namespace emberCore
 			copy.m_bindingState = m_bindingState;
 		if (m_pShadowProperties != nullptr)
 			copy.m_pShadowProperties = std::make_unique<CallProperties>(m_pShadowProperties->Copy());
+		return copy;
+	}
+	CallProperties CallProperties::Copy(const ResourceMap& resourceMap) const
+	{
+		CallProperties copy = Copy();
+		copy.RemapBindings(resourceMap);
 		return copy;
 	}
 
@@ -472,6 +479,13 @@ namespace emberCore
 			return;
 		}
 		m_pShadowProperties = std::make_unique<CallProperties>(std::move(shadowProperties));
+	}
+	void CallProperties::RemapBindings(const ResourceMap& resourceMap)
+	{
+		if (m_pICallDescriptorSetBinding != nullptr)
+			resourceMap.RemapBindings(*m_pICallDescriptorSetBinding);
+		if (m_pShadowProperties != nullptr)
+			m_pShadowProperties->RemapBindings(resourceMap);
 	}
 	emberBackendInterface::IDescriptorSetBinding* CallProperties::GetCallInterfaceHandle()
 	{

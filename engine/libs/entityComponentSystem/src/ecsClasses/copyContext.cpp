@@ -11,6 +11,10 @@ namespace emberEcs
 		const auto it = m_entities.find(source);
 		return it != m_entities.end() ? it->second : EntityHandle();
 	}
+	const emberCore::ResourceMap& CopyContext::GetResourceMap() const
+	{
+		return m_resources;
+	}
 
 
 

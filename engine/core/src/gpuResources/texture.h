@@ -39,6 +39,7 @@ namespace emberCore
 		friend class AssetLibrary;
 		friend class CallProperties;
 		friend class Gui;
+		friend class ResourceMap;
 		friend class Shader;
 
 	public: // Types:

@@ -1,5 +1,9 @@
 #pragma once
+#include "buffer.h"
+#include "iDescriptorSetBinding.h"
 #include "resourceHandle.h"
+#include "texture.h"
+#include <concepts>
 #include <cstddef>
 #include <cstdint>
 #include <functional>
@@ -46,6 +50,8 @@ namespace emberCore
 
 	private: // Members:
 		std::unordered_map<Key, Key, KeyHash> m_sourceToCopyMap;
+		std::unordered_map<Texture, Texture> m_textures;	// source to copy, used by RemapBindings().
+		std::unordered_map<Buffer, Buffer> m_buffers;		// source to copy, used by RemapBindings().
 
 	public: // Methods:
 		// Setters:
@@ -53,6 +59,10 @@ namespace emberCore
 		void Add(T& source, T& copy)
 		{
 			m_sourceToCopyMap.insert_or_assign(ToKey(ResourceHandle<T>(source)), ToKey(ResourceHandle<T>(copy)));
+			if constexpr (std::same_as<typename T::ResourceFamily, TextureResource>)
+				m_textures.insert_or_assign(ResourceHandle<T>(source), ResourceHandle<T>(copy));
+			else if constexpr (std::same_as<typename T::ResourceFamily, BufferResource>)
+				m_buffers.insert_or_assign(ResourceHandle<T>(source), ResourceHandle<T>(copy));
 		}
 
 		// Lookup:
@@ -71,6 +81,26 @@ namespace emberCore
 			if (copy == ResourceHandle<T>())
 				return source.IsValid() ? source : ResourceHandle<T>();
 			return copy;
+		}
+
+		// Shader bindings:
+		// Redirects bound textures and buffers to their copies. If a copy is empty its binding falls back to the default.
+		// Bindings only know the backend resources, so these are looked up here.
+		void RemapBindings(emberBackendInterface::IDescriptorSetBinding& descriptorSetBinding) const
+		{
+			std::unordered_map<emberBackendInterface::ITexture*, emberBackendInterface::ITexture*> textureReplacements;
+			for (const auto& [source, copy] : m_textures)
+				if (source.IsValidAndNotEmpty())	// empty resources cannot be bound.
+					textureReplacements.emplace(source->GetInterfaceHandle(), copy.IsValidAndNotEmpty() ? copy->GetInterfaceHandle() : nullptr);
+			if (!textureReplacements.empty())
+				descriptorSetBinding.ReplaceTextures(textureReplacements);
+
+			std::unordered_map<emberBackendInterface::IBuffer*, emberBackendInterface::IBuffer*> bufferReplacements;
+			for (const auto& [source, copy] : m_buffers)
+				if (source.IsValidAndNotEmpty())	// empty resources cannot be bound.
+					bufferReplacements.emplace(source->GetInterfaceHandle(), copy.IsValidAndNotEmpty() ? copy->GetInterfaceHandle() : nullptr);
+			if (!bufferReplacements.empty())
+				descriptorSetBinding.ReplaceBuffers(bufferReplacements);
 		}
 
 	private: // Methods:

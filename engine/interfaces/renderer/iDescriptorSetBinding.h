@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <memory>
 #include <string>
+#include <unordered_map>
 
 
 
@@ -29,6 +30,11 @@ namespace emberBackendInterface
         //virtual void SetSampler(const std::string& name, vulkanRendererBackend::Sampler* pSampler) = 0;
         virtual void SetTexture(const std::string& name, ITexture* pTexture2d) = 0;
         virtual void SetBuffer(const std::string& name, IBuffer* pStorageBuffer) = 0;
+
+        // Resource replacement:
+        // Replaces each bound resource that is a key of the map by its value. A nullptr value restores the default binding.
+        virtual void ReplaceTextures(const std::unordered_map<ITexture*, ITexture*>& replacements) = 0;
+        virtual void ReplaceBuffers(const std::unordered_map<IBuffer*, IBuffer*>& replacements) = 0;
 
         // Setters:
 		// Simple members:

@@ -195,6 +195,37 @@ namespace vulkanRendererBackend
 
 
 
+	// Resource replacement:
+	// Each bound resource that is a key of the map is replaced by its value. A nullptr value restores the default binding.
+	void DescriptorSetBinding::ReplaceTextures(const std::unordered_map<emberBackendInterface::ITexture*, emberBackendInterface::ITexture*>& replacements)
+	{
+		for (const auto& [binding, textureBinding] : m_textureStagingMap)
+		{
+			auto it = replacements.find(textureBinding.textureHandle.TryGet());
+			if (it == replacements.end())
+				continue;
+			if (it->second != nullptr)
+				StageTexture(m_bindingNames.at(binding), it->second, textureBinding.descriptorLayout);
+			else
+				StageDefaultTexture(binding);
+		}
+	}
+	void DescriptorSetBinding::ReplaceBuffers(const std::unordered_map<emberBackendInterface::IBuffer*, emberBackendInterface::IBuffer*>& replacements)
+	{
+		for (const auto& [binding, bufferHandle] : m_bufferStagingMap)
+		{
+			auto it = replacements.find(bufferHandle.TryGet());
+			if (it == replacements.end())
+				continue;
+			if (it->second != nullptr)
+				SetBuffer(m_bindingNames.at(binding), it->second);
+			else
+				StageDefaultBuffer(binding);
+		}
+	}
+
+
+
 	// Uniform Buffer Setters:
 	// Simple members:
 	void DescriptorSetBinding::SetInt(const std::string& bufferName, const std::string& memberName, int value)
@@ -655,18 +686,24 @@ namespace vulkanRendererBackend
 		TextureBinding& textureBinding = m_textureStagingMap.at(binding);
 		if (Texture* pTexture = textureBinding.textureHandle.TryGet())
 			return pTexture;
-
-		const TextureBinding& defaultTextureBinding = m_defaultTextureStagingMap.at(binding);
-		Texture* pDefaultTexture = defaultTextureBinding.textureHandle.Get();
-		StageTexture(m_bindingNames.at(binding), pDefaultTexture, defaultTextureBinding.descriptorLayout);
-		return pDefaultTexture;
+		return StageDefaultTexture(binding);
 	}
 	Buffer* DescriptorSetBinding::ResolveBufferBinding(uint32_t binding)
 	{
 		BufferHandle& bufferHandle = m_bufferStagingMap.at(binding);
 		if (Buffer* pBuffer = bufferHandle.TryGet())
 			return pBuffer;
-
+		return StageDefaultBuffer(binding);
+	}
+	Texture* DescriptorSetBinding::StageDefaultTexture(uint32_t binding)
+	{
+		const TextureBinding& defaultTextureBinding = m_defaultTextureStagingMap.at(binding);
+		Texture* pDefaultTexture = defaultTextureBinding.textureHandle.Get();
+		StageTexture(m_bindingNames.at(binding), pDefaultTexture, defaultTextureBinding.descriptorLayout);
+		return pDefaultTexture;
+	}
+	Buffer* DescriptorSetBinding::StageDefaultBuffer(uint32_t binding)
+	{
 		Buffer* pDefaultBuffer = m_defaultBufferStagingMap.at(binding).Get();
 		SetBuffer(m_bindingNames.at(binding), pDefaultBuffer);
 		return pDefaultBuffer;
