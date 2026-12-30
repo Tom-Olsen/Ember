@@ -140,7 +140,8 @@ public:
 
 Without `Serializable()` the `ForwardMaterialResource` of the copy starts empty, and you have to fill it yourself, for example in `OnCreate()`.
 You can also own resources in a `std::vector`, `std::array` or `std::optional`.
-In a copied vector the elements already exist, even without `Serializable()`, so assign to them instead of adding new ones.
+Without `Serializable()` a copied vector or optional only contains what your constructor put in there, just like any other property.
+Handles from elsewhere to the missing elements are cleared and you get a warning, so use `Serializable()` if you want to keep them.
 Resources inside your own types are not found, so register each of them as a separate property.
 
 You do not have to reconnect anything yourself.

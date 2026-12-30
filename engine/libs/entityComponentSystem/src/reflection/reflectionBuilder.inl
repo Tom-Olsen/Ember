@@ -279,7 +279,7 @@ namespace emberEcs
 	}
 	template<typename T>
 	template<auto Member>
-	inline bool ReflectionBuilder<T>::MapMemberResources(entt::meta_any& source, entt::meta_any& destination, emberCore::ResourceMap& resourceMap)
+	inline bool ReflectionBuilder<T>::MapMemberResources(entt::meta_any& source, entt::meta_any& destination, const std::string& ownerName, emberCore::ResourceMap& resourceMap)
 	{
 		// Retrieve typed component pointers from the type-erased meta_any wrappers:
 		T* pSource = source.try_cast<T>();
@@ -288,7 +288,7 @@ namespace emberEcs
 			return false;
 
 		using Value = std::remove_cvref_t<decltype(pSource->*Member)>;
-		ResourceMapper<Value>::Map(pSource->*Member, pDestination->*Member, resourceMap);
+		ResourceMapper<Value>::Map(pSource->*Member, pDestination->*Member, ownerName, resourceMap);
 		return true;
 	}
 }

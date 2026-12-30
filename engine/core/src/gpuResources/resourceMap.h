@@ -1,6 +1,7 @@
 #pragma once
 #include "buffer.h"
 #include "iDescriptorSetBinding.h"
+#include "logger.h"
 #include "material.h"
 #include "resourceHandle.h"
 #include "texture.h"
@@ -8,6 +9,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <functional>
+#include <string>
 #include <typeindex>
 #include <typeinfo>
 #include <unordered_map>
@@ -52,9 +54,10 @@ namespace emberCore
 
 	private: // Members:
 		std::unordered_map<Key, Key, KeyHash> m_sourceToCopyMap;
-		std::unordered_map<Texture, Texture> m_textures;	// source to copy, used by RemapBindings().
-		std::unordered_map<Buffer, Buffer> m_buffers;		// source to copy, used by RemapBindings().
-		std::vector<Material> m_materialCopies;				// used by RemapMaterials().
+		std::unordered_map<Texture, Texture> m_textures;			// source to copy, used by RemapBindings().
+		std::unordered_map<Buffer, Buffer> m_buffers;				// source to copy, used by RemapBindings().
+		std::vector<Material> m_materialCopies;						// used by RemapMaterials().
+		std::unordered_map<Key, std::string, KeyHash> m_missing;	// source resources the copy does not have -> name of the owning property.
 
 	public: // Methods:
 		// Setters:
@@ -70,6 +73,17 @@ namespace emberCore
 				m_materialCopies.push_back(ResourceHandle<T>(copy));
 		}
 
+		// A source resource without a counterpart in the copy. Handles to it get cleared and its bindings fall back to the default.
+		template<ResourceType T>
+		void AddMissing(T& source, const std::string& ownerName)
+		{
+			m_missing.insert_or_assign(ToKey(ResourceHandle<T>(source)), ownerName);
+			if constexpr (std::same_as<typename T::ResourceFamily, TextureResource>)
+				m_textures.insert_or_assign(ResourceHandle<T>(source), Texture());
+			else if constexpr (std::same_as<typename T::ResourceFamily, BufferResource>)
+				m_buffers.insert_or_assign(ResourceHandle<T>(source), Buffer());
+		}
+
 		// Lookup:
 		// Returns an empty handle if the source was not copied.
 		template<typename T>
@@ -78,10 +92,16 @@ namespace emberCore
 			const auto it = m_sourceToCopyMap.find(ToKey(source));
 			return it != m_sourceToCopyMap.end() ? ResourceHandle<T>(it->second.index, it->second.generation) : ResourceHandle<T>();
 		}
-		// Returns the copy if there is one. Otherwise keeps live handles and clears expired ones.
+		// Returns the copy if there is one. Clears handles to missing and expired resources and keeps all others.
 		template<typename T>
 		ResourceHandle<T> Remap(ResourceHandle<T> source) const
 		{
+			const auto missing = m_missing.find(ToKey(source));
+			if (missing != m_missing.end())
+			{
+				LOG_WARN("Cleared a handle to a resource of '{}', which the copy does not have. Mark the property Serializable() to keep it.", missing->second);
+				return ResourceHandle<T>();
+			}
 			const ResourceHandle<T> copy = FindCopy(source);
 			if (copy == ResourceHandle<T>())
 				return source.IsValid() ? source : ResourceHandle<T>();

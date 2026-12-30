@@ -49,9 +49,9 @@ namespace emberEcs
 		const PropertyMetadata* pMetadata = GetMetadata();
 		return pMetadata != nullptr && pMetadata->pCopy != nullptr && pMetadata->pCopy(source, destination, context);
 	}
-	bool ReflectionProperty::MapResources(entt::meta_any& source, entt::meta_any& destination, emberCore::ResourceMap& resourceMap) const
+	bool ReflectionProperty::MapResources(entt::meta_any& source, entt::meta_any& destination, const std::string& ownerName, emberCore::ResourceMap& resourceMap) const
 	{
 		const PropertyMetadata* pMetadata = GetMetadata();
-		return pMetadata != nullptr && pMetadata->pMapResources != nullptr && pMetadata->pMapResources(source, destination, resourceMap);
+		return pMetadata != nullptr && pMetadata->pMapResources != nullptr && pMetadata->pMapResources(source, destination, ownerName, resourceMap);
 	}
 }

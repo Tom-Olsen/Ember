@@ -90,15 +90,16 @@ namespace emberEcs
 			if (pMetadata == nullptr || pMetadata->pMapResources == nullptr)
 				continue;	// property owns no resources, nothing to do (custom structs that contain resources get misidentified as not owning any).
 
-			// Copy serializable properties. Non-serializable resources start empty and the copied component has to populate them itself:
+			// Copy serializable properties. Non-serializable resources keep what the constructor created and the copied component has to populate them itself:
 			if (pMetadata->serializable && !property.Copy(source, destination, context))
 			{
 				LOG_ERROR("Cannot copy owned resource '{}.{}'.", type.GetName(), pMetadata->name);
 				return false;
 			}
 			// Record the mapping from source->destination so handles can be reassigned in CopySerializableProperties().
-			// Also done for non-serializable properties, as handles must point to the empty resource of the copy and not to the original one:
-			if (!property.MapResources(source, destination, context.m_resources))
+			// Also done for non-serializable properties, as handles must never point to the original resource:
+			const std::string ownerName = std::string(type.GetName()) + "." + pMetadata->name;
+			if (!property.MapResources(source, destination, ownerName, context.m_resources))
 			{
 				LOG_ERROR("Cannot map owned resource '{}.{}'.", type.GetName(), pMetadata->name);
 				return false;

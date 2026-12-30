@@ -70,7 +70,7 @@ namespace emberEcs
 		template<auto Member>
 		void RegisterResourceMapping();
 		template<auto Member>
-		static bool MapMemberResources(entt::meta_any& source, entt::meta_any& destination, emberCore::ResourceMap& resourceMap);
+		static bool MapMemberResources(entt::meta_any& source, entt::meta_any& destination, const std::string& ownerName, emberCore::ResourceMap& resourceMap);
 	};
 }
 #include "reflectionBuilder.inl"
