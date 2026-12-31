@@ -12,22 +12,25 @@
 namespace emberEcs
 {
 	// Forward declarations:
+	class Component;
 	class ComponentRegistry;
 	class CopyContext;
+	class Scene;
 	class Transform;
-	class World;
 
 
 
 	class Entity
 	{
 		// Friends:
+		friend class Component;
 		friend class ComponentRegistry;
+		friend class Scene;
 		friend class Transform;
-		friend class World;
 		friend struct std::default_delete<Entity>;	// gives default deleter access to private destructor.
 
 	private: // Members:
+		Scene& m_scene;								// owns this entity and its components.
 		EntityId m_entityId;
 		uint64_t m_runtimeId;
 		std::string m_name;
@@ -93,7 +96,7 @@ namespace emberEcs
 
 	private: // Methods:
 		// Constructor/Destructor:
-		Entity(EntityId entityId, uint64_t runtimeId, const std::string& name, Transform& transform, bool isEnabled);
+		Entity(Scene& scene, EntityId entityId, uint64_t runtimeId, const std::string& name, Transform& transform, bool isEnabled);
 		~Entity();
 
 		// Hierarchy:

@@ -1,6 +1,7 @@
 #include "copyOperation.h"
 #include "component.h"
 #include "entity.h"
+#include "scene.h"
 #include "transform.h"
 #include "world.h"
 #include <entt/meta/meta.hpp>
@@ -100,7 +101,7 @@ namespace emberEcs
 
 			// Construct entity (does not attach transform yet):
 			Transform& transform = static_cast<Transform&>(*m_components[entry.transformIndex].copy.pComponent);
-			entry.pCopy = World::ConstructEntity(pSource->GetName(), transform, pSource->GetIsEnabled());
+			entry.pCopy = World::s_pScene->ConstructEntity(pSource->GetName(), transform, pSource->GetIsEnabled());
 			entry.copy = entry.pCopy->GetHandle();
 
 			// Double copy detected, abort:
@@ -111,7 +112,7 @@ namespace emberEcs
 	}
 	bool CopyOperation::ConstructComponents()
 	{
-		ComponentRegistry& registry = World::s_componentRegistry;
+		ComponentRegistry& registry = World::s_pScene->m_componentRegistry;
 		m_context.m_components.reserve(m_components.size());
 
 		for (ComponentEntry& entry : m_components)
@@ -163,13 +164,13 @@ namespace emberEcs
 		for (auto it = m_components.rbegin(); it != m_components.rend(); it++)
 		{
 			if (it->copy.pComponent != nullptr)
-				World::s_componentRegistry.DestroyComponent(it->copy);
+				World::s_pScene->m_componentRegistry.DestroyComponent(it->copy);
 		}
 	}
 	void CopyOperation::AttachComponents()
 	{
 		for (const ComponentEntry& entry : m_components)
-			World::s_componentRegistry.AttachComponent(*m_entities[entry.entityIndex].pCopy, entry.copy);
+			World::s_pScene->m_componentRegistry.AttachComponent(*m_entities[entry.entityIndex].pCopy, entry.copy);
 	}
 	void CopyOperation::AttachEntities()
 	{
@@ -177,14 +178,14 @@ namespace emberEcs
 		for (EntityEntry& entry : m_entities)
 		{
 			Entity* pParent = entry.parentIndex == s_rootIndex ? entry.newParent.Get() : m_entities[entry.parentIndex].copy.Get();
-			World::AttachEntity(std::move(entry.pCopy), pParent);
+			World::s_pScene->AttachEntity(std::move(entry.pCopy), pParent);
 		}
 	}
 	void CopyOperation::Initialize()
 	{
 		// All copies finish OnCreate() before any receives OnActivate().
 		// Components removed by a peer, including those of destroyed entities, are skipped.
-		ComponentRegistry& registry = World::s_componentRegistry;
+		ComponentRegistry& registry = World::s_pScene->m_componentRegistry;
 		for (const ComponentEntry& entry : m_components)
 			registry.BeginInitialization(*entry.copy.pComponent);		// triggers OnCreate().
 		for (const ComponentEntry& entry : m_components)

@@ -22,6 +22,7 @@ namespace emberEcs
 	class CopyOperation;
 	class Entity;
 	class EntityHandle;
+	class Scene;
 	class World;
 
 
@@ -33,6 +34,7 @@ namespace emberEcs
 		friend class Component;
 		friend class CopyOperation;
 		friend class Entity;
+		friend class Scene;
 		friend class World;
 
 	private: // Structs:
@@ -93,9 +95,6 @@ namespace emberEcs
 		// Constructor/Destructor:
 		ComponentRegistry();
 		~ComponentRegistry();
-
-		// Move assignment: (needed for reinitializing World static ComponentRegistry)
-		ComponentRegistry& operator=(ComponentRegistry&& other) noexcept;
 
 		// Lookup:
 		static Component* Resolve(ComponentId id, uint64_t runtimeId);

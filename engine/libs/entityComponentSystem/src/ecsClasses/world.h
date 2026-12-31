@@ -5,7 +5,6 @@
 #include <memory>
 #include <stdint.h>
 #include <string>
-#include <unordered_map>
 #include <vector>
 
 
@@ -30,24 +29,22 @@ namespace emberEcs
 	class ComponentRegistry;
 	class CopyOperation;
 	class Entity;
-	class Transform;
+	class Scene;
 
 
 
 	class World
 	{
 		// Friends:
-		friend class Component;
 		friend class ComponentRegistry;
 		friend class CopyOperation;
-		friend class Entity;
 		friend class EntityHandle;
+		friend class Scene;
 		friend class emberApplication::Application;
 
 	private: // Members:
 		static bool s_isInitialized;
-		static std::unordered_map<EntityId, std::unique_ptr<Entity>> s_entities;	// owns the live Entity objects that handles resolve to.
-		static ComponentRegistry s_componentRegistry;
+		static std::unique_ptr<Scene> s_pScene;		// will be replaced with multiple scenes next.
 		static EntityId s_nextEntityId;				// supplies the next stable ID assigned to a new entity.
 		static uint64_t s_nextRuntimeId;			// gives reloaded entities a fresh runtime ID so old handles stay invalid even when a saved EntityId is reused.
 		static ComponentId s_nextComponentId;		// supplies the next stable ID assigned to a new component.
@@ -89,13 +86,6 @@ namespace emberEcs
 		static void OnDestroy();
 
 		// Registry:
-		static std::unique_ptr<Entity> ConstructEntity(const std::string& name, Transform& transform, bool isEnabled);
-		static void AttachEntity(std::unique_ptr<Entity> pEntity, Entity* pParent);
 		static Entity* ResolveEntity(EntityId entityId, uint64_t runtimeId);
-		static void QueueEntityDestruction(Entity& entity);
-		static void QueueSubtreeDestruction(Entity& root);
-
-		// Render bounds:
-		static emberMath::Bounds CalculateBounds(bool activeOnly);
 	};
 }

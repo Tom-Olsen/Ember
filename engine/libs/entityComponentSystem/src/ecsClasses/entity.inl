@@ -3,6 +3,7 @@
 #include "component.h"
 #include "componentRegistry.inl"
 #include "entityHandle.h"
+#include "scene.h"
 #include "transform.h"
 #include "world.h"
 #include <type_traits>
@@ -66,16 +67,17 @@ namespace emberEcs
 
 			// Preserve the owner handle across component construction:
 			const EntityHandle owner = GetHandle();
-			const ComponentRegistry::ComponentEntry componentEntry = World::s_componentRegistry.Construct<T>();
+			ComponentRegistry& registry = m_scene.m_componentRegistry;
+			const ComponentRegistry::ComponentEntry componentEntry = registry.Construct<T>();
 
 			// Attach only if the owner is still live after construction.
-			Component* pComponent = World::s_componentRegistry.AttachComponent(owner, componentEntry);
+			Component* pComponent = registry.AttachComponent(owner, componentEntry);
 			if (pComponent == nullptr)
 				return {};
 
 			// Capture the handle before lifecycle callbacks can remove the component.
 			const ComponentHandle<T> handle(pComponent->m_componentId, pComponent->m_runtimeId);
-			World::s_componentRegistry.InitializeComponent(*pComponent);
+			registry.InitializeComponent(*pComponent);
 			return handle;
 		}
 	}
@@ -83,7 +85,7 @@ namespace emberEcs
 	inline ComponentHandle<T> Entity::FindComponent(ComponentId id) const
 	{
 		static_assert(std::is_base_of_v<Component, T>, "T must derive from Component");
-		const Component* pComponent = World::s_componentRegistry.Find(id);
+		const Component* pComponent = m_scene.m_componentRegistry.Find(id);
 		if (pComponent == nullptr || pComponent->m_pEntity != this || typeid(*pComponent) != typeid(T))
 			return {};
 		return ComponentHandle<T>(id, pComponent->m_runtimeId);
@@ -94,7 +96,8 @@ namespace emberEcs
 		const Component* pComponent = handle.Resolve();
 		if (pComponent == nullptr || pComponent == &m_transform || pComponent->m_pEntity != this)
 			return;
-		World::s_componentRegistry.RemoveComponent(*this, pComponent->m_componentId);
-		World::s_componentRegistry.DispatchActivationChanges();
+		ComponentRegistry& registry = m_scene.m_componentRegistry;
+		registry.RemoveComponent(*this, pComponent->m_componentId);
+		registry.DispatchActivationChanges();
 	}
 }

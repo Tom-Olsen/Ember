@@ -3,6 +3,7 @@
 #include "entity.h"
 #include "logger.h"
 #include "reflection.h"
+#include "scene.h"
 #include "transform.h"
 #include "world.h"
 #include <algorithm>
@@ -29,16 +30,12 @@ namespace emberEcs
 	}
 
 
-	// Move assignment: (needed for reinitializing World static ComponentRegistry)
-	ComponentRegistry& ComponentRegistry::operator=(ComponentRegistry&& other) noexcept = default;
-
-
 
 	// Lookup:
 	Component* ComponentRegistry::Resolve(ComponentId id, uint64_t runtimeId)
 	{
 		// Component is in registry with valid runtimeId:
-		const ComponentRegistry& registry = World::s_componentRegistry;
+		const ComponentRegistry& registry = World::s_pScene->m_componentRegistry;
 		Component* pComponent = registry.Find(id);
 		if (pComponent != nullptr && pComponent->m_runtimeId == runtimeId)
 			return pComponent;
@@ -51,7 +48,7 @@ namespace emberEcs
 	}
 	entt::meta_any ComponentRegistry::ResolveComponentAsMeta(ComponentId id, uint64_t runtimeId)
 	{
-		const ComponentRegistry& registry = World::s_componentRegistry;
+		const ComponentRegistry& registry = World::s_pScene->m_componentRegistry;
 		const auto it = registry.m_components.find(id);
 		if (it == registry.m_components.end() || it->second.pComponent->m_runtimeId != runtimeId)
 			return {};
