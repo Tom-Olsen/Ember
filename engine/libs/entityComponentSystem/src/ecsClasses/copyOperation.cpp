@@ -123,8 +123,8 @@ namespace emberEcs
 
 			// Copy component (not attached to entity yet):
 			const EntityEntry& owner = m_entities[entry.entityIndex];
-			const ComponentRegistry::ComponentEntry& source = owner.source->m_scene.m_componentRegistry.m_components.at(pSource->GetId());
-			entry.copy = std::invoke(source.pConstruct, owner.pScene->m_componentRegistry);
+			const ComponentRegistry::ComponentEntry& source = World::s_componentRegistry.m_components.at(pSource->GetId());
+			entry.copy = std::invoke(source.pConstruct, World::s_componentRegistry);
 			Component& copy = *entry.copy.pComponent;
 
 			// Double copy detected, abort:
@@ -165,13 +165,13 @@ namespace emberEcs
 		for (auto it = m_components.rbegin(); it != m_components.rend(); it++)
 		{
 			if (it->copy.pComponent != nullptr)
-				m_entities[it->entityIndex].pScene->m_componentRegistry.DestroyComponent(it->copy);
+				World::s_componentRegistry.DestroyComponent(it->copy);
 		}
 	}
 	void CopyOperation::AttachComponents()
 	{
 		for (const ComponentEntry& entry : m_components)
-			m_entities[entry.entityIndex].pScene->m_componentRegistry.AttachComponent(*m_entities[entry.entityIndex].pCopy, entry.copy);
+			World::s_componentRegistry.AttachComponent(*m_entities[entry.entityIndex].pCopy, entry.copy);
 	}
 	void CopyOperation::AttachEntities()
 	{
@@ -187,8 +187,8 @@ namespace emberEcs
 		// All copies finish OnCreate() before any receives OnActivate().
 		// Components removed by a peer, including those of destroyed entities, are skipped.
 		for (const ComponentEntry& entry : m_components)
-			m_entities[entry.entityIndex].pScene->m_componentRegistry.BeginInitialization(*entry.copy.pComponent);		// triggers OnCreate().
+			World::s_componentRegistry.BeginInitialization(*entry.copy.pComponent);		// triggers OnCreate().
 		for (const ComponentEntry& entry : m_components)
-			m_entities[entry.entityIndex].pScene->m_componentRegistry.CompleteInitialization(*entry.copy.pComponent);	// triggers OnActivate() on active components.
+			World::s_componentRegistry.CompleteInitialization(*entry.copy.pComponent);	// triggers OnActivate() on active components.
 	}
 }

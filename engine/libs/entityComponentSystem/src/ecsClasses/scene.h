@@ -1,5 +1,4 @@
 #pragma once
-#include "componentRegistry.h"
 #include "entityHandle.h"
 #include "entityId.h"
 #include "sceneHandle.h"
@@ -22,7 +21,6 @@ namespace emberMath
 namespace emberEcs
 {
 	// Forward declarations:
-	class Component;
 	class CopyOperation;
 	class Entity;
 	class Transform;
@@ -30,12 +28,10 @@ namespace emberEcs
 
 
 
-	// Owns the entities of one scene together with their components. Created and destroyed by World.
+	// Owns the entities of one scene. Their components live in the registry of World. Created and destroyed by World.
 	class Scene
 	{
 		// Friends:
-		friend class Component;
-		friend class ComponentRegistry;
 		friend class CopyOperation;
 		friend class Entity;
 		friend class SceneHandle;
@@ -47,7 +43,6 @@ namespace emberEcs
 		std::string m_name;
 		bool m_isDestructionQueued = false;
 		std::unordered_map<EntityId, std::unique_ptr<Entity>> m_entities;	// owns the live Entity objects that handles resolve to.
-		ComponentRegistry m_componentRegistry;	// declared after m_entities, so components are destroyed before their entities.
 
 	public: // Methods:
 		// Non-copyable:
@@ -83,21 +78,11 @@ namespace emberEcs
 		void DestroyEntityAndReparentChildren(EntityId entityId);
 		void Destroy();
 
-		// ECS callbacks:
-		void EarlyUpdate();
-		void FixedUpdate();
-		void Update();
-		void LateUpdate();
-		void OnDestroy();
-
 		// Registry:
 		std::unique_ptr<Entity> ConstructEntity(const std::string& name, Transform& transform, bool isEnabled);
 		void AttachEntity(std::unique_ptr<Entity> pEntity, Entity* pParent);
 		Entity* ResolveEntity(EntityId entityId, uint64_t runtimeId) const;
 		void QueueEntityDestruction(Entity& entity);
 		void QueueSubtreeDestruction(Entity& root);
-
-		// Render bounds:
-		void EncapsulateBounds(bool activeOnly, emberMath::Bounds& bounds, bool& hasBounds) const;
 	};
 }

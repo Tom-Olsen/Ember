@@ -3,6 +3,7 @@
 #include "entity.h"
 #include "reflection.h"
 #include "scene.h"
+#include "world.h"
 
 
 
@@ -32,7 +33,7 @@ namespace emberEcs
 		m_isEnabled = isEnabled;
 		if (m_initializationState == InitializationState::initialized)
 		{
-			ComponentRegistry& registry = m_pEntity->m_scene.m_componentRegistry;
+			ComponentRegistry& registry = World::s_componentRegistry;
 			registry.UpdateComponentActiveState(*this);
 			registry.DispatchActivationChanges();
 		}
@@ -93,7 +94,7 @@ namespace emberEcs
 			return {};
 
 		// Access to temporary EntityHandle via DestructionContext for access during OnDestroy():
-		const ComponentRegistry::DestructionContext& destruction = m_pEntity->m_scene.m_componentRegistry.m_destructionContext;
+		const ComponentRegistry::DestructionContext& destruction = World::s_componentRegistry.m_destructionContext;
 		if (destruction.pComponent == this)
 			return EntityHandle(m_pEntity->GetId(), destruction.entityRuntimeId);
 
@@ -103,8 +104,8 @@ namespace emberEcs
 	ComponentHandle<Transform> Component::GetTransform() const
 	{
 		// Access to temporary ComponentHandle<Transform> via DestructionContext for access during OnDestroy():
-		if (m_pEntity != nullptr && m_pEntity->m_scene.m_componentRegistry.m_destructionContext.pComponent == this)
-			return ComponentHandle<Transform>(m_pEntity->GetTransform().m_componentId, m_pEntity->m_scene.m_componentRegistry.m_destructionContext.transformRuntimeId);
+		if (m_pEntity != nullptr && World::s_componentRegistry.m_destructionContext.pComponent == this)
+			return ComponentHandle<Transform>(m_pEntity->GetTransform().m_componentId, World::s_componentRegistry.m_destructionContext.transformRuntimeId);
 
 		// Normal access:
 		const Entity* pEntity = GetEntity().Get();

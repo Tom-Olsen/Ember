@@ -1,6 +1,7 @@
 #pragma once
 #include "componentHandle.h"
 #include "componentId.h"
+#include "componentRegistry.h"
 #include "entityHandle.h"
 #include "sceneHandle.h"
 #include <memory>
@@ -27,7 +28,6 @@ namespace emberEcs
 	// Forward declarations:
 	class Camera;
 	class Component;
-	class ComponentRegistry;
 	class CopyOperation;
 	class Entity;
 	class Scene;
@@ -37,8 +37,10 @@ namespace emberEcs
 	class World
 	{
 		// Friends:
+		friend class Component;
 		friend class ComponentRegistry;
 		friend class CopyOperation;
+		friend class Entity;
 		friend class EntityHandle;
 		friend class Scene;
 		friend class SceneHandle;
@@ -48,11 +50,7 @@ namespace emberEcs
 		static bool s_isInitialized;
 		static std::vector<std::unique_ptr<Scene>> s_scenes;	// all loaded scenes in creation order.
 		static uint64_t s_nextSceneRuntimeId;					// each scene gets its own id, monotonically increasing with each new scene.
-		// Increments with each EarlyUpdate/Update/FixedUpdate/LateUpdate, shared by all scenes.
-		// Each component has a m_activationPhase, set in ComponentRegistry::UpdateComponentActiveState().
-		// Callbacks of a phase are only invoked for components that carry a missmatching m_activationPhase.
-		// This way components activated in phase N only start participating in phase N+1.
-		static uint64_t s_updatePhase;
+		static ComponentRegistry s_componentRegistry;			// owns the components of all scenes.
 		static EntityId s_nextEntityId;							// supplies the next stable ID assigned to a new entity.
 		static uint64_t s_nextRuntimeId;						// gives reloaded entities a fresh runtime ID so old handles stay invalid even when a saved EntityId is reused.
 		static ComponentId s_nextComponentId;					// supplies the next stable ID assigned to a new component.
@@ -96,7 +94,6 @@ namespace emberEcs
 		static void Update();
 		static void LateUpdate();
 		static void OnDestroy();
-		static void Dispatch(void (Scene::*pCallback)());
 
 		// Registry:
 		static Scene* ResolveScene(uint64_t runtimeId);

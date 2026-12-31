@@ -1,9 +1,7 @@
 #include "scene.h"
-#include "bounds.h"
 #include "component.h"
 #include "componentRegistry.inl"
 #include "entity.h"
-#include "meshRenderer.h"
 #include "transform.h"
 #include "world.h"
 #include <stddef.h>
@@ -45,16 +43,16 @@ namespace emberEcs
 			return {};
 
 		// Create entity with transform component:
-		const ComponentRegistry::ComponentEntry transform = m_componentRegistry.Construct<Transform>();
+		const ComponentRegistry::ComponentEntry transform = World::s_componentRegistry.Construct<Transform>();
 		std::unique_ptr<Entity> pEntity = ConstructEntity(name, *static_cast<Transform*>(transform.pComponent), isEnabled);
 		const EntityHandle handle = pEntity->GetHandle();
 
 		// Attach transform to entity and entity to scene and parent (if any):
-		m_componentRegistry.AttachComponent(*pEntity, transform);
+		World::s_componentRegistry.AttachComponent(*pEntity, transform);
 		AttachEntity(std::move(pEntity), pParent);
 
 		// Iniitilize transform (OnCreate + OnActivate if active):
-		m_componentRegistry.InitializeComponent(*transform.pComponent);
+		World::s_componentRegistry.InitializeComponent(*transform.pComponent);
 		return handle;
 	}
 	EntityHandle Scene::FindEntity(EntityId entityId) const
@@ -119,7 +117,7 @@ namespace emberEcs
 
 		// Destroy descendents:
 		QueueSubtreeDestruction(*it->second);
-		m_componentRegistry.DispatchActivationChanges();
+		World::s_componentRegistry.DispatchActivationChanges();
 	}
 	void Scene::DestroyEntityAndReparentChildren(EntityId entityId)
 	{
@@ -130,7 +128,7 @@ namespace emberEcs
 
 		// Destroy entity and reparent its children to entities parent:
 		QueueEntityDestruction(*it->second);
-		m_componentRegistry.DispatchActivationChanges();
+		World::s_componentRegistry.DispatchActivationChanges();
 	}
 	void Scene::Destroy()
 	{
@@ -141,31 +139,7 @@ namespace emberEcs
 		for (EntityHandle root : GetRootEntities())
 			QueueSubtreeDestruction(*root.Get());
 
-		m_componentRegistry.DispatchActivationChanges();
-	}
-
-
-
-	// ECS callbacks:
-	void Scene::EarlyUpdate()
-	{
-		m_componentRegistry.Dispatch(m_componentRegistry.m_earlyUpdateCallbacks);
-	}
-	void Scene::FixedUpdate()
-	{
-		m_componentRegistry.Dispatch(m_componentRegistry.m_fixedUpdateCallbacks);
-	}
-	void Scene::Update()
-	{
-		m_componentRegistry.Dispatch(m_componentRegistry.m_updateCallbacks);
-	}
-	void Scene::LateUpdate()
-	{
-		m_componentRegistry.Dispatch(m_componentRegistry.m_lateUpdateCallbacks);
-	}
-	void Scene::OnDestroy()
-	{
-		m_componentRegistry.DrainDestructionQueue();
+		World::s_componentRegistry.DispatchActivationChanges();
 	}
 
 
@@ -193,11 +167,6 @@ namespace emberEcs
 		if (it != m_entities.end() && it->second->m_runtimeId == runtimeId)
 			return it->second.get();
 
-		// Access to temporary Entity* via DestructionContext for access during OnDestroy():
-		const ComponentRegistry::DestructionContext& destruction = m_componentRegistry.m_destructionContext;
-		if (destruction.pEntity != nullptr && destruction.entityRuntimeId == runtimeId && destruction.pEntity->GetId() == entityId)
-			return destruction.pEntity;
-
 		// Failed access:
 		return nullptr;
 	}
@@ -205,13 +174,13 @@ namespace emberEcs
 	{
 		// Queue entity for destruction:
 		auto it = m_entities.find(entity.GetId());
-		m_componentRegistry.m_pendingEntities.emplace(entity.GetId(), std::move(it->second));
+		World::s_componentRegistry.m_pendingEntities.emplace(entity.GetId(), std::move(it->second));
 		m_entities.erase(it);
 		entity.m_isDestructionQueued = true;
 
 		// Remove all components (transform is removed separately):
-		m_componentRegistry.RemoveAllComponents(entity);
-		m_componentRegistry.RemoveComponent(entity, entity.m_transform.GetId());
+		World::s_componentRegistry.RemoveAllComponents(entity);
+		World::s_componentRegistry.RemoveComponent(entity, entity.m_transform.GetId());
 		entity.RemoveFromHierarchy();
 	}
 	void Scene::QueueSubtreeDestruction(Entity& root)
@@ -227,28 +196,5 @@ namespace emberEcs
 		// Queue destruction in reversed order:
 		for (auto it = subtree.rbegin(); it != subtree.rend(); it++)
 			QueueEntityDestruction(**it);
-	}
-
-
-
-	// Render bounds:
-	void Scene::EncapsulateBounds(bool activeOnly, emberMath::Bounds& bounds, bool& hasBounds) const
-	{
-		for (const auto& [componentId, entry] : m_componentRegistry.m_components)
-		{
-			// Grab all active meshRenderer components:
-			const MeshRenderer* pMeshRenderer = dynamic_cast<const MeshRenderer*>(entry.pComponent);
-			if (pMeshRenderer == nullptr || !pMeshRenderer->HasMesh() || (activeOnly && !pMeshRenderer->GetIsActive()))
-				continue;
-
-			// Seed the union from the first mesh's bounds:
-			if (!hasBounds)
-			{
-				bounds = pMeshRenderer->GetWorldBounds();
-				hasBounds = true;
-			}
-			else
-				bounds.Encapsulate(pMeshRenderer->GetWorldBounds());
-		}
 	}
 }

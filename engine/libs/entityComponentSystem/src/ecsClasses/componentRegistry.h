@@ -81,6 +81,11 @@ namespace emberEcs
 		std::vector<Callback> m_fixedUpdateCallbacks;					// vector of registered fixed update callbacks, one entry per component type T.
 		std::vector<Callback> m_updateCallbacks;						// vector of registered update callbacks, one entry per component type T.
 		std::vector<Callback> m_lateUpdateCallbacks;					// vector of registered late update callbacks, one entry per component type T.
+		// Increments with each EarlyUpdate/Update/FixedUpdate/LateUpdate.
+		// Each component has a m_activationPhase, set in ComponentRegistry::UpdateComponentActiveState().
+		// Callbacks of a phase are only invoked for components that carry a missmatching m_activationPhase.
+		// This way components activated in phase N only start participating in phase N+1.
+		uint64_t m_updatePhase = 0;
 		std::deque<ActivationChange> m_activationChanges;				// tracks component activation cahnges for dispatch in DispatchActivationChanges().
 		std::deque<ComponentEntry> m_pendingRemovals;					// keeps removed components alive until teardown.
 		std::unordered_map<EntityId, std::unique_ptr<Entity>> m_pendingEntities;	// keeps entities alive until their Transform is destroyed.
@@ -90,6 +95,9 @@ namespace emberEcs
 		// Constructor/Destructor:
 		ComponentRegistry();
 		~ComponentRegistry();
+
+		// Move assignment: (needed for reinitializing World static ComponentRegistry)
+		ComponentRegistry& operator=(ComponentRegistry&& other) noexcept;
 
 		// Lookup:
 		static Component* Resolve(ComponentId id, uint64_t runtimeId);

@@ -3,7 +3,6 @@
 #include "component.h"
 #include "componentRegistry.inl"
 #include "entityHandle.h"
-#include "scene.h"
 #include "transform.h"
 #include "world.h"
 #include <type_traits>
@@ -67,7 +66,7 @@ namespace emberEcs
 
 			// Preserve the owner handle across component construction:
 			const EntityHandle owner = GetHandle();
-			ComponentRegistry& registry = m_scene.m_componentRegistry;
+			ComponentRegistry& registry = World::s_componentRegistry;
 			const ComponentRegistry::ComponentEntry componentEntry = registry.Construct<T>();
 
 			// Attach only if the owner is still live after construction.
@@ -85,7 +84,7 @@ namespace emberEcs
 	inline ComponentHandle<T> Entity::FindComponent(ComponentId id) const
 	{
 		static_assert(std::is_base_of_v<Component, T>, "T must derive from Component");
-		const Component* pComponent = m_scene.m_componentRegistry.Find(id);
+		const Component* pComponent = World::s_componentRegistry.Find(id);
 		if (pComponent == nullptr || pComponent->m_pEntity != this || typeid(*pComponent) != typeid(T))
 			return {};
 		return ComponentHandle<T>(id, pComponent->m_runtimeId);
@@ -96,7 +95,7 @@ namespace emberEcs
 		const Component* pComponent = handle.Resolve();
 		if (pComponent == nullptr || pComponent == &m_transform || pComponent->m_pEntity != this)
 			return;
-		ComponentRegistry& registry = m_scene.m_componentRegistry;
+		ComponentRegistry& registry = World::s_componentRegistry;
 		registry.RemoveComponent(*this, pComponent->m_componentId);
 		registry.DispatchActivationChanges();
 	}

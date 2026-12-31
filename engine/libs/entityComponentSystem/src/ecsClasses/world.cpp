@@ -1,7 +1,9 @@
 #include "world.h"
 #include "bounds.h"
 #include "camera.h"
+#include "component.h"
 #include "entity.h"
+#include "meshRenderer.h"
 #include "renderer.h"
 #include "scene.h"
 #include "transform.h"
@@ -15,7 +17,7 @@ namespace emberEcs
 	bool World::s_isInitialized = false;
 	std::vector<std::unique_ptr<Scene>> World::s_scenes;
 	uint64_t World::s_nextSceneRuntimeId = 1;
-	uint64_t World::s_updatePhase = 0;
+	ComponentRegistry World::s_componentRegistry;
 	EntityId World::s_nextEntityId = 1;
 	uint64_t World::s_nextRuntimeId = 1;
 	ComponentId World::s_nextComponentId = 1;
@@ -160,6 +162,7 @@ namespace emberEcs
 		if (s_isInitialized)
 			return;
 
+		s_componentRegistry = ComponentRegistry();
 		s_isInitialized = true;
 	}
 	void World::Clear()
@@ -184,19 +187,19 @@ namespace emberEcs
 	// ECS callbacks:
 	void World::EarlyUpdate()
 	{
-		Dispatch(&Scene::EarlyUpdate);
+		s_componentRegistry.Dispatch(s_componentRegistry.m_earlyUpdateCallbacks);
 	}
 	void World::FixedUpdate()
 	{
-		Dispatch(&Scene::FixedUpdate);
+		s_componentRegistry.Dispatch(s_componentRegistry.m_fixedUpdateCallbacks);
 	}
 	void World::Update()
 	{
-		Dispatch(&Scene::Update);
+		s_componentRegistry.Dispatch(s_componentRegistry.m_updateCallbacks);
 	}
 	void World::LateUpdate()
 	{
-		Dispatch(&Scene::LateUpdate);
+		s_componentRegistry.Dispatch(s_componentRegistry.m_lateUpdateCallbacks);
 
 		// should be moved to PreRender once it exists?
 		Camera* pCamera = GetMainCamera().Get();
@@ -205,33 +208,10 @@ namespace emberEcs
 	}
 	void World::OnDestroy()
 	{
-		// OnDestroy() callbacks can queue further destructions in scenes that are already drained.
-		// This means we have to visit all scenes again if any scene had something queued for destruction:
-		bool isDrained = false;
-		while (!isDrained)
-		{
-			isDrained = true;
-			for (size_t i = 0; i < s_scenes.size(); i++)
-			{
-				if (!s_scenes[i]->m_componentRegistry.m_pendingRemovals.empty())
-				{
-					s_scenes[i]->OnDestroy();
-					isDrained = false;
-				}
-			}
-		}
+		s_componentRegistry.DrainDestructionQueue();
 
 		// Nothing references destroyed scenes anymore, so we can release it:
 		std::erase_if(s_scenes, [](const std::unique_ptr<Scene>& pScene) { return pScene->m_isDestructionQueued; });
-	}
-	void World::Dispatch(void (Scene::*pCallback)())
-	{
-		s_updatePhase++;
-
-		// Scenes created by a callback only participate from the next phase on:
-		const size_t sceneCount = s_scenes.size();
-		for (size_t i = 0; i < sceneCount; i++)
-			(s_scenes[i].get()->*pCallback)();
 	}
 
 
@@ -253,6 +233,13 @@ namespace emberEcs
 			if (Entity* pEntity = pScene->ResolveEntity(entityId, runtimeId))
 				return pEntity;
 		}
+
+		// Access to temporary Entity* via DestructionContext for access during OnDestroy():
+		const ComponentRegistry::DestructionContext& destruction = s_componentRegistry.m_destructionContext;
+		if (destruction.pEntity != nullptr && destruction.entityRuntimeId == runtimeId && destruction.pEntity->GetId() == entityId)
+			return destruction.pEntity;
+
+		// Failed access:
 		return nullptr;
 	}
 
@@ -263,8 +250,22 @@ namespace emberEcs
 	{
 		emberMath::Bounds bounds;
 		bool hasBounds = false;
-		for (const std::unique_ptr<Scene>& pScene : s_scenes)
-			pScene->EncapsulateBounds(activeOnly, bounds, hasBounds);
+		for (const auto& [componentId, entry] : s_componentRegistry.m_components)
+		{
+			// Grab all active meshRenderer components:
+			const MeshRenderer* pMeshRenderer = dynamic_cast<const MeshRenderer*>(entry.pComponent);
+			if (pMeshRenderer == nullptr || !pMeshRenderer->HasMesh() || (activeOnly && !pMeshRenderer->GetIsActive()))
+				continue;
+
+			// Seed the union from the first mesh's bounds:
+			if (!hasBounds)
+			{
+				bounds = pMeshRenderer->GetWorldBounds();
+				hasBounds = true;
+			}
+			else
+				bounds.Encapsulate(pMeshRenderer->GetWorldBounds());
+		}
 		return bounds;
 	}
 }

@@ -4,6 +4,7 @@
 #include "copyOperation.h"
 #include "scene.h"
 #include "transform.h"
+#include "world.h"
 #include <algorithm>
 #include <utility>
 
@@ -28,7 +29,7 @@ namespace emberEcs
 		if (wasActive != GetIsActive())
 		{
 			// Update active state of all components of this entity and of all children and all their components:
-			ComponentRegistry& registry = m_scene.m_componentRegistry;
+			ComponentRegistry& registry = World::s_componentRegistry;
 			registry.UpdateSubtreeComponentActiveStates(*this);
 			registry.DispatchActivationChanges();
 		}
@@ -71,7 +72,7 @@ namespace emberEcs
 	{
 		const Component& transform = m_transform;
 		// Access to temporary ComponentHandle<Transform> via DestructionContext for access during OnDestroy():
-		const ComponentRegistry::DestructionContext& destruction = m_scene.m_componentRegistry.m_destructionContext;
+		const ComponentRegistry::DestructionContext& destruction = World::s_componentRegistry.m_destructionContext;
 		if (m_isDestructionQueued && destruction.pEntity == this)
 			return ComponentHandle<Transform>(transform.m_componentId, destruction.transformRuntimeId);
 
@@ -149,7 +150,7 @@ namespace emberEcs
 		if (wasActive != GetIsActive())
 		{
 			// Update active state of all components of this entity and of all children and all their components:
-			ComponentRegistry& registry = m_scene.m_componentRegistry;
+			ComponentRegistry& registry = World::s_componentRegistry;
 			registry.UpdateSubtreeComponentActiveStates(*this);
 			registry.DispatchActivationChanges();
 		}
@@ -220,7 +221,7 @@ namespace emberEcs
 		std::vector<ComponentHandle<Component>> handles;
 		for (ComponentId id : m_componentIds)
 		{
-    		const Component* pComponent = m_scene.m_componentRegistry.Find(id);
+    		const Component* pComponent = World::s_componentRegistry.Find(id);
     		if (pComponent != nullptr)
     		    handles.push_back(ComponentHandle<Component>(id, pComponent->m_runtimeId));
 		}
@@ -268,7 +269,7 @@ namespace emberEcs
 			if (m_pParent != nullptr)
 				m_pParent->m_children.push_back(pChild);
 			pChild->m_transform.SetLocalToParentMatrix(localToParent * pChild->m_transform.GetLocalToParentMatrix());
-			m_scene.m_componentRegistry.UpdateSubtreeComponentActiveStates(*pChild);
+			World::s_componentRegistry.UpdateSubtreeComponentActiveStates(*pChild);
 		}
 		m_children.clear();
 	}
