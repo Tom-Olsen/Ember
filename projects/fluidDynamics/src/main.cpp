@@ -6,6 +6,8 @@
 #include "sphFluid2dCpu.h"
 #include "sphFluid2dGpu.h"
 #include "sphFluid3dGpu.h"
+// Editor Windows:
+#include "ssaoEditorWindow.h"
 using namespace emberCore;
 using namespace emberEcs;
 using namespace fluidDynamics;
@@ -265,10 +267,11 @@ int main()
 		transparentMaterial->SetValue("SurfaceProperties", "surface_diffuseColor", Float4(1.0f, 1.0f, 1.0f, 0.125f));
 
 		// Create scene:
+		emberApplication::Application::GetSsaoEditorWindow()->GetSsao().SetSsaoMode(emberCore::Ssao::SsaoMode::off);
 		//Fluid2dCpuScene();
 		//Fluid2dGpuScene();
-		//Fluid3dScene();
-		Fluid3dSceneBig();
+		Fluid3dScene();
+		//Fluid3dSceneBig();
 
 		// Run app:
 		emberApplication::Application::Run();

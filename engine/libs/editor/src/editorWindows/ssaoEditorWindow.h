@@ -43,6 +43,9 @@ namespace emberEditor
 		void PreRender() override;
 		void Render() override;
 
+		// Getters:
+		emberCore::Ssao& GetSsao();
+
 	private: // Methods:
 		// Data synchronization:
 		void GetData();

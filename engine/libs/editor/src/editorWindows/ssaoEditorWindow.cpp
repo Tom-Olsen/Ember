@@ -73,6 +73,14 @@ namespace emberEditor
 
 
 
+	// Getters:
+	emberCore::Ssao& SsaoEditorWindow::GetSsao()
+	{
+		return m_ssao;
+	}
+
+
+
 	// Private Methods:
 	// Data synchronization:
 	void SsaoEditorWindow::GetData()
