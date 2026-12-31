@@ -293,7 +293,7 @@ namespace fluidDynamics
 			callProperties.SetBuffer("startIndexBuffer", startIndexBuffer);
 		}
 		// Compute start indices:
-		Compute::DispatchBarrierWaitStorageWriteBeforeRead(computeShaders.computeType, computeShaders.sessionID);
+		Compute::DispatchBarrierWaitStorageWriteBeforeReadWrite(computeShaders.computeType, computeShaders.sessionID);
 		{
 			Uint3 threadCount(cellKeyBuffer->GetCount(), 1, 1);	// start indices only needed for each particle.
 			CallProperties callProperties = Compute::DispatchComputeShader(computeShaders.computeType, computeShaders.startIndicesComputeShader, threadCount, computeShaders.sessionID);

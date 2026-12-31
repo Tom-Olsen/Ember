@@ -341,7 +341,7 @@ namespace fluidDynamics
 			callProperties.SetBuffer("startIndexBuffer", startIndexBuffer);
 		}
 		// Compute start indices:
-		Compute::DispatchBarrierWaitStorageWriteBeforeRead(computeShaders.computeType, computeShaders.sessionID);
+		Compute::DispatchBarrierWaitStorageWriteBeforeReadWrite(computeShaders.computeType, computeShaders.sessionID);
 		{
 			Uint3 threadCount(cellKeyBuffer->GetCount(), 1, 1);	// start indices only needed for each particle.
 			CallProperties callProperties = Compute::DispatchComputeShader(computeShaders.computeType, computeShaders.startIndicesComputeShader, threadCount, computeShaders.sessionID);
@@ -509,6 +509,9 @@ namespace fluidDynamics
 		BufferTyped<Float3> sortedPositionBuffer = scratchData.tempBuffer0;
 		Texture3d densityTexture = tripleData.densityTexture3d[dataIndex];
 		const RotatedBounds& fluidBounds = tripleData.fluidBounds[dataIndex];
+
+		// The preceding dispatches wrote the positions and used the same scratch buffers:
+		Compute::DispatchBarrier(computeShaders.computeType, emberCommon::ComputeBarrierFlag::storageRead | emberCommon::ComputeBarrierFlag::storageWrite, emberCommon::ComputeBarrierFlag::storageRead | emberCommon::ComputeBarrierFlag::storageWrite, computeShaders.sessionID);
 
 		// Build hash grid:
 		ComputeCellKeys(computeShaders, settings, startIndexBuffer->GetCount(), cellKeyBuffer, positionBuffer);

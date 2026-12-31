@@ -189,7 +189,7 @@ namespace emberCore
 			CallProperties callProperties = Compute::DispatchComputeShader(computeType, s_localBitonicSortComputeShader, threadCountLocal, sessionID);
 			callProperties.SetBuffer("dataBuffer", buffer);
 			callProperties.SetValue("Values", "bufferSize", bufferSize);
-			Compute::DispatchBarrierWaitStorageWriteBeforeRead(computeType, sessionID);
+			Compute::DispatchBarrierWaitStorageWriteBeforeReadWrite(computeType, sessionID);
 
 			for (int flipHeight = 2 * blockSize; flipHeight <= height; flipHeight *= 2)
 			{
@@ -198,7 +198,7 @@ namespace emberCore
 				callProperties.SetBuffer("dataBuffer", buffer);
 				callProperties.SetValue("Values", "flipHeight", flipHeight);
 				callProperties.SetValue("Values", "bufferSize", bufferSize);
-				Compute::DispatchBarrierWaitStorageWriteBeforeRead(computeType, sessionID);
+				Compute::DispatchBarrierWaitStorageWriteBeforeReadWrite(computeType, sessionID);
 
 				for (int disperseHeight = flipHeight / 2; disperseHeight > blockSize; disperseHeight /= 2)
 				{
@@ -207,14 +207,14 @@ namespace emberCore
 					callProperties.SetBuffer("dataBuffer", buffer);
 					callProperties.SetValue("Values", "disperseHeight", disperseHeight);
 					callProperties.SetValue("Values", "bufferSize", bufferSize);
-					Compute::DispatchBarrierWaitStorageWriteBeforeRead(computeType, sessionID);
+					Compute::DispatchBarrierWaitStorageWriteBeforeReadWrite(computeType, sessionID);
 				}
 
 				// Local disperse:
 				callProperties = Compute::DispatchComputeShader(computeType, s_localDisperseComputeShader, threadCountLocal, sessionID);
 				callProperties.SetBuffer("dataBuffer", buffer);
 				callProperties.SetValue("Values", "bufferSize", bufferSize);
-				Compute::DispatchBarrierWaitStorageWriteBeforeRead(computeType, sessionID);
+				Compute::DispatchBarrierWaitStorageWriteBeforeReadWrite(computeType, sessionID);
 			}
 		}
 	}
@@ -243,7 +243,7 @@ namespace emberCore
 			Uint3 threadCountInit = Uint3(permutationBuffer->GetCount(), 1, 1);
 			CallProperties callProperties = Compute::DispatchComputeShader(computeType, s_initIndexBufferComputeShader, threadCountInit, sessionID);
 			callProperties.SetBuffer("indexBuffer", permutationBuffer);
-			Compute::DispatchBarrierWaitStorageWriteBeforeRead(computeType, sessionID);
+			Compute::DispatchBarrierWaitStorageWriteBeforeReadWrite(computeType, sessionID);
 
 			// The identity permutation is complete for a single entry:
 			if (bufferSize == 1)
@@ -254,7 +254,7 @@ namespace emberCore
 			callProperties.SetBuffer("dataBuffer", buffer);
 			callProperties.SetBuffer("permutationBuffer", permutationBuffer);
 			callProperties.SetValue("Values", "bufferSize", bufferSize);
-			Compute::DispatchBarrierWaitStorageWriteBeforeRead(computeType, sessionID);
+			Compute::DispatchBarrierWaitStorageWriteBeforeReadWrite(computeType, sessionID);
 
 			for (int flipHeight = 2 * blockSize; flipHeight <= height; flipHeight *= 2)
 			{
@@ -264,7 +264,7 @@ namespace emberCore
 				callProperties.SetBuffer("permutationBuffer", permutationBuffer);
 				callProperties.SetValue("Values", "flipHeight", flipHeight);
 				callProperties.SetValue("Values", "bufferSize", bufferSize);
-				Compute::DispatchBarrierWaitStorageWriteBeforeRead(computeType, sessionID);
+				Compute::DispatchBarrierWaitStorageWriteBeforeReadWrite(computeType, sessionID);
 
 				for (int disperseHeight = flipHeight / 2; disperseHeight > blockSize; disperseHeight /= 2)
 				{
@@ -274,7 +274,7 @@ namespace emberCore
 					callProperties.SetBuffer("permutationBuffer", permutationBuffer);
 					callProperties.SetValue("Values", "disperseHeight", disperseHeight);
 					callProperties.SetValue("Values", "bufferSize", bufferSize);
-					Compute::DispatchBarrierWaitStorageWriteBeforeRead(computeType, sessionID);
+					Compute::DispatchBarrierWaitStorageWriteBeforeReadWrite(computeType, sessionID);
 				}
 
 				// Local disperse:
@@ -282,7 +282,7 @@ namespace emberCore
 				callProperties.SetBuffer("dataBuffer", buffer);
 				callProperties.SetBuffer("permutationBuffer", permutationBuffer);
 				callProperties.SetValue("Values", "bufferSize", bufferSize);
-				Compute::DispatchBarrierWaitStorageWriteBeforeRead(computeType, sessionID);
+				Compute::DispatchBarrierWaitStorageWriteBeforeReadWrite(computeType, sessionID);
 			}
 		}
 	}
