@@ -82,9 +82,13 @@ namespace emberEcs
 	{
 		return m_isEnabled && !m_removalQueued && m_pEntity != nullptr && m_pEntity->GetIsActive();
 	}
+	SceneHandle Component::GetScene() const
+	{
+		return m_pEntity != nullptr ? m_pEntity->m_scene.GetHandle() : SceneHandle();
+	}
 	EntityHandle Component::GetEntity() const
 	{
-		// Invalid handle when called form component constructor:
+		// Invalid handle when called from component constructor:
 		if (m_pEntity == nullptr)
 			return {};
 

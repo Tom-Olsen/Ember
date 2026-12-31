@@ -16,8 +16,9 @@ using namespace fluidDynamics;
 
 void Fluid2dCpuScene()
 {
+	SceneHandle scene = World::CreateScene("fluid2dCpuScene");
 	{// Camera:
-		Entity& entity = *World::CreateEntity("mainCamera").Get();
+		Entity& entity = *scene->CreateEntity("mainCamera").Get();
 		Float3 pos = Float3(0.0f, 0.0f, 17.0f);
 
 		entity.GetTransform()->SetPosition(pos);
@@ -28,14 +29,15 @@ void Fluid2dCpuScene()
 		World::SetMainCamera(camera);
 	}
 	{ // Sph Fluid 2d Cpu:
-		Entity& entity = *World::CreateEntity("sphFluid2dCpu").Get();
+		Entity& entity = *scene->CreateEntity("sphFluid2dCpu").Get();
 		SphFluid2dCpu* pSphFluid2dCpu = entity.AddComponent<SphFluid2dCpu>().Get();
 	}
 }
 void Fluid2dGpuScene()
 {
+	SceneHandle scene = World::CreateScene("fluid2dGpuScene");
 	{// Camera:
-		Entity& entity = *World::CreateEntity("mainCamera").Get();
+		Entity& entity = *scene->CreateEntity("mainCamera").Get();
 		Float3 pos = Float3(0.0f, 0.0f, 17.0f);
 
 		entity.GetTransform()->SetPosition(pos);
@@ -46,12 +48,13 @@ void Fluid2dGpuScene()
 		World::SetMainCamera(camera);
 	}
 	{ // Sph Fluid 2d Gpu:
-		Entity& entity = *World::CreateEntity("sphFluid2dGpu").Get();
+		Entity& entity = *scene->CreateEntity("sphFluid2dGpu").Get();
 		SphFluid2dGpu* pSphFluid2dGpu = entity.AddComponent<SphFluid2dGpu>().Get();
 	}
 }
 void Fluid3dScene()
 {
+	SceneHandle scene = World::CreateScene("fluid3dScene");
 	// Materials:
 	DeferredMaterial pbrMaterial = AssetManager::GetMaterial<DeferredMaterial>("pbrDeferredGeometry");
 	Texture skyboxTexture = AssetManager::GetTexture("skybox0");
@@ -72,7 +75,7 @@ void Fluid3dScene()
 	susanneMaterial->SetValue("SurfaceProperties", "surface_scaleOffset", Float4(10, 2, 0, 0));
 
 	{// Camera:
-		Entity& entity = *World::CreateEntity("Camera").Get();
+		Entity& entity = *scene->CreateEntity("Camera").Get();
 		Transform* pTransform = entity.GetTransform().Get();
 		pTransform->SetPosition(Float3(17.3513f, -27.4224f, 0.9268f));
 		pTransform->SetRotation(EulerDegrees(54.9628f, 80.8496f, 82.5193f));
@@ -84,7 +87,7 @@ void Fluid3dScene()
 		World::SetMainCamera(camera);
 	}
 	{// Directional Light:
-		Entity& entity = *World::CreateEntity("DirectionalLight").Get();
+		Entity& entity = *scene->CreateEntity("DirectionalLight").Get();
 		Float3 pos = 2.0f * Float3(-16.0f, -9.0f, 9.0f);
 		Float3 direction = -pos.Normalize();
 		Float3x3 matrix = Float3x3::RotateFromTo(Float3::down, direction);
@@ -101,7 +104,7 @@ void Fluid3dScene()
 		pDirectionalLight->SetShadowType(emberCommon::ShadowType::soft);
 	}
 	{// Skybox:
-		Entity& entity = *World::CreateEntity("Skybox").Get();
+		Entity& entity = *scene->CreateEntity("Skybox").Get();
 		entity.GetTransform()->SetRotation(EulerDegrees(90.0f, 0.0f, 0.0f));
 
 		MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();
@@ -112,7 +115,7 @@ void Fluid3dScene()
 		pMeshRenderer->SetRaycastEnabled(false);
 	}
 	{ // Floor:
-		Entity& entity = *World::CreateEntity("Floor").Get();
+		Entity& entity = *scene->CreateEntity("Floor").Get();
 		Transform* pTransform = entity.GetTransform().Get();
 		pTransform->SetPosition(Float3(0.0f, 0.0f, -9.9f));
 		pTransform->SetScale(60.0f);
@@ -122,7 +125,7 @@ void Fluid3dScene()
 		pMeshRenderer->SetMaterial(floorMaterial);
 	}
 	{// Cube:
-		Entity& entity = *World::CreateEntity("Cube").Get();
+		Entity& entity = *scene->CreateEntity("Cube").Get();
 		Transform* pTransform = entity.GetTransform().Get();
 		pTransform->SetPosition(Float3(0.3395f, 13.8969f, -0.6801f));
 		pTransform->SetRotation(EulerDegrees(0.0f, 25.5000f, 0.0000f));
@@ -135,7 +138,7 @@ void Fluid3dScene()
 		//DrawMeshData* pDrawMeshData = entity.AddComponent<DrawMeshData>().Get();
 	}
 	{// Susanne:
-		Entity& entity = *World::CreateEntity("Susanne").Get();
+		Entity& entity = *scene->CreateEntity("Susanne").Get();
 		Transform* pTransform = entity.GetTransform().Get();
 		pTransform->SetPosition(Float3(-20.2f, 0.0f, -5.0f));
 		pTransform->SetScale(4.0f);
@@ -146,7 +149,7 @@ void Fluid3dScene()
 		pMeshRenderer->SetMaterial(susanneMaterial);
 	}
 	{ // Sph Fluid 3d Gpu:
-		Entity& entity = *World::CreateEntity("sphFluid3dGpu").Get();
+		Entity& entity = *scene->CreateEntity("sphFluid3dGpu").Get();
 		SphFluid3dGpu* pSphFluid3dGpu = entity.AddComponent<SphFluid3dGpu>().Get();
 		pSphFluid3dGpu->SetEnvironmentMap(skyboxTexture);
 		pSphFluid3dGpu->SetFluidBounds(RotatedBounds(Float3::zero, Float3(16.0f, 12.0f, 10.0f)));
@@ -154,6 +157,7 @@ void Fluid3dScene()
 }
 void Fluid3dSceneBig()
 {
+	SceneHandle scene = World::CreateScene("fluid3dSceneBig");
 	// Materials:
 	DeferredMaterial pbrMaterial = AssetManager::GetMaterial<DeferredMaterial>("pbrDeferredGeometry");
 	Texture skyboxTexture = AssetManager::GetTexture("skybox0");
@@ -162,7 +166,7 @@ void Fluid3dSceneBig()
 	DeferredMaterial floorMaterial = AssetManager::GetMaterial<DeferredMaterial>("checkerBoard");
 
 	{// Camera:
-		Entity& entity = *World::CreateEntity("Camera").Get();
+		Entity& entity = *scene->CreateEntity("Camera").Get();
 		Transform* pTransform = entity.GetTransform().Get();
 		pTransform->SetPosition(Float3(66.5733f, -76.2722f, 35.7424f));
 		pTransform->SetRotation(EulerDegrees(45.6632f, 61.3948f, 68.7260f));
@@ -174,7 +178,7 @@ void Fluid3dSceneBig()
 		World::SetMainCamera(camera);
 	}
 	{// Directional Light:
-		Entity& entity = *World::CreateEntity("DirectionalLight").Get();
+		Entity& entity = *scene->CreateEntity("DirectionalLight").Get();
 		Float3 pos = 2.0f * Float3(-16.0f, -9.0f, 9.0f);
 		Float3 direction = -pos.Normalize();
 		Float3x3 matrix = Float3x3::RotateFromTo(Float3::down, direction);
@@ -191,7 +195,7 @@ void Fluid3dSceneBig()
 		pDirectionalLight->SetShadowType(emberCommon::ShadowType::soft);
 	}
 	{// Skybox:
-		Entity& entity = *World::CreateEntity("Skybox").Get();
+		Entity& entity = *scene->CreateEntity("Skybox").Get();
 		entity.GetTransform()->SetRotation(EulerDegrees(90.0f, 0.0f, 0.0f));
 
 		MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();
@@ -202,7 +206,7 @@ void Fluid3dSceneBig()
 		pMeshRenderer->SetRaycastEnabled(false);
 	}
 	{ // Floor:
-		Entity& entity = *World::CreateEntity("Floor").Get();
+		Entity& entity = *scene->CreateEntity("Floor").Get();
 		Transform* pTransform = entity.GetTransform().Get();
 		pTransform->SetPosition(Float3(0.0f, 0.0f, 0.0f));
 		pTransform->SetScale(Float3(140.0f, 100.0f, 1.0f));
@@ -212,7 +216,7 @@ void Fluid3dSceneBig()
 		pMeshRenderer->SetMaterial(floorMaterial);
 	}
 	{ // Sph Fluid 3d Gpu:
-		Entity& entity = *World::CreateEntity("sphFluid3dGpu").Get();
+		Entity& entity = *scene->CreateEntity("sphFluid3dGpu").Get();
 		SphFluid3dGpu* pSphFluid3dGpu = entity.AddComponent<SphFluid3dGpu>().Get();
 		pSphFluid3dGpu->SetEnvironmentMap(skyboxTexture);
 		pSphFluid3dGpu->SetFluidBounds(RotatedBounds(Float3(0.0f, 0.0f, 20.0f), Float3(60.0f, 40.0f, 20.0f)));

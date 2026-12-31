@@ -13,6 +13,7 @@ using namespace emberEngine;
 
 inline void PointLightScene()
 {
+	SceneHandle scene = World::CreateScene("pointLightScene");
 	bool directionalLightsActive = false;
 
 	// Materials:
@@ -36,7 +37,7 @@ inline void PointLightScene()
 	frameMaterial->SetValue("SurfaceProperties", "surface_scaleOffset", Float4(0.25, 1, 0, 0));
 
 	{// Camera:
-		Entity& entity = *World::CreateEntity("mainCamera").Get();
+		Entity& entity = *scene->CreateEntity("mainCamera").Get();
 		Float3 pos = Float3(9.0f, -9.0f, 9.0f);
 		Float3x3 matrix = Float3x3::RotateThreeLeg(Float3::down, -pos, Float3::forward, Float3::up);
 
@@ -52,7 +53,7 @@ inline void PointLightScene()
 		World::SetMainCamera(camera);
 	}
 	{// PointLight:
-		Entity& entity = *World::CreateEntity("pointLight").Get();
+		Entity& entity = *scene->CreateEntity("pointLight").Get();
 		Float3 pos = Float3(0.0f, 0.0f, 0.0f);
 
 		entity.GetTransform()->SetPosition(pos);
@@ -72,7 +73,7 @@ inline void PointLightScene()
 		//pPointLight->SetDrawFrustum(true);
 	}
 	{// Room:
-		Entity& entity = *World::CreateEntity("room").Get();
+		Entity& entity = *scene->CreateEntity("room").Get();
 		Float3 pos = Float3(0.0f, 0.0f, 0.0f);
 
 		Transform* pTransform = entity.GetTransform().Get();
@@ -84,7 +85,7 @@ inline void PointLightScene()
 		pMeshRenderer->SetMaterial(roomMaterial);
 	}
 	{// Frame:
-		Entity& entity = *World::CreateEntity("frame").Get();
+		Entity& entity = *scene->CreateEntity("frame").Get();
 		Float3 pos = Float3(0.0f, 0.0f, 0.0f);
 
 		entity.GetTransform()->SetPosition(pos);

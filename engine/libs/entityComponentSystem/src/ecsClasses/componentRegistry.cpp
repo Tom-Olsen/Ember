@@ -35,26 +35,30 @@ namespace emberEcs
 	Component* ComponentRegistry::Resolve(ComponentId id, uint64_t runtimeId)
 	{
 		// Component is in registry with valid runtimeId:
-		const ComponentRegistry& registry = World::s_pScene->m_componentRegistry;
-		Component* pComponent = registry.Find(id);
-		if (pComponent != nullptr && pComponent->m_runtimeId == runtimeId)
-			return pComponent;
+		for (const std::unique_ptr<Scene>& pScene : World::s_scenes)
+		{
+			const ComponentRegistry& registry = pScene->m_componentRegistry;
+			Component* pComponent = registry.Find(id);
+			if (pComponent != nullptr && pComponent->m_runtimeId == runtimeId)
+				return pComponent;
 
-		// OnDestroy() tries to access transform component. Give access through DestructionContext:
-		const DestructionContext& destruction = registry.m_destructionContext;
-		if (destruction.pEntity != nullptr && destruction.transformRuntimeId == runtimeId && destruction.pEntity->m_transform.GetId() == id)
-			return &destruction.pEntity->m_transform;
+			// OnDestroy() tries to access transform component. Give access through DestructionContext:
+			const DestructionContext& destruction = registry.m_destructionContext;
+			if (destruction.pEntity != nullptr && destruction.transformRuntimeId == runtimeId && destruction.pEntity->m_transform.GetId() == id)
+				return &destruction.pEntity->m_transform;
+		}
 		return nullptr;
 	}
 	entt::meta_any ComponentRegistry::ResolveComponentAsMeta(ComponentId id, uint64_t runtimeId)
 	{
-		const ComponentRegistry& registry = World::s_pScene->m_componentRegistry;
-		const auto it = registry.m_components.find(id);
-		if (it == registry.m_components.end() || it->second.pComponent->m_runtimeId != runtimeId)
-			return {};
-
-		const ComponentEntry& entry = it->second;
-		return entry.pGetComponentAsMeta(*entry.pComponent);
+		for (const std::unique_ptr<Scene>& pScene : World::s_scenes)
+		{
+			const ComponentRegistry& registry = pScene->m_componentRegistry;
+			const auto it = registry.m_components.find(id);
+			if (it != registry.m_components.end() && it->second.pComponent->m_runtimeId == runtimeId)
+				return it->second.pGetComponentAsMeta(*it->second.pComponent);
+		}
+		return {};
 	}
 	Component* ComponentRegistry::Find(ComponentId id) const
 	{
@@ -279,7 +283,7 @@ namespace emberEcs
 		m_activationChanges.push_back({&component, isActive});
 		component.m_isActive = isActive;
 		if (isActive)
-			component.m_activationPhase = m_updatePhase;
+			component.m_activationPhase = World::s_updatePhase;
 	}
 	void ComponentRegistry::UpdateSubtreeComponentActiveStates(const Entity& entity)
 	{
@@ -308,9 +312,8 @@ namespace emberEcs
 	}
 	void ComponentRegistry::Dispatch(const std::vector<Callback>& callbacks)
 	{
-		m_updatePhase++;
 		const size_t callbackCount = callbacks.size();
 		for (size_t i = 0; i < callbackCount; i++)
-			callbacks[i](*m_pRegistry, m_updatePhase);
+			callbacks[i](*m_pRegistry, World::s_updatePhase);
 	}
 }

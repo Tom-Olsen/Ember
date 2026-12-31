@@ -2,6 +2,7 @@
 #include "componentHandle.h"
 #include "entityHandle.h"
 #include "entityId.h"
+#include "sceneHandle.h"
 #include <memory>
 #include <stdint.h>
 #include <string>
@@ -15,6 +16,7 @@ namespace emberEcs
 	class Component;
 	class ComponentRegistry;
 	class CopyContext;
+	class CopyOperation;
 	class Scene;
 	class Transform;
 
@@ -25,6 +27,7 @@ namespace emberEcs
 		// Friends:
 		friend class Component;
 		friend class ComponentRegistry;
+		friend class CopyOperation;
 		friend class Scene;
 		friend class Transform;
 		friend struct std::default_delete<Entity>;	// gives default deleter access to private destructor.
@@ -58,6 +61,7 @@ namespace emberEcs
 		EntityId GetId() const;
 		EntityHandle GetHandle() const;
 		const std::string& GetName() const;
+		SceneHandle GetScene() const;
 		bool GetIsEnabled() const;
 		bool GetIsActive() const;
 		ComponentHandle<Transform> GetTransform() const;

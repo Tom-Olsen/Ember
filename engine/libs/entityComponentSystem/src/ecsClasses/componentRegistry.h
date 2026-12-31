@@ -85,11 +85,6 @@ namespace emberEcs
 		std::deque<ComponentEntry> m_pendingRemovals;					// keeps removed components alive until teardown.
 		std::unordered_map<EntityId, std::unique_ptr<Entity>> m_pendingEntities;	// keeps entities alive until their Transform is destroyed.
 		DestructionContext m_destructionContext;						// allows access to transform component in OnDestroy().
-		// Increments with each EarlyUpdate/Update/FixedUpdate/LateUpdate in Dispatch().
-		// Each component has a m_activationPhase, set in UpdateComponentActiveState().
-		// Callbacks of a phase are only invoked for components that carry a missmatching m_activationPhase.
-		// This way components activated in phase N only start participating in phase N+1.
-		uint64_t m_updatePhase = 0;
 
 	private: // Methods:
 		// Constructor/Destructor:

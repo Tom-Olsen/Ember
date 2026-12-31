@@ -12,6 +12,7 @@ namespace emberEcs
 {
 	// Forward declarations:
 	class Entity;
+	class Scene;
 
 
 
@@ -28,6 +29,7 @@ namespace emberEcs
 		{
 			EntityHandle source;
 			std::size_t parentIndex;				// index of the parent entry, s_rootIndex for roots.
+			Scene* pScene;							// destination scene, stays in memory until World::OnDestroy().
 			EntityHandle newParent;					// roots only: destination parent, empty for none.
 			std::size_t transformIndex = s_noIndex;	// index of the entity's Transform entry in m_components.
 			std::unique_ptr<Entity> pCopy;			// owns the new entity until AttachEntities() moves it into the World.

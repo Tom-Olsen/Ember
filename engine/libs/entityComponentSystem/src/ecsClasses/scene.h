@@ -2,6 +2,7 @@
 #include "componentRegistry.h"
 #include "entityHandle.h"
 #include "entityId.h"
+#include "sceneHandle.h"
 #include <memory>
 #include <stdint.h>
 #include <string>
@@ -29,7 +30,7 @@ namespace emberEcs
 
 
 
-	// Owns the entities of one scene together with their components.
+	// Owns the entities of one scene together with their components. Created and destroyed by World.
 	class Scene
 	{
 		// Friends:
@@ -37,10 +38,14 @@ namespace emberEcs
 		friend class ComponentRegistry;
 		friend class CopyOperation;
 		friend class Entity;
+		friend class SceneHandle;
 		friend class World;
 		friend struct std::default_delete<Scene>;	// gives default deleter access to private destructor.
 
 	private: // Members:
+		uint64_t m_runtimeId;
+		std::string m_name;
+		bool m_isDestructionQueued = false;
 		std::unordered_map<EntityId, std::unique_ptr<Entity>> m_entities;	// owns the live Entity objects that handles resolve to.
 		ComponentRegistry m_componentRegistry;	// declared after m_entities, so components are destroyed before their entities.
 
@@ -53,21 +58,30 @@ namespace emberEcs
 		Scene(Scene&& other) noexcept = delete;
 		Scene& operator=(Scene&& other) noexcept = delete;
 
-	private: // Methods:
-		// Constructor/Destructor:
-		Scene();
-		~Scene();
+		// Setters:
+		void SetName(const std::string& name);
+
+		// Getters:
+		SceneHandle GetHandle() const;
+		const std::string& GetName() const;
 
 		// Entity management:
-		EntityHandle CreateEntity(const std::string& name, bool isEnabled, Entity* pParent);
+		EntityHandle CreateEntity(const std::string& name, bool isEnabled = true, Entity* pParent = nullptr);
 		EntityHandle FindEntity(EntityId entityId) const;
 		std::vector<EntityHandle> FindEntities(const std::string& name) const;
 		std::vector<EntityHandle> GetEntities() const;
 		std::vector<EntityHandle> GetRootEntities() const;
 		uint32_t GetEntityCount() const;
+
+	private: // Methods:
+		// Constructor/Destructor:
+		Scene(uint64_t runtimeId, const std::string& name);
+		~Scene();
+
+		// Management:
 		void DestroyEntity(EntityId entityId);
 		void DestroyEntityAndReparentChildren(EntityId entityId);
-		void Clear();
+		void Destroy();
 
 		// ECS callbacks:
 		void EarlyUpdate();
@@ -84,6 +98,6 @@ namespace emberEcs
 		void QueueSubtreeDestruction(Entity& root);
 
 		// Render bounds:
-		emberMath::Bounds CalculateBounds(bool activeOnly) const;
+		void EncapsulateBounds(bool activeOnly, emberMath::Bounds& bounds, bool& hasBounds) const;
 	};
 }

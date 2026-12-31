@@ -1,6 +1,7 @@
 #pragma once
 #include "componentHandle.h"
 #include "entityHandle.h"
+#include "sceneHandle.h"
 #include <stdint.h>
 #include <string>
 #include <string_view>
@@ -66,6 +67,7 @@ namespace emberEcs
 		bool GetIsEnabled() const;
 		virtual bool CanDisable() const;
 		bool GetIsActive() const;
+		SceneHandle GetScene() const;
 		EntityHandle GetEntity() const;
 		ComponentHandle<Transform> GetTransform() const;
 

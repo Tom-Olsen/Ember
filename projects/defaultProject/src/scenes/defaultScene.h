@@ -15,6 +15,7 @@ using namespace emberEngine;
 
 inline void DefaultScene()
 {
+	SceneHandle scene = World::CreateScene("defaultScene");
 	bool showLightFrustums = false;
 
 	// Ambient light:
@@ -88,7 +89,7 @@ inline void DefaultScene()
 	mirrorMaterial->SetValue("SurfaceProperties", "surface_metallicity", 1.0f);
 
 	{// Camera:
-		Entity& entity = *World::CreateEntity("MainCamera").Get();
+		Entity& entity = *scene->CreateEntity("MainCamera").Get();
 		Transform* pTransform = entity.GetTransform().Get();
 		pTransform->SetPosition(Float3(5.7867f, -6.1613f, 5.1195f));
 		pTransform->SetRotation(EulerDegrees(45.5620f, 54.4469f, 62.9650f));
@@ -102,7 +103,7 @@ inline void DefaultScene()
 		World::SetMainCamera(camera);
 	}
 	//{// Directional Light:
-	//	Entity& entity = *World::CreateEntity("DirectionalLight").Get();
+	//	Entity& entity = *scene->CreateEntity("DirectionalLight").Get();
 	//	Float3 pos = Float3(0.0f, 3.0f, 0.0f);
 	//	Float3 direction = Float3(-0.4f, 0.4f, -1.0f).Normalize();
 	//	Float3x3 matrix = Float3x3::RotateFromTo(Float3::down, direction);
@@ -120,7 +121,7 @@ inline void DefaultScene()
 	//	pDirectionalLight->SetDrawFrustum(false);
 	//}
 	{// PointLight:
-		Entity& entity = *World::CreateEntity("PointLight").Get();
+		Entity& entity = *scene->CreateEntity("PointLight").Get();
 		Transform* pTransform = entity.GetTransform().Get();
 		pTransform->SetPosition(Float3(1.1f, -1.5f, 0.14f));
 		pTransform->SetRotation(EulerDegrees(3.0f, 6.0f, 9.0f));
@@ -140,7 +141,7 @@ inline void DefaultScene()
 		pPointLight->SetShadowType(emberCommon::ShadowType::hard);
 	}
 	{// SpotLight0:
-		Entity& entity = *World::CreateEntity("SpotLight0").Get();
+		Entity& entity = *scene->CreateEntity("SpotLight0").Get();
 		Float3 pos = Float3(-4.0f, 4.0f, 5.5f);
 		Float3 direction = (Float3(0.0f, 8.3f, 3.0f) - pos).Normalize();
 		Float3x3 matrix = Float3x3::RotateFromTo(Float3::down, direction);
@@ -167,7 +168,7 @@ inline void DefaultScene()
 		pSpotLight->SetShadowType(emberCommon::ShadowType::hard);
 	}
 	{// SpotLight1:
-		Entity& entity = *World::CreateEntity("SpotLight1").Get();
+		Entity& entity = *scene->CreateEntity("SpotLight1").Get();
 		Float3 pos = Float3(0.0f, 4.0f, 5.5f);
 		Float3 direction = (Float3(0.0f, 8.3f, 3.0f) - pos).Normalize();
 		Float3x3 matrix = Float3x3::RotateFromTo(Float3::down, direction);
@@ -194,7 +195,7 @@ inline void DefaultScene()
 		pSpotLight->SetShadowType(emberCommon::ShadowType::hard);
 	}
 	{// SpotLight2:
-		Entity& entity = *World::CreateEntity("SpotLight2").Get();
+		Entity& entity = *scene->CreateEntity("SpotLight2").Get();
 		Float3 pos = Float3(4.0f, 4.0f, 5.5f);
 		Float3 direction = (Float3(0.0f, 8.3f, 3.0f) - pos).Normalize();
 		Float3x3 matrix = Float3x3::RotateFromTo(Float3::down, direction);
@@ -221,7 +222,7 @@ inline void DefaultScene()
 		pSpotLight->SetShadowType(emberCommon::ShadowType::hard);
 	}
 	{// Skybox:
-		Entity& entity = *World::CreateEntity("Skybox").Get();
+		Entity& entity = *scene->CreateEntity("Skybox").Get();
 		entity.GetTransform()->SetRotation(EulerDegrees(90.0f, 0.0f, 0.0f));
 
 		MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();
@@ -232,7 +233,7 @@ inline void DefaultScene()
 		pMeshRenderer->SetRaycastEnabled(false);
 	}
 	{ // Floor:
-		Entity& entity = *World::CreateEntity("Floor").Get();
+		Entity& entity = *scene->CreateEntity("Floor").Get();
 		Transform* pTransform = entity.GetTransform().Get();
 		pTransform->SetPosition(Float3(0.0f, 0.0f, -0.5f));
 		pTransform->SetScale(30.0f);
@@ -242,7 +243,7 @@ inline void DefaultScene()
 		pMeshRenderer->SetMaterial(floorMaterial);
 	}
 	{ // Wall:
-		Entity& entity = *World::CreateEntity("Wall").Get();
+		Entity& entity = *scene->CreateEntity("Wall").Get();
 		Transform* pTransform = entity.GetTransform().Get();
 		pTransform->SetPosition(Float3(0.0f, 10.0f, 2.5f));
 		pTransform->SetScale(Float3(30.0f, 6.0f, 1.0f));
@@ -253,7 +254,7 @@ inline void DefaultScene()
 		pMeshRenderer->SetMaterial(wallMaterial);
 	}
 	{// ThreeLeg:
-		Entity& entity = *World::CreateEntity("ThreeLeg").Get();
+		Entity& entity = *scene->CreateEntity("ThreeLeg").Get();
 		entity.GetTransform()->SetPosition(Float3(-1.0f, -0.5f, 0.0f));
 
 		MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();
@@ -263,7 +264,7 @@ inline void DefaultScene()
 		pMeshRenderer->SetReceiveShadows(true);
 	}
 	{// Susanne:
-		Entity& entity = *World::CreateEntity("Susanne").Get();
+		Entity& entity = *scene->CreateEntity("Susanne").Get();
 		Transform* pTransform = entity.GetTransform().Get();
 		pTransform->SetPosition(Float3(0.0f, 8.3f, 3.0f));
 		pTransform->SetScale(0.66f);
@@ -275,7 +276,7 @@ inline void DefaultScene()
 		SpinLocal* pSpinLocal = entity.AddComponent<SpinLocal>().Get();
 	}
 	{// MeshTester:
-		Entity& entity = *World::CreateEntity("MeshTester").Get();
+		Entity& entity = *scene->CreateEntity("MeshTester").Get();
 		entity.GetTransform()->SetPosition(Float3(2.0f, 0.0f, 0.0f));
 
 		MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();
@@ -303,7 +304,7 @@ inline void DefaultScene()
 	}
 	EntityHandle zylinderEntity;
 	{// Zylinder:
-		Entity& entity = *World::CreateEntity("Zylinder").Get();
+		Entity& entity = *scene->CreateEntity("Zylinder").Get();
 		zylinderEntity = entity.GetHandle();
 		entity.GetTransform()->SetPosition(Float3(0.5f, 0.0f, 0.0f));
 
@@ -314,7 +315,7 @@ inline void DefaultScene()
 		SpinLocal* pSpinLocal = entity.AddComponent<SpinLocal>().Get();
 	}
 	{// Sphere:
-		Entity& entity = *World::CreateEntity("Sphere").Get();
+		Entity& entity = *scene->CreateEntity("Sphere").Get();
 		entity.GetTransform()->SetPosition(Float3(-0.5f, -2.0f, 0.0f));
 		entity.SetParent(zylinderEntity);
 
@@ -329,7 +330,7 @@ inline void DefaultScene()
 		const MeshResource* pHalfCubeSphere = AssetManager::GetMesh("halfCubeSphere").Get();
 		if (pCube != nullptr && pHalfCubeSphere != nullptr)
 		{
-			Entity& entity = *World::CreateEntity("SubmeshTest").Get();
+			Entity& entity = *scene->CreateEntity("SubmeshTest").Get();
 			entity.GetTransform()->SetPosition(Float3(3.5f, 0.0f, 0.0f));
 
 			std::vector<MeshResource> subMeshes;
@@ -344,7 +345,7 @@ inline void DefaultScene()
 		}
 	}
 	//{// Transparent quad:
-	//	Entity& entity = *World::CreateEntity("TransparentQuad").Get();
+	//	Entity& entity = *scene->CreateEntity("TransparentQuad").Get();
 	//	Transform* pTransform = entity.GetTransform().Get();
 	//	pTransform->SetPosition(Float3(0.66f, -1.33f, 1.0f));
 	//	pTransform->SetRotation(EulerDegrees(60.0f, 0.0f, 0.0f));
@@ -356,7 +357,7 @@ inline void DefaultScene()
 	//	pMeshRenderer->SetReceiveShadows(false);
 	//}
 	//{// Mirror:
-	//	Entity& entity = *World::CreateEntity("Mirror").Get();
+	//	Entity& entity = *scene->CreateEntity("Mirror").Get();
 	//	Transform* pTransform = entity.GetTransform().Get();
 	//	pTransform->SetPosition(Float3(-4.0f, 4.0f, 1.0f));
 	//	pTransform->SetScale(Float3(1.0f, 2.0f, 2.0f));

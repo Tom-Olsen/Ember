@@ -10,6 +10,8 @@
 #include "entity.inl"
 #include "entityHandle.h"
 #include "entityId.h"
+#include "scene.h"
+#include "sceneHandle.h"
 #include "world.h"
 
 // Basic components:

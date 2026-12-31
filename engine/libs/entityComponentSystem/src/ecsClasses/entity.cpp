@@ -49,6 +49,10 @@ namespace emberEcs
 	{
 		return m_name;
 	}
+	SceneHandle Entity::GetScene() const
+	{
+		return m_scene.GetHandle();
+	}
 	bool Entity::GetIsEnabled() const
 	{
 		return m_isEnabled;
@@ -112,6 +116,9 @@ namespace emberEcs
 			return;
 		// Finish destruction of old parent first:
 		if (pParent != nullptr && pParent->m_isDestructionQueued)
+			return;
+		// Moving between scenes is not supported yet:
+		if (pParent != nullptr && &pParent->m_scene != &m_scene)
 			return;
 
 		// Cycles prevention: rejecting this entity and its descendants as parents.

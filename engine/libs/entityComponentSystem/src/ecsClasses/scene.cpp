@@ -13,17 +13,35 @@
 
 namespace emberEcs
 {
-	// Private Methods:
-	// Constructor/Destructor:
-	Scene::Scene() = default;
-	Scene::~Scene() = default;
+	// Public Methods:
+	// Setters:
+	void Scene::SetName(const std::string& name)
+	{
+		m_name = name;
+	}
+
+
+
+	// Getters:
+	SceneHandle Scene::GetHandle() const
+	{
+		return SceneHandle(m_runtimeId);
+	}
+	const std::string& Scene::GetName() const
+	{
+		return m_name;
+	}
 
 
 
 	// Entity management:
 	EntityHandle Scene::CreateEntity(const std::string& name, bool isEnabled, Entity* pParent)
 	{
-		if (pParent != nullptr && pParent->m_isDestructionQueued)
+		// The parent picks the scene:
+		if (pParent != nullptr && &pParent->m_scene != this)
+			return pParent->m_scene.CreateEntity(name, isEnabled, pParent);
+
+		if (!World::s_isInitialized || m_isDestructionQueued || (pParent != nullptr && pParent->m_isDestructionQueued))
 			return {};
 
 		// Create entity with transform component:
@@ -76,6 +94,22 @@ namespace emberEcs
 	{
 		return static_cast<uint32_t>(m_entities.size());
 	}
+
+
+
+	// Private Methods:
+	// Constructor/Destructor:
+	Scene::Scene(uint64_t runtimeId, const std::string& name)
+		: m_runtimeId(runtimeId)
+		, m_name(name)
+	{
+
+	}
+	Scene::~Scene() = default;
+
+
+
+	// Management:
 	void Scene::DestroyEntity(EntityId entityId)
 	{
 		// Skip if entityId doesnt exist:
@@ -98,14 +132,16 @@ namespace emberEcs
 		QueueEntityDestruction(*it->second);
 		m_componentRegistry.DispatchActivationChanges();
 	}
-	void Scene::Clear()
+	void Scene::Destroy()
 	{
+		// Flag first, so callbacks can't destroy the scene again or add entities to it:
+		m_isDestructionQueued = true;
+
 		// Destroy all root entities, this ensures correct ordering, descendents first:
 		for (EntityHandle root : GetRootEntities())
 			QueueSubtreeDestruction(*root.Get());
 
 		m_componentRegistry.DispatchActivationChanges();
-		OnDestroy();
 	}
 
 
@@ -196,10 +232,8 @@ namespace emberEcs
 
 
 	// Render bounds:
-	emberMath::Bounds Scene::CalculateBounds(bool activeOnly) const
+	void Scene::EncapsulateBounds(bool activeOnly, emberMath::Bounds& bounds, bool& hasBounds) const
 	{
-		emberMath::Bounds bounds;
-		bool hasBounds = false;
 		for (const auto& [componentId, entry] : m_componentRegistry.m_components)
 		{
 			// Grab all active meshRenderer components:
@@ -216,6 +250,5 @@ namespace emberEcs
 			else
 				bounds.Encapsulate(pMeshRenderer->GetWorldBounds());
 		}
-		return bounds;
 	}
 }

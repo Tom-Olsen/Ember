@@ -20,7 +20,8 @@ namespace emberEcs
 		// Add source entity as a new root:
 		const std::size_t rootIndex = m_entities.size();
 		m_rootIndices.push_back(rootIndex);
-		m_entities.push_back({source.GetHandle(), s_rootIndex, pNewParent != nullptr ? pNewParent->GetHandle() : EntityHandle()});
+		Scene* pScene = pNewParent != nullptr ? &pNewParent->m_scene : &source.m_scene;
+		m_entities.push_back({source.GetHandle(), s_rootIndex, pScene, pNewParent != nullptr ? pNewParent->GetHandle() : EntityHandle()});
 
 		// Record the root and, if includeChildren, all its descendants breadth-first, with their components.
 		// m_entities grows inside the loop as children are appended.
@@ -45,7 +46,7 @@ namespace emberEcs
 			if (includeChildren)
 			{
 				for (EntityHandle child : pEntity->GetChildren())
-					m_entities.push_back({child, i});
+					m_entities.push_back({child, i, pScene});
 			}
 		}
 	}
@@ -84,7 +85,7 @@ namespace emberEcs
 		for (std::size_t rootIndex : m_rootIndices)
 		{
 			const EntityEntry& root = m_entities[rootIndex];
-			if (!root.source.IsValid() || (root.newParent != EntityHandle() && !root.newParent.IsValid()))
+			if (!root.source.IsValid() || root.pScene->m_isDestructionQueued || (root.newParent != EntityHandle() && !root.newParent.IsValid()))
 				return false;
 		}
 		return true;
@@ -101,7 +102,7 @@ namespace emberEcs
 
 			// Construct entity (does not attach transform yet):
 			Transform& transform = static_cast<Transform&>(*m_components[entry.transformIndex].copy.pComponent);
-			entry.pCopy = World::s_pScene->ConstructEntity(pSource->GetName(), transform, pSource->GetIsEnabled());
+			entry.pCopy = entry.pScene->ConstructEntity(pSource->GetName(), transform, pSource->GetIsEnabled());
 			entry.copy = entry.pCopy->GetHandle();
 
 			// Double copy detected, abort:
@@ -112,7 +113,6 @@ namespace emberEcs
 	}
 	bool CopyOperation::ConstructComponents()
 	{
-		ComponentRegistry& registry = World::s_pScene->m_componentRegistry;
 		m_context.m_components.reserve(m_components.size());
 
 		for (ComponentEntry& entry : m_components)
@@ -122,8 +122,9 @@ namespace emberEcs
 				return false;
 
 			// Copy component (not attached to entity yet):
-			const ComponentRegistry::ComponentEntry& source = registry.m_components.at(pSource->GetId());
-			entry.copy = std::invoke(source.pConstruct, registry);
+			const EntityEntry& owner = m_entities[entry.entityIndex];
+			const ComponentRegistry::ComponentEntry& source = owner.source->m_scene.m_componentRegistry.m_components.at(pSource->GetId());
+			entry.copy = std::invoke(source.pConstruct, owner.pScene->m_componentRegistry);
 			Component& copy = *entry.copy.pComponent;
 
 			// Double copy detected, abort:
@@ -164,13 +165,13 @@ namespace emberEcs
 		for (auto it = m_components.rbegin(); it != m_components.rend(); it++)
 		{
 			if (it->copy.pComponent != nullptr)
-				World::s_pScene->m_componentRegistry.DestroyComponent(it->copy);
+				m_entities[it->entityIndex].pScene->m_componentRegistry.DestroyComponent(it->copy);
 		}
 	}
 	void CopyOperation::AttachComponents()
 	{
 		for (const ComponentEntry& entry : m_components)
-			World::s_pScene->m_componentRegistry.AttachComponent(*m_entities[entry.entityIndex].pCopy, entry.copy);
+			m_entities[entry.entityIndex].pScene->m_componentRegistry.AttachComponent(*m_entities[entry.entityIndex].pCopy, entry.copy);
 	}
 	void CopyOperation::AttachEntities()
 	{
@@ -178,17 +179,16 @@ namespace emberEcs
 		for (EntityEntry& entry : m_entities)
 		{
 			Entity* pParent = entry.parentIndex == s_rootIndex ? entry.newParent.Get() : m_entities[entry.parentIndex].copy.Get();
-			World::s_pScene->AttachEntity(std::move(entry.pCopy), pParent);
+			entry.pScene->AttachEntity(std::move(entry.pCopy), pParent);
 		}
 	}
 	void CopyOperation::Initialize()
 	{
 		// All copies finish OnCreate() before any receives OnActivate().
 		// Components removed by a peer, including those of destroyed entities, are skipped.
-		ComponentRegistry& registry = World::s_pScene->m_componentRegistry;
 		for (const ComponentEntry& entry : m_components)
-			registry.BeginInitialization(*entry.copy.pComponent);		// triggers OnCreate().
+			m_entities[entry.entityIndex].pScene->m_componentRegistry.BeginInitialization(*entry.copy.pComponent);		// triggers OnCreate().
 		for (const ComponentEntry& entry : m_components)
-			registry.CompleteInitialization(*entry.copy.pComponent);	// triggers OnActivate() on active components.
+			m_entities[entry.entityIndex].pScene->m_componentRegistry.CompleteInitialization(*entry.copy.pComponent);	// triggers OnActivate() on active components.
 	}
 }

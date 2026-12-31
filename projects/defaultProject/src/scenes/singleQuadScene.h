@@ -13,6 +13,7 @@ using namespace emberEngine;
 
 inline void SingleQuadScene()
 {
+	SceneHandle scene = World::CreateScene("singleQuadScene");
 	// Materials:
 	DeferredMaterial pbrMaterial = AssetManager::GetMaterial<DeferredMaterial>("pbrDeferredGeometry");
 	DeferredMaterial lightSourceMaterial = AssetManager::AddMaterial(pbrMaterial->CopyWithDefaultBindings("pointLightMaterial"));
@@ -26,7 +27,7 @@ inline void SingleQuadScene()
 	//quatMaterial->SetValue("SurfaceProperties", "surface_roughness", 1.0f);
 
 	{// Camera:
-		Entity& entity = *World::CreateEntity("mainCamera").Get();
+		Entity& entity = *scene->CreateEntity("mainCamera").Get();
 		Float3 pos = Float3(0.0f, -2.0f, 1.5f);
 		Float3x3 matrix = Float3x3::RotateThreeLeg(Float3::down, -pos, Float3::forward, Float3::up);
 
@@ -43,7 +44,7 @@ inline void SingleQuadScene()
 		World::SetMainCamera(camera);
 	}
 	{// SpotLight:
-		Entity& entity = *World::CreateEntity("light2").Get();
+		Entity& entity = *scene->CreateEntity("light2").Get();
 		Float3 pos = Float3(0.0f, 0.0f, 5.0f);
 
 		entity.GetTransform()->SetPosition(pos);
@@ -69,7 +70,7 @@ inline void SingleQuadScene()
 		pSpotLight->SetShadowType(emberCommon::ShadowType::soft);
 	}
 	{// Quad:
-		Entity& entity = *World::CreateEntity("quad").Get();
+		Entity& entity = *scene->CreateEntity("quad").Get();
 
 		entity.GetTransform()->SetPosition(0.0f, 0.0f, 0.0f);
 

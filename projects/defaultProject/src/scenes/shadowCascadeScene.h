@@ -13,6 +13,7 @@ using namespace emberEngine;
 
 inline void ShadowCascadeScene()
 {
+	SceneHandle scene = World::CreateScene("shadowCascadeScene");
 	// Materials:
 	DeferredMaterial pbrMaterial = AssetManager::GetMaterial<DeferredMaterial>("pbrDeferredGeometry");
 	ForwardMaterial skyboxMaterial = AssetManager::GetMaterial<ForwardMaterial>("skybox");
@@ -24,7 +25,7 @@ inline void ShadowCascadeScene()
 	cubeArrayMaterial->SetValue("SurfaceProperties", "surface_roughness", 1.0f);
 
 	{// Camera:
-		Entity& entity = *World::CreateEntity("mainCamera").Get();
+		Entity& entity = *scene->CreateEntity("mainCamera").Get();
 		Float3 pos = Float3(0.0f, -40.0f, 20.0f);
 		Float3x3 matrix = Float3x3::RotateThreeLeg(Float3::down, -pos, Float3::forward, Float3::up);
 
@@ -41,7 +42,7 @@ inline void ShadowCascadeScene()
 		World::SetMainCamera(camera);
 	}
 	{// Skybox:
-		Entity& entity = *World::CreateEntity("skybox").Get();
+		Entity& entity = *scene->CreateEntity("skybox").Get();
 
 		MeshRenderer* pMeshRenderer = entity.AddComponent<MeshRenderer>().Get();
 		pMeshRenderer->SetMesh(AssetManager::GetMesh("cube"));
@@ -51,7 +52,7 @@ inline void ShadowCascadeScene()
 		pMeshRenderer->SetRaycastEnabled(false);
 	}
 	//{// ThreeLeg:
-	//	Entity& entity = *World::CreateEntity("threeLeg").Get();
+	//	Entity& entity = *scene->CreateEntity("threeLeg").Get();
 	//	Float3 pos = Float3(-5.0f, 5.0f, 0.0f);
 	//
 	//	Transform* pTransform = entity.GetTransform().Get();
@@ -66,7 +67,7 @@ inline void ShadowCascadeScene()
 	//}
 	ComponentHandle<Camera> shadowCascadeCamera;
 	{// TestCamera:
-		Entity& entity = *World::CreateEntity("testCamera").Get();
+		Entity& entity = *scene->CreateEntity("testCamera").Get();
 		Float3 pos = Float3(26.0f, 0.0f, 0.0f);
 		Float3x3 matrix = Float3x3::rot90z * Float3x3::rot90x;
 
@@ -91,7 +92,7 @@ inline void ShadowCascadeScene()
 		entity.AddComponent<CameraController>()->SetIsActive(false);
 	}
 	{// Directional Light:
-		Entity& entity = *World::CreateEntity("directionalLight").Get();
+		Entity& entity = *scene->CreateEntity("directionalLight").Get();
 		Float3 pos = Float3(0.0f, 3.0f, 0.0f);
 		Float3 direction = Float3(-0.4f, 0.4f, -1.0f).Normalize();
 		Float3x3 matrix = Float3x3::RotateFromTo(Float3::down, direction);
@@ -110,7 +111,7 @@ inline void ShadowCascadeScene()
 		pDirectionalLight->SetDrawFrustum(true);
 	}
 	{ // Floor:
-		Entity& entity = *World::CreateEntity("floor").Get();
+		Entity& entity = *scene->CreateEntity("floor").Get();
 		Float3 pos = Float3(0.0f, 0.0f, -0.5f);
 
 		Transform* pTransform = entity.GetTransform().Get();
@@ -125,7 +126,7 @@ inline void ShadowCascadeScene()
 		int N = 25;
 		for (int i = 0; i < N; i++)
 		{
-			Entity& entity = *World::CreateEntity("cube" + std::to_string(i)).Get();
+			Entity& entity = *scene->CreateEntity("cube" + std::to_string(i)).Get();
 			Float3 pos(-2 * i + 25, 0.0f, 0.0f);
 
 			entity.GetTransform()->SetPosition(pos);
