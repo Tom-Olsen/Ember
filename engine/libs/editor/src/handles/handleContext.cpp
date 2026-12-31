@@ -109,7 +109,7 @@ namespace emberEditor
     }
     emberEcs::Camera* HandleContext::GetCamera()
     {
-        return emberEcs::World::GetActiveCamera().Get();
+        return emberEcs::World::GetMainCamera().Get();
     }
     Float2 HandleContext::GetViewportSize()
     {

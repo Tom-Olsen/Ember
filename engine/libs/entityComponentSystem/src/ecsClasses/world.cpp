@@ -22,24 +22,24 @@ namespace emberEcs
 	uint64_t World::s_nextRuntimeId = 1;
 	ComponentId World::s_nextComponentId = 1;
 	uint64_t World::s_nextComponentRuntimeId = 1;
-	ComponentHandle<Camera> World::s_activeCamera;
+	ComponentHandle<Camera> World::s_mainCamera;
 
 
 
 	// Public Methods:
 	// Setters:
-	void World::SetActiveCamera(ComponentHandle<Camera> camera)
+	void World::SetMainCamera(ComponentHandle<Camera> camera)
 	{
-		s_activeCamera = camera;
+		s_mainCamera = camera;
 	}
 
 
 
 	// Getters:
-	ComponentHandle<Camera> World::GetActiveCamera()
+	ComponentHandle<Camera> World::GetMainCamera()
 	{
-		const Camera* pCamera = s_activeCamera.Get();
-		return pCamera != nullptr && pCamera->GetIsActive() ? s_activeCamera : ComponentHandle<Camera>();
+		const Camera* pCamera = s_mainCamera.Get();
+		return pCamera != nullptr && pCamera->GetIsActive() ? s_mainCamera : ComponentHandle<Camera>();
 	}
 	emberMath::Bounds World::GetBounds()
 	{
@@ -149,7 +149,7 @@ namespace emberEcs
 			return;
 
 		s_isInitialized = false;
-		s_activeCamera = {};
+		s_mainCamera = {};
 
 		// Destroy all root entities, this ensures correct ordering, descendents first:
 		for (EntityHandle root : GetRootEntities())
@@ -178,7 +178,7 @@ namespace emberEcs
 	{
 		s_componentRegistry.Dispatch(s_componentRegistry.m_lateUpdateCallbacks);
 
-		Camera* pCamera = GetActiveCamera().Get();
+		Camera* pCamera = GetMainCamera().Get();
 		if (pCamera != nullptr)
 			emberCore::Renderer::SetActiveCamera(pCamera->GetTransform()->GetWorldPosition(), pCamera->GetViewMatrix(), pCamera->GetProjectionMatrix());
 	}

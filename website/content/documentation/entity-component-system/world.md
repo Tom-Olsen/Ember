@@ -15,7 +15,7 @@ The registry stays internal so the world can enforce ownership and lifetime rule
 ## Public native API
 | Getters {: .nowrap-first-column } | Explanation |
 | --- | --- |
-| `ComponentHandle<Camera>`<br>`GetActiveCamera()` | Returns the selected camera if it is live and active. Otherwise, returns an invalid handle. |
+| `ComponentHandle<Camera>`<br>`GetMainCamera()` | Returns the main camera if it is live and active. Otherwise, returns an invalid handle. |
 | `Bounds GetBounds()`                             | Combines the current world-space bounds of all live `MeshRenderer` components with a mesh, including inactive components. |
 | `Bounds GetActiveBounds()`                       | Combines the current world-space bounds of active `MeshRenderer` components with a mesh. |
 
@@ -23,7 +23,7 @@ Both queries return default-constructed bounds if no mesh renderer contributes.
 
 | Setters {: .nowrap-first-column } | Explanation |
 | --- | --- |
-| `void SetActiveCamera`<br>`(ComponentHandle<Camera>)` | Selects the camera used for rendering. Pass a default-constructed handle to clear the selection. |
+| `void SetMainCamera`<br>`(ComponentHandle<Camera>)` | Sets the main camera, which is used for rendering. Pass a default-constructed handle to clear the selection. |
 
 | Entity Methods {: .nowrap-first-column } | Explanation |
 | --- | --- |
@@ -52,7 +52,7 @@ Each update phase invokes `Start()` before the first update callback of any elig
 | `void EarlyUpdate()` | Dispatched for all active components. |
 | `void Update()`      | Dispatched for all active components. |
 | `void FixedUpdate()` | Dispatched for all active components. A frame can contain zero or more physics ticks. |
-| `void LateUpdate()`  | Dispatched for all active components. After the callbacks, the world passes the active camera's current transform and projection to the renderer if a camera is active. |
+| `void LateUpdate()`  | Dispatched for all active components. After the callbacks, the world passes the main camera's current transform and projection to the renderer if it is active. |
 
 | Deferred Callbacks {: .nowrap-first-column } | Explanation |
 | --- | --- |

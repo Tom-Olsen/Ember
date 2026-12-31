@@ -199,7 +199,7 @@ namespace emberEcs
 	Camera* DirectionalLight::GetCameraComponent() const
 	{
 		Camera* pCamera = GetCamera().Get();
-		return pCamera != nullptr ? pCamera : World::GetActiveCamera().Get();
+		return pCamera != nullptr ? pCamera : World::GetMainCamera().Get();
 	}
 	void DirectionalLight::InitializeShadowCascades()
 	{

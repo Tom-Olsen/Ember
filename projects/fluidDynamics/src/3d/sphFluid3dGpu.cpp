@@ -864,10 +864,10 @@ namespace fluidDynamics
 	void SphFluid3dGpu::Benchmark()
 	{
 		// Always use same camera setup for consistency:
-		Camera* pCamera = World::GetActiveCamera().Get();
+		Camera* pCamera = World::GetMainCamera().Get();
 		if (pCamera == nullptr)
 		{
-			LOG_WARN("Cannot benchmark SPH 3D GPU without an active camera.");
+			LOG_WARN("Cannot benchmark SPH 3D GPU without a main camera.");
 			return;
 		}
 		Reset();
@@ -967,7 +967,7 @@ namespace fluidDynamics
 		if (!GetIsBenchmarking())
 			return;
 		m_benchmarkState = BenchmarkState::idle;
-		if (Camera* pCamera = World::GetActiveCamera().Get())
+		if (Camera* pCamera = World::GetMainCamera().Get())
 		{
 			if (CameraController* pController = pCamera->GetComponent<CameraController>().Get())
 				pController->SetIsEnabled(m_benchmarkCameraControllerWasEnabled);

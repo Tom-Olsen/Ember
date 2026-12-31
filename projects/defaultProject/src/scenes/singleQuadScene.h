@@ -40,7 +40,7 @@ inline void SingleQuadScene()
 		PostRenderEffects* pPostRenderEffects = entity.AddComponent<PostRenderEffects>().Get();
 		CameraController* pCameraController = entity.AddComponent<CameraController>().Get();
 
-		World::SetActiveCamera(camera);
+		World::SetMainCamera(camera);
 	}
 	{// SpotLight:
 		Entity& entity = *World::CreateEntity("light2").Get();

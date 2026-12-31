@@ -187,7 +187,7 @@ namespace fluidDynamics
 		}
 
 		// Mouse left and right click:
-		Camera* pCamera = World::GetActiveCamera().Get();
+		Camera* pCamera = World::GetMainCamera().Get();
 		if (!GetIsBenchmarking() && pCamera != nullptr && (EventSystem::MouseHeld(Input::MouseButton::Left) ^ EventSystem::MouseHeld(Input::MouseButton::Right)))
 		{
 			Ray ray = pCamera->GetClickRay();
@@ -554,10 +554,10 @@ namespace fluidDynamics
 	void SphFluid2dCpu::Benchmark()
 	{
 		// Always use same camera setup for consistency:
-		Camera* pCamera = World::GetActiveCamera().Get();
+		Camera* pCamera = World::GetMainCamera().Get();
 		if (pCamera == nullptr)
 		{
-			LOG_WARN("Cannot benchmark SPH 2D CPU without an active camera.");
+			LOG_WARN("Cannot benchmark SPH 2D CPU without a main camera.");
 			return;
 		}
 		Reset();
@@ -648,7 +648,7 @@ namespace fluidDynamics
 		if (!GetIsBenchmarking())
 			return;
 		m_benchmarkState = BenchmarkState::idle;
-		if (Camera* pCamera = World::GetActiveCamera().Get())
+		if (Camera* pCamera = World::GetMainCamera().Get())
 		{
 			if (CameraController* pController = pCamera->GetComponent<CameraController>().Get())
 				pController->SetIsEnabled(m_benchmarkCameraControllerWasEnabled);

@@ -49,7 +49,7 @@ inline void PointLightScene()
 		PostRenderEffects* pPostRenderEffects = entity.AddComponent<PostRenderEffects>().Get();
 		CameraController* pCameraController = entity.AddComponent<CameraController>().Get();
 
-		World::SetActiveCamera(camera);
+		World::SetMainCamera(camera);
 	}
 	{// PointLight:
 		Entity& entity = *World::CreateEntity("pointLight").Get();

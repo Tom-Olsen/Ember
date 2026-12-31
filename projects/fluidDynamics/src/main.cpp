@@ -25,7 +25,7 @@ void Fluid2dCpuScene()
 		ComponentHandle<Camera> camera = entity.AddComponent<Camera>();
 		camera->SetFarClip(200.0f);
 
-		World::SetActiveCamera(camera);
+		World::SetMainCamera(camera);
 	}
 	{ // Sph Fluid 2d Cpu:
 		Entity& entity = *World::CreateEntity("sphFluid2dCpu").Get();
@@ -43,7 +43,7 @@ void Fluid2dGpuScene()
 		ComponentHandle<Camera> camera = entity.AddComponent<Camera>();
 		camera->SetFarClip(100.0f);
 
-		World::SetActiveCamera(camera);
+		World::SetMainCamera(camera);
 	}
 	{ // Sph Fluid 2d Gpu:
 		Entity& entity = *World::CreateEntity("sphFluid2dGpu").Get();
@@ -81,7 +81,7 @@ void Fluid3dScene()
 		camera->SetFarClip(100.0f);
 		CameraController* pCameraController = entity.AddComponent<CameraController>().Get();
 
-		World::SetActiveCamera(camera);
+		World::SetMainCamera(camera);
 	}
 	{// Directional Light:
 		Entity& entity = *World::CreateEntity("DirectionalLight").Get();
@@ -171,7 +171,7 @@ void Fluid3dSceneBig()
 		camera->SetFarClip(200.0f);
 		CameraController* pCameraController = entity.AddComponent<CameraController>().Get();
 
-		World::SetActiveCamera(camera);
+		World::SetMainCamera(camera);
 	}
 	{// Directional Light:
 		Entity& entity = *World::CreateEntity("DirectionalLight").Get();

@@ -52,14 +52,14 @@ namespace emberEcs
 		static uint64_t s_nextRuntimeId;			// gives reloaded entities a fresh runtime ID so old handles stay invalid even when a saved EntityId is reused.
 		static ComponentId s_nextComponentId;		// supplies the next stable ID assigned to a new component.
 		static uint64_t s_nextComponentRuntimeId;	// gives reloaded components a fresh runtime ID so old handles stay invalid even when a saved ComponentId is reused.
-		static ComponentHandle<Camera> s_activeCamera;
+		static ComponentHandle<Camera> s_mainCamera;
 
 	public: // Methods:
 		// Setters:
-		static void SetActiveCamera(ComponentHandle<Camera> camera);
+		static void SetMainCamera(ComponentHandle<Camera> camera);
 
 		// Getters:
-		static ComponentHandle<Camera> GetActiveCamera();
+		static ComponentHandle<Camera> GetMainCamera();
 		static emberMath::Bounds GetBounds();
 		static emberMath::Bounds GetActiveBounds();
 

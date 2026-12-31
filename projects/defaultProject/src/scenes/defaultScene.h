@@ -99,7 +99,7 @@ inline void DefaultScene()
 		PostRenderEffects* pPostRenderEffects = entity.AddComponent<PostRenderEffects>().Get();
 		CameraController* pCameraController = entity.AddComponent<CameraController>().Get();
 
-		World::SetActiveCamera(camera);
+		World::SetMainCamera(camera);
 	}
 	//{// Directional Light:
 	//	Entity& entity = *World::CreateEntity("DirectionalLight").Get();

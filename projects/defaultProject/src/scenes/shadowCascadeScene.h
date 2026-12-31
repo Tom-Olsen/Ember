@@ -38,7 +38,7 @@ inline void ShadowCascadeScene()
 		PostRenderEffects* pPostRenderEffects = entity.AddComponent<PostRenderEffects>().Get();
 		CameraController* pCameraController = entity.AddComponent<CameraController>().Get();
 
-		World::SetActiveCamera(camera);
+		World::SetMainCamera(camera);
 	}
 	{// Skybox:
 		Entity& entity = *World::CreateEntity("skybox").Get();
