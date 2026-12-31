@@ -510,9 +510,6 @@ namespace fluidDynamics
 		Texture3d densityTexture = tripleData.densityTexture3d[dataIndex];
 		const RotatedBounds& fluidBounds = tripleData.fluidBounds[dataIndex];
 
-		// The preceding dispatches wrote the positions and used the same scratch buffers:
-		Compute::DispatchBarrier(computeShaders.computeType, emberCommon::ComputeBarrierFlag::storageRead | emberCommon::ComputeBarrierFlag::storageWrite, emberCommon::ComputeBarrierFlag::storageRead | emberCommon::ComputeBarrierFlag::storageWrite, computeShaders.sessionID);
-
 		// Build hash grid:
 		ComputeCellKeys(computeShaders, settings, startIndexBuffer->GetCount(), cellKeyBuffer, positionBuffer);
 		Compute::DispatchBarrierWaitStorageWriteBeforeRead(computeShaders.computeType, computeShaders.sessionID);

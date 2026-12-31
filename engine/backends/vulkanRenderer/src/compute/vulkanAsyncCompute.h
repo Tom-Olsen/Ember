@@ -35,6 +35,7 @@ namespace vulkanRendererBackend
 		std::vector<CommandPool> m_pCommandPools;
 		std::vector<std::unique_ptr<Session>> m_computeSessions;
 		std::vector<uint32_t> m_pendingSessionCounts;
+		std::vector<bool> m_claimedQueues;
 		std::queue<uint32_t> m_freeIndices;
 
 	public: // Methods:
@@ -52,7 +53,8 @@ namespace vulkanRendererBackend
 
 		// Submission logic:
 		uint32_t CreateComputeSession() override;
-		void SubmitComputeSession(uint32_t sessionID, float time, float deltaTime) override;
+		uint32_t ClaimQueue() override;
+		void SubmitComputeSession(uint32_t sessionID, float time, float deltaTime, uint32_t queueIndex) override;
 		bool IsFinished(uint32_t sessionID) override;
 		void WaitForFinish(uint32_t sessionID) override;
 		void CollectFinishedSessions();

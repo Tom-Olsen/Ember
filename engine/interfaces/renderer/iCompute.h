@@ -32,13 +32,17 @@ namespace emberBackendInterface
 		};
 		class IAsync
 		{
+		public: // Constants:
+			static constexpr uint32_t anyQueue = UINT32_MAX;
+
 		public: // Methods:
 			// Virtual destructor for v-table:
 			virtual ~IAsync() = default;
 
 			// Submission logic:
 			virtual uint32_t CreateComputeSession() = 0;
-			virtual void SubmitComputeSession(uint32_t sessionID, float time, float deltaTime) = 0;
+			virtual uint32_t ClaimQueue() = 0;
+			virtual void SubmitComputeSession(uint32_t sessionID, float time, float deltaTime, uint32_t queueIndex = anyQueue) = 0;
 			virtual bool IsFinished(uint32_t sessionID) = 0;
 			virtual void WaitForFinish(uint32_t sessionID) = 0;
 

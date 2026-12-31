@@ -47,7 +47,8 @@ namespace emberCore
 
 			// Submission logic:
 			static uint32_t CreateComputeSession();
-			static void SubmitComputeSession(uint32_t sessionID);
+			static uint32_t ClaimQueue();	// claims a queue for private use. Returnes queueIndex must be used in SubmitComputeSession to sibmit the private queue.
+			static void SubmitComputeSession(uint32_t sessionID, uint32_t queueIndex = emberBackendInterface::ICompute::IAsync::anyQueue);
 			static void SubmitComputeSessionAndWait(uint32_t sessionID);
 			static bool IsFinished(uint32_t sessionID);
 			static void WaitForFinish(uint32_t sessionID);
@@ -257,11 +258,12 @@ namespace emberCore
 
 		private: // Members:
 			static bool s_isSessionActive;
-			static uint64_t s_activePhysicsSessionID;                // physics session id currently accepting dispatched work.
-			static uint32_t s_activeAsyncSessionID;                  // async backend id used for the active physics session.
+			static uint64_t s_activePhysicsSessionID;	// physics session id currently accepting dispatched work.
+			static uint32_t s_activeAsyncSessionID;		// async backend id used for the active physics session.
 			static std::array<uint64_t, physicsUpdatesInFlight> s_inFlightPhysicsSessionIDs; // keep track of physics session ids in flight.
 			static std::array<uint32_t, physicsUpdatesInFlight> s_inFlightAsyncSessionIDs;   // keep track of async session ids in flight.
-			static uint32_t s_sessionIndex;                             // shared index for the two arrays.
+			static uint32_t s_sessionIndex;				// shared index for the two arrays.
+			static uint32_t s_queueIndex;				// queue claimed for all physics sessions.
 
 		public: // Methods:
 			// Constructor/Destructor:

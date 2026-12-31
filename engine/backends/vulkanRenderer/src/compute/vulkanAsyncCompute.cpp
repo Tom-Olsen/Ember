@@ -6,6 +6,7 @@
 #include "vulkanDeviceQueue.h"
 #include "vulkanLogicalDevice.h"
 #include "vulkanRenderer.h"
+#include <algorithm>
 #include <span>
 #include <stdexcept>
 #include <utility>
@@ -23,6 +24,7 @@ namespace vulkanRendererBackend
 		m_pCommandPools.reserve(initialSessionCount);
 		m_computeSessions.reserve(initialSessionCount);
 		m_pendingSessionCounts.resize(Context::GetLogicalDevice()->GetComputeQueues().size());
+		m_claimedQueues.resize(m_pendingSessionCounts.size(), false);
 
 		for (uint32_t sessionIndex = 0; sessionIndex < initialSessionCount; sessionIndex++)
 			AddSession();
@@ -69,7 +71,18 @@ namespace vulkanRendererBackend
 
 		return sessionID;
 	}
-	void Async::SubmitComputeSession(uint32_t sessionID, float time, float deltaTime)
+	uint32_t Async::ClaimQueue()
+	{
+		uint32_t queueIndex = SelectQueue();
+
+		// The last unclaimed queue stays shared, as automatic selection needs one:
+		if (std::count(m_claimedQueues.begin(), m_claimedQueues.end(), false) > 1)
+			m_claimedQueues[queueIndex] = true;
+		else
+			LOG_WARN("compute::Async::ClaimQueue() found no queue to reserve. Queue '{}' stays shared with other async compute.", queueIndex);
+		return queueIndex;
+	}
+	void Async::SubmitComputeSession(uint32_t sessionID, float time, float deltaTime, uint32_t queueIndex)
 	{
 		if (sessionID >= m_computeSessions.size())
 			throw std::out_of_range("compute::Async::SubmitComputeSession(...) sessionID '" + std::to_string(sessionID) + "' out of range.");
@@ -77,8 +90,12 @@ namespace vulkanRendererBackend
 		{
 			CollectFinishedSessions();
 
-			// Select least busy compute queue:
-			uint32_t queueIndex = SelectQueue();
+			// Select least busy compute queue, unless the caller named one:
+			bool isAutomaticSelection = queueIndex == anyQueue;
+			if (isAutomaticSelection)
+				queueIndex = SelectQueue();
+			else if (queueIndex >= m_pendingSessionCounts.size())
+				throw std::out_of_range("compute::Async::SubmitComputeSession(...) queueIndex '" + std::to_string(queueIndex) + "' out of range.");
 			Session& session = *m_computeSessions[sessionID];
 			const DeviceQueue& queue = *Context::GetLogicalDevice()->GetComputeQueues()[queueIndex];
 
@@ -105,7 +122,8 @@ namespace vulkanRendererBackend
 			session.queueIndex = queueIndex;
 			session.completionValue = signalValue;
 			session.state = Session::State::running;
-			m_nextQueueIndex = (queueIndex + 1) % static_cast<uint32_t>(m_pendingSessionCounts.size());
+			if (isAutomaticSelection)
+				m_nextQueueIndex = (queueIndex + 1) % static_cast<uint32_t>(m_pendingSessionCounts.size());
 		}
 		else if (m_computeSessions[sessionID]->state == Session::State::idle)
 			LOG_WARN("Trying to dispatch compute session which is still in idle state (forgot to call CreateComputeSession() first).");
@@ -217,10 +235,12 @@ namespace vulkanRendererBackend
 		m_pCommandPools = std::move(other.m_pCommandPools);
 		m_computeSessions = std::move(other.m_computeSessions);
 		m_pendingSessionCounts = std::move(other.m_pendingSessionCounts);
+		m_claimedQueues = std::move(other.m_claimedQueues);
 		m_freeIndices = std::move(other.m_freeIndices);
 		other.m_pCommandPools.clear();
 		other.m_computeSessions.clear();
 		other.m_pendingSessionCounts.clear();
+		other.m_claimedQueues.clear();
 		other.m_freeIndices = {};
 	}
 
@@ -244,16 +264,14 @@ namespace vulkanRendererBackend
 		if (queueCount == 0)
 			throw std::runtime_error("Async compute has no queues.");
 
-		// Use the next queue if it is idle:
-		if (m_pendingSessionCounts[m_nextQueueIndex] == 0)
-			return m_nextQueueIndex;
-
-		// Pick the least busy queue, retaining round-robin order for ties:
-		uint32_t selectedQueueIndex = m_nextQueueIndex;
-		for (uint32_t offset = 1; offset < queueCount; offset++)
+		// Pick the least busy unclaimed queue, retaining round-robin order for ties:
+		uint32_t selectedQueueIndex = anyQueue;
+		for (uint32_t offset = 0; offset < queueCount; offset++)
 		{
 			uint32_t queueIndex = (m_nextQueueIndex + offset) % queueCount;
-			if (m_pendingSessionCounts[queueIndex] < m_pendingSessionCounts[selectedQueueIndex])
+			if (m_claimedQueues[queueIndex])
+				continue;
+			if (selectedQueueIndex == anyQueue || m_pendingSessionCounts[queueIndex] < m_pendingSessionCounts[selectedQueueIndex])
 				selectedQueueIndex = queueIndex;
 		}
 		return selectedQueueIndex;

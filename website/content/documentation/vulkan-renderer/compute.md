@@ -27,6 +27,8 @@ This model is intended for workloads whose lifetime is controlled explicitly by 
 
 Physics work uses `Compute::Physics::BeginSession()` and `EndSession()` to collect and submit a workload. `GetActiveSessionID()` returns the current physics session ID while a session is active.
 
+All your physics sessions go to the same queue, which other async work stays off if the GPU has more than one. A queue starts work in order but doesn't wait for it to finish, so if a step reads or writes data from the previous one, begin it with a barrier. The barrier also covers the earlier sessions.
+
 ## Shader values
 There is only one `ComputeShader` per asset, so everyone who dispatches it shares its values.
 Put a value into `SHADER_SET` only if all of them should see it.

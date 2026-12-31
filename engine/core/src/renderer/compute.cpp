@@ -34,9 +34,13 @@ namespace emberCore
 	{
 		return s_pIAsync->CreateComputeSession();
 	}
-	void Compute::Async::SubmitComputeSession(uint32_t sessionID)
+	uint32_t Compute::Async::ClaimQueue()
 	{
-		s_pIAsync->SubmitComputeSession(sessionID, Time::GetTime(), Time::GetDeltaTime());
+		return s_pIAsync->ClaimQueue();
+	}
+	void Compute::Async::SubmitComputeSession(uint32_t sessionID, uint32_t queueIndex)
+	{
+		s_pIAsync->SubmitComputeSession(sessionID, Time::GetTime(), Time::GetDeltaTime(), queueIndex);
 	}
 	void Compute::Async::SubmitComputeSessionAndWait(uint32_t sessionID)
 	{
@@ -400,6 +404,7 @@ namespace emberCore
 	std::array<uint64_t, Compute::Physics::physicsUpdatesInFlight> Compute::Physics::s_inFlightPhysicsSessionIDs;
 	std::array<uint32_t, Compute::Physics::physicsUpdatesInFlight> Compute::Physics::s_inFlightAsyncSessionIDs;
 	uint32_t Compute::Physics::s_sessionIndex;
+	uint32_t Compute::Physics::s_queueIndex;
 	// Public:
 	// Constructor/Destructor:
 	void Compute::Physics::Init()
@@ -410,6 +415,7 @@ namespace emberCore
 		s_inFlightPhysicsSessionIDs.fill(invalidPhysicsSessionID);
 		s_inFlightAsyncSessionIDs.fill(invalidAsyncSessionID);
 		s_sessionIndex = 0;
+		s_queueIndex = Async::ClaimQueue();
 	}
 	void Compute::Physics::Clear()
 	{
@@ -504,7 +510,7 @@ namespace emberCore
 			return;
 		}
 
-		Async::SubmitComputeSession(s_activeAsyncSessionID);
+		Async::SubmitComputeSession(s_activeAsyncSessionID, s_queueIndex);
 		s_inFlightPhysicsSessionIDs[s_sessionIndex] = s_activePhysicsSessionID;
 		s_inFlightAsyncSessionIDs[s_sessionIndex] = s_activeAsyncSessionID;
 		s_sessionIndex = (s_sessionIndex + 1) % physicsUpdatesInFlight;
