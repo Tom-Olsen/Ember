@@ -238,6 +238,14 @@ namespace emberEcs
 
 
 
+	// Search:
+	bool Entity::Matches(ActivityFilter filter) const
+	{
+		return filter == ActivityFilter::all || GetIsActive() == (filter == ActivityFilter::active);
+	}
+
+
+
 	// Hierarchy:
 	void Entity::UnlinkFromParent()
 	{

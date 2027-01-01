@@ -46,13 +46,11 @@ namespace emberEditor
 		float closestDistanceSq = math::maxValue;
 		emberEcs::EntityHandle closestEntity;
 
-		for (emberEcs::EntityHandle handle : emberEcs::World::GetEntities())
+		for (emberEcs::EntityHandle handle : emberEcs::World::GetEntities(emberEcs::ActivityFilter::active))
 		{
 			emberEcs::Entity& entity = *handle.Get();
-			if (!entity.GetIsActive())
-				continue;
-
-			// Convert wolrdRay to entity space localRay:
+			
+			// Convert worldRay to entity space localRay:
 			emberEcs::Transform* pTransform = entity.GetTransform().Get();
 			const Float4x4 worldToLocalMatrix = pTransform->GetWorldToLocalMatrix();
 			Ray localRay

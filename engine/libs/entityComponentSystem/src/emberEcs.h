@@ -1,6 +1,7 @@
 #pragma once
 
 // ECS classes:
+#include "activityFilter.h"
 #include "component.h"
 #include "component.inl"
 #include "componentHandle.h"

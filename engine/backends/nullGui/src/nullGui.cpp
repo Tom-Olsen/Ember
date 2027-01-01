@@ -226,7 +226,7 @@ namespace nullGuiBackend
 	{
 		return false;
 	}
-	bool Gui::SelectableTreeNode(const char* id, const char* label, bool selected, bool hasChildren, bool& selectionRequested)
+	bool Gui::SelectableTreeNode(const char* id, const char* label, bool selected, bool isGrayedOut, bool hasChildren, bool& selectionRequested)
 	{
 		selectionRequested = false;
 		return false;

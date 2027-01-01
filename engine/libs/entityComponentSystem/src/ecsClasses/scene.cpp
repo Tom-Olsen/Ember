@@ -70,42 +70,51 @@ namespace emberEcs
 		World::s_componentRegistry.InitializeComponent(*transform.pComponent);
 		return handle;
 	}
-	EntityHandle Scene::FindEntity(EntityId entityId) const
+	EntityHandle Scene::FindEntity(EntityId entityId, ActivityFilter filter) const
 	{
 		auto it = m_entities.find(entityId);
-		return it != m_entities.end() ? it->second->GetHandle() : EntityHandle();
+		return it != m_entities.end() && it->second->Matches(filter) ? it->second->GetHandle() : EntityHandle();
 	}
-	std::vector<EntityHandle> Scene::FindEntities(const std::string& name) const
+	std::vector<EntityHandle> Scene::FindEntities(const std::string& name, ActivityFilter filter) const
 	{
 		std::vector<EntityHandle> matches;
 		for (const auto& [entityId, pEntity] : m_entities)
 		{
-			if (pEntity->GetName() == name)
+			if (pEntity->GetName() == name && pEntity->Matches(filter))
 				matches.push_back(pEntity->GetHandle());
 		}
 		return matches;
 	}
-	std::vector<EntityHandle> Scene::GetEntities() const
+	std::vector<EntityHandle> Scene::GetEntities(ActivityFilter filter) const
 	{
 		std::vector<EntityHandle> handles;
 		handles.reserve(m_entities.size());
 		for (const auto& [entityId, pEntity] : m_entities)
-			handles.push_back(pEntity->GetHandle());
+		{
+			if (pEntity->Matches(filter))
+				handles.push_back(pEntity->GetHandle());
+		}
 		return handles;
 	}
-	std::vector<EntityHandle> Scene::GetRootEntities() const
+	std::vector<EntityHandle> Scene::GetRootEntities(ActivityFilter filter) const
 	{
 		std::vector<EntityHandle> roots;
 		for (const auto& [entityId, pEntity] : m_entities)
 		{
-			if (pEntity->m_pParent == nullptr)
+			if (pEntity->m_pParent == nullptr && pEntity->Matches(filter))
 				roots.push_back(pEntity->GetHandle());
 		}
 		return roots;
 	}
-	uint32_t Scene::GetEntityCount() const
+	uint32_t Scene::GetEntityCount(ActivityFilter filter) const
 	{
-		return static_cast<uint32_t>(m_entities.size());
+		uint32_t count = 0;
+		for (const auto& [entityId, pEntity] : m_entities)
+		{
+			if (pEntity->Matches(filter))
+				count++;
+		}
+		return count;
 	}
 
 

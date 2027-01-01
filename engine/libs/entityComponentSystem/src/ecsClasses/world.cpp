@@ -80,52 +80,51 @@ namespace emberEcs
 
 
 	// Entity management:
-	EntityHandle World::FindEntity(EntityId entityId)
+	EntityHandle World::FindEntity(EntityId entityId, ActivityFilter filter)
 	{
 		for (const std::unique_ptr<Scene>& pScene : s_scenes)
 		{
-			const EntityHandle handle = pScene->FindEntity(entityId);
+			const EntityHandle handle = pScene->FindEntity(entityId, filter);
 			if (handle != EntityHandle())
 				return handle;
 		}
 		return {};
 	}
-	std::vector<EntityHandle> World::FindEntities(const std::string& name)
+	std::vector<EntityHandle> World::FindEntities(const std::string& name, ActivityFilter filter)
 	{
 		std::vector<EntityHandle> matches;
 		for (const std::unique_ptr<Scene>& pScene : s_scenes)
 		{
-			const std::vector<EntityHandle> sceneMatches = pScene->FindEntities(name);
+			const std::vector<EntityHandle> sceneMatches = pScene->FindEntities(name, filter);
 			matches.insert(matches.end(), sceneMatches.begin(), sceneMatches.end());
 		}
 		return matches;
 	}
-	std::vector<EntityHandle> World::GetEntities()
+	std::vector<EntityHandle> World::GetEntities(ActivityFilter filter)
 	{
 		std::vector<EntityHandle> handles;
-		handles.reserve(GetEntityCount());
 		for (const std::unique_ptr<Scene>& pScene : s_scenes)
 		{
-			const std::vector<EntityHandle> sceneHandles = pScene->GetEntities();
+			const std::vector<EntityHandle> sceneHandles = pScene->GetEntities(filter);
 			handles.insert(handles.end(), sceneHandles.begin(), sceneHandles.end());
 		}
 		return handles;
 	}
-	std::vector<EntityHandle> World::GetRootEntities()
+	std::vector<EntityHandle> World::GetRootEntities(ActivityFilter filter)
 	{
 		std::vector<EntityHandle> roots;
 		for (const std::unique_ptr<Scene>& pScene : s_scenes)
 		{
-			const std::vector<EntityHandle> sceneRoots = pScene->GetRootEntities();
+			const std::vector<EntityHandle> sceneRoots = pScene->GetRootEntities(filter);
 			roots.insert(roots.end(), sceneRoots.begin(), sceneRoots.end());
 		}
 		return roots;
 	}
-	uint32_t World::GetEntityCount()
+	uint32_t World::GetEntityCount(ActivityFilter filter)
 	{
 		uint32_t count = 0;
 		for (const std::unique_ptr<Scene>& pScene : s_scenes)
-			count += pScene->GetEntityCount();
+			count += pScene->GetEntityCount(filter);
 		return count;
 	}
 	void World::DestroyEntity(EntityId entityId)

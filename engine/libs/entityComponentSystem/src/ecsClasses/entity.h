@@ -1,4 +1,5 @@
 #pragma once
+#include "activityFilter.h"
 #include "componentHandle.h"
 #include "entityHandle.h"
 #include "entityId.h"
@@ -111,6 +112,9 @@ namespace emberEcs
 		// Constructor/Destructor:
 		Entity(Scene& scene, EntityId entityId, uint64_t runtimeId, const std::string& name, Transform& transform, bool isEnabled);
 		~Entity();
+
+		// Search:
+		bool Matches(ActivityFilter filter) const;
 
 		// Hierarchy:
 		void UnlinkFromParent();	// hard unlink, only removes this from parents m_children, does not update transform etc.

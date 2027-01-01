@@ -1,4 +1,5 @@
 #pragma once
+#include "activityFilter.h"
 #include "entityHandle.h"
 #include "entityId.h"
 #include "sceneHandle.h"
@@ -65,11 +66,11 @@ namespace emberEcs
 
 		// Entity management:
 		EntityHandle CreateEntity(const std::string& name, bool isEnabled = true, Entity* pParent = nullptr);
-		EntityHandle FindEntity(EntityId entityId) const;
-		std::vector<EntityHandle> FindEntities(const std::string& name) const;
-		std::vector<EntityHandle> GetEntities() const;
-		std::vector<EntityHandle> GetRootEntities() const;
-		uint32_t GetEntityCount() const;
+		EntityHandle FindEntity(EntityId entityId, ActivityFilter filter = ActivityFilter::all) const;
+		std::vector<EntityHandle> FindEntities(const std::string& name, ActivityFilter filter = ActivityFilter::all) const;
+		std::vector<EntityHandle> GetEntities(ActivityFilter filter = ActivityFilter::all) const;
+		std::vector<EntityHandle> GetRootEntities(ActivityFilter filter = ActivityFilter::all) const;
+		uint32_t GetEntityCount(ActivityFilter filter = ActivityFilter::all) const;
 
 	private: // Methods:
 		// Constructor/Destructor:

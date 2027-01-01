@@ -3,6 +3,8 @@
 #include "editorSelection.h"
 #include "entity.h"
 #include "gui.h"
+#include "scene.h"
+#include "sceneHandle.h"
 #include "world.h"
 #include <algorithm>
 #include <string>
@@ -37,8 +39,22 @@ namespace emberEditor
 	// Overrides:
 	void HierarchyEditorWindow::Render()
 	{
-		std::vector<emberEcs::EntityHandle> roots = emberEcs::World::GetRootEntities();
-		RenderEntities(roots);
+		// Draw each scene:
+		for (emberEcs::SceneHandle sceneHandle : emberEcs::World::GetScenes())
+		{
+			// Setup:
+			emberEcs::Scene& scene = *sceneHandle.Get();
+			std::vector<emberEcs::EntityHandle> roots = scene.GetRootEntities();		// also contains inactive ones.
+			std::string guiId = "scene" + std::to_string(std::hash<emberEcs::SceneHandle>{}(sceneHandle));
+			bool selectionRequested = false;	// scenes can't be selected yet.
+
+			// Draw tree node for scene with all its entities:
+			if (Gui::SelectableTreeNode(guiId.c_str(), scene.GetName().c_str(), false, !scene.GetIsEnabled(), !roots.empty(), selectionRequested))
+			{
+				RenderEntities(roots);
+				Gui::TreePop();
+			}
+		}
 	}
 
 
@@ -57,7 +73,7 @@ namespace emberEditor
 			bool hasChildren = !children.empty();
 
 			// Draw selectable tree node for entity, moved indentation left if expanded:
-			bool expanded = Gui::SelectableTreeNode(guiId.c_str(), entity.GetName().c_str(), selected, hasChildren, selectionRequested);
+			bool expanded = Gui::SelectableTreeNode(guiId.c_str(), entity.GetName().c_str(), selected, !entity.GetIsActive(), hasChildren, selectionRequested);
 			if (selectionRequested)
 				EditorSelection::SetSelectedEntity(handle);
 

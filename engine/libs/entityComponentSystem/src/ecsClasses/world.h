@@ -1,4 +1,5 @@
 #pragma once
+#include "activityFilter.h"
 #include "componentHandle.h"
 #include "componentId.h"
 #include "componentRegistry.h"
@@ -72,11 +73,11 @@ namespace emberEcs
 		static std::vector<SceneHandle> GetScenes();
 
 		// Entity management:
-		static EntityHandle FindEntity(EntityId entityId);
-		static std::vector<EntityHandle> FindEntities(const std::string& name);
-		static std::vector<EntityHandle> GetEntities();
-		static std::vector<EntityHandle> GetRootEntities();
-		static uint32_t GetEntityCount();
+		static EntityHandle FindEntity(EntityId entityId, ActivityFilter filter = ActivityFilter::all);
+		static std::vector<EntityHandle> FindEntities(const std::string& name, ActivityFilter filter = ActivityFilter::all);
+		static std::vector<EntityHandle> GetEntities(ActivityFilter filter = ActivityFilter::all);
+		static std::vector<EntityHandle> GetRootEntities(ActivityFilter filter = ActivityFilter::all);
+		static uint32_t GetEntityCount(ActivityFilter filter = ActivityFilter::all);
 		static void DestroyEntity(EntityId entityId);
 		static void DestroyEntityAndReparentChildren(EntityId entityId);
 

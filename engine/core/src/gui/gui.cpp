@@ -229,9 +229,9 @@ namespace emberCore
 	{
 		return s_pIGui->Selectable(label, selected);
 	}
-	bool Gui::SelectableTreeNode(const char* id, const char* label, bool selected, bool hasChildren, bool& selectionRequested)
+	bool Gui::SelectableTreeNode(const char* id, const char* label, bool selected, bool isGrayedOut, bool hasChildren, bool& selectionRequested)
 	{
-		return s_pIGui->SelectableTreeNode(id, label, selected, hasChildren, selectionRequested);
+		return s_pIGui->SelectableTreeNode(id, label, selected, isGrayedOut, hasChildren, selectionRequested);
 	}
 	void Gui::TreePop()
 	{

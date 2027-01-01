@@ -435,7 +435,7 @@ namespace imGuiSdlVulkanBackend
 	{
 		return ImGui::Selectable(label, selected);
 	}
-	bool Gui::SelectableTreeNode(const char* id, const char* label, bool selected, bool hasChildren, bool& selectionRequested)
+	bool Gui::SelectableTreeNode(const char* id, const char* label, bool selected, bool isGrayedOut, bool hasChildren, bool& selectionRequested)
 	{
 		ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_SpanFullWidth | ImGuiTreeNodeFlags_OpenOnArrow | ImGuiTreeNodeFlags_DefaultOpen;
 		if (selected)
@@ -443,7 +443,12 @@ namespace imGuiSdlVulkanBackend
 		if (!hasChildren)
 			flags |= ImGuiTreeNodeFlags_Leaf | ImGuiTreeNodeFlags_NoTreePushOnOpen;
 
+		// Only the look changes, grayed out nodes stay interactive:
+		if (isGrayedOut)
+			ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
 		const bool isOpen = ImGui::TreeNodeEx(id, flags, "%s", label);
+		if (isGrayedOut)
+			ImGui::PopStyleColor();
 		const bool clickedArrow = ImGui::IsItemToggledOpen() && ImGui::IsMouseDown(ImGuiMouseButton_Left);
 		selectionRequested = ImGui::IsItemActivated() && !clickedArrow;
 		return hasChildren && isOpen;
