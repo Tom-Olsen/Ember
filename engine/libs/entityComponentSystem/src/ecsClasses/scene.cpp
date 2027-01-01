@@ -17,6 +17,17 @@ namespace emberEcs
 	{
 		m_name = name;
 	}
+	void Scene::SetIsEnabled(bool isEnabled)
+	{
+		if (m_isEnabled == isEnabled || m_isDestructionQueued)
+			return;
+
+		// Update all components before running any callback:
+		m_isEnabled = isEnabled;
+		for (EntityHandle root : GetRootEntities())
+			World::s_componentRegistry.UpdateSubtreeComponentActiveStates(*root.Get());
+		World::s_componentRegistry.DispatchActivationChanges();
+	}
 
 
 
@@ -28,6 +39,10 @@ namespace emberEcs
 	const std::string& Scene::GetName() const
 	{
 		return m_name;
+	}
+	bool Scene::GetIsEnabled() const
+	{
+		return m_isEnabled;
 	}
 
 
@@ -97,9 +112,10 @@ namespace emberEcs
 
 	// Private Methods:
 	// Constructor/Destructor:
-	Scene::Scene(uint64_t runtimeId, const std::string& name)
+	Scene::Scene(uint64_t runtimeId, const std::string& name, bool isEnabled)
 		: m_runtimeId(runtimeId)
 		, m_name(name)
+		, m_isEnabled(isEnabled)
 	{
 
 	}

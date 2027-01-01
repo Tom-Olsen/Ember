@@ -41,6 +41,7 @@ namespace emberEcs
 	private: // Members:
 		uint64_t m_runtimeId;
 		std::string m_name;
+		bool m_isEnabled;							// a disabled scene acts like a disabled parent of all its root entities.
 		bool m_isDestructionQueued = false;
 		std::unordered_map<EntityId, std::unique_ptr<Entity>> m_entities;	// owns the live Entity objects that handles resolve to.
 
@@ -55,10 +56,12 @@ namespace emberEcs
 
 		// Setters:
 		void SetName(const std::string& name);
+		void SetIsEnabled(bool isEnabled);
 
 		// Getters:
 		SceneHandle GetHandle() const;
 		const std::string& GetName() const;
+		bool GetIsEnabled() const;
 
 		// Entity management:
 		EntityHandle CreateEntity(const std::string& name, bool isEnabled = true, Entity* pParent = nullptr);
@@ -70,7 +73,7 @@ namespace emberEcs
 
 	private: // Methods:
 		// Constructor/Destructor:
-		Scene(uint64_t runtimeId, const std::string& name);
+		Scene(uint64_t runtimeId, const std::string& name, bool isEnabled);
 		~Scene();
 
 		// Management:

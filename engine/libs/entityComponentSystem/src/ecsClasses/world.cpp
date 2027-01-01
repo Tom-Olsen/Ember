@@ -53,12 +53,12 @@ namespace emberEcs
 
 
 	// Scene management:
-	SceneHandle World::CreateScene(const std::string& name)
+	SceneHandle World::CreateScene(const std::string& name, bool isEnabled)
 	{
 		if (!s_isInitialized)
 			return {};
 
-		s_scenes.push_back(std::unique_ptr<Scene>(new Scene(s_nextSceneRuntimeId++, name)));
+		s_scenes.push_back(std::unique_ptr<Scene>(new Scene(s_nextSceneRuntimeId++, name, isEnabled)));
 		return s_scenes.back()->GetHandle();
 	}
 	void World::DestroyScene(SceneHandle scene)

@@ -67,7 +67,7 @@ namespace emberEcs
 		static emberMath::Bounds GetActiveBounds();
 
 		// Scene management:
-		static SceneHandle CreateScene(const std::string& name);
+		static SceneHandle CreateScene(const std::string& name, bool isEnabled = true);
 		static void DestroyScene(SceneHandle scene);
 		static std::vector<SceneHandle> GetScenes();
 

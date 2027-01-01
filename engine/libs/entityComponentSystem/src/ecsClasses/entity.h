@@ -10,6 +10,14 @@
 
 
 
+// Forward declarations:
+namespace emberMath
+{
+	struct Float4x4;
+}
+
+
+
 namespace emberEcs
 {
 	// Forward declarations:
@@ -107,6 +115,7 @@ namespace emberEcs
 		// Hierarchy:
 		void UnlinkFromParent();	// hard unlink, only removes this from parents m_children, does not update transform etc.
 		void RemoveFromHierarchy();
+		void Reattach(Entity* pParent, Scene& scene, const emberMath::Float4x4& localToParent);	// changes parent and scene, then updates the active state.
 		std::vector<Entity*> GetSubtree();	// this entity followed by all its descendants, parents before children.
 	};
 }

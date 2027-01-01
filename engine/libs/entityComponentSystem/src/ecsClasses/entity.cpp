@@ -25,9 +25,7 @@ namespace emberEcs
 		if (m_isDestructionQueued || pScene == nullptr || pScene == m_pScene)
 			return;
 
-		// Move first, so callbacks triggered by unparenting already see the new scene:
-		pScene->AdoptSubtree(*this);
-		SetParent({});
+		Reattach(nullptr, *pScene, m_transform.GetLocalToWorldMatrix());
 	}
 	void Entity::SetIsEnabled(bool isEnabled)
 	{
@@ -77,7 +75,7 @@ namespace emberEcs
 			if (!pEntity->m_isEnabled || pEntity->m_isDestructionQueued)
 				return false;
 		}
-		return true;
+		return m_pScene->m_isEnabled;
 	}
 	ComponentHandle<Transform> Entity::GetTransform() const
 	{
@@ -145,27 +143,10 @@ namespace emberEcs
 			if (parentWorldToLocal == Float4x4::zero)
 				return;
 			localToNewParent = parentWorldToLocal * localToNewParent;
-			pParent->m_children.push_back(this);
 		}
 
-		// Replace old parent with new parent:
-		const bool wasActive = GetIsActive();
-		UnlinkFromParent();
-		m_pParent = pParent;
-		m_transform.SetLocalToParentMatrix(localToNewParent);
-
-		// The parent picks the scene, so this entity and its descendants follow it:
-		if (pParent != nullptr && pParent->m_pScene != m_pScene)
-			pParent->m_pScene->AdoptSubtree(*this);
-
-		// Active state changed:
-		if (wasActive != GetIsActive())
-		{
-			// Update active state of all components of this entity and of all children and all their components:
-			ComponentRegistry& registry = World::s_componentRegistry;
-			registry.UpdateSubtreeComponentActiveStates(*this);
-			registry.DispatchActivationChanges();
-		}
+		// The parent picks the scene:
+		Reattach(pParent, pParent != nullptr ? *pParent->m_pScene : *m_pScene, localToNewParent);
 	}
 	void Entity::SetChild(EntityHandle child)
 	{
@@ -294,5 +275,29 @@ namespace emberEcs
 			subtree.insert(subtree.end(), children.begin(), children.end());
 		}
 		return subtree;
+	}
+	void Entity::Reattach(Entity* pParent, Scene& scene, const Float4x4& localToParent)
+	{
+		const bool wasActive = GetIsActive();
+
+		// Replace old parent with new parent:
+		UnlinkFromParent();
+		m_pParent = pParent;
+		if (m_pParent != nullptr)
+			m_pParent->m_children.push_back(this);
+		m_transform.SetLocalToParentMatrix(localToParent);
+
+		// This entity and its descendants follow into the new scene:
+		if (&scene != m_pScene)
+			scene.AdoptSubtree(*this);
+
+		// Active state changed:
+		if (wasActive != GetIsActive())
+		{
+			// Update active state of all components of this entity and of all children and all their components:
+			ComponentRegistry& registry = World::s_componentRegistry;
+			registry.UpdateSubtreeComponentActiveStates(*this);
+			registry.DispatchActivationChanges();
+		}
 	}
 }
