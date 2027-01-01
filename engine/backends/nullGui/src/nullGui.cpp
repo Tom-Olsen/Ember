@@ -206,7 +206,7 @@ namespace nullGuiBackend
 	{
 
 	}
-	bool Gui::SeparatorCheckbox(const char* label, bool* pValue)
+	bool Gui::SeparatorCheckbox(const char* label, bool* pValue, bool isDoubleLine)
 	{
 		return false;
 	}
@@ -226,7 +226,7 @@ namespace nullGuiBackend
 	{
 		return false;
 	}
-	bool Gui::SelectableTreeNode(const char* id, const char* label, bool selected, bool isGrayedOut, bool hasChildren, bool& selectionRequested)
+	bool Gui::SelectableTreeNode(const char* id, const char* label, bool selected, bool isGrayedOut, bool hasChildren, bool* pIsChecked, bool& selectionRequested)
 	{
 		selectionRequested = false;
 		return false;

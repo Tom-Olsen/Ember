@@ -205,9 +205,9 @@ namespace emberCore
 	{
 		s_pIGui->SeparatorText(label);
 	}
-	bool Gui::SeparatorCheckbox(const char* label, bool* pValue)
+	bool Gui::SeparatorCheckbox(const char* label, bool* pValue, bool isDoubleLine)
 	{
-		return s_pIGui->SeparatorCheckbox(label, pValue);
+		return s_pIGui->SeparatorCheckbox(label, pValue, isDoubleLine);
 	}
 	//void TextV(const char* format, va_list args); 	// not sure if i want to expose this yet.
 	void Gui::Text(const char* format, ...)
@@ -229,9 +229,9 @@ namespace emberCore
 	{
 		return s_pIGui->Selectable(label, selected);
 	}
-	bool Gui::SelectableTreeNode(const char* id, const char* label, bool selected, bool isGrayedOut, bool hasChildren, bool& selectionRequested)
+	bool Gui::SelectableTreeNode(const char* id, const char* label, bool selected, bool isGrayedOut, bool hasChildren, bool* pIsChecked, bool& selectionRequested)
 	{
-		return s_pIGui->SelectableTreeNode(id, label, selected, isGrayedOut, hasChildren, selectionRequested);
+		return s_pIGui->SelectableTreeNode(id, label, selected, isGrayedOut, hasChildren, pIsChecked, selectionRequested);
 	}
 	void Gui::TreePop()
 	{

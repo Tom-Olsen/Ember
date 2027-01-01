@@ -42,14 +42,24 @@ namespace emberEditor
 		// Draw each scene:
 		for (emberEcs::SceneHandle sceneHandle : emberEcs::World::GetScenes())
 		{
+			// Skip scenes destroyed by callbacks of a toggle:
+			if (sceneHandle.Get() == nullptr)
+				continue;
+
 			// Setup:
 			emberEcs::Scene& scene = *sceneHandle.Get();
 			std::vector<emberEcs::EntityHandle> roots = scene.GetRootEntities();		// also contains inactive ones.
 			std::string guiId = "scene" + std::to_string(std::hash<emberEcs::SceneHandle>{}(sceneHandle));
+			bool isEnabled = scene.GetIsEnabled();
 			bool selectionRequested = false;	// scenes can't be selected yet.
 
-			// Draw tree node for scene with all its entities:
-			if (Gui::SelectableTreeNode(guiId.c_str(), scene.GetName().c_str(), false, !scene.GetIsEnabled(), !roots.empty(), selectionRequested))
+			// Draw tree node with toggle for scene:
+			bool expanded = Gui::SelectableTreeNode(guiId.c_str(), scene.GetName().c_str(), false, !isEnabled, !roots.empty(), &isEnabled, selectionRequested);
+			if (isEnabled != scene.GetIsEnabled())
+				scene.SetIsEnabled(isEnabled);
+
+			// Draw all its entities:
+			if (expanded)
 			{
 				RenderEntities(roots);
 				Gui::TreePop();
@@ -64,18 +74,25 @@ namespace emberEditor
 	{
 		for (emberEcs::EntityHandle handle : entities)
 		{
+			// Skip entities destroyed by callbacks of a toggle:
+			if (handle.Get() == nullptr)
+				continue;
+
 			// Setup:
 			emberEcs::Entity& entity = *handle.Get();
 			std::vector<emberEcs::EntityHandle> children = entity.GetChildren();
 			std::string guiId = std::to_string(entity.GetId());
 			bool selected = EditorSelection::GetSelectedEntity() == handle;
+			bool isEnabled = entity.GetIsEnabled();
 			bool selectionRequested = false;
 			bool hasChildren = !children.empty();
 
-			// Draw selectable tree node for entity, moved indentation left if expanded:
-			bool expanded = Gui::SelectableTreeNode(guiId.c_str(), entity.GetName().c_str(), selected, !entity.GetIsActive(), hasChildren, selectionRequested);
+			// Draw selectable tree node with toggle for entity, moved indentation left if expanded:
+			bool expanded = Gui::SelectableTreeNode(guiId.c_str(), entity.GetName().c_str(), selected, !entity.GetIsActive(), hasChildren, &isEnabled, selectionRequested);
 			if (selectionRequested)
 				EditorSelection::SetSelectedEntity(handle);
+			if (isEnabled != entity.GetIsEnabled())
+				entity.SetIsEnabled(isEnabled);
 
 			// Draw descendents recursively:
 			if (expanded)

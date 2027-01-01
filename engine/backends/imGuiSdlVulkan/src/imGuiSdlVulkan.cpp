@@ -392,7 +392,7 @@ namespace imGuiSdlVulkanBackend
 	{
 		ImGui::SeparatorText(label);
 	}
-	bool Gui::SeparatorCheckbox(const char* label, bool* pValue)
+	bool Gui::SeparatorCheckbox(const char* label, bool* pValue, bool isDoubleLine)
 	{
 		const ImGuiStyle& style = ImGui::GetStyle();
 		const float left = ImGui::GetCursorScreenPos().x;
@@ -412,10 +412,18 @@ namespace imGuiSdlVulkanBackend
 			const float rightStart = itemMax.x + style.ItemSpacing.x;
 			const ImU32 color = ImGui::GetColorU32(ImGuiCol_Separator);
 			ImDrawList* pDrawList = ImGui::GetWindowDrawList();
-			if (leftEnd > left)
-				pDrawList->AddLine(ImVec2(left, y), ImVec2(leftEnd, y), color, style.SeparatorTextBorderSize);
-			if (right > rightStart)
-				pDrawList->AddLine(ImVec2(rightStart, y), ImVec2(right, y), color, style.SeparatorTextBorderSize);
+
+			// A double line is split around the center, with a gap of one line width:
+			const float offset = isDoubleLine ? style.SeparatorTextBorderSize : 0.0f;
+			const uint32_t lineCount = isDoubleLine ? 2 : 1;
+			for (uint32_t i = 0; i < lineCount; i++)
+			{
+				const float lineY = i == 0 ? y - offset : y + offset;
+				if (leftEnd > left)
+					pDrawList->AddLine(ImVec2(left, lineY), ImVec2(leftEnd, lineY), color, style.SeparatorTextBorderSize);
+				if (right > rightStart)
+					pDrawList->AddLine(ImVec2(rightStart, lineY), ImVec2(right, lineY), color, style.SeparatorTextBorderSize);
+			}
 		}
 		return changed;
 	}
@@ -435,22 +443,36 @@ namespace imGuiSdlVulkanBackend
 	{
 		return ImGui::Selectable(label, selected);
 	}
-	bool Gui::SelectableTreeNode(const char* id, const char* label, bool selected, bool isGrayedOut, bool hasChildren, bool& selectionRequested)
+	bool Gui::SelectableTreeNode(const char* id, const char* label, bool selected, bool isGrayedOut, bool hasChildren, bool* pIsChecked, bool& selectionRequested)
 	{
-		ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_SpanFullWidth | ImGuiTreeNodeFlags_OpenOnArrow | ImGuiTreeNodeFlags_DefaultOpen;
+		// AllowOverlap lets the checkbox take its own clicks inside the full width node:
+		ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_SpanFullWidth | ImGuiTreeNodeFlags_OpenOnArrow | ImGuiTreeNodeFlags_DefaultOpen | ImGuiTreeNodeFlags_AllowOverlap;
 		if (selected)
 			flags |= ImGuiTreeNodeFlags_Selected;
 		if (!hasChildren)
 			flags |= ImGuiTreeNodeFlags_Leaf | ImGuiTreeNodeFlags_NoTreePushOnOpen;
 
-		// Only the look changes, grayed out nodes stay interactive:
-		if (isGrayedOut)
-			ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
-		const bool isOpen = ImGui::TreeNodeEx(id, flags, "%s", label);
-		if (isGrayedOut)
-			ImGui::PopStyleColor();
+		// Node without text, the label follows after the checkbox:
+		const bool isOpen = ImGui::TreeNodeEx(id, flags, "%s", "");
 		const bool clickedArrow = ImGui::IsItemToggledOpen() && ImGui::IsMouseDown(ImGuiMouseButton_Left);
 		selectionRequested = ImGui::IsItemActivated() && !clickedArrow;
+
+		// Checkbox without vertical padding, so it fits into the row:
+		ImGui::SameLine();
+		ImGui::PushID(id);
+		ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(ImGui::GetStyle().FramePadding.x, 0.0f));
+		ImGui::Checkbox("##isChecked", pIsChecked);
+		ImGui::PopStyleVar();
+		ImGui::PopID();
+
+		// Only the look changes, grayed out nodes stay interactive:
+		ImGui::SameLine();
+		if (isGrayedOut)
+			ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
+		ImGui::TextUnformatted(label);
+		if (isGrayedOut)
+			ImGui::PopStyleColor();
+
 		return hasChildren && isOpen;
 	}
 	void Gui::TreePop()

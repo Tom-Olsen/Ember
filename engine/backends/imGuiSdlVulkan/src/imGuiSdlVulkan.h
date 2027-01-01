@@ -111,12 +111,12 @@ namespace imGuiSdlVulkanBackend
 		void TextUnformatted(const char* text, const char* textEnd = nullptr) override;
 		void TextSelectable(const char* label, const char* text) override;
 		void SeparatorText(const char* label) override;
-		bool SeparatorCheckbox(const char* label, bool* pValue) override;
+		bool SeparatorCheckbox(const char* label, bool* pValue, bool isDoubleLine) override;
 		void TextV(const char* format, va_list args) override;
 		bool Button(const char* label, const Float2& size = Float2::zero) override;
 		bool InvisibleButton(const char* strID, const Float2& size, emberCommon::GuiButtonFlags flags = emberCommon::GuiButtonFlags::none) override;
 		bool Selectable(const char* label, bool selected) override;
-		bool SelectableTreeNode(const char* id, const char* label, bool selected, bool isGrayedOut, bool hasChildren, bool& selectionRequested) override;
+		bool SelectableTreeNode(const char* id, const char* label, bool selected, bool isGrayedOut, bool hasChildren, bool* pIsChecked, bool& selectionRequested) override;
 		void TreePop() override;
 		void Image(emberBackendInterface::ITexture* pTexture, const Float2& imageSize, const Float2& uv0 = Float2::zero, const Float2& uv1 = Float2::one) override;
 

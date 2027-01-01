@@ -34,14 +34,24 @@ namespace emberEditor
 	// Overrides:
 	void InspectorEditorWindow::Render()
 	{
-		const Entity* pEntity = EditorSelection::GetSelectedEntity().Get();
+		const EntityHandle handle = EditorSelection::GetSelectedEntity();
+		Entity* pEntity = handle.Get();
 		if (pEntity == nullptr)
 		{
 			Gui::TextUnformatted("No selection");
 			return;
 		}
 
-		Gui::TextSelectable("Name", pEntity->GetName());
+		// Draw header with entity name and toggle:
+		bool isEnabled = pEntity->GetIsEnabled();
+		if (Gui::SeparatorCheckbox(pEntity->GetName().c_str(), &isEnabled, true))
+			pEntity->SetIsEnabled(isEnabled);
+
+		// Resolve the entity again because enabling or disabling it can run lifecycle callbacks:
+		pEntity = handle.Get();
+		if (pEntity == nullptr)
+			return;
+
 		for (const ComponentHandle<Component>& component : pEntity->GetComponents())
 			RenderComponent(component);
 	}
