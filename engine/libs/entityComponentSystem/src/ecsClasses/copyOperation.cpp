@@ -20,7 +20,7 @@ namespace emberEcs
 		// Add source entity as a new root:
 		const std::size_t rootIndex = m_entities.size();
 		m_rootIndices.push_back(rootIndex);
-		Scene* pScene = pNewParent != nullptr ? &pNewParent->m_scene : &source.m_scene;
+		Scene* pScene = pNewParent != nullptr ? pNewParent->m_pScene : source.m_pScene;
 		m_entities.push_back({source.GetHandle(), s_rootIndex, pScene, pNewParent != nullptr ? pNewParent->GetHandle() : EntityHandle()});
 
 		// Record the root and, if includeChildren, all its descendants breadth-first, with their components.

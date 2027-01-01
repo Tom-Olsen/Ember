@@ -6,6 +6,7 @@
 #include "transform.h"
 #include "world.h"
 #include <algorithm>
+#include <stddef.h>
 #include <utility>
 
 
@@ -17,6 +18,16 @@ namespace emberEcs
 	void Entity::SetName(const std::string& name)
 	{
 		m_name = name;
+	}
+	void Entity::SetScene(SceneHandle scene)
+	{
+		Scene* pScene = scene.Get();
+		if (m_isDestructionQueued || pScene == nullptr || pScene == m_pScene)
+			return;
+
+		// Move first, so callbacks triggered by unparenting already see the new scene:
+		pScene->AdoptSubtree(*this);
+		SetParent({});
 	}
 	void Entity::SetIsEnabled(bool isEnabled)
 	{
@@ -52,7 +63,7 @@ namespace emberEcs
 	}
 	SceneHandle Entity::GetScene() const
 	{
-		return m_scene.GetHandle();
+		return m_pScene->GetHandle();
 	}
 	bool Entity::GetIsEnabled() const
 	{
@@ -118,9 +129,6 @@ namespace emberEcs
 		// Finish destruction of old parent first:
 		if (pParent != nullptr && pParent->m_isDestructionQueued)
 			return;
-		// Moving between scenes is not supported yet:
-		if (pParent != nullptr && &pParent->m_scene != &m_scene)
-			return;
 
 		// Cycles prevention: rejecting this entity and its descendants as parents.
 		for (const Entity* pAncestor = pParent; pAncestor != nullptr; pAncestor = pAncestor->m_pParent)
@@ -145,6 +153,10 @@ namespace emberEcs
 		UnlinkFromParent();
 		m_pParent = pParent;
 		m_transform.SetLocalToParentMatrix(localToNewParent);
+
+		// The parent picks the scene, so this entity and its descendants follow it:
+		if (pParent != nullptr && pParent->m_pScene != m_pScene)
+			pParent->m_pScene->AdoptSubtree(*this);
 
 		// Active state changed:
 		if (wasActive != GetIsActive())
@@ -206,11 +218,11 @@ namespace emberEcs
 	}
 	void Entity::Destroy()
 	{
-		m_scene.DestroyEntity(m_entityId);
+		m_pScene->DestroyEntity(m_entityId);
 	}
 	void Entity::DestroyAndReparentChildren()
 	{
-		m_scene.DestroyEntityAndReparentChildren(m_entityId);
+		m_pScene->DestroyEntityAndReparentChildren(m_entityId);
 	}
 
 
@@ -232,7 +244,7 @@ namespace emberEcs
 	// Private Methods:
 	// Constructor/Destructor:
 	Entity::Entity(Scene& scene, EntityId entityId, uint64_t runtimeId, const std::string& name, Transform& transform, bool isEnabled)
-		: m_scene(scene)
+		: m_pScene(&scene)
 		, m_entityId(entityId)
 		, m_runtimeId(runtimeId)
 		, m_name(name)
@@ -272,5 +284,15 @@ namespace emberEcs
 			World::s_componentRegistry.UpdateSubtreeComponentActiveStates(*pChild);
 		}
 		m_children.clear();
+	}
+	std::vector<Entity*> Entity::GetSubtree()
+	{
+		std::vector<Entity*> subtree{this};
+		for (size_t i = 0; i < subtree.size(); i++)
+		{
+			const std::vector<Entity*>& children = subtree[i]->m_children;
+			subtree.insert(subtree.end(), children.begin(), children.end());
+		}
+		return subtree;
 	}
 }

@@ -85,7 +85,7 @@ namespace emberEcs
 	}
 	SceneHandle Component::GetScene() const
 	{
-		return m_pEntity != nullptr ? m_pEntity->m_scene.GetHandle() : SceneHandle();
+		return m_pEntity != nullptr ? m_pEntity->m_pScene->GetHandle() : SceneHandle();
 	}
 	EntityHandle Component::GetEntity() const
 	{

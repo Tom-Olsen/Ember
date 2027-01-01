@@ -33,7 +33,7 @@ namespace emberEcs
 		friend struct std::default_delete<Entity>;	// gives default deleter access to private destructor.
 
 	private: // Members:
-		Scene& m_scene;								// owns this entity and its components.
+		Scene* m_pScene;							// owns this entity, changes when it is parented into another scene.
 		EntityId m_entityId;
 		uint64_t m_runtimeId;
 		std::string m_name;
@@ -55,6 +55,7 @@ namespace emberEcs
 
 		// Setters:
 		void SetName(const std::string& name);
+		void SetScene(SceneHandle scene);
 		void SetIsEnabled(bool isEnabled);
 
 		// Getters:
@@ -106,5 +107,6 @@ namespace emberEcs
 		// Hierarchy:
 		void UnlinkFromParent();	// hard unlink, only removes this from parents m_children, does not update transform etc.
 		void RemoveFromHierarchy();
+		std::vector<Entity*> GetSubtree();	// this entity followed by all its descendants, parents before children.
 	};
 }

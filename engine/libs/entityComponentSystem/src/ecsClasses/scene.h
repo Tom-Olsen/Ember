@@ -77,6 +77,7 @@ namespace emberEcs
 		void DestroyEntity(EntityId entityId);
 		void DestroyEntityAndReparentChildren(EntityId entityId);
 		void Destroy();
+		void AdoptSubtree(Entity& root);
 
 		// Registry:
 		std::unique_ptr<Entity> ConstructEntity(const std::string& name, Transform& transform, bool isEnabled);

@@ -36,8 +36,8 @@ namespace emberEcs
 	EntityHandle Scene::CreateEntity(const std::string& name, bool isEnabled, Entity* pParent)
 	{
 		// The parent picks the scene:
-		if (pParent != nullptr && &pParent->m_scene != this)
-			return pParent->m_scene.CreateEntity(name, isEnabled, pParent);
+		if (pParent != nullptr && pParent->m_pScene != this)
+			return pParent->m_pScene->CreateEntity(name, isEnabled, pParent);
 
 		if (!World::s_isInitialized || m_isDestructionQueued || (pParent != nullptr && pParent->m_isDestructionQueued))
 			return {};
@@ -141,6 +141,15 @@ namespace emberEcs
 
 		World::s_componentRegistry.DispatchActivationChanges();
 	}
+	void Scene::AdoptSubtree(Entity& root)
+	{
+		// Entities and components stay where they are in memory, only the ownership changes:
+		for (Entity* pEntity : root.GetSubtree())
+		{
+			m_entities.insert(pEntity->m_pScene->m_entities.extract(pEntity->GetId()));
+			pEntity->m_pScene = this;
+		}
+	}
 
 
 
@@ -185,15 +194,8 @@ namespace emberEcs
 	}
 	void Scene::QueueSubtreeDestruction(Entity& root)
 	{
-		// Build descendents subtree, starting with root:
-		std::vector<Entity*> subtree{&root};
-		for (size_t i = 0; i < subtree.size(); i++)
-		{
-			const std::vector<Entity*>& children = subtree[i]->m_children;
-			subtree.insert(subtree.end(), children.begin(), children.end());
-		}
-
-		// Queue destruction in reversed order:
+		// Queue destruction in reversed order, so descendents come first:
+		const std::vector<Entity*> subtree = root.GetSubtree();
 		for (auto it = subtree.rbegin(); it != subtree.rend(); it++)
 			QueueEntityDestruction(**it);
 	}
